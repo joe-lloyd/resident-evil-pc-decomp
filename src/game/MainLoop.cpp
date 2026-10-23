@@ -4,6 +4,8 @@
 #include "Globals.h"
 #include "Feedback.h"
 #include "../system/AssetPath.h"
+#include "saturn/SaturnBattle.h"
+#include "../marni/MarniSystem.h"   // MarniHd_PumpDeferred (port-only)
 
 // 0x00470750 - declared in SpriteRenderer.h; the signature must match that
 // definition exactly (see the stub-overload note on display_room_camera_bg).
@@ -38,6 +40,9 @@ int main_loop(void)
     if (Feedback_Frame()) return 1;
 
     SetFrameRateMode(g_bGameActive != 0);
+
+    // Port-only: HD pictures decoded since the last frame take their place.
+    MarniHd_PumpDeferred();
 
     // 0x00428ed1: Initialize game on first run
     if ((char)init_game_flag == 0) {
@@ -199,6 +204,13 @@ int main_loop(void)
     }
 
     UpdateDemoTimer();
+
+    // Sega Saturn: the Battle Game's run clock. Here, past the FMV and F9
+    // prompt exits and ahead of the task pass, because the Saturn counts it in
+    // its per-frame interrupt routine (GAME5 0x06036508) - under whichever task
+    // owns the screen, the inventory and the item box included. No-op outside a
+    // run.
+    saturn_battle_tick_run();
 
     if ((g_main_state_flags & MSF_PANNING_RESET) != 0) {
         ResetScreenPanning();

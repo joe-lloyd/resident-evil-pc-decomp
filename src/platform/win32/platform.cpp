@@ -12,6 +12,7 @@
 #endif
 #include <windows.h>
 #include <mmsystem.h>
+#include <stdio.h>    // _snprintf_s for plat_dir_list
 #include <stdlib.h>   // malloc/free for plat_file_read_all
 #include <string.h>   // memset for the test-mode key table
 
@@ -100,6 +101,11 @@ void plat_key_inject(int vk, BOOL down)
 
 int plat_key_state(int vk)
 {
+    // VK 0 is an unbound binding slot, never a key. GetAsyncKeyState(0) is
+    // not guaranteed to be 0 on every system (here it read as held, which put
+    // 0x100 on the raw pad word and turned the inventory key into the
+    // START+0x100 options chord).
+    if (vk == 0) return 0;
     const int physical = (int)GetAsyncKeyState(vk);
     if (s_textActive) return 0;
     if (s_textSuppressed[vk & 255]) {
@@ -199,6 +205,21 @@ BOOL plat_mkdir(const char* path)
     return (GetLastError() == ERROR_ALREADY_EXISTS) ? TRUE : FALSE;
 }
 
+BOOL plat_dir_list(const char* path, PlatDirVisit visit, void* user)
+{
+    char pattern[MAX_PATH];
+    if (_snprintf_s(pattern, sizeof(pattern), _TRUNCATE, "%s\\*", path) < 0) return FALSE;
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pattern, &fd);
+    if (h == INVALID_HANDLE_VALUE) return FALSE;
+    do {
+        if (strcmp(fd.cFileName, ".") == 0 || strcmp(fd.cFileName, "..") == 0) continue;
+        visit(fd.cFileName, (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? TRUE : FALSE, user);
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    return TRUE;
+}
+
 BOOL plat_file_write(const char* path, const void* data, size_t size)
 {
     HANDLE hFile = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
@@ -209,6 +230,17 @@ BOOL plat_file_write(const char* path, const void* data, size_t size)
     BOOL ok = WriteFile(hFile, data, (DWORD)size, &written, NULL);
     CloseHandle(hFile);
     return (ok && written == (DWORD)size) ? TRUE : FALSE;
+}
+
+unsigned int plat_file_mtime(const char* path)
+{
+    WIN32_FILE_ATTRIBUTE_DATA info;
+    if (!GetFileAttributesExA(path, GetFileExInfoStandard, &info)) return 0;
+    unsigned long long ft = ((unsigned long long)info.ftLastWriteTime.dwHighDateTime << 32)
+                          | info.ftLastWriteTime.dwLowDateTime;
+    const unsigned long long epoch = 116444736000000000ULL;   // 1601 -> 1970, 100 ns units
+    if (ft < epoch) return 0;
+    return (unsigned int)((ft - epoch) / 10000000ULL);
 }
 
 size_t plat_readable_bytes(const void* p)
