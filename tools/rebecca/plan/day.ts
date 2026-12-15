@@ -160,7 +160,7 @@ export const day: Plan = {
     link('pond', 'flume', 'walk'),
     link('flume', 'bridge', 'ride', 'flume-ride', true),
 
-    link('yard', 'road', 'walk'),
+    link('yard', 'road', 'walk', 'dog'),
     link('road', 'washout', 'walk', 'cut-chain'),
     link('washout', 'generator', 'walk'),
     link('washout', 'tower-foot', 'walk'),

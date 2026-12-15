@@ -610,6 +610,8 @@ sleep(20);
 timer_setup(2, 0, 255, 7, 0);
 sleep(150);
 timer_setup(2, 0, 0, 7, 0);
+message(135, 0, 0);  // her
+wait_voice();
 // She walks to (12240, 5440).
 set_entity(ENT_PLAYER, 0);
 anim_begin();
@@ -618,7 +620,7 @@ anim_end_release();
 do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
-message(135, 0, 0);  // her
+message(136, 0, 0);  // her
 wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();

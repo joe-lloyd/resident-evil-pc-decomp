@@ -5,4 +5,5 @@
 4: \nPipes. Cobwebs. Rat\ndroppings. Lovely.
 5: \nThe beams are too close.\nMy pack keeps catching.
 6: \nI have to leave it here.\nJust take the pistol.
-7: \nThe hatch. Almost there.
+7: \nFootsteps, right over my\nhead. Someone is up there.
+8: \nThe ladder, dead ahead, up\nto the hatch. Go.

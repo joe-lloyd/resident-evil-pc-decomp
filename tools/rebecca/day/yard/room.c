@@ -9,8 +9,9 @@
 // it moved while this is set, src/game/BgAnim.cpp); FG_ITEM 242 clear once she
 // has the shed key; FG_LOCK 60 the shed's padlock is open; FG_ENEMY 200 the
 // dog is dead; FG_COMMON 126 the dog has come round the cabin (cut-dog), which
-// opens the way into the woods (the plan's 'dog' gate). ck(bank, n, 1) is
-// true while flag n is clear.
+// opens the ways into the woods and down the forestry road (the plan's 'dog'
+// gate): until then the road's line sends her to the cabin, where the shed
+// key is. ck(bank, n, 1) is true while flag n is clear.
 // Outdoor doors walk rather than open: door bytes 0, 15, 48 play walk 0 with
 // the footsteps of sound row 15 (src/game/PathWalk.cpp).
 // init procedure 0
@@ -79,7 +80,13 @@ if (ck(FG_ITEM, 242, 1)) {
 // END CUTSCENES INIT
 // KIT DOORS (day/scripts.ts writes these)
 // West along the tyre tracks to the forestry road.
-door_aot_set(11, 3400, 16320, 1020, 4080, 0, 15, 48, 4, 0, ROOM_419, 29580, 0, 11900, 2048, UNLOCKED, 1);
+// Shut until cut-dog has run (FG_COMMON 126); FG_ROOM 13 once the door is written.
+if (ck(FG_COMMON, 126, 1)) {
+    aot_set(11, 3400, 16320, 1020, 4080, SCE_MESSAGE, 129, 140, 0, 255, 0, 0, 0);
+} else {
+    door_aot_set(11, 3400, 16320, 1020, 4080, 0, 15, 48, 4, 0, ROOM_419, 29580, 0, 11900, 2048, UNLOCKED, 1);
+    set(FG_ROOM, 13, 0);
+}
 // East after the drag marks into the woods.
 // Shut until cut-dog has run (FG_COMMON 126); FG_ROOM 11 once the door is written.
 if (ck(FG_COMMON, 126, 1)) {
@@ -99,6 +106,11 @@ if (ck(FG_COMMON, 126, 1) && ck(FG_STATUS, 15, 1) && ck(FG_ITEM, 242, 1)) {
 }
 // END CUTSCENES MAIN
 // KIT DOORS MAIN (day/scripts.ts writes these)
+// The way to road, the moment cut-dog starts.
+if (ck(FG_COMMON, 126, 0) && ck(FG_ROOM, 13, 1)) {
+    set(FG_ROOM, 13, 0);
+    door_aot_set(11, 3400, 16320, 1020, 4080, 0, 15, 48, 4, 0, ROOM_419, 29580, 0, 11900, 2048, UNLOCKED, 1);
+}
 // The way to woods, the moment cut-dog starts.
 if (ck(FG_COMMON, 126, 0) && ck(FG_ROOM, 11, 1)) {
     set(FG_ROOM, 11, 0);
@@ -151,9 +163,9 @@ do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
 sleep(15);
-message(140, 0, 0);  // her
-wait_voice();
 message(141, 0, 0);  // her
+wait_voice();
+message(142, 0, 0);  // her
 wait_voice();
 scd {
     eml_state(0, 0, 0, 12, 0);
