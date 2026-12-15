@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { applyPatch } from './apply.ts';
 import { makePatch } from './make.ts';
+import { decode, encode, sha256 } from './format.ts';
 
 /** A small seeded generator, so a failure repeats. */
 function rng(seed: number) {
@@ -75,4 +76,9 @@ test('a game file that differs from the one the patch was made from stops the pa
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('a patch whose output reaches outside REB is refused before anything is written', () => {
+  const bytes = encode({ bases: [], outputs: [{ path: '../../escaped.txt', size: 1, sha256: sha256(Uint8Array.of(7)), ops: [{ kind: 'add', bytes: Uint8Array.of(7) }] }] });
+  assert.throws(() => decode(bytes), /reaches outside REB/);
 });

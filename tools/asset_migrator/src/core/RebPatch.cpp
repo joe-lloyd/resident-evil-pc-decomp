@@ -76,6 +76,20 @@ private:
     bool ok_ = true;
 };
 
+// A path the patch may name: relative, '/' between parts, none of them empty, "." or "..",
+// and no '\\' or ':'. Anything else could reach outside the folder it is joined to.
+bool safePath(const std::string& p) {
+    if (p.empty() || p.size() > 512 || p.find('\\') != std::string::npos || p.find(':') != std::string::npos) return false;
+    size_t from = 0;
+    for (;;) {
+        const size_t slash = p.find('/', from);
+        const std::string part = p.substr(from, slash == std::string::npos ? std::string::npos : slash - from);
+        if (part.empty() || part == "." || part == "..") return false;
+        if (slash == std::string::npos) return true;
+        from = slash + 1;
+    }
+}
+
 bool parse(const std::vector<uint8_t>& buf, std::vector<Basis>* bases, std::vector<Output>* outputs) {
     if (buf.size() < 12 || std::memcmp(buf.data(), "RBP1", 4) != 0) return false;
     Reader r(buf);
@@ -87,6 +101,7 @@ bool parse(const std::vector<uint8_t>& buf, std::vector<Basis>* bases, std::vect
         b.path = r.text();
         b.size = r.le(8);
         b.hash = r.digest();
+        if (!safePath(b.path)) return false;
         bases->push_back(b);
     }
     for (uint32_t i = 0; i < no && r.ok(); i++) {
@@ -94,7 +109,9 @@ bool parse(const std::vector<uint8_t>& buf, std::vector<Basis>* bases, std::vect
         o.path = r.text();
         o.size = r.le(8);
         o.hash = r.digest();
+        if (!safePath(o.path)) return false;
         const uint32_t n = (uint32_t)r.le(4);
+        uint64_t total = 0;
         for (uint32_t k = 0; k < n && r.ok(); k++) {
             Op op;
             const uint64_t kind = r.le(1);
@@ -111,8 +128,11 @@ bool parse(const std::vector<uint8_t>& buf, std::vector<Basis>* bases, std::vect
             } else {
                 return false;
             }
+            total += op.length;
             o.ops.push_back(op);
         }
+        // Its ops must make exactly its size, before anything is allocated for it.
+        if (total != o.size) return false;
         outputs->push_back(std::move(o));
     }
     return r.ok() && r.atEnd();
@@ -200,6 +220,8 @@ bool applyRebPatch(const RebPatchOptions& opts, const Progress& progress, std::s
         }
     }
     fs::remove_all(opts.rebDir, ec);
+    if (ec) return fail(error, "Cannot replace " + opts.rebDir + " (is the game running?): " + ec.message() +
+                                   ". The new files are in " + staging + "; run this again once it is closed.");
     fs::rename(staging, opts.rebDir, ec);
     if (ec) return fail(error, "Cannot move " + staging + " to " + opts.rebDir + ": " + ec.message());
     progress.info("Rebecca's day: " + std::to_string(outputs.size()) + " files written to " + opts.rebDir);

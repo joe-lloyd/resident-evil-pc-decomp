@@ -151,6 +151,9 @@ export function encode(p: Patch): Uint8Array {
   return w.done();
 }
 
+/** A path the patch may name: relative, '/' between parts, none empty, "." or "..", no '\\' or ':'. */
+export const safePath = (p: string) => p.length > 0 && p.length <= 512 && !/[\\:]/.test(p) && p.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
+
 export function decode(buf: Uint8Array): Patch {
   const r = new Reader(buf);
   if (MAGIC.some((m, i) => buf[i] !== m)) throw new Error('not an RBP1 patch');
@@ -158,10 +161,15 @@ export function decode(buf: Uint8Array): Patch {
   const nb = r.u32();
   const no = r.u32();
   const bases: Basis[] = [];
-  for (let i = 0; i < nb; i++) bases.push({ path: r.text(), size: r.u64(), sha256: r.raw(32).slice() });
+  for (let i = 0; i < nb; i++) {
+    const b = { path: r.text(), size: r.u64(), sha256: r.raw(32).slice() };
+    if (!safePath(b.path)) throw new Error(`a game file path that reaches outside its folder: ${b.path}`);
+    bases.push(b);
+  }
   const outputs: Output[] = [];
   for (let i = 0; i < no; i++) {
     const path = r.text();
+    if (!safePath(path)) throw new Error(`an output path that reaches outside REB: ${path}`);
     const size = r.u64();
     const hash = r.raw(32).slice();
     const n = r.u32();
