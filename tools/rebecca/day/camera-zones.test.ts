@@ -1,8 +1,10 @@
 // node --test tools/rebecca/day/camera-zones.test.ts
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { FloorScene } from './floors.ts';
 import { GAP, inQuad, quadsOf, roomZones, type Quad } from './camera-zones.ts';
+import { dayRooms } from './rooms.ts';
 
 // A long room, a camera at each end looking in: each shows the half nearest it.
 const scene: FloorScene = {
@@ -39,6 +41,16 @@ test('a two-camera room gets one quad a camera, each showing her', () => {
   const z = roomZones(scene, [undefined, undefined]);
   assert.deepEqual(z.zones.map((q) => q.length), [1, 1]);
   assert.equal(z.misses.length, 0);
+});
+
+test('the booth cuts from the phone to the box before she can open it', () => {
+  const booth = JSON.parse(readFileSync(new URL('./booth/renders/room.json', import.meta.url), 'utf8')) as FloorScene;
+  const floor = dayRooms.find((r) => r.slug === 'booth')!.cameraFloor;
+  const { zones } = roomZones(booth, [], floor === 'auto' ? undefined : floor);
+  const door: [number, number] = [5185, 4930];
+  const phone: [number, number] = [6250, 4590];
+  const box: [number, number] = [5143, 3396];
+  assert.deepEqual(walk(zones, 0, [door, phone, box, phone]), [1, 1, 0, 1]);
 });
 
 test('a step back and forth at the border does not flip the camera', () => {

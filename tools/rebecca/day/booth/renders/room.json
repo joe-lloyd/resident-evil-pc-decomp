@@ -98,7 +98,7 @@
    "z0": 3837,
    "x1": 7040,
    "z1": 3898,
-   "name": "Probe: Wainscot.001"
+   "name": "Probe: Wall e"
   },
   {
    "shape": "box",
@@ -106,7 +106,7 @@
    "z0": 4092,
    "x1": 7128,
    "z1": 4153,
-   "name": "Probe: Wainscot.001"
+   "name": "Probe: Wall e"
   },
   {
    "shape": "box",
@@ -114,7 +114,7 @@
    "z0": 4350,
    "x1": 7040,
    "z1": 4660,
-   "name": "Probe: Wainscot.001"
+   "name": "Probe: Wall e"
   },
   {
    "shape": "box",
@@ -146,7 +146,7 @@
    "z0": 5877,
    "x1": 4405,
    "z1": 5938,
-   "name": "Probe: Door frame"
+   "name": "Probe: Handprint"
   },
   {
    "shape": "box",
@@ -162,7 +162,7 @@
    "z0": 4860,
    "x1": 7128,
    "z1": 5935,
-   "name": "Probe: Wainscot.001"
+   "name": "Probe: Wall e"
   },
   {
    "shape": "box",
@@ -203,8 +203,8 @@
  "probe": {
   "Desk slope": 45,
   "Item box": 24,
-  "Wainscot.001": 18,
   "Control desk": 16,
+  "Wall e": 15,
   "Wall s": 10,
   "His typewriter": 8,
   "Chalk ledge": 8,
@@ -212,6 +212,7 @@
   "Wainscot": 4,
   "Radio": 4,
   "Fuse box door": 4,
+  "Wainscot.001": 3,
   "Fuse box": 3,
   "Run sheet": 3,
   "First aid lid": 3,

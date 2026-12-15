@@ -205,7 +205,17 @@ export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, h
   donor: 'Stage3/ROOM3000.RDT',
   hour,
   inside,
-  cameraFloor: 'auto',
+  // Coming back from the phone, cut to the north wall before she can open the box.
+  cameraFloor: slug === 'booth' ? [
+    [
+      { x0: 1700, x1: 3700, z0: 1700, z1: 6120 },
+      { x0: 3700, x1: 5550, z0: 1700, z1: 3600, fixed: true },
+    ],
+    [
+      { x0: 5550, x1: 7140, z0: 1700, z1: 3600 },
+      { x0: 3700, x1: 7140, z0: 3600, z1: 6120 },
+    ],
+  ] : 'auto',
   // The supplies', then the room's map's (maps/pickups.ts).
   itemModels: [...supplyModels(slug), ...mapModels(slug)],
 }));

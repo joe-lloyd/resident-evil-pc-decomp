@@ -23,7 +23,7 @@ import { lockFlag } from './scripts.ts';
 import { animFileName, buildAnim, type AnimLayer } from '../bganim.ts';
 import { buildMasks, maskPakName } from '../masks.ts';
 import { readDepth } from './floors.ts';
-import { roomZones, type Quad } from './camera-zones.ts';
+import { roomZones, type CameraFloor, type Quad } from './camera-zones.ts';
 import { occluders, standableIn } from '../occluders.ts';
 import { makePak } from '../pak.ts';
 import { composeRoom, model, scaleModel, SLOT, type PointLight, type Vec3 } from '../rdt.ts';
@@ -57,7 +57,7 @@ interface DayRoomBase {
    * not overlap another camera's: where several cameras would do, camera-zones.ts
    * gives these the floor. 'auto' lets the scene decide (floors.ts).
    */
-  readonly cameraFloor: readonly (Rect | readonly Rect[])[] | 'auto';
+  readonly cameraFloor: CameraFloor | 'auto';
   /**
    * Item models the room's pick-ups use, in slot order (item_aot_set's model
    * index): a base-game room and the slot its own item_aot_set uses, or one

@@ -22,6 +22,9 @@ import { autoFloors, badness, floorCells, readDepth, type FloorScene, type Rect 
 import { dayRooms } from './rooms.ts';
 
 export type Point = readonly [number, number];
+/** A fixed area needs this view of a prop even if other cameras also show the player. */
+type CameraArea = Rect & { readonly fixed?: boolean };
+export type CameraFloor = readonly (CameraArea | readonly CameraArea[])[];
 /** Corners clockwise seen from above with Z up, as the engine's test reads them (Room.cpp is_entity_in_switch_zone). */
 export type Quad = readonly [Point, Point, Point, Point];
 
@@ -125,7 +128,7 @@ export interface RoomZones {
   cells: number;
 }
 
-export function cellsOf(scene: FloorScene, depths: readonly (Float32Array | undefined)[], prefer?: readonly (Rect | readonly Rect[])[]): { cells: Cell[]; cols: number; rows: number; at: (Cell | undefined)[] } {
+export function cellsOf(scene: FloorScene, depths: readonly (Float32Array | undefined)[], prefer?: CameraFloor): { cells: Cell[]; cols: number; rows: number; at: (Cell | undefined)[] } {
   const { bounds } = scene;
   const cols = Math.ceil((bounds.x1 - bounds.x0) / CELL);
   const rows = Math.ceil((bounds.z1 - bounds.z0) / CELL);
@@ -133,17 +136,17 @@ export function cellsOf(scene: FloorScene, depths: readonly (Float32Array | unde
   const at: (Cell | undefined)[] = new Array(cols * rows);
   // floors.ts's choice, smoothed so a lone cell does not make an area of its own.
   const smooth = floorCells(scene, depths, CELL);
+  const areas = prefer?.flatMap((floor, camera) => [floor].flat().map((rect) => ({ camera, rect })));
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
       const x = bounds.x0 + (i + 0.5) * CELL;
       const z = bounds.z0 + (j + 0.5) * CELL;
       if (scene.walls.some((w) => x >= w.x0 && x < w.x1 && z >= w.z0 && z < w.z1)) continue;
       const bad = scene.cameras.map((_, c) => badness(scene, c, x, z, depths[c]));
-      // A hand-drawn floor (rooms.ts cameraFloor) names the camera; badness only widens the choice.
-      const given = prefer?.findIndex((f) => [f].flat().some((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1)) ?? -1;
-      const best = given >= 0 ? given : smooth.cam[j * cols + i]! >= 0 ? smooth.cam[j * cols + i]! : bad.indexOf(Math.min(...bad));
+      const given = areas?.find(({ rect: r }) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1);
+      const best = given?.camera ?? (smooth.cam[j * cols + i]! >= 0 ? smooth.cam[j * cols + i]! : bad.indexOf(Math.min(...bad)));
       const limit = Math.max(GOOD, Math.min(...bad) + SLACK);
-      const cell = { x, z, ok: bad.map((b, c) => c === best || b <= limit), best };
+      const cell = { x, z, ok: bad.map((b, c) => c === best || (!given?.rect.fixed && b <= limit)), best };
       cells.push(cell);
       at[j * cols + i] = cell;
     }
@@ -310,7 +313,7 @@ export function inQuad(q: Quad, x: number, z: number): boolean {
  * The room's trigger quads. `prefer` is a hand-drawn camera floor
  * (rooms.ts cameraFloor), which picks the camera where several would do.
  */
-export function roomZones(scene: FloorScene, depths: readonly (Float32Array | undefined)[], prefer?: readonly (Rect | readonly Rect[])[]): RoomZones {
+export function roomZones(scene: FloorScene, depths: readonly (Float32Array | undefined)[], prefer?: CameraFloor): RoomZones {
   const { bounds } = scene;
   const cx = (bounds.x0 + bounds.x1) / 2;
   const cz = (bounds.z0 + bounds.z1) / 2;
