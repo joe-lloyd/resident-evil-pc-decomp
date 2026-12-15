@@ -86,7 +86,7 @@
    "z0": 4347,
    "x1": 20385,
    "z1": 4408,
-   "name": "Probe: Blasted rubble"
+   "name": "Probe: Hand on the post"
   },
   {
    "shape": "box",
@@ -694,7 +694,7 @@
     "x1": 28560,
     "z1": 12920
    },
-   "text": "An ore cart, tipped over. Silver ore, dull and grey."
+   "text": "An ore cart, tipped over. Silver ore, dull and gray."
   },
   {
    "zone": {

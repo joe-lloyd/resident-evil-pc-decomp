@@ -436,7 +436,7 @@
    "z0": 12762,
    "x1": 19450,
    "z1": 12823,
-   "name": "Probe: Crow on the deer"
+   "name": "Probe: Crow on the deer wing.001"
   },
   {
    "shape": "box",
@@ -968,7 +968,7 @@
     "x1": 17680,
     "z1": 5780
    },
-   "text": "Blood, a drop every step. Someone went north along the ridge, toward the mast."
+   "text": "Blood, a drop every step.\nSomeone went north along the ridge, toward the mast."
   },
   {
    "zone": {

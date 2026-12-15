@@ -639,7 +639,7 @@ def build():
     room.spot("blast", (GAP[1], Y0, p1 + 1.0, 4.6))  # day/events.ts says what she sees and does here
     room.check((px - 0.7, py - 0.2, px + 0.8, Y1), "A blasting plunger, pushed home. Whoever fired it\ndropped their hard hat and ran.")
     room.check((11.0, Y0, 12.2, 3.3), "SEALED. DO NOT ENTER.\nWhat were they keeping in?")
-    room.check((11.0, 5.6, 12.8, 7.6), "An ore cart, tipped over. Silver ore, dull and grey.")
+    room.check((11.0, 5.6, 12.8, 7.6), "An ore cart, tipped over. Silver ore, dull and gray.")
     room.check((cx - 0.9, DECK[2] + 0.6, cx + 0.7, cy - 0.05), "Another cart, on its side on the trestle.\nThe web runs from it right down into the ravine.")
     room.check((X_W + 0.7, DECK[2], -1.6, DECK[2] + 0.6), "The trestle creaks. It's a long way down.")
     room.export(anim)

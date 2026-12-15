@@ -363,9 +363,9 @@ def build():
     room.door("car", (2.2, wy0, 3.8, wy0 + 0.5), arrive=(3.2, 4.65), face=(1, 0), walk=False)
     room.door("valley-path", (hx0, hy0, hx1, hy1), arrive=(7.0, 5.6), face=(0, -1), walk=False)
     room.check((7.1, 5.6, 7.8, 6.3), "A hard hat. Someone was working up here.")
-    room.check((8.1, 4.1, 9.6, 5.2), "A toolbox, open. Spanners everywhere. He left in a hurry, or fell.")
+    room.check((8.1, 4.1, 9.6, 5.2), "A toolbox, open. Wrenches everywhere. He left in a hurry, or fell.")
     room.check((5.9, 5.2, 7.2, 5.7), "PYLON 7. NO CLIMBING.\nNo choice.")
-    room.check((hx0, hy0 - 0.4, hx1, hy0), "The ladder goes down inside the tower, all the way to the trees.\nThere's someone on it, a little way down. Hanging by his harness. The crows are on him.")
+    room.check((hx0, hy0 - 0.4, hx1, hy0), "The ladder goes down inside the tower, all the way to the trees.\nSomeone's on it, a little way down, hanging by his harness.\nThe crows are on him.")
     room.export(anim)
 
 

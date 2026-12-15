@@ -621,7 +621,7 @@ def build():
     room.door("generator", (HUT_DOOR[0] - 0.1, Y1 - 0.8, HUT_DOOR[1] + 0.1, Y1), arrive=(3.8, 11.2), face=(0, -1), walk=False, touch=False)
     room.check((10.4, EDGE - 0.6, 12.6, EDGE), "A pickup, nose-down in the gully. ARKLAY TIMBER CO., CAMP 4.\nHe drove straight through the barrier in the dark.")
     room.check((7.6, EDGE - 0.6, 10.4, EDGE), "Down in the pool, face down. A logger, in his orange vest.\nHe got out of the truck, and no further.")
-    room.check((8.8, Y0, 11.2, 4.0), "The culvert's choked with branches. The creek's coming over the road instead.")
+    room.check((8.8, Y0, 11.2, 4.0), "The culvert's choked with branches.\nThe creek's coming over the road instead.")
     room.check((13.2, 5.0, 16.4, 8.0), "A ROAD CLOSED barrier, smashed to pieces.")
     room.check((tank_c[0] - 1.1, tank_c[1] - 0.9, tank_c[0] + 1.1, tank_c[1] - 0.4), "The generator's fuel tank. The gauge reads empty.\nI knock on it. Hollow.")
     room.check((1.8, 9.1, 3.4, 10.1), "A snake's shed skin, on the warm stone.\nAdders. I'll keep out of the long grass.")

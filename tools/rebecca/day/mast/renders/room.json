@@ -249,7 +249,7 @@
    "z0": 11235,
    "x1": 6958,
    "z1": 11545,
-   "name": "Probe: Flare case"
+   "name": "Probe: Empty flare slot"
   },
   {
    "shape": "box",
@@ -377,7 +377,7 @@
    "z0": 12762,
    "x1": 4405,
    "z1": 12823,
-   "name": "Probe: Guy anchor"
+   "name": "Probe: Guy wire"
   },
   {
    "shape": "box",
@@ -417,7 +417,7 @@
    "z0": 13020,
    "x1": 7465,
    "z1": 13330,
-   "name": "Probe: First aid box, torn open lid"
+   "name": "Probe: First aid box, torn open inside"
   },
   {
    "shape": "box",
@@ -856,7 +856,7 @@
     "x1": 10200,
     "z1": 13600
    },
-   "text": "Engineers' stores. One crate's been forced with a tyre iron.\nTwo first aid boxes, ripped open. The flare case is missing one."
+   "text": "Engineers' stores. One crate's been forced with a tire iron.\nTwo first aid boxes, ripped open. The flare case is missing one."
   },
   {
    "zone": {

@@ -7,4 +7,4 @@
 6: \nSKYWAY back the way I\ncame. QUARRY and OLD MINE\non ahead.\p{0}\nThere's blood on the post.
 7: \nA bench with a view of the\nwhole valley. A little\nplaque:\p{0}\nFOR THE ONES WHO BUILT THE\nSKYWAY.
 8: \nThe station's windsock.\nIt's blowing hard off the\nvalley.
-9: \nThe axe is still in the\nblock. Somebody's\p{0}\nwoodpile, somebody's\nwashing.
+9: \nThe axe is still in the\nblock.\p{0}\nSomebody's woodpile,\nsomebody's washing.

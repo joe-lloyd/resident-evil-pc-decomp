@@ -414,7 +414,7 @@ def build():
     room.check((11.9, 5.0, 13.3, 6.3), "SKYWAY back the way I came. QUARRY and OLD MINE on ahead.\nThere's blood on the post.")
     room.check((4.0, 10.5, 6.0, Y1), "A bench with a view of the whole valley. A little plaque:\nFOR THE ONES WHO BUILT THE SKYWAY.")
     room.check((13.8, 10.0, 15.4, 11.6), "The station's windsock. It's blowing hard off the valley.")
-    room.check((5.0, 4.2, 6.2, 5.4), "The axe is still in the block. Somebody's woodpile, somebody's washing.")
+    room.check((5.0, 4.2, 6.2, 5.4), "The axe is still in the block.\nSomebody's woodpile, somebody's washing.")
     room.export(anim)
 
 

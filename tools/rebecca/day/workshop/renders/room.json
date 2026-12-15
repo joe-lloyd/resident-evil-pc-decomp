@@ -223,7 +223,7 @@
    "z0": 6387,
    "x1": 11460,
    "z1": 6448,
-   "name": "Probe: Studs and rafters"
+   "name": "Probe: Wall e"
   },
   {
    "shape": "box",
@@ -319,7 +319,7 @@
    "z0": 8682,
    "x1": 11460,
    "z1": 8743,
-   "name": "Probe: Studs and rafters"
+   "name": "Probe: Wall e"
   },
   {
    "shape": "box",
@@ -519,7 +519,7 @@
     "x1": 6120,
     "z1": 9690
    },
-   "text": "Someone slept here. Bandages, black with blood. A tally scratched in the tin: six days.\nA note: \"Bit on the hand Tues. Can't stay. Don't come looking. Gus.\""
+   "text": "Someone slept here. Bandages, black with blood.\nA tally scratched in the tin: six days. And a note:\n\"Bit on the hand Tues. Can't stay. Don't come looking. Gus.\""
   },
   {
    "zone": {

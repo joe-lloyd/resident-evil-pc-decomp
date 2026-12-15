@@ -1,6 +1,6 @@
 0: \n...
 1: \nThe duty board, in chalk.\nPOWER OFF 4.50. DRIVE COG\nSHEARED. F3 BLOWN.\p{0}\nAt the bottom, underlined\ntwice: HAL HAS KEY.
-2: \nHis coffee went over. A\nphoto of a girl with a\p{0}\nfish, propped against the\nglass.
+2: \nHis coffee went over.\p{0}\nA photo of a girl with a\nfish, propped against the\nglass.
 3: \nGauze, soaked through. He\ndressed something in a\nhurry.\p{0}\nA bite, by the look of the\nfirst aid box. Everything\nin it is gone.
 4: \nThe handset is hanging off\nthe hook. The line's dead.
 5: \nARKLAY SKYWAY. See the\nvalley the way the eagles\ndo.\p{0}\nSomeone has scratched out\nthe family's eyes.
@@ -21,7 +21,7 @@
 20: \n\oNot as she is. Get the\ngenerator going,"
 21: \n\othen throw the breakers.\nThat powers the line."
 22: \n\oThe drive cog's sheared.\nThe camp has a spare."
-23: \n\oAnd F3 blew. The rangers\nkeep fuses in their shed."
+23: \n\oF3 blew too. Spares are\nin the switch house."
 24: \n\oI've got the key. Come\nand find me... I got bit."
 25: \n\oHal? Hal!"
 26: \nThe line's dead. He's in\nthe mine, with the key.

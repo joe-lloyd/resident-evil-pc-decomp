@@ -175,7 +175,7 @@
    "z0": 6642,
    "x1": 7720,
    "z1": 6703,
-   "name": "Probe: South sill"
+   "name": "Probe: Door ledge.001"
   }
  ],
  "anim": {
@@ -281,7 +281,7 @@
     "x1": 5610,
     "z1": 5355
    },
-   "text": "The payroll ledger. Twenty-one names.\nHe crossed them out, one by one. The last ones aren't crossed out. There was nobody left to do it."
+   "text": "The payroll ledger. Twenty-one names, crossed out one by one.\nThe last ones aren't crossed out. There was nobody left to do it."
   },
   {
    "zone": {

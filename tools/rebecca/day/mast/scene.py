@@ -496,7 +496,7 @@ def build():
     for r in edge:
         if r[2] > r[0] and r[3] > r[1]:
             room.void(r)
-    room.check((3.4, 6.2, 6.0, 8.0), "Engineers' stores. One crate's been forced with a tyre iron.\nTwo first aid boxes, ripped open. The flare case is missing one.")
+    room.check((3.4, 6.2, 6.0, 8.0), "Engineers' stores. One crate's been forced with a tire iron.\nTwo first aid boxes, ripped open. The flare case is missing one.")
     room.check((4.0, 8.0, 5.8, 9.2), "Gauze, wrappers, blood. Somebody patched himself up here, on his knees.")
     room.check((15.9, 6.6, X1 - 0.25, 8.4), "A glove, right at the edge.\nHe's down there on the ledge. Not moving. The crows are on him.")
     room.check((2.4, 6.4, 4.2, 8.0), "A crow, caught in the guy wire. It flew straight into it.")

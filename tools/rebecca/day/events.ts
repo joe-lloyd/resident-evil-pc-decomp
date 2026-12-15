@@ -93,7 +93,7 @@ export const EVENTS: readonly RoomEvent[] = [
   },
   {
     step: 'drain', room: 'junction', use: 'jerrycan', needs: ['generator-on'],
-    look: "The mine's pump. Its intake is down in the silt: the float that held it up is split.\nAnd its power lamp is dark.",
+    look: "The mine's pump. Its intake is down in the silt:\nthe float that held it up is split.\nAnd its power lamp is dark.",
     done: "I tie the empty jerrycan on as a float. The intake lifts clear of the silt.\nThe pump shudders into life. The water's going down.",
     after: 'The pump grinds on.',
     opens: { to: 'gallery', blocked: 'Black water, right to the roof.' },
@@ -121,8 +121,8 @@ export const EVENTS: readonly RoomEvent[] = [
   },
   {
     step: 'fit-cog', room: 'platform', use: 'cog',
-    look: "The drive's gearbox, open. The big cog has sheared: four teeth gone.\nA spanner lies in the oil where it was dropped.",
-    done: 'The new cog goes on. I tighten it down with the spanner.',
+    look: "The drive's gearbox, open. The big cog has sheared: four teeth gone.\nA wrench lies in the oil where it was dropped.",
+    done: 'The new cog goes on. I tighten it down with the wrench.',
     after: 'The gearbox, with its new cog.',
   },
   {

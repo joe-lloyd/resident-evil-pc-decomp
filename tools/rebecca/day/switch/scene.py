@@ -196,7 +196,7 @@ def build():
         kit.rod(f"Feeder drop {k}", mat("black"), (X0 + 0.1, 2.5 + dy, H - 0.2), (X0 + 0.1, 2.5 + dy, 2.36), 0.025)
     reb.prim("cube", "Feeder gland", mat("iron"), (X1 - 0.03, 2.5, H - 0.2), (0.06, 0.35, 0.15))
 
-    # ---- The isolator on the south wall: the big lever down, padlocked.
+    # ---- The isolator on the south wall: the big lever padlocked on, so the fault is the breakers.
     lx = 3.2
     reb.prim("cube", "Isolator box", cab_grey, (lx, Y1 - 0.15, 1.3), (0.6, 0.3, 0.9), bevel=0.02)
     lever_pivot = reb.prim("sphere", "Lever pivot", mat("iron"), (lx + 0.36, Y1 - 0.15, 1.45), (0.1, 0.1, 0.1))
@@ -271,7 +271,7 @@ def build():
     room.check((X0 + 0.8, 1.6, X0 + 1.3, BREAKERS[-1] + 0.26), "The breakers. One for each pylon on the line, numbered 1 to 5.\nAll of them down.")
     room.check((X0, BREAKERS[-1] + 0.26, X0 + 0.8, Y1), "A contactor, burnt black. It's still sparking off the batteries.\nThere's a scorched handprint beside it.")
     room.check((X0 + 0.8, BREAKERS[-1] + 0.26, X0 + 1.2, Y1), "A lineman's rubber glove. It's melted.")
-    room.check((lx - 0.3, Y1 - 0.9, lx + 0.7, Y1), "MAIN ISOLATOR, SKYWAY LINE. The lever's down, and padlocked.\nNo power reaches the gondola until this goes up.")
+    room.check((lx - 0.3, Y1 - 0.9, lx + 0.7, Y1), "MAIN ISOLATOR, SKYWAY LINE. Padlocked in the ON position.\nSo the power stops at the breakers.")
     room.check((X1 - 0.6, EDOOR[0] - 0.4, X1, EDOOR[0]), "Blood on the door frame. He went out to the line track.")
     room.export(anim)
 

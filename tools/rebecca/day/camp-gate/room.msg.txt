@@ -4,6 +4,6 @@
 3: \nThe outside of the gate is\nclawed to splinters.\p{0}\nSomething wanted in.
 4: \nA logger, face down in the\nmud. He was running for\nthe road.
 5: \nThe camp truck, shoved out\nof the gate.\p{0}\nBloody hands all over the\ninside of the door.\nSomeone wanted out.
-6: \nThe barricade. Logs off\nthe deck, sandbags,\p{0}\nspikes. Pulled down, or\npushed.
+6: \nThe barricade: logs off\nthe deck, sandbags,\nspikes.\p{0}\nPulled down, or pushed.
 7: \nLogs off the cold deck.\nThey rolled them across\nthe gate.
 8: \nA site plan of the logging\ncamp, off the notice\nboard.

@@ -731,7 +731,7 @@ def build():
     room.check((bx - 1.0, by + 1.4, bx + 1.6, by + 2.2), "An arm, in a plaid sleeve. Torn off at the elbow.\nThe sawdust round it is soaked through.")
     room.check((sx0, sy0 - 0.7, sx1, sy0), "Blood, thrown across the boards in a long fan.\nThe saw was running when it happened.")
     room.check((bx - 1.6, by + 1.0, bx - 0.6, by + 1.6), "The head saw. There's still a log on the carriage, half cut.\nSomeone threw the belt off to stop the blade.")
-    room.check((11.6, SHAFT_Y + 0.6, 13.6, SHAFT_Y + 1.6), "The water wheel's shaft. The belt to the saw's been thrown off.\nThe line shaft for the crane is still belted to it.")
+    room.check((11.6, SHAFT_Y + 0.6, 13.6, SHAFT_Y + 1.6), "The water wheel's shaft. The belt to the saw's been thrown off.\nThe dynamo on it is still belted up.")
     room.check((X1 - 1.0, BACK_DOOR[0] - 0.5, X1, BACK_DOOR[0]), "A bloody hand on the back door's frame.\nHe went out this way.")
     room.check((6.4, Y1 - 0.6, 7.6, Y1), "Board feet cut: Monday 4100. Tuesday 3850. Wednesday 1200.\nThen nothing.")
     room.check((BOARD[0], Y1 - 0.6, 6.4, Y1), "Chalk on the board. A drawing: the pond, the sluice, the wheel.\nA dynamo on the wheel's shaft, and a line drawn off to the workshop hoist.")

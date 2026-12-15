@@ -441,7 +441,7 @@
    "z0": 16927,
    "x1": 32200,
    "z1": 16988,
-   "name": "Probe: Adit"
+   "name": "Probe: Timber sets"
   },
   {
    "shape": "box",
@@ -449,7 +449,7 @@
    "z0": 17182,
    "x1": 7040,
    "z1": 17243,
-   "name": "Probe: Adit"
+   "name": "Probe: no floor"
   },
   {
    "shape": "box",
@@ -665,7 +665,7 @@
    "z0": 23305,
    "x1": 6530,
    "z1": 23615,
-   "name": "Probe: Adit"
+   "name": "Probe: Timber sets"
   },
   {
    "shape": "box",
@@ -705,7 +705,7 @@
    "z0": 27640,
    "x1": 6530,
    "z1": 27950,
-   "name": "Probe: Adit"
+   "name": "Probe: Timber sets"
   },
   {
    "shape": "box",
@@ -881,7 +881,7 @@
     "x1": 23630,
     "z1": 13396
    },
-   "text": "OFFICE, painted on the planks. There's candlelight under the door."
+   "text": "OFFICE, painted on the planks.\nThere's candlelight under the door."
   },
   {
    "zone": {
