@@ -50,7 +50,7 @@
    "z0": 2055,
    "x1": 3385,
    "z1": 2365,
-   "name": "Probe: Control desk"
+   "name": "Probe: His typewriter"
   },
   {
    "shape": "box",
@@ -74,7 +74,7 @@
    "z0": 2820,
    "x1": 7040,
    "z1": 3130,
-   "name": "Probe: Wall e"
+   "name": "Probe: Fuse box"
   },
   {
    "shape": "box",
@@ -90,7 +90,7 @@
    "z0": 3837,
    "x1": 7040,
    "z1": 3898,
-   "name": "Probe: Wall e"
+   "name": "Probe: First aid box"
   },
   {
    "shape": "box",
@@ -146,7 +146,7 @@
    "z0": 5877,
    "x1": 7128,
    "z1": 5938,
-   "name": "Probe: Wall e"
+   "name": "Probe: Wainscot.001"
   },
   {
    "shape": "box",
@@ -187,8 +187,8 @@
  "probe": {
   "Desk slope": 45,
   "Item box": 27,
-  "Wall e": 18,
   "Control desk": 16,
+  "Wainscot.001": 15,
   "Wainscot": 10,
   "Wall s": 10,
   "His typewriter": 8,
@@ -196,6 +196,7 @@
   "Wall s.002": 5,
   "Radio": 4,
   "Fuse box door": 4,
+  "Wall e": 3,
   "Fuse box": 3,
   "Run sheet": 3,
   "First aid lid": 3,
@@ -255,7 +256,7 @@
     "x1": 3230,
     "z1": 4930
    },
-   "text": "His coffee went over. A photo of a girl with a fish, propped against the glass."
+   "text": "His coffee went over.\nA photo of a girl with a fish, propped against the glass."
   },
   {
    "zone": {
