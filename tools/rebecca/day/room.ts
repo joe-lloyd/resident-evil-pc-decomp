@@ -23,7 +23,7 @@ import { lockFlag } from './scripts.ts';
 import { animFileName, buildAnim, type AnimLayer } from '../bganim.ts';
 import { buildMasks, maskPakName } from '../masks.ts';
 import { cameraDepths, readDepth } from './floors.ts';
-import { roomZones, type CameraFloor, type Quad } from './camera-zones.ts';
+import { roomZones, type CameraFloor, type Quad, type RoomZones } from './camera-zones.ts';
 import { occluders, standableIn } from '../occluders.ts';
 import { makePak } from '../pak.ts';
 import { composeRoom, model, scaleModel, SLOT, type PointLight, type Vec3 } from '../rdt.ts';
@@ -62,6 +62,12 @@ interface DayRoomBase {
   readonly cameraHints?: CameraFloor;
   /** Use the full scene when untagged structures block a camera's view of the floor. */
   readonly cameraDepth?: 'depth' | 'zall';
+  /**
+   * Floor a camera's masks also cover, by camera: where someone else can
+   * stand behind scenery while it is live, though she is never held there
+   * herself (coveredFloor).
+   */
+  readonly cameraCover?: Readonly<Record<number, readonly Rect[]>>;
   /**
    * Item models the room's pick-ups use, in slot order (item_aot_set's model
    * index): a base-game room and the slot its own item_aot_set uses, or one
@@ -136,6 +142,17 @@ export function lightingFor(hour: Hour, inside: boolean, b: Rect): { ambient: [n
       { x: cx, y: 1700, z: cz, rgb: h.bounce, radius: span * 2 },
     ],
   };
+}
+
+/**
+ * The floor a camera's masks cover: where it holds her, and where the spec
+ * says others stand while it is live. Masks only draw scenery that is in
+ * front of somewhere on this floor (occluders.ts), so an enemy on floor
+ * outside it is drawn over whatever he stands behind.
+ */
+export function coveredFloor(spec: Pick<DayRoom, 'cameraCover'>, zones: Pick<RoomZones, 'holds'>, camera: number): (x: number, z: number) => boolean {
+  const others = spec.cameraCover?.[camera] ?? [];
+  return (x, z) => zones.holds(camera, x, z) || others.some((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1);
 }
 
 export const fileStem = (r: Pick<DayRoom, 'stage' | 'room'>) =>
@@ -336,7 +353,8 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
     // foreground tag can paint the old state back over a light or a moving prop.
     const zall = path.join(renders, `cam${i}.zall.png`);
     const all = existsSync(zall) ? (spec.cameraDepth === 'zall' ? depths[i] : readDepth(zall)) : undefined;
-    const depth = all ? occluders(c, all, [json.bounds], (x, z) => standable(x, z) && zones.holds(i, x, z)) : depths[i];
+    const covered = coveredFloor(spec, zones, i);
+    const depth = all ? occluders(c, all, [json.bounds], (x, z) => standable(x, z) && covered(x, z)) : depths[i];
     const masks = depth ? buildMasks(background, depth) : undefined;
     const pak = `RC${stem.slice(4, 7)}${i}.pak`;
     writeFileSync(path.join(outStage, pak), makePak(background));

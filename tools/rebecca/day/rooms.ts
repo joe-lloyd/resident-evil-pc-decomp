@@ -242,6 +242,17 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   ],
 };
 
+/** The sawmill's floor inside its walls; the plank walk to the pond is east of it. */
+const MILL_FLOOR = { x0: 1700, z0: 4420, x1: 23800, z1: 20740 } as const;
+
+/** Floor a camera's masks also cover for whoever else stands there, by room and camera (room.ts coveredFloor). */
+const CAMERA_COVER: Readonly<Record<string, DayRoom['cameraCover']>> = {
+  // The two views from the plank walk look back at the mill's east wall. They
+  // hold her outside it, so left alone they mask none of it, and the buckers
+  // and the rigger inside are drawn over the wall.
+  sawmill: { 6: [MILL_FLOOR], 7: [MILL_FLOOR] },
+};
+
 export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, hour, inside]) => ({
   slug,
   stage,
@@ -251,6 +262,7 @@ export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, h
   inside,
   cameraDepth: SURFACE_DEPTH_ROOMS.has(slug) ? 'zall' : 'depth',
   cameraHints: CAMERA_HINTS[slug],
+  cameraCover: CAMERA_COVER[slug],
   // Coming back from the phone, cut to the north wall before she can open the box.
   cameraFloor: slug === 'booth' ? [
     [
