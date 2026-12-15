@@ -108,14 +108,26 @@ const GAME_ROOMS: Record<string, { stage: number; room: number; arrive: Arrive }
 };
 
 /**
+ * A hand-written room's way that stays shut until a scene there has run:
+ * its line (a message id of the room's own) until then, and the FG_ROOM bit
+ * that marks the door written, so main writes it the moment the scene starts.
+ */
+interface ShutUntil {
+  scene: string;
+  blocked: number;
+  bit: number;
+}
+/**
  * The hand-written rooms' doors into kit rooms: written into their room.c
- * between the KIT DOORS markers, with the kit room's arrival. Aot ids above
+ * between the KIT DOORS markers, with the kit room's arrival, and any
+ * `shut` door's re-arming between the KIT DOORS MAIN markers. Aot ids above
  * the room's own.
  */
-const BUILT_DOORS: Record<string, { to: string; id: number; zone: Zone; note: string }[]> = {
+const BUILT_DOORS: Record<string, { to: string; id: number; zone: Zone; note: string; shut?: ShutUntil }[]> = {
   yard: [
     { to: 'road', id: 11, zone: { x0: 3400, z0: 16320, x1: 4420, z1: 20400 }, note: 'West along the tyre tracks to the forestry road.' },
-    { to: 'woods', id: 12, zone: { x0: 29580, z0: 7650, x1: 30600, z1: 12750 }, note: 'East after the drag marks into the woods.' },
+    // The plan's 'dog' gate: shut until the dog has come round the cabin (yard/room.msg.txt 10).
+    { to: 'woods', id: 12, zone: { x0: 29580, z0: 7650, x1: 30600, z1: 12750 }, note: 'East after the drag marks into the woods.', shut: { scene: 'cut-dog', blocked: 138, bit: 11 } },
   ],
   bridge: [
     { to: 'platform', id: 5, zone: { x0: 6800, z0: 29580, x1: 13600, z1: 30600 }, note: "On down to the gondola station, from the far bank's south edge." },
@@ -1015,6 +1027,7 @@ function main(): void {
     const begin = '// KIT DOORS (day/scripts.ts writes these)';
     const end = '// END KIT DOORS';
     const lines = [begin];
+    const rearm: string[] = [];
     for (const d of doors) {
       const target = bySlug.get(d.to)!;
       const drawn = kits.get(d.to)?.doors?.find((b) => b.to === slug)?.arrive;
@@ -1024,12 +1037,23 @@ function main(): void {
         continue;
       }
       const walk = !isInside(bySlug.get(slug)!) && !isInside(target);
+      const door = `door_aot_set(${d.id}, ${size(d.zone)}, ${doorAnim(slug, d.to, walk)}, ${roomName(target)}, ${arrive.x}, 0, ${arrive.z}, ${arrive.angle}, UNLOCKED, ${walk ? TOUCH : OPEN});`;
       lines.push(`// ${d.note}`);
-      lines.push(`door_aot_set(${d.id}, ${size(d.zone)}, ${doorAnim(slug, d.to, walk)}, ${roomName(target)}, ${arrive.x}, 0, ${arrive.z}, ${arrive.angle}, UNLOCKED, ${walk ? TOUCH : OPEN});`);
+      if (d.shut) {
+        const { blocked, bit } = d.shut;
+        const f = CUT_FLAGS.get(d.shut.scene);
+        if (f === undefined) throw new Error(`${slug}: the way to ${d.to} waits for ${d.shut.scene}, which is no scene`);
+        lines.push(
+          `// Shut until ${d.shut.scene} has run (FG_COMMON ${f}); FG_ROOM ${bit} once the door is written.`,
+          `if (ck(FG_COMMON, ${f}, 1)) {`, `    aot_set(${d.id}, ${size(d.zone)}, SCE_MESSAGE, 129, ${blocked}, 0, 255, 0, 0, 0);`, '} else {', `    ${door}`, `    set(FG_ROOM, ${bit}, 0);`, '}',
+        );
+        rearm.push(`// The way to ${d.to}, the moment ${d.shut.scene} starts.`, `if (ck(FG_COMMON, ${f}, 0) && ck(FG_ROOM, ${bit}, 1)) {`, `    set(FG_ROOM, ${bit}, 0);`, `    ${door}`, '}');
+      } else lines.push(door);
     }
     lines.push(end);
     const at = text.indexOf(begin);
-    const next = at >= 0 ? text.slice(0, at) + lines.join('\n') + text.slice(text.indexOf(end) + end.length) : text.replace('\nreturn;\n', `\n${lines.join('\n')}\nreturn;\n`);
+    let next = at >= 0 ? text.slice(0, at) + lines.join('\n') + text.slice(text.indexOf(end) + end.length) : text.replace('\nreturn;\n', `\n${lines.join('\n')}\nreturn;\n`);
+    if (rearm.length || next.includes('// KIT DOORS MAIN (day/scripts.ts writes these)')) next = between(file, next, 'KIT DOORS MAIN', rearm);
     writeFileSync(file, next);
     console.log(`${slug}: ways into the kit rooms written`);
   }
@@ -1046,7 +1070,7 @@ function main(): void {
  */
 const SCRIPTED: Record<string, { file: string; own: number; action: number; bit: number; arrive: Record<string, Arrive> }> = {
   save: { file: path.join(here, '..', 'rooms', 'ROOM1000'), own: 48, action: 9, bit: 12, arrive: { crawl: GAME_ROOMS.save!.arrive } },
-  yard: { file: path.join(here, 'yard', 'room'), own: 10, action: 14, bit: 12, arrive: {} },
+  yard: { file: path.join(here, 'yard', 'room'), own: 12, action: 14, bit: 13, arrive: {} },
   ridge: { file: path.join(here, 'ridge', 'room'), own: 3, action: 3, bit: 0, arrive: {} },
 };
 

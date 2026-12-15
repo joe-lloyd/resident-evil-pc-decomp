@@ -31,10 +31,18 @@ if (ck(FG_COMMON, 141, 1)) {
     aot_set(13, 1190, 1360, 2550, 1870, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
 }
 // cut-phone (day/cutscenes.ts): its people, and what starts it. FG_COMMON 115 once it has run.
-if (ck(FG_COMMON, 115, 1)) {
-    aot_set(7, 5440, 3332, 2210, 1445, SCE_EVENT, 129, 9, 0, 0, 0, 0, 0);
+if (ck(FG_COMMON, 119, 1)) {
+    if (ck(FG_COMMON, 115, 1)) {
+        aot_set(7, 5440, 3332, 2210, 1445, SCE_EVENT, 129, 9, 0, 0, 0, 0, 0);
+    } else {
+        aot_set(7, 5440, 3332, 2210, 1445, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
+    }
 } else {
-    aot_set(7, 5440, 3332, 2210, 1445, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
+    if (ck(FG_COMMON, 115, 1)) {
+        aot_set(7, 5440, 3332, 2210, 1445, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
+    } else {
+        aot_set(7, 5440, 3332, 2210, 1445, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
+    }
 }
 return;
 
@@ -92,20 +100,18 @@ anim_end_release();
 do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
-message(142, 0, 0);  // her
-wait_voice();
 message(143, 0, 0);  // her
 wait_voice();
+message(144, 0, 0);  // her
+wait_voice();
 sleep(20);
-message(144, 0, 0);  // Hal
+message(145, 0, 0);  // Hal
 wait_voice();
-message(145, 0, 0);  // her
+message(146, 0, 0);  // her
 wait_voice();
-message(146, 0, 0);  // Hal
+message(147, 0, 0);  // Hal
 wait_voice();
-message(147, 0, 0);  // her
-wait_voice();
-message(148, 0, 0);  // Hal
+message(148, 0, 0);  // her
 wait_voice();
 message(149, 0, 0);  // Hal
 wait_voice();
@@ -115,10 +121,12 @@ message(151, 0, 0);  // Hal
 wait_voice();
 message(152, 0, 0);  // Hal
 wait_voice();
-sleep(30);
-message(153, 0, 0);  // her
+message(153, 0, 0);  // Hal
 wait_voice();
+sleep(30);
 message(154, 0, 0);  // her
+wait_voice();
+message(155, 0, 0);  // her
 wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();

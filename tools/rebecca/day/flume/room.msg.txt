@@ -1,5 +1,5 @@
 0: \n...
-1: \nThe flume. Dry as a bone.
+1: \nThe flume. Dry as a bone.\p{0}\nIts water comes down from\nthe sluice at the pond.
 2: \nA cleat with a rope cut\nthrough. Blood all round\nit.\p{0}\nSomebody took a boat down\nhurt.
 3: \nA cap, caught in the water\nagainst the side.
 4: \nA mitten, snagged on a\nnail. The water's\nfreezing.

@@ -30,7 +30,7 @@ export interface RoomEvent {
    * The way it opens, from this room unless `from` names another, and what
    * she sees there until then; `behind`, what she sees from the far side of
    * a way that only opens from this one (the skid road's chain, the adit's
-   * boards).
+   * boards, the line gate's lock).
    */
   readonly opens?: { readonly from?: string; readonly to: string; readonly blocked: string; readonly behind?: string };
   /** A second item that does it at the same spot, with its own line and the mark (MARK_FLAGS) it leaves (the winch crank on the rockfall). */
@@ -55,7 +55,7 @@ export const EVENTS: readonly RoomEvent[] = [
   {
     step: 'generator-on', room: 'generator', use: 'fuel', gives: 'jerrycan',
     look: "The generator's panel. The fuel gauge is right down on E.\nIt ran itself dry.",
-    done: "Diesel in. It coughs, catches... and runs.\nThe lights are coming on. I put the empty can down.",
+    done: "Diesel in. It coughs, catches... and runs.\nThe lights are coming on. I put the empty can down.\nI might need it again.",
     after: 'The generator thuds away. The whole hut shakes.',
   },
   {
@@ -77,7 +77,7 @@ export const EVENTS: readonly RoomEvent[] = [
     look: "LINE TRACK. STAFF ONLY. The gondola station's through the gate.\nIts lock is electric, and dead.",
     done: 'The lock buzzes. The gate swings open.',
     after: 'The gate to the gondola station, open.',
-    opens: { to: 'platform', blocked: 'The gate is locked.' },
+    opens: { to: 'platform', blocked: 'The gate is locked.', behind: 'The gate to the line track. Its lock is worked from the track side.' },
   },
   {
     step: 'blast', room: 'mine-entrance', use: 'dynamite',
@@ -111,7 +111,7 @@ export const EVENTS: readonly RoomEvent[] = [
     done: 'The crank fits. I wind the sluice right open.\nThe race roars, and the mill shudders into life.',
     after: 'The sluice, wound right open. The mill is running.',
     // The flume down to the gorge runs off the same race.
-    opens: { from: 'flume', to: 'bridge', blocked: 'The flume. Dry as a bone.' },
+    opens: { from: 'flume', to: 'bridge', blocked: 'The flume. Dry as a bone.\nIts water comes down from the sluice at the pond.' },
   },
   {
     step: 'crane', room: 'workshop', needs: ['mill-race'],

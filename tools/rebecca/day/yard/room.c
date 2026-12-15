@@ -8,7 +8,9 @@
 // Game units are metres * 1700 (scene.py). Flags: FG_COMMON 205 the pine is dragged clear (the background shows
 // it moved while this is set, src/game/BgAnim.cpp); FG_ITEM 242 clear once she
 // has the shed key; FG_LOCK 60 the shed's padlock is open; FG_ENEMY 200 the
-// dog is dead. ck(bank, n, 1) is true while flag n is clear.
+// dog is dead; FG_COMMON 126 the dog has come round the cabin (cut-dog), which
+// opens the way into the woods (the plan's 'dog' gate). ck(bank, n, 1) is
+// true while flag n is clear.
 // Outdoor doors walk rather than open: door bytes 0, 15, 48 play walk 0 with
 // the footsteps of sound row 15 (src/game/PathWalk.cpp).
 // init procedure 0
@@ -34,7 +36,15 @@ aot_set(6, 14025, 13770, 3145, 2040, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);   
 aot_set(7, 8670, 5610, 3740, 2380, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);     // the station sign
 aot_set(8, 25500, 12750, 3230, 3060, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);   // his rifle in the grass
 aot_set(9, 27030, 3910, 2380, 2720, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);    // the smashed window
-aot_set(10, 27030, 9860, 2890, 2550, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);   // drag marks into the trees
+// The drag marks into the trees: she won't follow them until the dog has
+// come for her; after, the line says where they lead. FG_ROOM 12 once the
+// after line is set, so main sets it the moment cut-dog starts.
+if (ck(FG_COMMON, 126, 1)) {
+    aot_set(10, 27030, 9860, 2890, 2550, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
+} else {
+    aot_set(10, 27030, 9860, 2890, 2550, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
+    set(FG_ROOM, 12, 0);
+}
 // The truck's toolbox, in the bed behind the cab, examined from the bed's
 // south side: locked until she carries the ranger's keys (RANGER KEYS, item
 // 57); then the bolt cutters inside (BOLT CUTTERS, item 28), model slot 0 at
@@ -71,7 +81,13 @@ if (ck(FG_ITEM, 242, 1)) {
 // West along the tyre tracks to the forestry road.
 door_aot_set(11, 3400, 16320, 1020, 4080, 0, 15, 48, 4, 0, ROOM_419, 29580, 0, 11900, 2048, UNLOCKED, 1);
 // East after the drag marks into the woods.
-door_aot_set(12, 29580, 7650, 1020, 5100, 0, 15, 48, 4, 0, ROOM_31A, 6120, 0, 13770, 0, UNLOCKED, 1);
+// Shut until cut-dog has run (FG_COMMON 126); FG_ROOM 11 once the door is written.
+if (ck(FG_COMMON, 126, 1)) {
+    aot_set(12, 29580, 7650, 1020, 5100, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
+} else {
+    door_aot_set(12, 29580, 7650, 1020, 5100, 0, 15, 48, 4, 0, ROOM_31A, 6120, 0, 13770, 0, UNLOCKED, 1);
+    set(FG_ROOM, 11, 0);
+}
 // END KIT DOORS
 return;
 
@@ -82,6 +98,17 @@ if (ck(FG_COMMON, 126, 1) && ck(FG_STATUS, 15, 1) && ck(FG_ITEM, 242, 1)) {
     evt_exec(0, 9, 0);
 }
 // END CUTSCENES MAIN
+// KIT DOORS MAIN (day/scripts.ts writes these)
+// The way to woods, the moment cut-dog starts.
+if (ck(FG_COMMON, 126, 0) && ck(FG_ROOM, 11, 1)) {
+    set(FG_ROOM, 11, 0);
+    door_aot_set(12, 29580, 7650, 1020, 5100, 0, 15, 48, 4, 0, ROOM_31A, 6120, 0, 13770, 0, UNLOCKED, 1);
+}
+// END KIT DOORS MAIN
+if (ck(FG_COMMON, 126, 0) && ck(FG_ROOM, 12, 1)) {
+    set(FG_ROOM, 12, 0);
+    aot_set(10, 27030, 9860, 2890, 2550, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
+}
 // The crank used at the winch. The status screen is still closing on the
 // frame she uses it, and a message opened then is dropped, so the line waits
 // a second (the state word 4 counts seconds; setw restarts it). The pine
@@ -124,9 +151,9 @@ do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
 sleep(15);
-message(138, 0, 0);  // her
+message(140, 0, 0);  // her
 wait_voice();
-message(139, 0, 0);  // her
+message(141, 0, 0);  // her
 wait_voice();
 scd {
     eml_state(0, 0, 0, 12, 0);
