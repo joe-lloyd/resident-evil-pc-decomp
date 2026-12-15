@@ -734,7 +734,6 @@ function main(): void {
     // check's (Hal's operator key on the ore cart), the action button takes
     // the key, and the check has its zone back once the key is taken. Their
     // models come after the supplies' and the map's (room.ts).
-    const keyActions = new Map((kit.items ?? []).map((it, i) => [it.step, id + i]));
     const specSlots = supplyModels(slug).length + mapModels(slug).length;
     // A key item waits for what reveals it (KEY_ITEM_GATES): the event in
     // this room puts it there as it happens, or a file read elsewhere. A
@@ -993,7 +992,7 @@ function main(): void {
       );
     }
     const compiled: Compiled[] = scenes.map((sc, n) =>
-      compileScene(sc, n, CUT_FLAGS.get(sc.id)!, { say, check: sceneChecks.get(sc.id), itemAction: (step) => keyActions.get(step), freeAction: () => id++, freeBit: () => bit++, arrival: (from) => kit.doors?.find((d) => d.to === from)?.arrive, floor }),
+      compileScene(sc, n, CUT_FLAGS.get(sc.id)!, { say, check: sceneChecks.get(sc.id), itemAction: (step) => keyItems.actions.get(step), freeAction: () => id++, freeBit: () => bit++, arrival: (from) => kit.doors?.find((d) => d.to === from)?.arrive, floor }),
     );
     for (const c of compiled) lines.push(...c.init);
     main.push(...compiled.flatMap((c) => c.main));
@@ -1072,7 +1071,7 @@ function main(): void {
  */
 const SCRIPTED: Record<string, { file: string; own: number; action: number; bit: number; arrive: Record<string, Arrive> }> = {
   save: { file: path.join(here, '..', 'rooms', 'ROOM1000'), own: 48, action: 9, bit: 12, arrive: { crawl: GAME_ROOMS.save!.arrive } },
-  yard: { file: path.join(here, 'yard', 'room'), own: 13, action: 14, bit: 14, arrive: {} },
+  yard: { file: path.join(here, 'yard', 'room'), own: 14, action: 14, bit: 14, arrive: {} },
   ridge: { file: path.join(here, 'ridge', 'room'), own: 3, action: 3, bit: 0, arrive: {} },
 };
 

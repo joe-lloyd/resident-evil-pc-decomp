@@ -114,13 +114,15 @@ export function keyItemLines(
   gate: (step: string) => string | undefined = () => undefined,
   count: (step: string) => number = () => 1,
   reach: (x: number, z: number) => { x: number; z: number } = (x, z) => ({ x, z }),
-): { lines: string[]; pickups: Map<string, string> } {
+): { lines: string[]; pickups: Map<string, string>; actions: Map<string, { id: number; flag: number }> } {
   const models = keyItemModels(spots);
   const pickups = new Map<string, string>();
+  const actions = new Map<string, { id: number; flag: number }>();
   const lines = spots.flatMap((s) => {
     const k = byStep(s.step);
     const flag = flags.shift();
     if (flag === undefined) throw new Error(`${s.step}: no item flag left`);
+    actions.set(s.step, { id, flag });
     const slot = first + models.findIndex((m) => sameModel(m, k.model));
     // The zone round the item, grown to take in the nearest floor she can
     // stand on (`reach`): an item inside a crate or at the back of a shelf
@@ -134,5 +136,5 @@ export function keyItemLines(
     const g = gate(s.step);
     return [`if (${g ? `${g} && ` : ''}ck(FG_ITEM, ${flag}, 0)) {  // ${k.name.toLowerCase()} (${s.step})`, `    ${pick}`, '}'];
   });
-  return { lines, pickups };
+  return { lines, pickups, actions };
 }

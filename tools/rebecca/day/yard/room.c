@@ -56,6 +56,9 @@ if (ck(FG_ITEM, 246, 0)) {
         // Three uses: the depot's padlock, the road gate's chain and the workshop's
         // padlock (its second way) each spend one.
         item_aot_set(13, 10540, 14790, 3485, 2210, 28, 3, 0, 255, 116, 54, 8, 248, 184, 71, 0, 0, 246, 129, 0, 0);
+        // FG_ROOM 9: the cutters were hers to take when she came in (main
+        // says her line about the cabin's box once she has taken them).
+        set(FG_ROOM, 9, 0);
     } else {
         aot_set(13, 10540, 14790, 3485, 2210, SCE_MESSAGE, 129, 137, 0, 255, 0, 0, 0);   // the toolbox, locked
     }
@@ -121,6 +124,21 @@ if (ck(FG_COMMON, 126, 0) && ck(FG_ROOM, 12, 1)) {
     set(FG_ROOM, 12, 0);
     aot_set(10, 27030, 9860, 2890, 2550, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
 }
+// The bolt cutters taken, with the cabin a few steps away: she thinks of its
+// box, once. FG_ITEM 246 clears only when they go into her case, not when she
+// leaves them or has no room. They are taken on the status screen (a map is
+// not, so the lookout's map line needs no wait), so as with the crank below
+// the line waits a second. FG_ROOM 9: they were hers to take when she came in
+// (init); 8: taken, her line still to come.
+if (ck(FG_ROOM, 9, 0) && ck(FG_ITEM, 246, 1)) {
+    set(FG_ROOM, 9, 1);
+    set(FG_ROOM, 8, 0);
+    setw(4, 0, 0);
+}
+if (ck(FG_ROOM, 8, 0) && cmpw(0, 4, 1, 0)) {
+    set(FG_ROOM, 8, 1);
+    message(141, 255, 0);
+}
 // The crank used at the winch. The status screen is still closing on the
 // frame she uses it, and a message opened then is dropped, so the line waits
 // a second (the state word 4 counts seconds; setw restarts it). The pine
@@ -163,9 +181,9 @@ do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
 sleep(15);
-message(141, 0, 0);  // her
-wait_voice();
 message(142, 0, 0);  // her
+wait_voice();
+message(143, 0, 0);  // her
 wait_voice();
 scd {
     eml_state(0, 0, 0, 12, 0);

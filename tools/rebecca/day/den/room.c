@@ -83,34 +83,41 @@ anim_begin();
     anim_play(0, 63, 0);
     anim_flags(0, 16);
 anim_end();
-// She takes the truck-keys.
+// She takes the truck-keys if she has room.
 scd {
-    set(FG_6, 23, 0);
-    give_item(1, 4, 129);
+    if (ck(FG_ITEM, 160, 0)) {
+        if (cmpb(7, 2, 6)) {
+            message(137, 0, 0);
+        } else {
+            set(FG_6, 23, 0);
+            give_item(1, 4, 129);
+        }
+    }
     return;
 }
 sleep(1);
 set(FG_6, 23, 1);
+wait_voice();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
     anim_play(37, 63, 0);
     anim_flags(0, 16);
 anim_end();
-message(137, 0, 0);  // Dana
+message(138, 0, 0);  // Dana
 wait_voice();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
     anim_play(0, 63, 0);
     anim_flags(0, 16);
 anim_end();
-message(138, 0, 0);  // her
+message(139, 0, 0);  // her
 wait_voice();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
     anim_play(35, 63, 0);
     anim_flags(0, 16);
 anim_end();
-message(139, 0, 0);  // Dana
+message(140, 0, 0);  // Dana
 wait_voice();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
