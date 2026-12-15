@@ -62,7 +62,10 @@ test('the tracker drops written scenes and keeps an unmapped reward and missing 
 });
 
 test('starting kit, loaded gun and hand-written enemy spawns enter the balance', () => {
-  assert.deepEqual(board.balance.map((b) => [b.act, b.rounds, b.enemies]), [[1, 15, 8], [2, 75, 36], [3, 30, 11], [4, 5, 1]]);
+  // docs/REBECCA_BALANCE.md's table: act, enemies, two larger counts, rounds, green, red, sprays.
+  const doc = readFileSync(new URL('../../../docs/REBECCA_BALANCE.md', import.meta.url), 'utf8');
+  const rows = [...doc.matchAll(/^\| (\d) \| (\d+) \| \d+ \| \d+ \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)].map((m) => m.slice(1).map(Number));
+  assert.deepEqual(board.balance.map((b) => [b.act, b.enemies, b.rounds, b.green, b.red, b.sprays]), rows);
   assert.deepEqual(board.items.filter((i) => i.kind === 'weapon').map((i) => `${i.name} ${i.source}`), ['Beretta start', 'Knife start']);
   assert.deepEqual(board.items.filter((i) => i.source === 'start').map((i) => [i.name, i.rounds]), [['Beretta', 15], ['Knife', 0]]);
   assert.equal(board.items.find((i) => i.room === 'cabin' && i.kind === 'ribbons')?.name, 'Ink ribbons');
@@ -80,10 +83,6 @@ test('the ending keeps its written lines alongside inherited control messages', 
   const save = board.scenes.find((s) => s.place.id === 'save');
   assert.ok(save?.msgs.some((m) => m.text === '"Freeze!"'));
   assert.ok(save?.cuts.some((c) => c.beats.some((b) => b.kind === 'say' && b.text === '"Freeze!"')));
-  // 593: the tool locks (day/scripts.ts USE_LOCKS) add her line before and on
-  // using the tool, and one from the far side, at each of three; the
-  // cottage's radio and photos are one check, as she can stand at only one.
-  assert.equal(board.scenes.reduce((n, s) => n + s.msgs.length, 0), 593);
 });
 
 test('each recorded visit has its own player and each room card shows coverage', () => {

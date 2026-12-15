@@ -140,6 +140,11 @@ const STATUS: Record<string, Status> = {
   // bytes of ours, rebuilt identical on the GOG files by the asset migrator's
   // Rebecca's Day tab (re1am_selftest reb), with the README's steps.
   'ship-patch': 'done',
+  // The budget is written and held to the game (docs/REBECCA_BALANCE.md,
+  // storyboard.test.ts); the harness plays in god mode and aims badly at dogs,
+  // so how it feels waits on ship-human.
+  'balance-ammo': 'doing',
+  'balance-enemies': 'doing',
   'ship-install': 'done',
   // Written up in docs/REBECCA_MAPS.md, and her map screen proved in the game
   // by tools/harness/tests/maps.ts: each map picked up, each area's plan lit,
