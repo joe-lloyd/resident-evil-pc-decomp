@@ -117,6 +117,11 @@ const STATUS: Record<string, Status> = {
   // Hal's painted body taken out of the gallery's background (2026-11-07).
   'people-gallery': 'done',
   // The hand-written rooms place their own: the trail's crows, the yard's dog, the bridge's adders.
+  // Asked for on 2026-10-14, before act 1 had any: it now has the trail's crows,
+  // the yard dog's attack (cut-dog), the bridge's adders and the platform's
+  // crows, eight spawns on a 15-round budget with no new enemies
+  // (docs/REBECCA_BALANCE.md). Tuning them is balance-enemies.
+  'enemies-forest': 'done',
   'enemy-trail': 'done',
   'enemy-yard': 'done',
   'enemy-bridge': 'done',
