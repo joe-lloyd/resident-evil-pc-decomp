@@ -37,7 +37,7 @@ export const KEY_ITEMS: readonly KeyItem[] = [
   { step: 'crank', id: 0x1e, name: 'WINCH CRANK', description: 'A crank handle for the\ntruck\'s winch.' , model: { from: 'Stage3/ROOM30A0.RDT', index: 1 } },
   { step: 'truck-keys', id: 0x39, name: 'RANGER KEYS', description: 'The ranger\'s key ring.\nHis truck, and the tower.' , model: { from: 'Stage4/ROOM4080.RDT', index: 0 } },
   { step: 'cutters', id: 0x1c, name: 'BOLT CUTTERS', description: 'Heavy bolt cutters from\nthe truck\'s toolbox.' , model: { own: 'cutters' } },
-  { step: 'office-key', id: 0x3a, name: 'OFFICE KEY', description: 'A key on a tag marked\n"FOREMAN".' , model: { from: 'Stage4/ROOM4100.RDT', index: 4 } },
+  { step: 'office-key', id: 0x3a, name: 'OFFICE KEY', description: 'A key on a tag marked\n"OFFICE".' , model: { from: 'Stage4/ROOM4100.RDT', index: 4 } },
   { step: 'safe', id: 0x3b, name: 'WORKSHOP KEY', description: 'A brass key from the\nforeman\'s safe.' , model: { from: 'Stage4/ROOM4020.RDT', index: 0 } },
   { step: 'cog', id: 0x29, name: 'DRIVE COG', description: 'A spare drive cog for the\ngondola\'s bullwheel.' , model: { own: 'cog' } },
   { step: 'jerrycan', id: 0x1f, name: 'JERRYCAN', description: 'An empty jerrycan.' , model: { own: 'jerrycan' } },

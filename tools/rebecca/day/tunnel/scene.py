@@ -288,7 +288,7 @@ def build():
     room.door("mine-office", (d0, wy + 0.1, d1, wy + 0.7), arrive=((d0 + d1) / 2, 9.4), face=(0, 1))
     room.door("junction", (X1 - 0.6, 7.6, X1, 9.6), arrive=(17.6, 8.0), face=(-1, 0))
     room.check((cx - 0.3, cy + 0.3, cx + 1.0, cy + 1.3), "Someone, wrapped up tight in web against the rock.\nOne boot sticks out. I'm not cutting it open.")
-    room.check((d1 + 0.1, wy + 0.1, d1 + 0.9, wy + 0.8), "OFFICE, painted on the planks. There's candlelight under the door.")
+    room.check((d1 + 0.1, wy + 0.1, d1 + 0.9, wy + 0.8), "OFFICE, painted on the planks.\nThere's candlelight under the door.")
     room.check((4.4, 13.2, 6.3, 15.8), "A pick and a shovel, dropped. Whoever worked here ran.")
     room.check((16.8, 7.6, 18.3, 9.6), "Drops of blood along the rails, on toward the workings.\nHal came this way.")
     room.check((12.9, 7.6, 14.4, 9.6), "An ore cart, half full. It's been here years.")

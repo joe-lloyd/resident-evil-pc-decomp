@@ -443,7 +443,7 @@ def build():
     room.check((GATE[1] - 1.0, Y0 + 0.4, GATE[1] + 0.2, Y0 + 1.6), "The outside of the gate is clawed to splinters.\nSomething wanted in.")
     room.check((lx - 1.6, ly - 0.3, lx + 1.0, ly + 1.5), "A logger, face down in the mud. He was running for the road.")
     room.check((13.2, 6.6, 15.0, 7.8), "The camp truck, shoved out of the gate.\nBloody hands all over the inside of the door. Someone wanted out.")
-    room.check((8.4, 3.9, 9.4, 4.6), "The barricade. Logs off the deck, sandbags, spikes. Pulled down, or pushed.")
+    room.check((8.4, 3.9, 9.4, 4.6), "The barricade: logs off the deck, sandbags, spikes.\nPulled down, or pushed.")
     room.check((X0, 4.4, 4.6, 5.2), "Logs off the cold deck. They rolled them across the gate.")
     room.export(anim)
 

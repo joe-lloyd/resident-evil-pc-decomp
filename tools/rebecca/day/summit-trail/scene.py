@@ -401,7 +401,7 @@ def build():
     room.check((10.6, 6.6, 12.8, 8.4), "A deer, torn open. The crows have had its eyes.\nThey don't fly off when I come close.")
     room.check((sx - 0.6, sy + 0.3, sx + 0.9, sy + 1.5), "His clipboard. Wind speed, temperature, cloud, every hour since midnight.\nThe last line just stops.\nHis cap, his glasses. Feathers everywhere.")
     room.check((sx - 0.5, sy - 0.4, sx + 0.5, sy + 0.3), "An instrument screen. The door's open and the thermometer's smashed.")
-    room.check((8.4, 1.0, 10.4, 3.4), "Blood, a drop every step. Someone went north along the ridge, toward the mast.")
+    room.check((8.4, 1.0, 10.4, 3.4), "Blood, a drop every step.\nSomeone went north along the ridge, toward the mast.")
     room.check((9.1, 7.2, 10.1, 7.8), "SUMMIT 2104 M. WEATHER STATION. MAST, NO ENTRY.")
     room.check((HEAD_DOOR[0] - 1.2, ey0 - 0.6, HEAD_DOOR[0], ey0), "MINE LIFT. NO RIDERS.\nI rode it anyway.")
     room.check((hx1 - 0.8, hy1, hx1, hy1 + 0.6), "ARKLAY SUMMIT WEATHER STATION. There's a light on inside.")

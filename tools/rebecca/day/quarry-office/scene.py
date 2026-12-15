@@ -238,7 +238,7 @@ def build():
 
     # ---- What the game needs.
     room.door("quarry", (DOOR[0], Y0, DOOR[1], Y0 + 0.5), arrive=(2.75, 1.9), face=(0, 1))
-    room.check((X0, 2.5, X0 + 0.8, 3.5), "A steel locker, stencilled EXPLOSIVES. KEEP LOCKED.\nIt's padlocked.")
+    room.check((X0, 2.5, X0 + 0.8, 3.5), "A steel locker, stenciled EXPLOSIVES. KEEP LOCKED.\nIt's padlocked.")
     room.check((X0, 1.5, X0 + 0.8, 2.4), "A box marked CAPS, and coils of wire. Blasting caps.\nKept well away from the locker.")
     room.check((1.2, Y0, 2.25, Y0 + 0.6), "The time clock is still ticking. The second hand's stuck,\njumping on the same mark over and over.")
     room.check((X1 - 1.3, 1.8, X1 - 0.68, 2.5), "The foreman's report, half written. The last line just stops.")
