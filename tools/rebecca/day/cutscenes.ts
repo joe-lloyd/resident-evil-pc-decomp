@@ -357,8 +357,9 @@ export const CUTSCENES: readonly Cutscene[] = [
       scd(...LEAVE_GEAR),
       wait(20),
       fade('clear'),
+      say('Footsteps overhead. Getting closer.'),
       walk('her', { x: 12240, z: 5440 }),
-      say('The hatch. Almost there.'),
+      say('The hatch. Up the ladder. Now.'),
     ],
   },
 ];

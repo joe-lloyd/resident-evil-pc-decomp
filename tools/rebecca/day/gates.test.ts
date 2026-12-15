@@ -1,13 +1,15 @@
 // node --test tools/rebecca/day/gates.test.ts
 //
 // Ways that open only once something has happened, read from the generated
-// room scripts: the line gate from the platform side, the yard's trail into
-// the woods until the dog has come, and the booth's phone once Hal is dead.
+// room scripts: the line gate from the platform side, the yard's ways into
+// the woods and down the road until the dog has come, and the booth's phone
+// once Hal is dead; and Pete's keeper log, which gates nothing.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CUT_FLAGS, CUTSCENES } from './cutscenes.ts';
 import { EVENT_FLAGS } from './events.ts';
+import { BOOKS, ITEM_FLAG_BASE } from '../files/documents.ts';
 
 const script = (room: string) => readFileSync(new URL(`./${room}/room.c`, import.meta.url), 'utf8');
 const messages = (room: string) => readFileSync(new URL(`./${room}/room.msg.txt`, import.meta.url), 'utf8');
@@ -38,24 +40,50 @@ test('the platform side of the line gate stays shut until the gate is opened fro
   assert.match(trackOpen, doorTo('ROOM_318'));
 });
 
-test("the yard's trail into the woods opens as cut-dog starts, the same visit, and the drag marks stop saying she won't go", () => {
+const yardWays = [
+  { to: 'woods', room: 'ROOM_31A', says: /I'm not going in\\nthere\.$/ },
+  { to: 'road', room: 'ROOM_419', says: /I'll try the cabin first\.$/ },
+];
+for (const way of yardWays) {
+  test(`the yard's way to the ${way.to} waits for cut-dog, opens as it starts on the same visit, and stays open after`, () => {
+    const dog = CUT_FLAGS.get('cut-dog')!;
+    const yard = script('yard');
+    const init = procedure(yard, 'init');
+    const kitDoors = init.slice(init.indexOf('// KIT DOORS'));
+    const at = kitDoors.indexOf(doorTo(way.room).exec(kitDoors)![0]);
+    const [shut, open] = branches(kitDoors.slice(kitDoors.lastIndexOf('\nif (', at)), `ck(FG_COMMON, ${dog}, 1)`);
+    assert.doesNotMatch(shut, /door_aot_set/);
+    const door = open.match(doorTo(way.room))![0];
+    const said = Number(/SCE_MESSAGE, 129, (\d+),/.exec(shut)![1]);
+    assert.match(message('yard', said)!, way.says);
+    const bit = Number(/set\(FG_ROOM, (\d+), 0\);/.exec(open)![1]);
+    const main = procedure(yard, 'main');
+    const scene = main.indexOf(`set(FG_COMMON, ${dog}, 0);\n    evt_exec(`);
+    const rearm = main.indexOf(`if (ck(FG_COMMON, ${dog}, 0) && ck(FG_ROOM, ${bit}, 1)) {\n    set(FG_ROOM, ${bit}, 0);\n    ${door}\n}`);
+    assert.ok(scene >= 0 && rearm > scene, 'main writes the door after starting the scene, in the same pass');
+  });
+}
+
+test("the yard's two dog-gated ways re-arm on bits of their own, and the way back from each is never shut", () => {
+  const main = procedure(script('yard'), 'main');
+  const bits = [...main.matchAll(/ck\(FG_COMMON, \d+, 0\) && ck\(FG_ROOM, (\d+), 1\)/g)].map((m) => Number(m[1]));
+  assert.equal(new Set(bits).size, bits.length);
+  for (const room of ['road', 'woods']) assert.match(procedure(script(room), 'init'), /^door_aot_set\(\d+, [^;]*ROOM_315[^;]*\);$/m);
+});
+
+test("the drag marks stop saying she won't go once the dog has come", () => {
   const dog = CUT_FLAGS.get('cut-dog')!;
   const yard = script('yard');
-  const init = procedure(yard, 'init');
-  const kitDoors = init.slice(init.indexOf('// KIT DOORS'));
-  const [shut, open] = branches(kitDoors, `ck(FG_COMMON, ${dog}, 1)`);
-  assert.doesNotMatch(shut, /door_aot_set/);
-  const door = open.match(doorTo('ROOM_31A'))![0];
-  const said = Number(/SCE_MESSAGE, 129, (\d+),/.exec(shut)![1]);
-  assert.match(message('yard', said)!, /I'm not going in\\nthere\.$/);
-  const main = procedure(yard, 'main');
-  const scene = main.indexOf(`set(FG_COMMON, ${dog}, 0);\n    evt_exec(`);
-  const rearm = main.indexOf(`if (ck(FG_COMMON, ${dog}, 0) && ck(FG_ROOM, `);
-  assert.ok(scene >= 0 && rearm > scene, 'main writes the door after starting the scene, in the same pass');
-  assert.ok(main.slice(rearm).includes(door));
   const refuses = (text: string) => [...text.matchAll(/aot_set\(10, [^;]*SCE_MESSAGE, 129, (\d+),/g)].map((m) => /not going in/.test(message('yard', Number(m[1]))!));
-  assert.deepEqual(refuses(branches(init, `ck(FG_COMMON, ${dog}, 1)`).join('\n')), [true, false]);
-  assert.deepEqual(refuses(main), [false]);
+  assert.deepEqual(refuses(branches(procedure(yard, 'init'), `ck(FG_COMMON, ${dog}, 1)`).join('\n')), [true, false]);
+  assert.deepEqual(refuses(procedure(yard, 'main')), [false]);
+});
+
+test("no room script but the lower station's own pickup reads Pete's keeper log", () => {
+  const log = `FG_ITEM, ${ITEM_FLAG_BASE + BOOKS.indexOf('keeper-log')},`;
+  const readers = readdirSync(new URL('.', import.meta.url)).filter((room) => existsSync(new URL(`./${room}/room.c`, import.meta.url)) && script(room).includes(log));
+  assert.deepEqual(readers, ['lower-station']);
+  assert.doesNotMatch(readFileSync(new URL('../rooms/ROOM1000.c', import.meta.url), 'utf8'), new RegExp(log));
 });
 
 test('the booth phone can ring only until Hal is dead; after, its line is a dead one, called or not', () => {

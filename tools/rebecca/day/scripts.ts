@@ -124,9 +124,11 @@ interface ShutUntil {
  * the room's own.
  */
 const BUILT_DOORS: Record<string, { to: string; id: number; zone: Zone; note: string; shut?: ShutUntil }[]> = {
+  // The plan's 'dog' gate holds both ways out of the yard until the dog has
+  // come round the cabin: the road's line sends her to the cabin
+  // (yard/room.msg.txt 12), the woods' says she won't go in (10).
   yard: [
-    { to: 'road', id: 11, zone: { x0: 3400, z0: 16320, x1: 4420, z1: 20400 }, note: 'West along the tyre tracks to the forestry road.' },
-    // The plan's 'dog' gate: shut until the dog has come round the cabin (yard/room.msg.txt 10).
+    { to: 'road', id: 11, zone: { x0: 3400, z0: 16320, x1: 4420, z1: 20400 }, note: 'West along the tyre tracks to the forestry road.', shut: { scene: 'cut-dog', blocked: 140, bit: 13 } },
     { to: 'woods', id: 12, zone: { x0: 29580, z0: 7650, x1: 30600, z1: 12750 }, note: 'East after the drag marks into the woods.', shut: { scene: 'cut-dog', blocked: 138, bit: 11 } },
   ],
   bridge: [
@@ -1070,7 +1072,7 @@ function main(): void {
  */
 const SCRIPTED: Record<string, { file: string; own: number; action: number; bit: number; arrive: Record<string, Arrive> }> = {
   save: { file: path.join(here, '..', 'rooms', 'ROOM1000'), own: 48, action: 9, bit: 12, arrive: { crawl: GAME_ROOMS.save!.arrive } },
-  yard: { file: path.join(here, 'yard', 'room'), own: 12, action: 14, bit: 13, arrive: {} },
+  yard: { file: path.join(here, 'yard', 'room'), own: 13, action: 14, bit: 14, arrive: {} },
   ridge: { file: path.join(here, 'ridge', 'room'), own: 3, action: 3, bit: 0, arrive: {} },
 };
 
