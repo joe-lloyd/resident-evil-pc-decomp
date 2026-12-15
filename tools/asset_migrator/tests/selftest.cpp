@@ -17,6 +17,7 @@
 //   re1am_selftest ps1audio <image> <tree> [--no-sfx] [--no-voices] [--no-bgm]
 //                     [--ogg] [--ogg-q N] [--ffmpeg <path>]
 //   re1am_selftest bgm <image> <BGM name> <out.wav>
+//   re1am_selftest reb <patch .rbp> <USA dir> <REB dir>
 
 #include "core/Assets.h"
 #include "core/Bss.h"
@@ -24,6 +25,7 @@
 #include "core/Jimaku.h"
 #include "core/Migrate.h"
 #include "core/Ps1Audio.h"
+#include "core/RebPatch.h"
 #include "core/Util.h"
 #include "core/Video.h"
 
@@ -316,6 +318,17 @@ int cmdBgm(const std::string& image, const std::string& name,
     return 0;
 }
 
+int cmdReb(const std::string& patch, const std::string& usa, const std::string& reb) {
+    std::string err;
+    re1::Progress p = consoleProgress();
+    p.step = [](int, int, const std::string&) { return true; };
+    if (!applyRebPatch({patch, usa, reb}, p, &err)) {
+        std::printf("ERROR: %s\n", err.c_str());
+        return 1;
+    }
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -341,6 +354,7 @@ int main(int argc, char** argv) {
     if (cmd == "dc" && argc >= 5) return cmdDc(argc, argv);
     if (cmd == "ps1audio" && argc >= 4) return cmdPs1Audio(argc, argv);
     if (cmd == "bgm" && argc >= 5) return cmdBgm(argv[2], argv[3], argv[4]);
+    if (cmd == "reb" && argc >= 5) return cmdReb(argv[2], argv[3], argv[4]);
     std::printf("unknown or incomplete command\n");
     return 2;
 }
