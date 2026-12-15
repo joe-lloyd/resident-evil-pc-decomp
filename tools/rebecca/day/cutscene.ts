@@ -12,6 +12,7 @@
 // start, both back and the camera free at the end.
 import { EVENT_FLAGS } from './events.ts';
 import type { Floor } from './foes.ts';
+import { BAG_SLOTS } from './gear.ts';
 
 /** The people of her day, and Chris at the end: RE1 character models (docs/REBECCA_NPC.md). */
 export const PEOPLE = {
@@ -55,7 +56,7 @@ export type Beat =
   /** Take a person out of the room. */
   | { readonly kind: 'gone'; readonly who: Person }
   /** Hand her a key item lying in the room (by its plan step): the game's own pickup screen. */
-  | { readonly kind: 'give'; readonly item: string }
+  | { readonly kind: 'give'; readonly item: string; readonly full: string }
   /** Raw SCD commands, run as the scene reaches them (the crawl's gear loss). */
   | { readonly kind: 'scd'; readonly lines: readonly string[] };
 
@@ -73,7 +74,7 @@ export const wait = (frames: number): Beat => ({ kind: 'wait', frames });
 export const fade = (to: 'black' | 'clear'): Beat => ({ kind: 'fade', to });
 export const shake = (on: boolean): Beat => ({ kind: 'shake', on });
 export const gone = (who: Person): Beat => ({ kind: 'gone', who });
-export const give = (item: string): Beat => ({ kind: 'give', item });
+export const give = (item: string, full: string): Beat => ({ kind: 'give', item, full });
 export const scd = (...lines: string[]): Beat => ({ kind: 'scd', lines });
 
 /** What starts a scene. It runs once: its flag is set as it starts. */
@@ -127,8 +128,8 @@ export interface RoomContext {
   readonly check?: { readonly id: number; readonly zone: Rect; readonly message: number };
   /** A free room action id, for a zone trigger. */
   readonly freeAction: () => number;
-  /** The room action id of the pickup of a key item (by its plan step) lying in the room. */
-  readonly itemAction: (step: string) => number | undefined;
+  /** The room action and FG_ITEM flag of the key item lying in the room. */
+  readonly itemAction: (step: string) => { id: number; flag: number } | undefined;
   /** A free FG_ROOM bit in word 0 (cleared as the room loads). */
   readonly freeBit: () => number;
   /** Where she arrives through the room's door from another room, by its slug. */
@@ -358,12 +359,27 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
         ev.push(`pos_set(${slotOf(b.who)}, 0, 0, 0, ${OUT_OF_SIGHT}, 0, ${OUT_OF_SIGHT});  // ${PEOPLE[b.who].name} leaves`);
         break;
       case 'give': {
-        // As Barry hands Jill the radio (ROOM4080): her controls on for the
-        // pickup screen, which the engine opens as if she had pressed action
-        // at the item, then off again.
-        const id = room.itemAction(b.item);
-        if (id === undefined) throw new Error(`${scene.id}: no ${b.item} lies in ${scene.room}`);
-        ev.push(`// She takes the ${b.item}.`, 'scd {', '    set(FG_6, 23, 0);', `    give_item(${id}, 4, 129);`, '    return;', '}', 'sleep(1);', 'set(FG_6, 23, 1);');
+        const pickup = room.itemAction(b.item);
+        if (!pickup) throw new Error(`${scene.id}: no ${b.item} lies in ${scene.room}`);
+        // Byte 7 is totalHeldItems. Keep give_item last: it returns 0, which
+        // sends the SCD interpreter to an enclosing condition's fallback.
+        ev.push(
+          `// She takes the ${b.item} if she has room.`,
+          'scd {',
+          `    if (ck(FG_ITEM, ${pickup.flag}, 0)) {`,
+          `        if (cmpb(7, 2, ${BAG_SLOTS})) {`,
+          `            message(${room.say(b.full)}, 0, 0);`,
+          '        } else {',
+          '            set(FG_6, 23, 0);',
+          `            give_item(${pickup.id}, 4, 129);`,
+          '        }',
+          '    }',
+          '    return;',
+          '}',
+          'sleep(1);',
+          'set(FG_6, 23, 1);',
+          'wait_voice();',
+        );
         break;
       }
       case 'scd':

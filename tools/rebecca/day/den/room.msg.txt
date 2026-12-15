@@ -7,6 +7,7 @@
 6: \nThe smell hits first. Then\nthe flies.
 7: \n\oIt's him."
 8: \n\oHis truck keys. It's\nparked by the station."
-9: \n\oTake it. Get help, if\nthere's any left."
-10: \n\oCome with me."
-11: \n\oNot yet. I'm not leaving\nhim like this."
+9: \nNo room. I'll leave the\nkeys on his belt.
+10: \n\oTake it. Get help, if\nthere's any left."
+11: \n\oCome with me."
+12: \n\oNot yet. I'm not leaving\nhim like this."

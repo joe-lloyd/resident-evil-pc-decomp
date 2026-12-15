@@ -187,20 +187,27 @@ anim_begin();
     anim_play(0, 63, 0);
     anim_flags(0, 16);
 anim_end();
-// She takes the op-key.
+// She takes the op-key if she has room.
 scd {
-    set(FG_6, 23, 0);
-    give_item(2, 4, 129);
+    if (ck(FG_ITEM, 168, 0)) {
+        if (cmpb(7, 2, 6)) {
+            message(145, 0, 0);
+        } else {
+            set(FG_6, 23, 0);
+            give_item(2, 4, 129);
+        }
+    }
     return;
 }
 sleep(1);
 set(FG_6, 23, 1);
+wait_voice();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
     anim_play(34, 63, 0);
     anim_flags(0, 16);
 anim_end();
-message(145, 0, 0);  // Hal
+message(146, 0, 0);  // Hal
 wait_voice();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
@@ -214,7 +221,7 @@ anim_end();
 do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
-message(146, 0, 0);  // her
+message(147, 0, 0);  // her
 wait_voice();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
@@ -224,7 +231,7 @@ do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
 sleep(30);
-message(147, 0, 0);  // her
+message(148, 0, 0);  // her
 wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();

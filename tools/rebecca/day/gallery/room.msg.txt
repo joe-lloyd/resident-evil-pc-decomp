@@ -15,6 +15,7 @@
 14: \n\oLet me look at your arm."
 15: \n\oIt's past that. I can\nfeel it in my blood."
 16: \n\oThe drive key. Take it,\nquick."
-17: \n\oGet that car down the\nmountain. Don't stop."
-18: \n\oHal!"
-19: \nHe's gone. There was\nnothing I could do.
+17: \nNo room. I'll leave the\nkey on the cart.
+18: \n\oGet that car down the\nmountain. Don't stop."
+19: \n\oHal!"
+20: \nHe's gone. There was\nnothing I could do.

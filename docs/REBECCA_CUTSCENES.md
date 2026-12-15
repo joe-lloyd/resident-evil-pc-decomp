@@ -87,7 +87,7 @@ A scene runs once. Its FG_COMMON flag is set as it starts.
 | `fade('black')`, `fade('clear')` | Fade the screen to black, or back. |
 | `shake(on)` | Shake the screen, or stop. |
 | `gone(person)` | Take a person out of the room. |
-| `give(step)` | Hand her a key item lying in the room, by its plan step, with the game's own pickup screen. |
+| `give(step, full)` | Offer a key item by its plan step. With a free slot she receives it on the pickup screen. With a full bag she says `full`, which should tell the player where to collect it later. The pickup remains in the room. |
 | `scd(...lines)` | Raw script lines, run as the scene reaches them. The crawl's gear loss uses this. |
 
 Positions are game units: a scene's metres times 1700, its x and y becoming x

@@ -53,12 +53,34 @@ test("each scene's flag is set in its own room and set in no other", () => {
   assert.deepEqual(bad, []);
 });
 
+test('key handoffs check the actual pickup and a free slot, leaving the pickup available when full', () => {
+  for (const [room, item, location] of [['den', 57, 'belt'], ['gallery', 56, 'cart']] as const) {
+    const text = readFileSync(script(room), 'utf8');
+    const pickup = new RegExp(`item_aot_set\\((\\d+), (?:\\d+, ){4}${item}, [^;]*, (\\d+), 129, 0, 0\\);`).exec(text);
+    assert.ok(pickup, room);
+    const [, action, flag] = pickup;
+    const block = text.split('scd {').find((part) => part.includes('give_item('))?.split('return;')[0];
+    assert.ok(block, room);
+    const [full, award] = block.split('} else {');
+    assert.ok(full && award);
+    assert.ok(full.includes(`if (ck(FG_ITEM, ${flag}, 0))`));
+    assert.ok(full.includes('if (cmpb(7, 2, 6))'));
+    assert.ok(award.includes(`give_item(${action}, 4, 129);`));
+    assert.doesNotMatch(full, /give_item|set\(FG_ITEM/);
+    const hint = /message\((\d+),/.exec(full);
+    assert.ok(hint);
+    const messages = readFileSync(path.join(here, room, 'room.msg.txt'), 'utf8');
+    assert.match(messages, new RegExp(`^${Number(hint[1]) - 128}: .*No room.*${location}`, 'm'));
+  }
+});
+
 test('every line of a scene fits the message box: one page, two lines', () => {
   const long = CUTSCENES.flatMap((c) =>
     c.beats.flatMap((b) => {
-      if (b.kind !== 'say') return [];
-      const p = pages(b.text);
-      return p.length === 1 && p[0]!.split('\\n').length <= 2 ? [] : [`${c.id}: ${b.text}`];
+      if (b.kind !== 'say' && b.kind !== 'give') return [];
+      const text = b.kind === 'give' ? b.full : b.text;
+      const p = pages(text);
+      return p.length === 1 && p[0]!.split('\\n').length <= 2 ? [] : [`${c.id}: ${text}`];
     }),
   );
   assert.deepEqual(long, []);
