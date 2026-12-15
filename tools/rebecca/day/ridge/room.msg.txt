@@ -1,4 +1,4 @@
-0: \nThe trail goes down through\nthe pines.
+0: \nThe trail goes down\nthrough the pines.
 1: \nA mansion, beyond the\nwooded hills.\p{0}\nI need to find the others.
 2: \nSheer rock. There's no way\nup from here.
 3: \nJuly 24th, 1998. 5:40 AM.
