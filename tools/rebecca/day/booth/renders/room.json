@@ -7,11 +7,11 @@
     5865
    ],
    "to": [
-    2720,
-    -1020,
-    2720
+    3468,
+    -1156,
+    2635
    ],
-   "fov": 200
+   "fov": 185
   },
   {
    "from": [
@@ -34,7 +34,7 @@
    "z0": 1797,
    "x1": 7040,
    "z1": 1858,
-   "name": "Probe: Wainscot"
+   "name": "Probe: Chalk ledge"
   },
   {
    "shape": "box",
@@ -42,15 +42,15 @@
    "z0": 2052,
    "x1": 7128,
    "z1": 2113,
-   "name": "Probe: Wall e"
+   "name": "Probe: Wainscot.001"
   },
   {
    "shape": "box",
    "x0": 1800,
    "z0": 2055,
-   "x1": 3385,
+   "x1": 4915,
    "z1": 2365,
-   "name": "Probe: His typewriter"
+   "name": "Probe: Item box"
   },
   {
    "shape": "box",
@@ -59,6 +59,14 @@
    "x1": 7040,
    "z1": 2368,
    "name": "Probe: Fuse box door"
+  },
+  {
+   "shape": "box",
+   "x0": 3585,
+   "z0": 2562,
+   "x1": 4915,
+   "z1": 2623,
+   "name": "Probe: Item box"
   },
   {
    "shape": "box",
@@ -90,7 +98,23 @@
    "z0": 3837,
    "x1": 7040,
    "z1": 3898,
-   "name": "Probe: First aid box"
+   "name": "Probe: Wainscot.001"
+  },
+  {
+   "shape": "box",
+   "x0": 7067,
+   "z0": 4092,
+   "x1": 7128,
+   "z1": 4153,
+   "name": "Probe: Wainscot.001"
+  },
+  {
+   "shape": "box",
+   "x0": 6900,
+   "z0": 4350,
+   "x1": 7040,
+   "z1": 4660,
+   "name": "Probe: Wainscot.001"
   },
   {
    "shape": "box",
@@ -99,14 +123,6 @@
    "x1": 2875,
    "z1": 5680,
    "name": "Probe: Desk slope"
-  },
-  {
-   "shape": "box",
-   "x0": 6135,
-   "z0": 4095,
-   "x1": 7040,
-   "z1": 5680,
-   "name": "Probe: Item box"
   },
   {
    "shape": "box",
@@ -130,7 +146,7 @@
    "z0": 5877,
    "x1": 4405,
    "z1": 5938,
-   "name": "Probe: Handprint"
+   "name": "Probe: Door frame"
   },
   {
    "shape": "box",
@@ -143,9 +159,9 @@
   {
    "shape": "box",
    "x0": 7067,
-   "z0": 5877,
+   "z0": 4860,
    "x1": 7128,
-   "z1": 5938,
+   "z1": 5935,
    "name": "Probe: Wainscot.001"
   },
   {
@@ -186,17 +202,16 @@
  ],
  "probe": {
   "Desk slope": 45,
-  "Item box": 27,
+  "Item box": 24,
+  "Wainscot.001": 18,
   "Control desk": 16,
-  "Wainscot.001": 15,
-  "Wainscot": 10,
   "Wall s": 10,
   "His typewriter": 8,
   "Chalk ledge": 8,
   "Wall s.002": 5,
+  "Wainscot": 4,
   "Radio": 4,
   "Fuse box door": 4,
-  "Wall e": 3,
   "Fuse box": 3,
   "Run sheet": 3,
   "First aid lid": 3,
@@ -207,6 +222,7 @@
   "Door frame": 2,
   "Door frame.001": 2,
   "Photo": 1,
+  "Wall phone": 1,
   "Handset": 1,
   "Stop collar": 1,
   "Wall w.003": 1,
@@ -242,7 +258,7 @@
  "checks": [
   {
    "zone": {
-    "x0": 5100,
+    "x0": 5525,
     "z0": 1700,
     "x1": 6970,
     "z1": 2890
@@ -269,10 +285,10 @@
   },
   {
    "zone": {
-    "x0": 5440,
-    "z0": 3349,
+    "x0": 5865,
+    "z0": 3825,
     "x1": 7140,
-    "z1": 4420
+    "z1": 4998
    },
    "text": "The handset is hanging off the hook. The line's dead."
   },
@@ -297,22 +313,22 @@
  ],
  "saves": {
   "typewriter": {
-   "x0": 3264,
+   "x0": 2822,
    "z0": 1700,
-   "x1": 4080,
+   "x1": 3536,
    "z1": 3060
   },
   "box": {
-   "x0": 5440,
-   "z0": 4454,
-   "x1": 7140,
-   "z1": 5100
+   "x0": 3638,
+   "z0": 1700,
+   "x1": 4998,
+   "z1": 3247
   },
   "lid": {
-   "x": 7132,
-   "z": 4845,
+   "x": 4301,
+   "z": 1742,
    "y": -936,
-   "angle": 2048,
+   "angle": 3072,
    "scale": 0.65
   }
  },
@@ -339,7 +355,7 @@
  ],
  "entry": null,
  "notes": [
-  "high over the door: the desk under the holed window, the tipped chair, the duty board",
+  "high over the door: the desk under the holed window, the save corner, the duty board",
   "high in the north-west corner: the fuse box, the phone, the poster, the blood to the door"
  ]
 }

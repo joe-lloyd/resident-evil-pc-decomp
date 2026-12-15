@@ -30,8 +30,8 @@ export type Goal =
 export const GOALS: Goal[] = [
   // Act 1's end: what the gondola needs.
   { id: 'gondola-dead', needs: [], kind: 'visit', room: 'platform' },
-  { id: 'duty-board', needs: ['gondola-dead'], kind: 'look', room: 'booth', text: 'The duty board' },
-  { id: 'hal-phone', needs: ['gondola-dead'], kind: 'look', room: 'booth', text: 'The handset', cut: 'cut-phone' },
+  { id: 'hal-phone', needs: ['gondola-dead'], kind: 'scene', room: 'booth', from: 'platform', cut: 'cut-phone' },
+  { id: 'duty-board', needs: ['hal-phone'], kind: 'look', room: 'booth', text: 'The duty board' },
   // Act 2, north.
   { id: 'meet-partner', needs: [], kind: 'scene', room: 'woods', from: 'yard', cut: 'cut-partner' },
   { id: 'truck-keys', needs: ['meet-partner'], kind: 'scene', room: 'den', from: 'woods', cut: 'cut-den', gets: ITEM.rangerKeys },

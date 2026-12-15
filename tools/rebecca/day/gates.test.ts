@@ -173,18 +173,26 @@ test("no room script but the lower station's own pickup reads Pete's keeper log"
   assert.doesNotMatch(readFileSync(new URL('../rooms/ROOM1000.c', import.meta.url), 'utf8'), new RegExp(log));
 });
 
-test('the booth phone can ring only until Hal is dead; after, its line is a dead one, called or not', () => {
-  const phone = CUTSCENES.find((c) => c.id === 'cut-phone')!;
+test('entering the booth starts one incoming call while Hal lives, and the handset never starts it', () => {
+  const booth = script('booth');
   const hal = CUT_FLAGS.get('cut-hal')!;
   const called = CUT_FLAGS.get('cut-phone')!;
+  const phone = CUTSCENES.find((c) => c.id === 'cut-phone')!;
+  assert.deepEqual(phone.trigger, { on: 'enter', from: 'platform', check: 'The handset' });
   assert.equal(phone.lapse?.flag, hal);
-  const [alive, dead] = branches(procedure(script('booth'), 'init'), `ck(FG_COMMON, ${hal}, 1)`);
-  assert.match(alive, /SCE_EVENT/);
-  assert.doesNotMatch(dead, /SCE_EVENT/);
+  const init = procedure(booth, 'init');
+  assert.doesNotMatch(init, /SCE_EVENT/);
+  const main = procedure(booth, 'main');
+  const [start] = branches(main, `ck(FG_COMMON, ${called}, 1) && ck(FG_STATUS, 15, 1) && ck(FG_COMMON, ${hal}, 1)`);
+  assert.ok(start.includes(`set(FG_COMMON, ${called}, 0);`));
+  assert.equal(main.match(/evt_exec\(/g)?.length, 1);
+  assert.match(start, /evt_exec\(0, 9, 0\);/);
+  const event = booth.split('// event procedure 0')[1]!;
+  assert.match(event, /message\(\d+, 0, 0\);  \/\/ Hal[\s\S]*She walks to[\s\S]*message\(\d+, 0, 0\);  \/\/ her/);
+  const [, dead] = branches(init, `ck(FG_COMMON, ${hal}, 1)`);
   const lines = [...dead.matchAll(/SCE_MESSAGE, 129, (\d+),/g)].map((m) => message('booth', Number(m[1])));
   assert.deepEqual(lines, [String.raw`\nThe handset is hanging off\nthe hook. The line's dead.`, String.raw`\nThe handset, back on its\nhook. The line's dead.`]);
   assert.match(dead, new RegExp(`^    if \\(ck\\(FG_COMMON, ${called}, 1\\)\\) \\{`, 'm'));
-  assert.doesNotMatch(script('booth'), new RegExp(`set\\(FG_COMMON, ${called}, 0\\);[\\s\\S]*set\\(FG_COMMON, ${called}, 0\\);`));
 });
 
 test("Hal's call and the handset's recap while he lives both say the mine pump needs the generator", () => {
@@ -192,9 +200,24 @@ test("Hal's call and the handset's recap while he lives both say the mine pump n
   const [alive] = branches(procedure(booth, 'init'), `ck(FG_COMMON, ${CUT_FLAGS.get('cut-hal')!}, 1)`);
   const [, recap] = alive.split('\n    } else {\n');
   assert.match(lineAt('booth', recap!), /Hal's in the mine.*key.*pump needs the generator/);
+  assert.equal(lineAt('booth', booth.split('// event procedure 0')[1]!), lineAt('booth', recap!));
   const hal = [...booth.matchAll(/^message\((\d+), 0, 0\);  \/\/ Hal$/gm)]
     .map((m) => words('booth', Number(m[1]))).join(' ');
   assert.match(hal, /generator.*breakers to power the line/);
   assert.match(hal, /generator for the mine pump.*I've got the key/);
   assert.doesNotMatch(hal, /mine's flooded/);
+});
+
+test('the box in the booth has its own reach clear of the typewriter, handset and board', () => {
+  const init = procedure(script('booth'), 'init');
+  const zones = [...init.matchAll(/aot_set\(\d+, (\d+), (\d+), (\d+), (\d+), (SCE_\w+),/g)].map((m) => {
+    const [x, z, w, d] = m.slice(1, 5).map(Number);
+    return { type: m[5], x, z, right: x + w, bottom: z + d };
+  });
+  const box = zones.find((z) => z.type === 'SCE_ITEMBOX')!;
+  assert.ok(box);
+  assert.ok(zones.some((z) => z.type === 'SCE_TYPEWRITER'));
+  for (const z of zones) {
+    if (z !== box) assert.ok(z.right <= box.x || box.right <= z.x || z.bottom <= box.z || box.bottom <= z.z, z.type);
+  }
 });

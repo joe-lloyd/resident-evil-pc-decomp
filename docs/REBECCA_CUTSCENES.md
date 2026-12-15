@@ -66,6 +66,7 @@ Here is a short scene, the view from the lookout tower:
 | Trigger | When it runs |
 | --- | --- |
 | `{ on: 'enter', from }` | The first time she is in the room. With `from`, a room slug, she is stood at the arrival of the door from that room before the first beat. Without it, she stays where she is (the ridge, where a new game starts). |
+| `{ on: 'enter', from, check }` | The scene starts on entry. Examining the object named by `check` afterward gives the reminder. A `lapse` flag prevents a late scene and changes the reminder. |
 | `{ on: 'check', check }` | She presses action at the room's check whose text starts with `check`. The scene's `after` is what that check says once the scene has run. |
 | `{ on: 'zone', zone }` | She walks into a part of the floor. |
 | `{ on: 'step', step }` | A puzzle step of `day/events.ts` has happened and she is in the room. The scene waits for the step's own line to close first. |
@@ -159,7 +160,7 @@ flag uses. They take them in the order of `CUTSCENES`.
 
 | Flag | Scene | Room | Trigger |
 | --- | --- | --- | --- |
-| 115 | `cut-phone` | booth | checking the handset |
+| 115 | `cut-phone` | booth | entering from the platform while Hal lives. Check the handset afterward for a reminder. |
 | 116 | `cut-partner` | woods | in from the yard |
 | 117 | `cut-den` | den | in from the woods |
 | 118 | `cut-mine-collapse` | gallery | in from the junction |

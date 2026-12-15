@@ -13,17 +13,18 @@
 12: \nI turn Hal's key. Out\nthere, the bullwheel\nturns...\p{0}\nThe gondola is running!
 13: \nThe handset, back on its\nhook.\p{0}\nHal's in the mine. He has\nthe key.\p{0}\nThe mine's pump needs the\ngenerator.
 14: \nThe handset, back on its\nhook. The line's dead.
-15: \nThe handset's warm.\nSomeone's on the line.
-16: \n\oHello? Is anyone there?"
-17: \n\o...Who's this? You're not\none of my crew."
-18: \n\oRebecca Chambers,\nS.T.A.R.S. Who are you?"
-19: \n\oHal. I run the gondola.\nI'm down in the mine."
-20: \n\oI need to get off this\nmountain. Can it run?"
-21: \n\oNot as she is. You need\nthe generator"
-22: \n\oand the breakers to power\nthe line."
-23: \n\oThe drive cog's sheared.\nThe camp has a spare."
-24: \n\oF3 blew too. Spares are\nin the switch house."
-25: \n\oI need that generator for\nthe mine pump."
-26: \n\oI've got the key. Come\nand find me... I got bit."
-27: \n\oHal? Hal!"
-28: \nThe line's dead. He's in\nthe mine, with the key.
+15: \n\oHello? Can anybody hear\nme?"
+16: \nIt's coming from the\nphone.
+17: \n\oHello? I can hear you."
+18: \n\o...Who's this? You're not\none of my crew."
+19: \n\oRebecca Chambers,\nS.T.A.R.S. Who are you?"
+20: \n\oHal. I run the gondola.\nI'm down in the mine."
+21: \n\oI need to get off this\nmountain. Can it run?"
+22: \n\oNot as she is. You need\nthe generator"
+23: \n\oand the breakers to power\nthe line."
+24: \n\oThe drive cog's sheared.\nThe camp has a spare."
+25: \n\oF3 blew too. Spares are\nin the switch house."
+26: \n\oI need that generator for\nthe mine pump."
+27: \n\oI've got the key. Come\nand find me... I got bit."
+28: \n\oHal? Hal!"
+29: \nThe line's dead. He's in\nthe mine, with the key.

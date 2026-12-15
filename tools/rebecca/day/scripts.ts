@@ -473,16 +473,19 @@ export const GROW = 510;
  * she leaves by on touch, which must not reach for her, and which nothing
  * grows into), the checks and the spots.
  */
-export function generous<K extends { doors?: { zone: Zone }[]; checks?: { zone: Zone }[]; spots?: { zone: Zone }[] }>(kit: K, touches: (d: NonNullable<K['doors']>[number]) => boolean): K {
+export function generous<K extends { doors?: { zone: Zone }[]; checks?: { zone: Zone }[]; spots?: { zone: Zone }[]; saves?: KitJson['saves'] }>(kit: K, touches: (d: NonNullable<K['doors']>[number]) => boolean): K {
   const doors = kit.doors ?? [];
   const zones = [...doors.filter((d) => !touches(d)), ...(kit.checks ?? []), ...(kit.spots ?? [])].map((z) => z.zone);
   const fixed = doors.filter(touches).map((d) => d.zone);
-  const grow = (z: Zone): Zone => {
+  // Item-use regions can be active even with a save prompt in front of
+  // them. Keep them out of the box and typewriter when expanding them.
+  const spotLimits = kit.saves ? [...fixed, kit.saves.typewriter, kit.saves.box] : fixed;
+  const grow = (z: Zone, limits = fixed): Zone => {
     // How far one side of z may move out: GROW, or half the gap to a zone
     // on that side of its middle (all of the gap to a touch zone), and not
     // at all toward a zone it already meets.
     const reach = (gapTo: (o: Zone) => number, ahead: (o: Zone) => boolean) =>
-      Math.max(0, Math.min(GROW, ...zones.filter((o) => o !== z && ahead(o)).map((o) => Math.floor(gapTo(o) / 2)), ...fixed.filter(ahead).map(gapTo)));
+      Math.max(0, Math.min(GROW, ...zones.filter((o) => o !== z && ahead(o)).map((o) => Math.floor(gapTo(o) / 2)), ...limits.filter(ahead).map(gapTo)));
     const alongZ = (o: Zone) => o.z1 > z.z0 - GROW && o.z0 < z.z1 + GROW;
     const alongX = (o: Zone) => o.x1 > z.x0 - GROW && o.x0 < z.x1 + GROW;
     return {
@@ -496,7 +499,7 @@ export function generous<K extends { doors?: { zone: Zone }[]; checks?: { zone: 
     ...kit,
     doors: kit.doors?.map((d) => (touches(d) ? d : { ...d, zone: grow(d.zone) })),
     checks: kit.checks?.map((c) => ({ ...c, zone: grow(c.zone) })),
-    spots: kit.spots?.map((sp) => ({ ...sp, zone: grow(sp.zone) })),
+    spots: kit.spots?.map((sp) => ({ ...sp, zone: grow(sp.zone, spotLimits) })),
   };
 }
 
@@ -759,12 +762,11 @@ function main(): void {
     const mapWall = mapZone ? [{ ...mapZone, shape: 'box' as const }] : [];
     lines.push(...supplyLines(slug, { ...floor, walls: [...floor.walls, ...mapWall] }, itemFlags, id));
     id += SUPPLIES[slug]?.length ?? 0;
-    // The room's cutscenes (day/cutscenes.ts). One a check starts takes that
-    // check's room action, and writes it itself.
+    // Scenes own the room action for their trigger or reminder.
     const scenes = scenesIn(slug);
     const sceneChecks = new Map<string, { id: number; zone: Zone; message: number }>();
     for (const c of kit.checks ?? []) {
-      const scene = scenes.find((sc) => sc.trigger.on === 'check' && c.text.startsWith(sc.trigger.check));
+      const scene = scenes.find((sc) => 'check' in sc.trigger && sc.trigger.check !== undefined && c.text.startsWith(sc.trigger.check));
       if (scene) {
         sceneChecks.set(scene.id, { id: id++, zone: c.zone, message: 128 + msgs.length });
         msgs.push(c.text);

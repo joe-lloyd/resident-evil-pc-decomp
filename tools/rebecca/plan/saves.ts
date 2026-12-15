@@ -40,7 +40,7 @@ export const SAVES: readonly SaveRoom[] = [
   },
   {
     place: 'booth', ribbons: 0,
-    props: "Hal's typewriter on a stand against the north wall, the day's log in it. The item box along the east wall, under the fuse box and the phone.",
+    props: "Hal's typewriter on a stand against the north wall, the day's log in it. The item box beside the typewriter, across from the door.",
     why: "Off the gondola station, where the east path, the line track's shortcut and the ride down all meet. The last save before the gondola, which only goes down.",
   },
   {

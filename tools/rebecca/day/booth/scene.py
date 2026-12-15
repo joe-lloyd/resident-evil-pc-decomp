@@ -13,10 +13,8 @@ eyes out of the smiling family on it.
 Metres: the floor is x 1.0-4.2, y 1.0-3.6, 2.4 high. The door is in the
 south wall at x 2.6-3.5, out onto the platform. The control desk runs under
 the big west window, which looks out over the platform to the car. Where
-she saves: his typewriter on a stand against the north wall, at the
-desk's end under camera 1, so only camera 0 shows it; and a footlocker
-item box along the east wall under the phone, in the corner under camera
-0, so only camera 1 shows it.
+she saves: his typewriter and the footlocker sit side by side beneath the
+notices on the north wall. The east wall is clear under the phone.
 
 Moving: the phone's handset turning on its cord; the strip light dipping
 now and then, as tired tubes do; the heater's glow.
@@ -48,7 +46,7 @@ def build():
     reb.clear_scene()
     room = kit.Room(bounds=(X0, Y0, X1, Y1), inside=True)
     room.ground("lino")
-    room.camera((4.05, 3.45, 2.25), (1.6, 1.6, 0.6), 200, "high over the door: the desk under the holed window, the tipped chair, the duty board")
+    room.camera((4.05, 3.45, 2.25), (2.04, 1.55, 0.68), 185, "high over the door: the desk under the holed window, the save corner, the duty board")
     room.camera((1.15, 1.15, 2.25), (3.6, 3.3, 0.6), 200, "high in the north-west corner: the fuse box, the phone, the poster, the blood to the door")
 
     panel = kit.boards("Panelling", (0.2, 0.22, 0.17), width=0.16, grime=0.7)
@@ -193,9 +191,10 @@ def build():
     reb.prim("cyl", "Mug", reb.mat_plain("Mug enamel", (0.55, 0.58, 0.6), 0.35), (X0 + 0.28, 2.6, 0.97), (0.09, 0.09, 0.1), rot=(math.pi / 2, 0, 0.8), segments=14)
     kit.splat("Coffee", coffee, (X0 + 0.32, 2.72, 0.965), 0.13, seed=8, stretch=(0.8, 1.6))
     reb.prim("cube", "Photo", reb.mat_plain("Photo", (0.55, 0.5, 0.42), 0.5), (X0 + 0.08, 2.48, 1.05), (0.01, 0.12, 0.09), rot=(0, 0.2, 0))
-    reb.prim("cyl", "Thermos", mat("green paint"), (2.1, 2.9, 0.05), (0.1, 0.1, 0.3), rot=(math.pi / 2, 0, 1.2), segments=14)
+    reb.prim("cyl", "Thermos", mat("green paint"), (2.32, 2.97, 0.05), (0.1, 0.1, 0.3), rot=(math.pi / 2, 0, 1.2), segments=14)
     kit.papers("Sheets on the floor", (2.0, 2.3, 0.0), spread=0.7, count=6, seed=5)
-    kit.chair("Operator's chair", reb.mat_wood("Chair", (0.25, 0.17, 0.1)), (1.95, 1.9, 0.0), rot=math.pi, tipped=True)
+    # Leave the floor in front of the box and typewriter clear.
+    reb.mask(kit.chair("Operator's chair", reb.mat_wood("Chair", (0.25, 0.17, 0.1)), (1.96, 2.37, 0.0), rot=-math.pi / 2, tipped=True))
     # He dressed his own bite: wrappers, bloody gauze, the drips from the desk to the door.
     for i in range(5):
         reb.cloth(f"Gauze {i}", gauze, (2.25 + rng.uniform(-0.3, 0.3), 2.65 + rng.uniform(-0.2, 0.2), 0.012), (0.14, 0.09), rot=(0, 0, rng.uniform(0, 3)), cuts=8, lumps=0.015, seed=i)
@@ -270,15 +269,11 @@ def build():
         kit.splat(f"Bootprint {i}", mat("mud"), (x + (0.12 if i % 2 else -0.12), y, 0.0), 0.06, seed=20 + i, stretch=(0.6, 1.4), lumps=0.2)
     kit.web("Web", (X1 - 0.02, Y0 + 0.02, H - 0.02), 0.3, (-1, 1))
 
-    # ---- Where she saves. Each camera sees one of them whole and the other
-    # not at all, so neither is cut off at a frame's edge: his typewriter on
-    # a low stand against the north wall at the desk's end, under camera 1,
-    # the day's log half typed; a footlocker item box along the east wall
-    # under the phone, in the corner under camera 0.
+    # Keep both save props in camera 0 with a clear approach to each one.
     stand = kit.table("Typing stand", frame_m, (1.82, Y0 + 0.15, 0.0), size=(0.44, 0.3, 0.62))
     reb.mask(reb.wall(stand))
     reb.mask(kit.typewriter("His typewriter", (1.82, Y0 + 0.17, 0.62)))
-    box_lid = kit.item_box("Item box", (X1 - 0.28, 2.85), (-1, 0), scale=0.65)
+    box_lid = kit.item_box("Item box", (2.53, Y0 + 0.3), (0, 1), scale=0.65)
 
     # ---- Light: low morning sun through the window and the door, the strip light failing.
     kit.time_light("morning", sun_heading=290, sun_energy=2.5)
@@ -341,17 +336,15 @@ def build():
 
     # ---- What the game needs.
     room.door("platform", (DOOR[0], Y1 - 0.4, DOOR[1], Y1), arrive=(3.05, 2.9), face=(0, -1))
-    room.check((3.0, Y0, 4.1, Y0 + 0.7), "The duty board, in chalk. POWER OFF 4.50. DRIVE COG SHEARED. F3 BLOWN.\nAt the bottom, underlined twice: HAL HAS KEY.")
+    room.check((3.25, Y0, 4.1, Y0 + 0.7), "The duty board, in chalk. POWER OFF 4.50. DRIVE COG SHEARED. F3 BLOWN.\nAt the bottom, underlined twice: HAL HAS KEY.")
     room.spot("gondola-runs", (X0, 1.1, X0 + 0.9, 1.6))  # day/events.ts says what she sees and does here
     room.check((X0, 2.4, X0 + 0.9, 2.9), "His coffee went over.\nA photo of a girl with a fish, propped against the glass.")
     room.check((1.9, 2.4, 2.7, 3.0), "Gauze, soaked through. He dressed something in a hurry.\nA bite, by the look of the first aid box. Everything in it is gone.")
-    # The phone and the poster hang over the item box: their zones reach out
-    # past its front, either side of the box's own, where her action probe lands.
     room.spot("fit-fuse", (X1 - 1.0, 1.3, X1, 1.95))  # day/events.ts says what she sees and does here
-    room.check((X1 - 1.0, 1.97, X1, 2.6), "The handset is hanging off the hook. The line's dead.")
+    room.check((X1 - 0.75, 2.25, X1, 2.94), "The handset is hanging off the hook. The line's dead.")
     room.check((X1 - 0.7, 3.02, X1, 3.45), "ARKLAY SKYWAY. See the valley the way the eagles do.\nSomeone has scratched out the family's eyes.")
     room.check((DOOR[0] - 0.5, Y1 - 0.6, DOOR[0], Y1), "A handprint in blood on the door frame. It's still tacky.")
-    room.save_room(typewriter=(1.92, Y0, 2.4, 1.8), box=(X1 - 1.0, 2.62, X1, 3.0), lid=box_lid)
+    room.save_room(typewriter=(1.66, Y0, 2.08, 1.8), box=(2.14, Y0, 2.94, 1.91), lid=box_lid)
     room.export(anim)
 
 
