@@ -231,7 +231,7 @@ const WAYS: Record<string, Way> = {
     checks: (seen) => [
       ...unless(flag(seen.end, Bank.common, MARK_FLAGS.get('rockfall-wound')!), 'the crank way should leave its mark'),
       ...unless(!has(seen.end, ITEM.crank), 'the crank should leave her case after its last use'),
-      ...unless(seenThere(seen, 'crank-out', DOG) >= 1, `a dog should wait at the mine entrance: ${seenThere(seen, 'crank-out', DOG)} there`),
+      ...unless(seenThere(seen, 'crank-out', [DOG]) >= 1, `a dog should wait at the mine entrance: ${seenThere(seen, 'crank-out', [DOG])} there`),
     ],
   },
   // after-cut-depot: down the skid road to the tower foot and back, the road gate still chained.
@@ -263,7 +263,7 @@ const WAYS: Record<string, Way> = {
     ],
     spare: [DOG],
     checks: (seen) => [
-      ...unless(seenThere(seen, 'meat-kennels', DOG) >= 3, `the pack should be loose in the kennels: ${seenThere(seen, 'meat-kennels', DOG)} dogs`),
+      ...unless(seenThere(seen, 'meat-kennels', [DOG]) >= 3, `the pack should be loose in the kennels: ${seenThere(seen, 'meat-kennels', [DOG])} dogs`),
       ...unless(!has(seen.end, ITEM.dogMeat) && !has(seen.end, ITEM.cellarKey), 'the meat and the cellar key should be spent'),
       ...unless(!has(seen.end, ITEM.crowbar), 'down the hoist, the crowbar should leave her case'),
     ],
