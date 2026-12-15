@@ -9,10 +9,11 @@ import { dayRooms } from '../../rebecca/day/rooms.ts';
 import { GEAR } from '../../rebecca/day/gear.ts';
 import { KEY_ITEMS } from '../../rebecca/items/items.ts';
 import { CUT_FLAGS } from '../../rebecca/day/cutscenes.ts';
-import { Bank } from '../state.ts';
+import { Bank, flag } from '../state.ts';
 
 const BERETTA = 0x02;
 const CLIP = 0x0b;
+const LEAVE_GEAR_FLAG = CUT_FLAGS.get('cut-leave-gear')!;
 const KNIFE = 0x01;
 const SPRAY = 0x41;
 const GREEN_HERB = 0x44;
@@ -33,7 +34,9 @@ try {
   // Her opening narration holds room jumps until it closes.
   let s = await settle(link, () => true, 20_000);
 
-  expect([BERETTA, CLIP, KNIFE].every((id) => ids(s).includes(id)), `she starts with her Beretta, a clip and her knife (has ${ids(s).join(', ')})`);
+  // docs/REBECCA_BALANCE.md: she starts with no spare handgun rounds.
+  expect(JSON.stringify(ids(s)) === JSON.stringify([BERETTA, KNIFE]), `she starts with her Beretta and her knife, no spare rounds (has ${ids(s).join(', ')})`);
+  expect(s.items.find((it) => it.id === BERETTA)?.qty === 15, 'her Beretta starts with 15 loaded rounds');
   expect(s.player.weapon !== 0, 'she starts with a gun in her hands');
 
   // Exact slot contents include repeated healing and a key item.
@@ -48,7 +51,14 @@ try {
 
   // Try every removable id in every slot, including duplicate stacks.
   const crawl = room('crawl');
+  const cellar = room('cellar');
+  // This tests her kit, not her fights: a set kill flag (186-254, day/foes.ts) keeps the cellar's zombie away.
+  for (let f = 186; f <= 254; f++) await link.setFlag(3, f, true);
   for (const id of GEAR) {
+    // The scene arms as the crawl loads, so each try comes in from the cellar, as she does.
+    await link.setFlag(Bank.common, LEAVE_GEAR_FLAG, false);
+    await link.room(cellar.stage, cellar.room);
+    await settle(link, (st) => st.stage === cellar.stage && st.room === cellar.room, 30_000);
     await link.room(crawl.stage, crawl.room);
     await settle(link, (st) => st.stage === crawl.stage && st.room === crawl.room, 30_000);
     await link.place(3740, 8840);
@@ -57,8 +67,8 @@ try {
     await link.slot(0, BERETTA, 7);
     await link.slot(1, keys[0]!, 1);
     for (let i = 2; i < 6; i++) await link.slot(i, id, 3);
-    await link.setFlag(Bank.common, CUT_FLAGS.get('cut-leave-gear')!, false);
     await link.place(12240, 6800);
+    await link.waitFor((st) => flag(st, Bank.common, LEAVE_GEAR_FLAG), `the leave-gear scene, with item ${id}`, 20_000);
     s = await settle(link, (st) => st.stage === crawl.stage && st.room === crawl.room, 40_000);
     expect(!ids(s).includes(id), `the crawl removes every copy of item ${id}`);
     expect(s.items.some((it) => it.id === BERETTA && it.qty === 7), 'the pistol keeps its seven loaded rounds');
