@@ -379,8 +379,8 @@ def build():
     room.camera((3.2, 0.8, 3.8), (10.5, 10.0, 0.2), 200, "from the trail's mouth: the platform, the car at the edge, the smear to the rail")
     room.camera((16.6, 12.6, 3.2), (8.0, 4.5, 0.8), 200, "from the south-east corner by the drop: the booth, the pack, the trail in")
     room.camera((13.2, 6.2, 3.0), (6.0, 12.4, 0.6), 200, "from in front of the booth: the car, the wheel house, the valley beyond")
-    room.camera((2.5, 4.0, 3.4), (12.5, 9.5, 0.6), 200, "from the line track's gate: the length of the platform to the east path")
-    room.camera((15.4, 12.6, 3.6), (21.4, 9.0, 0.2), 200, "from the platform's south-east corner: the ledge east along the gorge, the rope hanging over the drop")
+    room.camera((11.35, 8.7, 5.1), (12.2, 4.4, 0.9), 185, "the way between the service sign and the booth window")
+    room.camera((16.65, 9.2, 5.2), (15.8, 4.65, 0.85), 185, "down the passage between the booth and the cliff")
     room.camera((23.2, 9.4, 3.0), (17.0, 9.8, -0.3), 200, "from along the ledge east: back to the platform, the slack rope over the drop, the cliff over it")
 
     concrete = kit.dirtied(mat("concrete"), 0.7, scale=1.2)
@@ -664,7 +664,7 @@ def build():
         turning.rotation_euler = (0, 0, math.pi / 3 * k / anim.frames)
         pivot.rotation_euler = (math.radians(3.0) * math.sin(anim.phase(k)), math.radians(1.0) * math.sin(anim.phase(k, 2)), 0)
     running(False)
-    room.state("gondola-runs", running, loop=run_loop, cameras=[0, 2, 3])
+    room.state("gondola-runs", running, loop=run_loop, cameras=[0, 2])
 
     # ---- What the game needs.
     room.door("bridge", (3.0, Y0, 6.0, Y0 + 0.6), arrive=(4.6, 3.4), face=(0, 1))

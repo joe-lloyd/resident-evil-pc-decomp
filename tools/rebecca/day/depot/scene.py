@@ -195,6 +195,7 @@ def build():
         ((9.3, 6.6, 3.2), (6.0, 1.5, 0.3), "from the south-east drums: the shut gate out to the yard, the mess hall beyond"),
         ((1.3, 1.3, 3.2), (7.6, 5.2, 0.3), "from the north-west drums: the pump and the padlocked reel, the drums in the corner"),
         ((7.4, 3.4, 3.1), (11.3, 8.0, -0.6), "from over the pump, out through the skid road gate: its chain, the chute going down into the trees"),
+        ((2.45, 6.62, 3.75), (5.35, 5.25, 0.95), "from the oil shelves, along the gap behind the diesel tank"),
     ]
     for eye, look, note in cams:
         room.camera(eye, look, 200, note)

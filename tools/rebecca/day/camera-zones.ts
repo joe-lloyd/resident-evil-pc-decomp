@@ -15,10 +15,10 @@
 // site's area, pulled back GAP / 2 from them, is a convex polygon: the
 // trigger quads. Once triggered, a camera holds until she is GAP / 2 past
 // the border, inside the next camera's trigger.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { autoFloors, badness, floorCells, readDepth, type FloorScene, type Rect } from './floors.ts';
+import { autoFloors, badness, floorCells, cameraDepths, type FloorScene, type Rect } from './floors.ts';
 import { dayRooms } from './rooms.ts';
 
 export type Point = readonly [number, number];
@@ -449,10 +449,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const renders = path.join(path.dirname(fileURLToPath(import.meta.url)), spec.slug, 'renders');
     const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as FloorScene & { voids?: Rect[] };
     const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-    const depths = scene.cameras.map((_, i) => {
-      const f = path.join(renders, `cam${i}.depth.png`);
-      return existsSync(f) ? readDepth(f) : undefined;
-    });
+    const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
     const z = roomZones(scene, depths, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
     quads += z.zones.flat().length;
     cams += z.zones.length;

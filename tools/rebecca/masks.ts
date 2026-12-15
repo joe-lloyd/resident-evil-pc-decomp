@@ -25,13 +25,13 @@ import { lzwPack } from './pak.ts';
 export const FRAME_W = 320;
 export const FRAME_H = 240;
 const ATLAS = 256;
-const TILE = 16;
+// DrawRoomSpr sorts sprites in 64-unit steps. Keep nearby and distant
+// pixels in separate sprites even when their screen rectangles overlap.
+const SORT_STEP = 64;
 /** Room_LoadCameraSprites fills g_RoomSprEntries[128]. */
 const MAX_SPRITES = 128;
 const SPRITE_FLAGS = 0x00c0;
 const TEX_BITS = 0x7800;
-/** Tiles whose depths differ by no more than this many units merge into one sprite. */
-const MERGE_DEPTH = 6;
 
 export interface MaskSprite {
   /** Frame pixels covered. */
@@ -43,45 +43,33 @@ export interface MaskSprite {
   readonly depth: number;
 }
 
-/** Cut the foreground into sprites: 16-pixel tiles, merged along rows where their depth agrees. */
-export function cutSprites(depth: Float32Array, tile = TILE): MaskSprite[] {
-  const cols = Math.ceil(FRAME_W / tile);
-  const rows = Math.ceil(FRAME_H / tile);
-  const tileDepth = (cx: number, cy: number): number | undefined => {
-    let min = Infinity;
-    for (let y = cy * tile; y < Math.min(FRAME_H, (cy + 1) * tile); y++) {
-      for (let x = cx * tile; x < Math.min(FRAME_W, (cx + 1) * tile); x++) min = Math.min(min, depth[y * FRAME_W + x]!);
+type Extent = { x: number; y: number; right: number; bottom: number; depth: number };
+
+function depthKey(z: number, band: number): number {
+  return Math.max(SORT_STEP, Math.round(z / band) * band) / 16;
+}
+
+function cutSprites(depth: Float32Array, band: number, size: number): MaskSprite[] {
+  const regions = new Map<number, Extent>();
+  for (let i = 0; i < depth.length; i++) {
+    const z = depth[i]!;
+    if (!Number.isFinite(z)) continue;
+    const x = i % FRAME_W;
+    const y = Math.floor(i / FRAME_W);
+    const key = depthKey(z, band);
+    const cell = (key * FRAME_H + Math.floor(y / size)) * FRAME_W + Math.floor(x / size);
+    const bounds = regions.get(cell);
+    if (!bounds) {
+      regions.set(cell, { x, y, right: x, bottom: y, depth: key });
+      continue;
     }
-    return Number.isFinite(min) ? Math.max(1, Math.floor(min / 16)) : undefined;
-  };
-  const sprites: MaskSprite[] = [];
-  for (let cy = 0; cy < rows; cy++) {
-    let run: { x0: number; x1: number; depth: number } | undefined;
-    const flush = () => {
-      if (!run) return;
-      const y = cy * tile;
-      sprites.push({ x: run.x0 * tile, y, w: Math.min(FRAME_W, run.x1 * tile) - run.x0 * tile, h: Math.min(FRAME_H, y + tile) - y, depth: run.depth });
-      run = undefined;
-    };
-    for (let cx = 0; cx < cols; cx++) {
-      const d = tileDepth(cx, cy);
-      if (d === undefined) {
-        flush();
-        continue;
-      }
-      // A sprite is one depth: keep the nearest, and stop where depth jumps or the
-      // sprite would be wider than the texture rows the packer fills.
-      if (run && Math.abs(run.depth - d) <= MERGE_DEPTH && (run.x1 - run.x0 + 1) * tile <= 128) {
-        run.x1 = cx + 1;
-        run.depth = Math.min(run.depth, d);
-      } else {
-        flush();
-        run = { x0: cx, x1: cx + 1, depth: d };
-      }
-    }
-    flush();
+    bounds.x = Math.min(bounds.x, x);
+    bounds.right = Math.max(bounds.right, x);
+    bounds.bottom = y;
   }
-  return sprites;
+  return Array.from(regions.values(), ({ x, y, right, bottom, depth }) => ({
+    x, y, w: right - x + 1, h: bottom - y + 1, depth,
+  }));
 }
 
 /** Place sprites in the 256x256 texture, shelf by shelf; undefined when they do not fit. */
@@ -100,10 +88,26 @@ function pack(sprites: readonly MaskSprite[]): { u: number; v: number }[] | unde
     }
     if (v + s.h > ATLAS) return undefined;
     at[i] = { u, v };
-    u += s.w;
+    // AddSprite converts 8 bpp U coordinates to 16-bit VRAM words and
+    // back. An odd start samples the last column of the previous sprite.
+    u += s.w + (s.w & 1);
     shelf = Math.max(shelf, s.h);
   }
   return at;
+}
+
+// Try different tile sizes before giving up depth precision. The last two
+// sizes keep sparse, diagonal edges from wasting the texture on empty space.
+function layout(depth: Float32Array) {
+  for (let band = SORT_STEP; band <= 4096; band *= 2) {
+    for (const size of [48, 80, 128, 192, 256, 32, 16]) {
+      const sprites = cutSprites(depth, band, size);
+      if (sprites.length > MAX_SPRITES) continue;
+      const at = pack(sprites);
+      if (at) return { sprites, at, band };
+    }
+  }
+  throw new Error('Foreground does not fit the camera sprite table or mask texture');
 }
 
 /** 8 bits per channel to PS1 15-bit colour; black is 0x8000 so it is not the transparent 0x0000. */
@@ -163,36 +167,28 @@ export function buildMasks(background: Image, depth: Float32Array): CameraMasks 
   if (background.width !== FRAME_W || background.height !== FRAME_H || depth.length !== FRAME_W * FRAME_H) {
     throw new Error(`masks need a ${FRAME_W}x${FRAME_H} frame`);
   }
-  let sprites = cutSprites(depth);
-  let tile = TILE;
-  let at = pack(sprites);
-  while ((sprites.length > MAX_SPRITES || !at) && tile < 64) {
-    tile *= 2;
-    sprites = cutSprites(depth, tile);
-    at = pack(sprites);
-  }
-  if (!at || sprites.length > MAX_SPRITES) throw new Error(`${sprites.length} mask sprites do not fit one camera`);
+  const { sprites, at, band } = layout(depth);
   if (sprites.length === 0) return { block: new Uint8Array(4), sprites };
 
   // The texture: each sprite's frame pixels, transparent where nothing is in front.
-  const isFront = (x: number, y: number) => Number.isFinite(depth[y * FRAME_W + x]!);
+  const belongs = (sprite: MaskSprite, x: number, y: number) => depthKey(depth[y * FRAME_W + x]!, band) === sprite.depth;
   const colorAt = (x: number, y: number) => {
     const i = (y * FRAME_W + x) * 3;
     return to555(background.rgb[i]!, background.rgb[i + 1]!, background.rgb[i + 2]!);
   };
   const used: number[] = [];
   sprites.forEach((s) => {
-    for (let y = s.y; y < s.y + s.h; y++) for (let x = s.x; x < s.x + s.w; x++) if (isFront(x, y)) used.push(colorAt(x, y));
+    for (let y = s.y; y < s.y + s.h; y++) for (let x = s.x; x < s.x + s.w; x++) if (belongs(s, x, y)) used.push(colorAt(x, y));
   });
   const { palette, index } = quantize(used, 255);
   const pixels = new Uint8Array(ATLAS * ATLAS);
   sprites.forEach((s, i) => {
-    const { u, v } = at![i]!;
+    const { u, v } = at[i]!;
     for (let y = 0; y < s.h; y++) {
       for (let x = 0; x < s.w; x++) {
         const fx = s.x + x;
         const fy = s.y + y;
-        pixels[(v + y) * ATLAS + u + x] = isFront(fx, fy) ? 1 + index(colorAt(fx, fy)) : 0;
+        pixels[(v + y) * ATLAS + u + x] = belongs(s, fx, fy) ? 1 + index(colorAt(fx, fy)) : 0;
       }
     }
   });
@@ -231,7 +227,7 @@ export function buildMasks(background: Image, depth: Float32Array): CameraMasks 
   groups.forEach((g, gi) => {
     for (const i of g) {
       const s = sprites[i]!;
-      const { u, v } = at![i]!;
+      const { u, v } = at[i]!;
       b.setUint16(p, u | (v << 8), true);
       b.setUint16(p + 2, (s.x - origins[gi]!.x) | ((s.y - origins[gi]!.y) << 8), true);
       b.setUint16(p + 4, Math.min(s.depth, 0xffff), true);

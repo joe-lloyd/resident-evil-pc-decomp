@@ -41,29 +41,29 @@
   },
   {
    "from": [
-    1870,
-    -5780,
-    6800
+    16915,
+    -8670,
+    14790
    ],
    "to": [
-    18870,
-    -1020,
-    16150
+    18360,
+    -1530,
+    7480
    ],
-   "fov": 200
+   "fov": 185
   },
   {
    "from": [
-    23800,
-    -6120,
-    21420
+    25925,
+    -8840,
+    15640
    ],
    "to": [
-    34000,
-    -340,
-    15300
+    24480,
+    -1445,
+    7905
    ],
-   "fov": 200
+   "fov": 185
   },
   {
    "from": [
@@ -596,8 +596,7 @@
    "bit": -1,
    "cameras": [
     0,
-    2,
-    3
+    2
    ],
    "loop": true
   }
@@ -897,8 +896,8 @@
   "from the trail's mouth: the platform, the car at the edge, the smear to the rail",
   "from the south-east corner by the drop: the booth, the pack, the trail in",
   "from in front of the booth: the car, the wheel house, the valley beyond",
-  "from the line track's gate: the length of the platform to the east path",
-  "from the platform's south-east corner: the ledge east along the gorge, the rope hanging over the drop",
+  "the way between the service sign and the booth window",
+  "down the passage between the booth and the cliff",
   "from along the ledge east: back to the platform, the slack rope over the drop, the cliff over it"
  ]
 }

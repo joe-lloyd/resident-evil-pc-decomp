@@ -8,10 +8,10 @@
 //
 // The renders dir defaults to day/<slug>/renders; a preview's will do
 // (render.ts --preview writes room.json and the depth renders).
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { autoFloors, badness, readDepth, type FloorScene, type Rect } from './floors.ts';
+import { autoFloors, badness, cameraDepths, type FloorScene, type Rect } from './floors.ts';
 import { dayRooms } from './rooms.ts';
 
 /** Worse than this, she is not properly seen: off screen, hidden, or a speck. */
@@ -50,10 +50,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const renders = dir ?? path.join(path.dirname(fileURLToPath(import.meta.url)), slug, 'renders');
   const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as FloorScene & { voids?: Rect[] };
   const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-  const depths = scene.cameras.map((_, i) => {
-    const f = path.join(renders, `cam${i}.depth.png`);
-    return existsSync(f) ? readDepth(f) : undefined;
-  });
+  const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
   const floors = spec.cameraFloor === 'auto' ? autoFloors(scene, depths) : spec.cameraFloor;
   const { lost, map } = coverage(scene, floors, depths);
   console.log(map);

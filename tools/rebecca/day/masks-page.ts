@@ -1,7 +1,6 @@
 // A page of every room's foreground masks, to judge them room by room: each
 // camera's background with what will be drawn over Rebecca tinted red, worked
-// out the way the build works it out (room.ts: the scene's tagged objects and
-// occluders.ts), and whether the camera's masks fit the engine's texture.
+// out the way the build works it out (room.ts: occluders.ts), and whether the camera's masks fit the engine's texture.
 //
 //   node tools/rebecca/day/masks-page.ts <out dir> [slug ...]
 //
@@ -13,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { readPng, writePng } from '../../harness/image.ts';
 import { buildMasks } from '../masks.ts';
 import { occluders, standableIn } from '../occluders.ts';
-import { readDepth } from './floors.ts';
+import { cameraDepths, readDepth } from './floors.ts';
 import { roomZones } from './camera-zones.ts';
 import { dayRooms } from './rooms.ts';
 import { look } from './look.ts';
@@ -28,11 +27,9 @@ const rooms: { slug: string; shots: Shot[]; missing: boolean }[] = [];
 for (const spec of dayRooms.filter((r) => !only.length || only.includes(r.slug))) {
   const renders = path.join(here, spec.slug, 'renders');
   const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8'));
-  const depths = json.cameras.map((_: unknown, i: number) => {
-    const f = path.join(renders, `cam${i}.depth.png`);
-    return existsSync(f) ? readDepth(f) : undefined;
-  });
-  const zones = roomZones({ ...json, walls: [...json.walls, ...(json.voids ?? [])] }, depths, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
+  const depths = cameraDepths(renders, json.cameras);
+  const views = spec.cameraDepth === 'zall' ? cameraDepths(renders, json.cameras, 'zall') : depths;
+  const zones = roomZones({ ...json, walls: [...json.walls, ...(json.voids ?? [])] }, views, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
   const standable = standableIn(json);
   const shots: Shot[] = [];
   let missing = false;
@@ -43,9 +40,8 @@ for (const spec of dayRooms.filter((r) => !only.length || only.includes(r.slug))
       return;
     }
     const background = look(readPng(path.join(renders, `cam${i}.png`)));
-    const found = occluders(c, readDepth(zall), [json.bounds], (x, z) => standable(x, z) && zones.holds(i, x, z));
-    const tagged = depths[i] as Float32Array | undefined;
-    const depth = found.map((d, k) => Math.min(d, tagged ? tagged[k]! : Infinity));
+    const depth = occluders(c, spec.cameraDepth === 'zall' ? views[i]! : readDepth(zall), [json.bounds], (x, z) => standable(x, z) && zones.holds(i, x, z));
+    const tagged = depths[i];
     let fit: string;
     try {
       fit = `${buildMasks(background, depth).sprites.length} sprites`;
@@ -82,7 +78,7 @@ writeFileSync(
 h2{margin:1.6em 0 .4em;font-size:1.15em}p{max-width:52em}.grid{display:flex;flex-wrap:wrap;gap:12px}
 figure{margin:0;width:320px}img{width:320px;image-rendering:pixelated}figcaption{color:#8b8478;font-size:.85em}.bad{color:#e66}</style>
 <h1>What she walks behind</h1>
-<p>Every camera of her day, with what the game will draw over Rebecca tinted red. Nobody marks these by hand any more: the build takes every surface the room's render saw (cam&lt;N&gt;.zall.png) and keeps the parts that are nearer the camera than somewhere she can stand on that camera's floor, and higher than 25 cm (occluders.ts). A post, a truck, a doorframe or a hut's corner is red where she can walk behind it and nowhere else. Red where she should not be hidden, or a thing she walks behind with no red on it, is what to point out.</p>
+<p>Every camera of her day, with what the game will draw over Rebecca tinted red. Nobody marks these by hand any more: the build takes every surface the room's render saw (cam&lt;N&gt;.zall.png) and keeps the parts that are nearer the camera than somewhere she can stand on that camera's floor, and higher than about 12 cm (occluders.ts). A post, a truck, a doorframe or a hut's corner is red where she can walk behind it and nowhere else. Red where she should not be hidden, or a thing she walks behind with no red on it, is what to point out.</p>
 ${rooms.map((r) => `<h2 id="${r.slug}">${r.slug}${r.missing ? ' <span class="bad">(not all cameras rendered yet)</span>' : ''}</h2><div class="grid">${r.shots.map(card).join('')}</div>`).join('\n')}
 `,
 );

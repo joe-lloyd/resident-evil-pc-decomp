@@ -205,6 +205,8 @@ export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, h
   donor: 'Stage3/ROOM3000.RDT',
   hour,
   inside,
+  // The booth walls, cliff and fuel tanks can hide her even when the tagged props are clear.
+  cameraDepth: slug === 'platform' || slug === 'depot' ? 'zall' : 'depth',
   // Coming back from the phone, cut to the north wall before she can open the box.
   cameraFloor: slug === 'booth' ? [
     [

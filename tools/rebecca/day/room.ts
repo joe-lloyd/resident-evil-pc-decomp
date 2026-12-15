@@ -22,7 +22,7 @@ import { EVENT_FLAGS, itemModelSlots } from './events.ts';
 import { lockFlag } from './scripts.ts';
 import { animFileName, buildAnim, type AnimLayer } from '../bganim.ts';
 import { buildMasks, maskPakName } from '../masks.ts';
-import { readDepth } from './floors.ts';
+import { cameraDepths, readDepth } from './floors.ts';
 import { roomZones, type CameraFloor, type Quad } from './camera-zones.ts';
 import { occluders, standableIn } from '../occluders.ts';
 import { makePak } from '../pak.ts';
@@ -58,6 +58,8 @@ interface DayRoomBase {
    * gives these the floor. 'auto' lets the scene decide (floors.ts).
    */
   readonly cameraFloor: CameraFloor | 'auto';
+  /** Use the full scene when untagged structures block a camera's view of the floor. */
+  readonly cameraDepth?: 'depth' | 'zall';
   /**
    * Item models the room's pick-ups use, in slot order (item_aot_set's model
    * index): a base-game room and the slot its own item_aot_set uses, or one
@@ -84,7 +86,7 @@ interface RoomJson {
    * anim where rendered; with `motion`, cam<N>.m-<name>.<k>.png play once
    * as it happens, then the state.
    */
-  states?: { name: string; bank: 0 | 1 | 2; bit: number; motion?: { frames: number; ticks: number }; loop?: boolean }[];
+  states?: { name: string; bank: 0 | 1 | 2; bit: number; motion?: { frames: number; ticks: number }; loop?: boolean; cameras?: number[] }[];
   /** A save room: where kit.item_box put the item box, whose lid is RE1's own (ITEM_BOX_LID). */
   saves?: { lid: { x: number; y: number; z: number; angle: number; scale?: number } } | null;
   /** Where the scene puts the key items she finds here (kit.Room.item). */
@@ -321,27 +323,26 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
   mkdirSync(outStage, { recursive: true });
   const written: string[] = [];
 
-  const depths = json.cameras.map((_, i) => {
-    const file = path.join(renders, `cam${i}.depth.png`);
-    return existsSync(file) ? readDepth(file) : undefined;
-  });
+  const depths = cameraDepths(renders, json.cameras, spec.cameraDepth);
   const scene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
   const zones = roomZones(scene, depths, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
   const standable = standableIn(json);
+  let maskBytes = 0;
   const cameras = json.cameras.map((c, i) => {
     const background = look(readPng(path.join(renders, `cam${i}.png`)));
-    // The masks: what the scene tags as foreground, and every surface in
-    // front of where she can stand on this camera's floor (occluders.ts).
+    // Only draw surfaces that can hide her on this camera. An unconditional
+    // foreground tag can paint the old state back over a light or a moving prop.
     const zall = path.join(renders, `cam${i}.zall.png`);
-    const tagged = depths[i];
-    // Where this camera can be on screen with her: its triggers and the gap round them.
-    const found = existsSync(zall) ? occluders(c, readDepth(zall), [json.bounds], (x, z) => standable(x, z) && zones.holds(i, x, z)) : undefined;
-    const depth = found && tagged ? found.map((d, k) => Math.min(d, tagged[k]!)) : (found ?? tagged);
+    const all = existsSync(zall) ? (spec.cameraDepth === 'zall' ? depths[i] : readDepth(zall)) : undefined;
+    const depth = all ? occluders(c, all, [json.bounds], (x, z) => standable(x, z) && zones.holds(i, x, z)) : depths[i];
     const masks = depth ? buildMasks(background, depth) : undefined;
     const pak = `RC${stem.slice(4, 7)}${i}.pak`;
     writeFileSync(path.join(outStage, pak), makePak(background));
     written.push(`${stageDir}/${pak}`);
     if (masks?.pak) {
+      // load_room_bg_masks preloads all camera paks into g_bgMaskDataBuffer.
+      maskBytes += masks.pak.length;
+      if (maskBytes > 0x20000) throw new Error(`${spec.slug}: room masks exceed the 128 KiB preload buffer`);
       mkdirSync(outMasks, { recursive: true });
       const name = maskPakName(spec.stage, spec.room, i);
       writeFileSync(path.join(outMasks, name), masks.pak);
@@ -360,10 +361,12 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
       const when = stateFlag(spec.slug, st);
       const shot = (suffix: string) => path.join(renders, `cam${i}.${suffix}.png`);
       const after = look(readPng(shot(`s-${st.name}`)));
-      const loop = st.loop && json.anim && existsSync(shot(`s-${st.name}.a1`));
+      // A render cache may still hold frames for a camera that no longer sees the motion.
+      const animated = !st.cameras || st.cameras.includes(i);
+      const loop = animated && st.loop && json.anim && existsSync(shot(`s-${st.name}.a1`));
       const frames = loop ? [after, ...Array.from({ length: json.anim!.frames - 1 }, (_, k) => look(readPng(shot(`s-${st.name}.a${k + 1}`))))] : [after];
       layers.push({ frames, ticks: loop ? json.anim!.ticks : 0, when });
-      if (st.motion && existsSync(shot(`m-${st.name}.1`))) {
+      if (animated && st.motion && existsSync(shot(`m-${st.name}.1`))) {
         const between = Array.from({ length: st.motion.frames - 1 }, (_, k) => look(readPng(shot(`m-${st.name}.${k + 1}`))));
         motions.push({ frames: [...between, after], ticks: st.motion.ticks, when, once: true });
       }
