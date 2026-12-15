@@ -1,6 +1,7 @@
-// Her weapons through the day: she starts with her knife, Beretta and a
-// spare clip. The gallery scare keeps them. At the crawl's narrow turn,
-// before the mansion hatch, she leaves her pack and long weapons behind.
+// Her weapons through the day: she starts with her knife and her Beretta,
+// loaded, with no spare rounds (docs/REBECCA_BALANCE.md). The gallery scare
+// keeps them. At the crawl's narrow turn, before the mansion hatch, she
+// leaves her pack and long weapons behind.
 // Only the Beretta, item 0x02, and its loaded rounds stay, with her key items.
 // The scene unequips her current weapon before removing inventory entries.
 

@@ -40,7 +40,7 @@ const slot = (slug: string) => {
 /** Each room, and the files it should play: [] is silence. */
 const HER_ROOMS: readonly [what: string, slug: string, files: readonly string[]][] = [
   ['the station yard', 'yard', ['Reb_station']],
-  ['the tool shed, the same piece through the door', 'shed', ['Reb_station']],
+  ['the tool shed, the station piece under its bulb', 'shed', ['Reb_shed', 'Reb_amb_bulb']],
   ['the cabin, a save room', 'lookout', ['Bgm_31']],
   ['the gorge footbridge, the station again', 'bridge', ['Reb_station']],
   ["the operator's booth, a save room", 'booth', ['Bgm_31']],
@@ -121,15 +121,23 @@ async function go(link: GameLink, slug: string): Promise<void> {
 async function work(link: GameLink, step: string): Promise<void> {
   const e = EVENTS.find((x) => x.step === step)!;
   await go(link, e.room);
-  const zone = read(e.room)!.spots!.find((sp) => sp.step === step)!.zone;
-  await stand(link, e.room, zone);
-  if (e.use) {
+  const spots = read(e.room)!.spots!;
+  if (e.order) {
+    // A bank worked in order (the breakers): each spot in the sequence its clue gives.
+    for (const n of e.order.sequence) {
+      await stand(link, e.room, spots.find((sp) => sp.step === `${e.order.spot}-${n}`)!.zone);
+      await link.tap(Key.action, 3);
+      await settle(link);
+    }
+  } else if (e.use) {
+    await stand(link, e.room, spots.find((sp) => sp.step === step)!.zone);
     const id = keyItem(e.use).id;
     if (!(await link.state()).items.some((it) => it.id === id)) await link.give(id, 1);
     await useItem(link, id);
     // The script waits a second after the status screen closes before it acts.
     await link.frames(90);
   } else {
+    await stand(link, e.room, spots.find((sp) => sp.step === step)!.zone);
     await link.tap(Key.action, 3);
     await link.frames(30);
   }
@@ -175,7 +183,7 @@ async function work(link: GameLink, step: string): Promise<void> {
     await go(link, 'yard');
     await expectMusic(link, 'the station yard, the power on: the hum joins', ['Reb_station', 'Reb_station_1']);
     await go(link, 'shed');
-    await expectMusic(link, 'the tool shed, the hum through the door', ['Reb_station', 'Reb_station_1']);
+    await expectMusic(link, 'the tool shed, the hum through the door', ['Reb_shed', 'Reb_shed_1', 'Reb_amb_bulb']);
 
     // The breakers: the line hums at once in the switch house, and on the line track.
     await work(link, 'line-on');

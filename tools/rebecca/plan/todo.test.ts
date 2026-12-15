@@ -12,16 +12,13 @@ test('a room is done once its renders exist', () => {
   assert.equal(find({ rooms: new Map([['woods', room([])]]) }, 'room-woods').status, 'done');
 });
 
-test('a walk-through path is done only when both scenes have their door', () => {
-  const one = new Map([['tunnel', room(['junction'])], ['junction', room([])]]);
-  assert.equal(find({ rooms: one }, 'link-tunnel-junction').status, 'todo');
-  const both = new Map([['tunnel', room(['junction'])], ['junction', room(['tunnel'])]]);
-  assert.equal(find({ rooms: both }, 'link-tunnel-junction').status, 'done');
-});
-
-test('a door that opens is under way, not done, once both scenes have it', () => {
-  const both = new Map([['east-path', room(['cottage'])], ['cottage', room(['east-path'])]]);
-  assert.equal(find({ rooms: both }, 'link-east-path-cottage').status, 'doing');
+test('a way between rooms, of any kind, is done only when both scenes have their door', () => {
+  for (const [from, to] of [['tunnel', 'junction'], ['east-path', 'cottage']] as const) {
+    const one = new Map([[from, room([to])], [to, room([])]]);
+    assert.equal(find({ rooms: one }, `link-${from}-${to}`).status, 'todo');
+    const both = new Map([[from, room([to])], [to, room([from])]]);
+    assert.equal(find({ rooms: both }, `link-${from}-${to}`).status, 'done');
+  }
 });
 
 test('every item the plan finds has a row', () => {
