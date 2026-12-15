@@ -82,9 +82,10 @@ export type Trigger =
   /**
    * The first time she is in the room. Through its door from `from` (a room
    * slug), she starts at that door's arrival; without one (the ridge, where
-   * her day starts) she stays where she is.
+   * her day starts) she stays where she is. An optional check provides a
+   * reminder at the object after the scene. Only entry starts the scene.
    */
-  | { readonly on: 'enter'; readonly from?: string }
+  | { readonly on: 'enter'; readonly from?: string; readonly check?: string }
   /** Pressing action at the scene's thing to examine: the room's check whose text starts with `check`. */
   | { readonly on: 'check'; readonly check: string }
   /** Walking into a part of the floor. */
@@ -110,10 +111,10 @@ export interface Cutscene {
   readonly requires?: readonly { readonly bank: 'FG_COMMON' | 'FG_ITEM'; readonly flag: number; readonly set: boolean }[];
   readonly cast?: readonly Cast[];
   readonly beats: readonly Beat[];
-  /** For a check trigger: what examining the thing says once the scene has run. */
+  /** What examining the object says once the scene has run. */
   readonly after?: string;
   /**
-   * For a check trigger: a story flag after which the scene can no longer
+   * A story flag after which the scene can no longer
    * start (Hal dead, the phone call too late). From then examining the thing
    * says the check's own line if the scene never ran, or `after` if it did.
    */
@@ -124,7 +125,7 @@ export interface Cutscene {
 export interface RoomContext {
   /** Add a line to the room's messages; returns its id for message(). */
   readonly say: (text: string) => number;
-  /** The room action (aot) id of the check a check trigger replaces, and its own message id. */
+  /** The room action and message for the object associated with the scene. */
   readonly check?: { readonly id: number; readonly zone: Rect; readonly message: number };
   /** A free room action id, for a zone trigger. */
   readonly freeAction: () => number;
@@ -247,6 +248,7 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
     case 'enter':
     case 'step': {
       const when = [`ck(FG_COMMON, ${flag}, 1)`, 'ck(FG_STATUS, 15, 1)', ...(scene.requires ?? []).map((r) => `ck(${r.bank}, ${r.flag}, ${r.set ? 0 : 1})`)];
+      if (scene.lapse) when.push(`ck(${scene.lapse.bank}, ${scene.lapse.flag}, 1)`);
       if (t.on === 'step') {
         const f = EVENT_FLAGS.get(t.step);
         if (f === undefined) throw new Error(`${scene.id}: no puzzle step ${t.step} in events.ts`);
@@ -257,21 +259,8 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
       main.push(`if (${when.join(' && ')}) {`, `    set(FG_COMMON, ${flag}, 0);`, `    ${start}`, '}');
       break;
     }
-    case 'check': {
-      const c = room.check;
-      if (!c) throw new Error(`${scene.id}: no check in ${scene.room} starts with "${t.check}"`);
-      const after = room.say(scene.after ?? '...');
-      const check = (message: number) => `aot_set(${c.id}, ${size(c.zone)}, SCE_MESSAGE, 129, ${message}, 0, 255, 0, 0, 0);`;
-      const thereafter = check(after);
-      const live = [`if (ck(FG_COMMON, ${flag}, 1)) {`, `    aot_set(${c.id}, ${size(c.zone)}, SCE_EVENT, 129, 9, 0, ${event}, 0, 0, 0);`, '} else {', `    ${thereafter}`, '}'];
-      const lapse = scene.lapse;
-      if (lapse) {
-        const lapsed = [`if (ck(FG_COMMON, ${flag}, 1)) {`, `    ${check(c.message)}`, '} else {', `    ${check(room.say(lapse.after))}`, '}'];
-        init.push(`if (ck(${lapse.bank}, ${lapse.flag}, 1)) {`, ...live.map((l) => `    ${l}`), '} else {', ...lapsed.map((l) => `    ${l}`), '}');
-      } else init.push(...live);
-      begin.push(thereafter);
-      break;
-    }
+    case 'check':
+      break; // The action below starts it.
     case 'zone': {
       const id = room.freeAction();
       init.push(`if (ck(FG_COMMON, ${flag}, 1)) {`, `    aot_set(${id}, ${size(t.zone)}, SCE_EVENT, 1, 9, 0, ${event}, 0, 0, 0);`, '}');
@@ -282,6 +271,26 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
       const never: never = t;
       throw new Error(`unknown trigger ${JSON.stringify(never)}`);
     }
+  }
+
+  // An entry scene can leave a reminder on an object without making it a
+  // second trigger. The same story flag governs both the call and its recap.
+  if ('check' in t && t.check !== undefined) {
+    const c = room.check;
+    if (!c) throw new Error(`${scene.id}: no check in ${scene.room} starts with "${t.check}"`);
+    const check = (message: number) => `aot_set(${c.id}, ${size(c.zone)}, SCE_MESSAGE, 129, ${message}, 0, 255, 0, 0, 0);`;
+    const thereafter = check(room.say(scene.after ?? '...'));
+    const before = t.on === 'check'
+      ? `aot_set(${c.id}, ${size(c.zone)}, SCE_EVENT, 129, 9, 0, ${event}, 0, 0, 0);`
+      : check(c.message);
+    const lines = (first: string, later: string) => [`if (ck(FG_COMMON, ${flag}, 1)) {`, `    ${first}`, '} else {', `    ${later}`, '}'];
+    const live = lines(before, thereafter);
+    const lapse = scene.lapse;
+    if (lapse) {
+      const lapsed = lines(check(c.message), check(room.say(lapse.after)));
+      init.push(`if (ck(${lapse.bank}, ${lapse.flag}, 1)) {`, ...live.map((l) => `    ${l}`), '} else {', ...lapsed.map((l) => `    ${l}`), '}');
+    } else init.push(...live);
+    begin.push(thereafter);
   }
 
   // Its flag, the letterbox bars on (FG_STATUS 15: g_main_state_flags

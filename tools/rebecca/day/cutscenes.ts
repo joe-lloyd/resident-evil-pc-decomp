@@ -14,15 +14,18 @@ export const CUTSCENES: readonly Cutscene[] = [
     // east wall at (4.15, 2.7) m. Camera 1 looks at it from the north-west.
     id: 'cut-phone',
     room: 'booth',
-    trigger: { on: 'check', check: 'The handset' },
+    trigger: { on: 'enter', from: 'platform', check: 'The handset' },
     after: "The handset, back on its hook.\nHal's in the mine. He has the key.\nThe mine's pump needs the generator.",
     // Once cut-hal (FG_COMMON 119) has run, Hal is dead: no late call, and no line saying he is in the mine.
     lapse: { bank: 'FG_COMMON', flag: 119, after: "The handset, back on its hook. The line's dead." },
     beats: [
       cut(1),
+      line('hal', '"Hello? Can anybody hear me?"'),
       face('her', { x: 7140, z: 4590 }),
-      say("The handset's warm. Someone's on the line."),
-      say('"Hello? Is anyone there?"'),
+      say("It's coming from the phone."),
+      walk('her', { x: 6260, z: 4590 }),
+      face('her', { x: 7140, z: 4590 }),
+      say('"Hello? I can hear you."'),
       wait(20),
       line('hal', '"...Who\'s this? You\'re not one of my crew."'),
       say('"Rebecca Chambers, S.T.A.R.S. Who are you?"'),
