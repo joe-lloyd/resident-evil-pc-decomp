@@ -29,7 +29,7 @@
 // records the window.
 import path from 'node:path';
 import { fetch, open, startRecording, stopRecording } from '../lab.ts';
-import { DiedError, StuckError, approach, check, goTo, inControl, settle, useDoor, useFightBack, useItem } from '../flows.ts';
+import { DiedError, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useFightBack, useItem } from '../flows.ts';
 import { choice } from '../jev.ts';
 import { Key, type GameLink } from '../link.ts';
 import { Bank, flag, screen, type GameState } from '../state.ts';
@@ -78,7 +78,9 @@ type Goal =
   /** Check the thing in `room` whose words start `text`; with `cut`, that starts a cutscene. */
   | { id: string; needs: string[]; kind: 'look'; room: Slug; text: string; cut?: string }
   /** Just get to `room`. */
-  | { id: string; needs: string[]; kind: 'visit'; room: Slug; from?: Slug };
+  | { id: string; needs: string[]; kind: 'visit'; room: Slug; from?: Slug }
+  /** Get to `room` and shoot down every enemy in it. */
+  | { id: string; needs: string[]; kind: 'clear'; room: Slug };
 
 /** Her day after the gorge, in the plan's order (plan/day.ts); `needs` as the plan has them. */
 const GOALS: Goal[] = [
@@ -151,7 +153,12 @@ const GOALS: Goal[] = [
   { id: 'push-rack', needs: ['hoist'], kind: 'event', room: 'cellar' },
   { id: 'leave-gear', needs: ['push-rack'], kind: 'scene', room: 'crawl', from: 'cellar', cut: 'cut-leave-gear', zone: { x: 10880, z: 6460, w: 2720, d: 1020 } },
   { id: 'sleep', needs: ['leave-gear'], kind: 'scene', room: 'save', from: 'crawl', cut: 'cut-sleep' },
+  // Chris comes and goes (cut-sleep), then her credits roll in the same room.
+  { id: 'credits', needs: ['sleep'], kind: 'scene', room: 'save', cut: 'cut-credits' },
 ];
+
+/** The way up into the mansion is one way: these come only once every other job is done. */
+const ENDING = new Set(['sleep', 'credits']);
 
 /** The day in four, each ending where the next begins: the first goal of each. */
 const QUARTERS = ['gondola-dead', 'cut-depot', 'diary', 'ride'] as const;
@@ -266,6 +273,20 @@ const WAYS: Record<string, Way> = {
       ...unless(seenThere(seen, 'meat-kennels', [DOG]) >= 3, `the pack should be loose in the kennels: ${seenThere(seen, 'meat-kennels', [DOG])} dogs`),
       ...unless(!has(seen.end, ITEM.dogMeat) && !has(seen.end, ITEM.cellarKey), 'the meat and the cellar key should be spent'),
       ...unless(!has(seen.end, ITEM.crowbar), 'down the hoist, the crowbar should leave her case'),
+    ],
+  },
+  // after-open-gate: no meat, the pack shot down in the kennels, then the hoist.
+  kill: {
+    goals: [
+      { id: 'cellar-key', needs: [], kind: 'take', room: 'garden-shed', item: ITEM.cellarKey },
+      { id: 'kill-pack', needs: [], kind: 'clear', room: 'kennels' },
+      { id: 'hoist', needs: ['kill-pack', 'cellar-key'], kind: 'unlock', from: 'kennels', to: 'cellar' },
+      { id: 'kill-down', needs: ['hoist'], kind: 'visit', room: 'cellar', from: 'kennels' },
+    ],
+    checks: (seen) => [
+      ...unless(seenThere(seen, 'kill-pack', [DOG]) === 0, `the pack should be dead: ${seenThere(seen, 'kill-pack', [DOG])} dogs still standing`),
+      ...unless(seenThere(seen, 'kill-down', [DOG]) >= 0, 'she should ride the hoist down to the cellar'),
+      ...unless(!has(seen.end, ITEM.cellarKey), 'the cellar key should be spent'),
     ],
   },
   // after-open-gate: the crowbar on the coal chute's grate, and down.
@@ -486,6 +507,7 @@ function done(s: GameState, g: Goal, reached: Set<string>): boolean {
     case 'look':
       return g.cut ? flag(s, Bank.common, CUT_FLAGS.get(g.cut)!) : reached.has(g.id);
     case 'visit':
+    case 'clear':
       return reached.has(g.id);
   }
 }
@@ -626,6 +648,7 @@ async function setUpAfter(p: Player, earlier: Goal[], reached: Set<string>): Pro
         if (g.cut) await link.setFlag(Bank.common, CUT_FLAGS.get(g.cut)!, true);
         break;
       case 'visit':
+      case 'clear':
         break;
     }
     reached.add(g.id);
@@ -760,6 +783,15 @@ async function work(p: Player, g: Goal, reached: Set<string>): Promise<void> {
       arrivals.set(g.id, s.enemies.filter((e) => e.hp > 0).map((e) => e.type));
       reached.add(g.id);
       break;
+    case 'clear': {
+      const shots = await fight(link, { ignore: [CROW, ADDER] });
+      s = await settle(link);
+      // What still stands once she has fought: none, if the room is clear.
+      arrivals.set(g.id, s.enemies.filter((e) => e.hp > 0).map((e) => e.type));
+      run.log(s, `cleared ${g.room} (${shots} shots)`);
+      reached.add(g.id);
+      break;
+    }
   }
   p.watch.look();
 }
@@ -866,7 +898,7 @@ try {
     const left = undone.filter((g) => (failed.get(g.id) ?? 0) < 2);
     // The way up into the mansion is one way: she sleeps there only once every
     // other job is done, counting the ones she has given up on for now.
-    const ready = left.filter((g) => g.needs.every((n) => reached.has(n) || done(s, goals.find((x) => x.id === n)!, reached)) && (g.id !== 'sleep' || undone.length === 1));
+    const ready = left.filter((g) => g.needs.every((n) => reached.has(n) || done(s, goals.find((x) => x.id === n)!, reached)) && (!ENDING.has(g.id) || undone.every((u) => ENDING.has(u.id))));
     if (!ready.length && failed.size && secondWinds-- > 0) {
       run.log(s, `trying again: ${[...failed.keys()].join(', ')}`);
       failed.clear();
