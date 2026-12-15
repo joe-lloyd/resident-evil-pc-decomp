@@ -22,6 +22,8 @@ export interface RoomEvent {
   readonly gives?: string;
   /** Examining it before. For a worked thing, also what she says trying it before what it needs is done. */
   readonly look: string;
+  /** Replaces look while the prerequisites are met and the item can be used. */
+  readonly ready?: string;
   /** As it happens. */
   readonly done: string;
   /** Examining it after. */
@@ -54,7 +56,7 @@ export const EVENTS: readonly RoomEvent[] = [
   },
   {
     step: 'generator-on', room: 'generator', use: 'fuel', gives: 'jerrycan',
-    look: "The generator's panel. The fuel gauge is right down on E.\nIt ran itself dry.",
+    look: "The fuel gauge is on E. A tag hangs from the cap.\nDIESEL ONLY - LOGGING CAMP FUEL DEPOT",
     done: "Diesel in. It coughs, catches... and runs.\nThe lights are coming on. I put the empty can down.\nI might need it again.",
     after: 'The generator thuds away. The whole hut shakes.',
   },
@@ -77,7 +79,7 @@ export const EVENTS: readonly RoomEvent[] = [
     look: "LINE TRACK. STAFF ONLY. The gondola station's through the gate.\nIts lock is electric, and dead.",
     done: 'The lock buzzes. The gate swings open.',
     after: 'The gate to the gondola station, open.',
-    opens: { to: 'platform', blocked: 'The gate is locked.', behind: 'The gate to the line track. Its lock is worked from the track side.' },
+    opens: { to: 'platform', blocked: 'The electric release is by the STAFF ONLY sign.', behind: 'The gate to the line track. Its lock is worked from the track side.' },
   },
   {
     step: 'blast', room: 'mine-entrance', use: 'dynamite',
@@ -93,7 +95,8 @@ export const EVENTS: readonly RoomEvent[] = [
   },
   {
     step: 'drain', room: 'junction', use: 'jerrycan', needs: ['generator-on'],
-    look: "The mine's pump. Its intake is down in the silt:\nthe float that held it up is split.\nAnd its power lamp is dark.",
+    look: "The pump's power lamp is dark. It needs the generator.\nThe float's split. The intake has sunk into the silt.",
+    ready: "The pump's power lamp is lit. The intake's still buried in silt.\nThe float's split. An empty, sealed container might hold it up.",
     done: "I tie the empty jerrycan on as a float. The intake lifts clear of the silt.\nThe pump shudders into life. The water's going down.",
     after: 'The pump grinds on.',
     opens: { to: 'gallery', blocked: 'Black water, right to the roof.' },
@@ -159,7 +162,7 @@ export const EVENTS: readonly RoomEvent[] = [
     look: 'A gate onto the skid road, chained shut from this side.',
     done: 'I lift the chain off its hook. The gate swings open onto the skid road.',
     after: 'The skid road, down through the trees.',
-    opens: { to: 'tower-foot', blocked: 'The gate is chained.', behind: 'A gate at the top of the skid road. Chained from the other side.' },
+    opens: { to: 'tower-foot', blocked: "No padlock. The chain hangs from a hook on the gatepost.", behind: 'A gate at the top of the skid road. Chained from the other side.' },
   },
   {
     step: 'adit', room: 'gallery', needs: ['drain'],
@@ -186,6 +189,11 @@ export const EVENT_FLAGS = new Map(EVENTS.map((e, i) => [e.step, 130 + i]));
  */
 export const MARK_FLAGS = new Map([['workshop-cut', 158], ['rockfall-wound', 157]]);
 if (EVENTS.length + MARK_FLAGS.size > 29) throw new Error('the events and marks have FG_COMMON 130-158, 29 flags');
+for (const e of EVENTS) {
+  if (e.ready !== undefined && !(e.use && e.needs?.length)) {
+    throw new Error(`${e.step} needs an item and prerequisites for a ready message`);
+  }
+}
 
 export function keyItem(step: string): KeyItem {
   const k = KEY_ITEMS.find((i) => i.step === step);

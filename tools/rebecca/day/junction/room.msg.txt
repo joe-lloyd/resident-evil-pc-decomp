@@ -4,6 +4,7 @@
 3: \nThe way down goes under\nthe water. His blood goes\nright to the edge.\p{0}\nSomeone's out there,\nslumped on a cart. Hal?\p{0}\nIt's too far, and too\ndeep, to wade.
 4: \nA dog, one of the big\nones, wrapped up in web.\p{0}\nSomething down here eats\nthem.
 5: \nEgg sacs, all over the\nroof. That one's split\nopen.
-6: \nThe mine's pump. Its\nintake is down in the\nsilt:\p{0}\nthe float that held it up\nis split.\p{0}\nAnd its power lamp is\ndark.
+6: \nThe pump's power lamp is\ndark. It needs the\ngenerator.\p{0}\nThe float's split. The\nintake has sunk into the\nsilt.
 7: \nThe pump grinds on.
 8: \nI tie the empty jerrycan\non as a float. The intake\nlifts clear of the silt.\p{0}\nThe pump shudders into\nlife. The water's going\ndown.
+9: \nThe pump's power lamp is\nlit. The intake's still\nburied in silt.\p{0}\nThe float's split. An\nempty, sealed container\nmight hold it up.

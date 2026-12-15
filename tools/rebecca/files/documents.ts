@@ -352,7 +352,7 @@ The winze stays roped.
         kind: 'text',
         paper: 'letter',
         text: `
-1996: the pump and the lift now run off the Skyway's line. No station power, no lift.
+1996: the pump and the lift now run off the Skyway's generator. No station power, no lift.
 `,
       },
     ],

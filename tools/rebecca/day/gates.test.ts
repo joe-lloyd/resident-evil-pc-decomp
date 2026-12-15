@@ -1,9 +1,7 @@
 // node --test tools/rebecca/day/gates.test.ts
 //
-// Ways that open only once something has happened, read from the generated
-// room scripts: the line gate from the platform side, the yard's ways into
-// the woods and down the road until the dog has come, and the booth's phone
-// once Hal is dead; and Pete's keeper log, which gates nothing.
+// Read the generated scripts and messages together to check which routes
+// open and what clues the player sees before and after each change.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -27,6 +25,24 @@ function branches(text: string, test: string): [shut: string, open: string] {
 }
 const message = (room: string, id: number) => new RegExp(`^${id - 128}: (.*)$`, 'm').exec(messages(room))?.[1];
 const doorTo = (room: string) => new RegExp(`door_aot_set\\(\\d+, [^;]*${room}[^;]*\\);`);
+/** Compare the clue without depending on where the room writer wraps it. */
+function words(room: string, id: number): string {
+  const text = message(room, id);
+  assert.ok(text, `missing message ${id} in ${room}`);
+  return text.replaceAll('\\p{0}', '').replaceAll('\\n', ' ').replaceAll('\\o', '"').trim();
+}
+
+function lineAt(room: string, text: string): string {
+  const match = /SCE_MESSAGE, 129, (\d+),/.exec(text);
+  assert.ok(match, `no examine message in ${room}`);
+  return words(room, Number(match[1]));
+}
+
+function spot(init: string, step: string): string {
+  const start = init.indexOf(`// ${step} (day/events.ts)`);
+  assert.ok(start >= 0, `no event spot for ${step}`);
+  return init.slice(start);
+}
 
 test('the platform side of the line gate stays shut until the gate is opened from the track, then both sides open', () => {
   const gate = EVENT_FLAGS.get('line-gate')!;
@@ -38,6 +54,55 @@ test('the platform side of the line gate stays shut until the gate is opened fro
   const [trackShut, trackOpen] = branches(procedure(script('line-track'), 'init'), `ck(FG_COMMON, ${gate}, 1)`);
   assert.doesNotMatch(trackShut, /door_aot_set/);
   assert.match(trackOpen, doorTo('ROOM_318'));
+  assert.match(lineAt('line-track', trackShut), /electric release is by the STAFF ONLY sign/);
+  assert.doesNotMatch(messages('line-track'), /line's dead/);
+});
+
+test('the skid road gate points to the chain hook beside it and to no tool, and stays shut from the tower side', () => {
+  const skid = `ck(FG_COMMON, ${EVENT_FLAGS.get('skid-road')!}, 1)`;
+  const init = procedure(script('depot'), 'init');
+  const [shut, open] = branches(init, skid);
+  assert.doesNotMatch(shut, /door_aot_set|SCE_USEITEM/);
+  assert.match(lineAt('depot', shut), /No padlock.*chain.*hook on the gatepost/);
+  assert.match(open, doorTo('ROOM_41C'));
+  const [hook] = branches(spot(init, 'skid-road'), skid);
+  assert.match(hook, /SCE_USEITEM, 129, 4, 0, \d+, 0, 1, 0\);/);
+  const [towerShut, towerOpen] = branches(procedure(script('tower-foot'), 'init'), skid);
+  assert.match(lineAt('tower-foot', towerShut), /Chained from the other side/);
+  assert.match(towerOpen, doorTo('ROOM_414'));
+});
+
+test('the junction pump says what it still lacks in each state, and its lit-lamp hint comes and goes with the jerrycan', () => {
+  const power = EVENT_FLAGS.get('generator-on')!;
+  const drained = EVENT_FLAGS.get('drain')!;
+  const junction = script('junction');
+  const [flooded, dry] = branches(spot(procedure(junction, 'init'), 'drain'), `ck(FG_COMMON, ${drained}, 1)`);
+  const [powered, dark] = flooded.split('\n    } else {\n');
+  assert.ok(powered && dark);
+  assert.ok(powered.includes(`\n    if (ck(FG_COMMON, ${power}, 0)) {\n`));
+  const [canUse, hint] = powered.split('\n').slice(-2).map((l) => l.trim());
+  assert.match(canUse!, /^aot_set\(\d+, [^;]*SCE_USEITEM, 1, 9, 0, 4, 0, 1, 0\);/);
+  assert.match(lineAt('junction', hint!), /power lamp is lit.*float's split.*empty, sealed container/);
+  assert.doesNotMatch(dark, /SCE_USEITEM/);
+  assert.match(lineAt('junction', dark), /power lamp is dark.*needs the generator/);
+  assert.doesNotMatch(dry, /SCE_USEITEM/);
+  assert.equal(lineAt('junction', dry), 'The pump grinds on.');
+  const main = procedure(junction, 'main');
+  assert.match(main, new RegExp(`if \\(ck\\(FG_COMMON, ${power}, 0\\) && ck\\(FG_ROOM, (\\d+), 1\\)\\) \\{\\n        set\\(FG_ROOM, \\1, 0\\);\\n`));
+  assert.ok(main.includes(`        ${canUse}\n        ${hint}\n    }`));
+  assert.ok(main.includes('testitem(31)'));
+  const drains = main.slice(main.indexOf(`set(FG_COMMON, ${drained}, 0);`));
+  assert.match(drains, doorTo('ROOM_51F'));
+  assert.ok(drains.includes(dry.split('\n').at(-1)!.trim()));
+});
+
+test("the dry generator says where its diesel comes from, and still leaves the empty can once it runs", () => {
+  const on = EVENT_FLAGS.get('generator-on')!;
+  const init = spot(procedure(script('generator'), 'init'), 'generator-on');
+  const [dry] = branches(init, `ck(FG_COMMON, ${on}, 1)`);
+  assert.match(dry, /SCE_USEITEM, 1, 9, 0, 5, 0, 1, 0\);/);
+  assert.match(lineAt('generator', dry), /gauge is on E.*DIESEL ONLY.*LOGGING CAMP FUEL DEPOT/);
+  assert.match(init, new RegExp(`\\nif \\(ck\\(FG_COMMON, ${on}, 0\\) && ck\\(FG_ITEM, 229, 0\\)\\) \\{[^\\n]*\\n    item_aot_set\\(\\d+, (?:\\d+, ){4}31, [^;]*, 229, 129, 0, 0\\);\\n\\}`));
 });
 
 const yardWays = [
@@ -120,4 +185,16 @@ test('the booth phone can ring only until Hal is dead; after, its line is a dead
   assert.deepEqual(lines, [String.raw`\nThe handset is hanging off\nthe hook. The line's dead.`, String.raw`\nThe handset, back on its\nhook. The line's dead.`]);
   assert.match(dead, new RegExp(`^    if \\(ck\\(FG_COMMON, ${called}, 1\\)\\) \\{`, 'm'));
   assert.doesNotMatch(script('booth'), new RegExp(`set\\(FG_COMMON, ${called}, 0\\);[\\s\\S]*set\\(FG_COMMON, ${called}, 0\\);`));
+});
+
+test("Hal's call and the handset's recap while he lives both say the mine pump needs the generator", () => {
+  const booth = script('booth');
+  const [alive] = branches(procedure(booth, 'init'), `ck(FG_COMMON, ${CUT_FLAGS.get('cut-hal')!}, 1)`);
+  const [, recap] = alive.split('\n    } else {\n');
+  assert.match(lineAt('booth', recap!), /Hal's in the mine.*key.*pump needs the generator/);
+  const hal = [...booth.matchAll(/^message\((\d+), 0, 0\);  \/\/ Hal$/gm)]
+    .map((m) => words('booth', Number(m[1]))).join(' ');
+  assert.match(hal, /generator.*breakers to power the line/);
+  assert.match(hal, /generator for the mine pump.*I've got the key/);
+  assert.doesNotMatch(hal, /mine's flooded/);
 });

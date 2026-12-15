@@ -858,6 +858,7 @@ function main(): void {
       const look = say(e.look);
       const after = say(e.after);
       const done = say(e.done);
+      const spotLine = (msg: number) => `aot_set(${msgId}, ${zone}, SCE_MESSAGE, 129, ${msg}, 0, 255, 0, 0, 0);`;
       const need = (e.needs ?? []).map((n) => `ck(FG_COMMON, ${EVENT_FLAGS.get(n)}, 0)`).join(' && ');
       const use = e.use ? keyItem(e.use).id : undefined;
       lines.push(`// ${e.step} (day/events.ts), FG_COMMON ${f} once it has happened.`, `if (ck(FG_COMMON, ${f}, 1)) {`);
@@ -869,15 +870,23 @@ function main(): void {
       const arm = use === undefined ? '' : `aot_set(${trigger}, ${zone}, SCE_USEITEM, 1, 9, 0, ${use - 27}, 0, 1, 0);   // the ${keyItem(e.use!).name.toLowerCase()} can be used here`;
       const arms = [arm, ...(alt ? [`aot_set(${altTrigger}, ${zone}, SCE_USEITEM, 1, 9, 0, ${alt.id - 27}, 0, 1, 0);   // and the ${alt.name.toLowerCase()}`] : [])];
       if (use !== undefined) {
-        lines.push(...(need ? [`    if (${need}) {`, ...arms.map((a) => `        ${a}`), '    }'] : arms.map((a) => `    ${a}`)));
-        lines.push(`    aot_set(${msgId}, ${zone}, SCE_MESSAGE, 129, ${look}, 0, 255, 0, 0, 0);`);
+        // On entry and during the visit, enable the item and its ready message together.
+        if (e.ready !== undefined) arms.push(spotLine(say(e.ready)));
+        if (need) {
+          lines.push(`    if (${need}) {`, ...arms.map((a) => `        ${a}`));
+          if (e.ready !== undefined) lines.push('    } else {', `        ${spotLine(look)}`);
+          lines.push('    }');
+        } else {
+          lines.push(...arms.map((a) => `    ${a}`));
+        }
+        if (e.ready === undefined) lines.push(`    ${spotLine(look)}`);
       } else {
         lines.push(`    aot_set(${trigger}, ${zone}, SCE_USEITEM, 129, 4, 0, ${bit}, 0, 1, 0);   // the action button here raises FG_ROOM ${bit}`);
       }
       // Its line after, once it has happened. Where it leaves an item, only
       // once that is taken: the line's zone is the pickup's, and the action
       // button takes the first of the two in the room's table.
-      const afterLine = `aot_set(${msgId}, ${zone}, SCE_MESSAGE, 129, ${after}, 0, 255, 0, 0, 0);`;
+      const afterLine = spotLine(after);
       const giveFlag = e.gives ? GIVE_FLAGS.get(e.gives)! : undefined;
       lines.push('} else {', ...(giveFlag === undefined ? [`    ${afterLine}`] : [`    if (ck(FG_ITEM, ${giveFlag}, 1)) {`, `        ${afterLine}`, '    }']), '}');
       // What happens: the flag, the way it opens, its spot's line after, then hers.

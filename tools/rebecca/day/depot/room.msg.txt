@@ -1,6 +1,6 @@
 0: \n...
 1: \nThe gate is padlocked from\noutside.
-2: \nThe gate is chained.
+2: \nNo padlock. The chain\nhangs from a hook on the\ngatepost.
 3: \nThe fuel ledger. Gallons\nin, gallons out, signed\nevery day.\p{0}\nThe last entries are a\nmess. Then they stop.
 4: \nA snake's skin, shed.\nAnother by the tank.\p{0}\nAdders. They like the warm\ndrums.
 5: \nThe lean-to. Oil, grease,\nrags.

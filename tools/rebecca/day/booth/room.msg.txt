@@ -11,7 +11,7 @@
 10: \nThe key switch for the\ndrive. It's empty.\p{0}\nNo key, no gondola.
 11: \nThe key switch, turned to\nRUN.
 12: \nI turn Hal's key. Out\nthere, the bullwheel\nturns...\p{0}\nThe gondola is running!
-13: \nThe handset, back on its\nhook.\p{0}\nHal's in the mine. He has\nthe key.
+13: \nThe handset, back on its\nhook.\p{0}\nHal's in the mine. He has\nthe key.\p{0}\nThe mine's pump needs the\ngenerator.
 14: \nThe handset, back on its\nhook. The line's dead.
 15: \nThe handset's warm.\nSomeone's on the line.
 16: \n\oHello? Is anyone there?"
@@ -19,10 +19,11 @@
 18: \n\oRebecca Chambers,\nS.T.A.R.S. Who are you?"
 19: \n\oHal. I run the gondola.\nI'm down in the mine."
 20: \n\oI need to get off this\nmountain. Can it run?"
-21: \n\oNot as she is. Get the\ngenerator going,"
-22: \n\othen throw the breakers.\nThat powers the line."
+21: \n\oNot as she is. You need\nthe generator"
+22: \n\oand the breakers to power\nthe line."
 23: \n\oThe drive cog's sheared.\nThe camp has a spare."
 24: \n\oF3 blew too. Spares are\nin the switch house."
-25: \n\oI've got the key. Come\nand find me... I got bit."
-26: \n\oHal? Hal!"
-27: \nThe line's dead. He's in\nthe mine, with the key.
+25: \n\oI need that generator for\nthe mine pump."
+26: \n\oI've got the key. Come\nand find me... I got bit."
+27: \n\oHal? Hal!"
+28: \nThe line's dead. He's in\nthe mine, with the key.

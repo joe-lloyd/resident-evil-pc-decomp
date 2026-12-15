@@ -15,7 +15,7 @@ export const CUTSCENES: readonly Cutscene[] = [
     id: 'cut-phone',
     room: 'booth',
     trigger: { on: 'check', check: 'The handset' },
-    after: "The handset, back on its hook.\nHal's in the mine. He has the key.",
+    after: "The handset, back on its hook.\nHal's in the mine. He has the key.\nThe mine's pump needs the generator.",
     // Once cut-hal (FG_COMMON 119) has run, Hal is dead: no late call, and no line saying he is in the mine.
     lapse: { bank: 'FG_COMMON', flag: 119, after: "The handset, back on its hook. The line's dead." },
     beats: [
@@ -28,10 +28,11 @@ export const CUTSCENES: readonly Cutscene[] = [
       say('"Rebecca Chambers, S.T.A.R.S. Who are you?"'),
       line('hal', '"Hal. I run the gondola. I\'m down in the mine."'),
       say('"I need to get off this mountain. Can it run?"'),
-      line('hal', '"Not as she is. Get the generator going,"'),
-      line('hal', '"then throw the breakers. That powers the line."'),
+      line('hal', '"Not as she is. You need the generator"'),
+      line('hal', '"and the breakers to power the line."'),
       line('hal', '"The drive cog\'s sheared. The camp has a spare."'),
       line('hal', '"F3 blew too. Spares are in the switch house."'),
+      line('hal', '"I need that generator for the mine pump."'),
       line('hal', '"I\'ve got the key. Come and find me... I got bit."'),
       wait(30),
       say('"Hal? Hal!"'),

@@ -6,6 +6,6 @@
 5: \nHis cot. The pillow's\nsoaked through with blood.\p{0}\nThe flies have found it.
 6: \nDead wasps all along the\nsill.
 7: \nOily boot prints, going\nout the back. To the\nswitch house.
-8: \nThe generator's panel. The\nfuel gauge is right down\non E.\p{0}\nIt ran itself dry.
+8: \nThe fuel gauge is on E. A\ntag hangs from the cap.\p{0}\nDIESEL ONLY - LOGGING CAMP\nFUEL DEPOT
 9: \nThe generator thuds away.\nThe whole hut shakes.
 10: \nDiesel in. It coughs,\ncatches... and runs.\p{0}\nThe lights are coming on.\nI put the empty can down.\p{0}\nI might need it again.

@@ -20,8 +20,10 @@ enemy(3, 2, 230, 1, 2, 0, 0, 2307, 0, 0, 21100, 0, 2400, 1, 0, 0, 0);  // a spin
 if (ck(FG_COMMON, 135, 1)) {
     if (ck(FG_COMMON, 131, 0)) {
         aot_set(7, 17000, 8840, 1870, 2890, SCE_USEITEM, 1, 9, 0, 4, 0, 1, 0);   // the jerrycan can be used here
+        aot_set(8, 17000, 8840, 1870, 2890, SCE_MESSAGE, 129, 137, 0, 255, 0, 0, 0);
+    } else {
+        aot_set(8, 17000, 8840, 1870, 2890, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);
     }
-    aot_set(8, 17000, 8840, 1870, 2890, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);
 } else {
     aot_set(8, 17000, 8840, 1870, 2890, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
 }
@@ -32,6 +34,7 @@ if (ck(FG_COMMON, 135, 1)) {
     if (ck(FG_COMMON, 131, 0) && ck(FG_ROOM, 13, 1)) {
         set(FG_ROOM, 13, 0);
         aot_set(7, 17000, 8840, 1870, 2890, SCE_USEITEM, 1, 9, 0, 4, 0, 1, 0);   // the jerrycan can be used here
+        aot_set(8, 17000, 8840, 1870, 2890, SCE_MESSAGE, 129, 137, 0, 255, 0, 0, 0);
     }
     if (ck(FG_ROOM, 12, 1) && testitem(31)) {
         set(FG_ROOM, 12, 0);
