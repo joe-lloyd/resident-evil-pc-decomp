@@ -231,6 +231,15 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
     { x0: 4500, x1: 11500, z0: 9500, z1: 11500 },
     [], [], [],
   ],
+  // The close view of the third run now holds the handler and the run's
+  // floor. With the empty corner beyond the last run as well, what stands
+  // in front of its floor is more than one mask texture takes (masks.ts),
+  // so the corner goes to the view from over the yews.
+  kennels: [
+    [], [],
+    { x0: 3400, x1: 5600, z0: 18800, z1: 23800, fixed: true },
+    [], [], [],
+  ],
 };
 
 export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, hour, inside]) => ({
