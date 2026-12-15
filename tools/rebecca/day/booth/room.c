@@ -123,10 +123,12 @@ message(152, 0, 0);  // Hal
 wait_voice();
 message(153, 0, 0);  // Hal
 wait_voice();
-sleep(30);
-message(154, 0, 0);  // her
+message(154, 0, 0);  // Hal
 wait_voice();
+sleep(30);
 message(155, 0, 0);  // her
+wait_voice();
+message(156, 0, 0);  // her
 wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();
