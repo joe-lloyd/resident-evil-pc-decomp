@@ -37,6 +37,8 @@ static char         s_lastBody[8192];
 
 static int          s_port = 0;
 static int          s_god = 0;
+// Health god mode gave back: the damage she would have taken, for balance runs.
+static unsigned int s_hurt = 0;
 
 void DevCheat_SetGod(int on) { s_god = on ? 1 : 0; s_forceState = 1; }
 int  DevCheat_God(void) { return s_god; }
@@ -336,7 +338,10 @@ int DevBoot_StartRoom(int* stage, int* room)
 void TestMode_GameplayFrame(void)
 {
     s_gameplayFrame = 1;
-    if (s_god && g_playerEntity.health < g_playerEntity.maxHealth) g_playerEntity.health = g_playerEntity.maxHealth;
+    if (s_god && g_playerEntity.health < g_playerEntity.maxHealth) {
+        s_hurt += (unsigned int)(g_playerEntity.maxHealth - g_playerEntity.health);
+        g_playerEntity.health = g_playerEntity.maxHealth;
+    }
     if (s_pendingStage < 0) return;
     int ok = DebugRoomChange_Request(s_pendingStage, s_pendingRoom);
     reply("{\"t\":\"ack\",\"cmd\":\"room-start\",\"ok\":%d,\"frame\":%u}\n", ok, s_frame);
@@ -349,6 +354,7 @@ void TestMode_GameplayFrame(void)
 const char* GameState_Json(void)
 {
     s_len = 0;
+    put("\"hurt\":%u,", s_hurt);
     put("\"play\":%d,\"god\":%d,\"msf\":\"%08x\",\"msf2\":\"%08x\",\"title\":%d,\"fmv\":%d,\"dbg\":%d,",
         s_gameplayFrame, s_god, (unsigned int)g_MainStateFlagBank[0], (unsigned int)g_MainStateFlagBank[1],
         (int)g_titleMode, plat_video_is_active() ? 1 : 0, g_debugMenuOpen);

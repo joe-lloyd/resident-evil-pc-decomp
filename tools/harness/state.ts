@@ -65,6 +65,8 @@ export interface GameState {
   play: boolean;
   /** God mode is on (TestMode.h). */
   god: boolean;
+  /** Health god mode has given back since the game started: the damage she took. 0 on an exe older than the count. */
+  hurt: number;
   msf: number;
   msf2: number;
   title: number;
@@ -154,6 +156,7 @@ function parseGameState(o: Record<string, unknown>): GameState {
     frame: num(o, 'frame'),
     play: num(o, 'play') !== 0,
     god: num(o, 'god') === 1,
+    hurt: typeof o.hurt === 'number' ? o.hurt : 0,
     msf: parseInt(str(o, 'msf'), 16),
     msf2: parseInt(str(o, 'msf2'), 16),
     title: num(o, 'title'),
@@ -320,4 +323,9 @@ export function playingMusic(s: GameState): string[] {
 /** Room as the game's file name gives it: stage 0 room 4 is ROOM104. */
 export function roomLabel(s: Pick<GameState, 'stage' | 'room'>): string {
   return `${s.stage + 1}${s.room.toString(16).toUpperCase().padStart(2, '0')}`;
+}
+
+/** Handgun rounds she carries: loaded in the Beretta (item 0x02) and in clips (0x0B). */
+export function handgunRounds(s: GameState): number {
+  return s.items.filter((i) => i.id === 0x02 || i.id === 0x0b).reduce((n, i) => n + i.qty, 0);
 }

@@ -6,7 +6,7 @@
 import path from 'node:path';
 import { useDoor, useRoomData } from './flows.ts';
 import type { GameLink } from './link.ts';
-import { roomLabel, type GameState } from './state.ts';
+import { handgunRounds, roomLabel, type GameState } from './state.ts';
 import { snapshot } from './snapshot.ts';
 
 type Zone = { x: number; z: number; w: number; d: number };
@@ -27,7 +27,7 @@ export class Run {
   }
 
   log(s: GameState, what: string): void {
-    console.log(`[${Math.round((Date.now() - this.started) / 1000)}s] ${roomLabel(s)} hp ${s.player.hp}/${s.player.maxHp} ${what}`);
+    console.log(`[${Math.round((Date.now() - this.started) / 1000)}s] ${roomLabel(s)} hp ${s.player.hp}/${s.player.maxHp} hurt ${s.hurt} rounds ${handgunRounds(s)} ${what}`);
   }
 
   fail(what: string): void {

@@ -1,20 +1,48 @@
 # Supply budget for Rebecca's day
 
 This counts room pickups, not her starting 15 loaded rounds, and not
-carry-over from the previous act. She starts with no spare handgun rounds. Enemy counts are the
-spawn totals in day/foes.ts. No new enemies are added.
+carry-over from the previous act. She starts with no spare handgun rounds.
+Enemy counts are the spawn totals in day/foes.ts and the hand-written rooms.
+`tools/rebecca/plan/storyboard.test.ts` holds this table to the game: change
+the supplies or the enemies, and the test says which number moved.
 
-| Act | Enemies | Handgun rounds before | Handgun rounds after | Green herbs before and after | Red herbs before and after | Sprays before and after |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2 | 36 | 60 | 75 | 4 to 5 | 1 to 1 | 1 to 2 |
-| 3 | 11 | 45 | 30 | 2 to 3 | 1 to 1 | 1 to 1 |
-| 4 | 1 | 15 | 5 | 0 to 1 | 0 to 0 | 1 to 0 |
+| Act | Enemies | Larger, always there | Larger, brought by a step | Handgun rounds | Green herbs | Red herbs | Sprays |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8 | 1 | 0 | 15 | 1 | 0 | 1 |
+| 2 | 46 | 18 | 10 | 90 | 5 | 1 | 2 |
+| 3 | 13 | 5 | 2 | 30 | 3 | 1 | 1 |
+| 4 | 1 | 1 | 0 | 5 | 1 | 0 | 0 |
 
-The act 3 starting count includes the 15 rounds loaded in Kevin's old
-Beretta pickup. Its replacement is a green herb, beside the existing clip.
-She keeps her own pistol all day and leaves the rest of her gear in the
-crawl space, so there is no replacement gun and no midgame inventory reset
-to compensate for.
+Act 1's 15 rounds are the ones loaded in her Beretta; it has no handgun
+pickups. "Larger" is every enemy but the crows and the adders, which she can
+mostly avoid.
+
+## After the puzzle climb (December 2026)
+
+The climb brought enemies with a step, so the way back is not the way she
+came: two loggers into the camp yard when the cutters crack the workshop's
+padlock, two into the mess hall at the bell, one each to the sawmill and the
+flume when the mill runs, a dog to the washout with the generator and one to
+the mine entrance after the crank, two spinners into the drained tunnel, and
+two dogs into the back garden down the coal chute. Some belong to the other
+ways (the cutters or the key, the bell, the crank or the dynamite, the chute
+or the hoist), so no run meets all of them. It also put 15 handgun rounds in
+the foreman's safe.
+
+Act 2's eighteen larger enemies that are always there now have 5.0 rounds
+each, up from 4.17. Counting every one a step can bring, it is 3.2. The
+supplies are left as they are: the steps' enemies are the price of the way
+back and of the other ways, and a player who returns through those rooms is
+meant to feel it.
+
+The harness cannot settle this. It plays with god mode and aims badly at
+dogs: in the measured run of 2026-12-15 it fired only 4 of its 14 rounds at
+the woods' two Cerberus and took 3,156 damage that god mode gave back
+(`hurt` in the test mode's state). Whether 15 rounds carry a player through
+act 1 and the woods, and whether act 2 is tense but fair, is for a human
+playthrough.
+
+## The October budget
 
 Act 2 has eleven zombies, four dogs and three spinners. Those eighteen
 larger enemies get a budget of 4.17 new rounds each, up from 3.33. The
