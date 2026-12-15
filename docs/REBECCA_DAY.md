@@ -282,6 +282,26 @@ a change to the shed is tested from the shed, not from the ridge.
 The whole day runs before a recording for the owner, before a merge, and
 after a change to the engine.
 
+## Shipping it
+
+Players build `REB/` themselves from `reb.rbp` and their own USA files (the
+README's "Rebecca's Day" section). To make the patch for a release:
+
+```
+node tools/rebecca/assets.ts pull
+RAE_CLI=<retro-archive-explorer>/scripts/cli.mjs node tools/rebecca/build.ts <USA dir> <out>
+node tools/rebecca/patch/make.ts <USA dir> <out>/REB reb.rbp
+node tools/rebecca/patch/apply.ts <USA dir> reb.rbp <check dir>   # then diff -r <out>/REB <check dir>
+```
+
+`make.ts` prints what each file adds of ours, largest first: the backgrounds,
+animation frames and music, then the item views, skins and room scripts. A
+file of Capcom's that shows up there in full means a basis is missing from the
+USA tree it was made against. Music renders are not in the asset store:
+render them first (`tools/rebecca/music/render.ts`), or the build ships the
+day silent where her own music should play. CI cannot build the patch, since
+the renders are private, so attach `reb.rbp` to the release by hand.
+
 ## Building order
 
 Each step ends with something playable, a harness test that plays it, and a

@@ -121,6 +121,16 @@ copy would never be read; that is the one file the DC tab writes outside
 `<target>/DC`. `Verify` runs
 the coverage and background checks afterwards.
 
+### Rebecca's Day
+
+Builds the `REB/` overlay for the Rebecca's Day scenario from its patch
+(`reb.rbp`, made by `tools/rebecca/patch/make.ts`) and the game folder's `USA/`
+tree, which it only reads. The patch holds copies out of the player's files
+and the scenario's own bytes, none of Capcom's data. Every game file it reads
+is checked by SHA-256 before anything is written, and every file it builds is
+checked before `REB.new` replaces `REB/`. A game file that is not the USA PC
+release's stops it with that file's name. Format: `tools/rebecca/patch/format.ts`.
+
 ## Requirements
 
 - Qt 6.8 (MSVC 2022 64-bit kit; `C:\Qt\6.8.3\msvc2022_64` by default).
@@ -193,9 +203,14 @@ re1am_selftest dc <image> <target> <USA|JPN> [--no-bg] [--no-movies]
 re1am_selftest ps1audio <image> <tree> [--no-sfx] [--no-voices] [--no-bgm]
                [--ogg] [--ogg-q N] [--ffmpeg <path>]
 re1am_selftest bgm <image> <BGM name> <out.wav>
+re1am_selftest reb <patch .rbp> <USA dir> <REB dir>
 ```
 
 The C++ decoders were checked against the Python tools:
+
+- `reb` rebuilds the scenario's overlay from the GOG USA tree byte-identical to
+  `tools/rebecca/build.ts`'s: 822 files, every one checked by SHA-256, in about
+  4 s; a changed game file stops it before anything is written.
 
 - `bss` -> `.pak` output is **byte-identical** to `tools/bss_to_pak.py` for
   every camera of a base-stage `.BSS` (ROOM100: 6/6 files match).
