@@ -46,18 +46,21 @@ const STATUS: Record<string, Status> = {
   'look-interiors': 'done',
   'look-filter-build': 'done',
   'look-rerender': 'done',
+  // Built and played; waiting on the owner's look in the game.
   'look-weak': 'doing',
-  // Built; waiting on a look in the game.
   'look-trapdoor-patch': 'doing',
   'doors-anim': 'doing',
   'doors-ladder': 'doing',
-  'items-supplies': 'doing',
+  // Placed by day/supplies.ts and picked up through the day; how much is balance-ammo.
+  'items-supplies': 'done',
+  'find-supplies': 'done',
+  'find-wine-aid': 'done',
   // Seen in the game by tests/items.ts: her case, each item lying in its room, each one checked.
   'items-icons': 'done',
   'items-models': 'done',
-  // The late loss still needs tests/gear.ts in the game.
-  'weapons-plan': 'doing',
-  // Built; waiting on the renders and a look.
+  // The late loss played in the game by tests/gear.ts (2026-12-15).
+  'weapons-plan': 'done',
+  // Rendered; waiting on the owner's look.
   'look-dead': 'doing',
   'look-vehicles': 'doing',
   'look-weak-2': 'doing',
@@ -69,8 +72,12 @@ const STATUS: Record<string, Status> = {
   'find-crank': 'done',
   // Worked in the game by tests/puzzles.ts.
   ...Object.fromEntries(['mill-race', 'crane', 'generator-on', 'line-on', 'blast', 'lift-up', 'drain', 'push-rack'].map((s): [string, Status] => [`puzzle-${s}`, 'done'])),
-  // Locks written by day/scripts.ts: the tour walks their doors unlocked, but no test uses the key yet.
-  ...Object.fromEntries(['cut-depot', 'tower-door', 'pry-lodge'].map((s): [string, Status] => [`puzzle-${s}`, 'doing'])),
+  // Worked by the whole day in the game, tests/playthrough.ts in quarters (2026-12-15):
+  // each lock opened with its key, each event with its item, the hatch climbed to the save room.
+  ...Object.fromEntries(['cut-depot', 'tower-door', 'pry-lodge', 'workshop-door', 'pen-pack', 'hoist', 'hatch'].map((s): [string, Status] => [`puzzle-${s}`, 'done'])),
+  // The other ways, each played from a checkpoint of that run (playthrough.ts --way bell, chute).
+  'puzzle-ring-bell': 'done',
+  'puzzle-coal-chute': 'done',
   // Their keys used on the lock in the game by tests/changes.ts, which sees the lock's flag rise.
   'puzzle-cut-chain': 'done',
   'puzzle-open-gate': 'done',
@@ -79,15 +86,15 @@ const STATUS: Record<string, Status> = {
   ...Object.fromEntries(
     ['winch-pine', 'mill-race', 'generator-on', 'line-on', 'blast', 'drain', 'lift-up', 'gondola-runs', 'push-rack', 'cut-chain', 'open-gate'].map((s): [string, Status] => [`moving-${s}`, 'done']),
   ),
-  // The crane runs in the sawmill, but the crate and its logs are in the
-  // workshop, out of its reach: the owner decides where the stack belongs.
-  'moving-crane': 'doing',
+  // The workshop's spur-rail hoist lifts the stack off the crate (the puzzle climb), worked by the whole day.
+  'moving-crane': 'done',
+  // Taken in the game by the whole day, tests/playthrough.ts in quarters (2026-12-15).
   ...Object.fromEntries(
-    ['truck-keys', 'cutters', 'office-key', 'safe', 'cog', 'jerrycan', 'fuel', 'switch-key', 'quarry-key', 'dynamite', 'op-key', 'fuses', 'crowbar', 'gate-key', 'cellar-key'].map((s): [string, Status] => [`find-${s}`, 'doing']),
+    ['truck-keys', 'cutters', 'office-key', 'safe', 'cog', 'jerrycan', 'fuel', 'switch-key', 'quarry-key', 'dynamite', 'op-key', 'fuses', 'crowbar', 'gate-key', 'cellar-key', 'dog-meat'].map((s): [string, Status] => [`find-${s}`, 'done']),
   ),
   // Played in the game by tests/cutscenes.ts (day/cutscenes.ts). cut-sleep is both the sleep and Chris.
   ...Object.fromEntries(
-    ['cut-opening', 'cut-phone', 'cut-partner', 'cut-den', 'cut-gondola', 'cut-tower', 'cut-hal', 'cut-mine-collapse', 'cut-pylon', 'cut-kevin', 'cut-sleep', 'cut-chris'].map((s): [string, Status] => [s, 'done']),
+    ['cut-opening', 'cut-phone', 'cut-partner', 'cut-den', 'cut-gondola', 'cut-tower', 'cut-hal', 'cut-mine-collapse', 'cut-pylon', 'cut-kevin', 'cut-sleep', 'cut-chris', 'cut-dog', 'cut-mine-chase', 'cut-credits', 'cut-leave-gear'].map((s): [string, Status] => [s, 'done']),
   ),
   'look-trapdoor-sample': 'done',
   'look-filter-sample': 'done',
@@ -99,8 +106,20 @@ const STATUS: Record<string, Status> = {
   'items-plan': 'done',
   'maps-plan': 'done',
   'people-pipeline': 'done',
+  // In the game (NPC models, PR #9); waiting on the owner's look.
   'people-partner-model': 'doing',
   'people-hal-model': 'doing',
+  // Hal's lines are cut-phone and cut-hal, played by tests/cutscenes.ts. The
+  // partner speaks in the woods and the hollow only: the camp, the radio and
+  // the valley wait on her end (people-partner-fate).
+  'people-hal-voice': 'done',
+  'people-partner-voice': 'doing',
+  // Hal's painted body taken out of the gallery's background (2026-11-07).
+  'people-gallery': 'done',
+  // The hand-written rooms place their own: the trail's crows, the yard's dog, the bridge's adders.
+  'enemy-trail': 'done',
+  'enemy-yard': 'done',
+  'enemy-bridge': 'done',
   // Written up in docs/REBECCA_MAPS.md, and her map screen proved in the game
   // by tools/harness/tests/maps.ts: each map picked up, each area's plan lit,
   // dimmed and blinking as RE1's, the overview's four stages, Chris's unchanged.
@@ -118,6 +137,10 @@ const STATUS: Record<string, Status> = {
   'sound-doors': 'done',
   ...Object.fromEntries(AREAS.map((a): [string, Status] => [`map-area-${a.id}`, 'done'])),
   ...Object.fromEntries(MAP_ITEMS.flatMap((m): [string, Status][] => [[`map-item-${m.id}`, 'done'], [`find-${m.step}`, 'done']])),
+  // Each played in its rooms by tests/music.ts (2026-12-15): the shed's own cue under its bulb, the hollow and the crash, the cellar.
+  'music-shed': 'done',
+  'music-quiet': 'done',
+  'music-underneath': 'done',
   'music-research': 'done',
   'music-plan': 'done',
   'music-sketches': 'doing',
@@ -290,7 +313,7 @@ export function sections(plan: Plan, facts: Facts): Section[] {
     {
       id: 'ways',
       title: 'Ways between rooms',
-      blurb: 'Every link of the plan. Walk-through paths only need both scenes to have their door; doors, ladders, lifts and rides need their own animation.',
+      blurb: "Every link of the plan: both scenes have their door, and the tour and the whole day walk it. How each door, ladder, lift and ride looks is doors-anim and doors-ladder.",
       items: [
         row('doors-tour-tool', 'A test that walks through every door and checks where she comes out'),
         row('doors-wired', 'Every door written into the game, built and walked by the test'),
@@ -298,7 +321,7 @@ export function sections(plan: Plan, facts: Facts): Section[] {
         row('doors-ladder', 'Climbing a ladder between rooms', 'Tower stairs, the pylon, the crawl hatch'),
         ...plan.links.map((l) =>
           row(`link-${l.from}-${l.to}`, `${name(l.from)} to ${name(l.to)}`, `${doorKind[l.kind]}${l.opens ? `, opened by "${plan.steps.find((s) => s.id === l.opens)?.label ?? l.opens}"` : ''}`,
-            l.kind === 'walk' ? (joined(l) ? 'done' : 'todo') : joined(l) ? 'doing' : 'todo'),
+            joined(l) ? 'done' : 'todo'),
         ),
       ],
     },
@@ -404,8 +427,8 @@ export function sections(plan: Plan, facts: Facts): Section[] {
       items: [
         row('enemies-plan', 'Enemies planned room by room'),
         row('enemies-forest', 'More threat in the forest early on'),
-        // Placed in the room's script (day/foes.ts): under way until they are fought and tuned.
-        ...plan.places.filter((p) => p.enemies).map((p) => row(`enemy-${p.id}`, `${p.name}: ${p.enemies}`, `Act ${p.act}`, FOES[folder(p)]?.length ? 'doing' : undefined)),
+        // Placed in the room's script (day/foes.ts) and met by the whole day; their tuning is balance-enemies.
+        ...plan.places.filter((p) => p.enemies).map((p) => row(`enemy-${p.id}`, `${p.name}: ${p.enemies}`, `Act ${p.act}`, FOES[folder(p)]?.length ? 'done' : undefined)),
       ],
     },
     {
