@@ -79,6 +79,28 @@ test("the drag marks stop saying she won't go once the dog has come", () => {
   assert.deepEqual(refuses(procedure(yard, 'main')), [false]);
 });
 
+test('the cabin box reminder plays once after the cutters enter the bag', () => {
+  const yard = script('yard');
+  const [box] = branches(procedure(yard, 'init'), 'ck(FG_ITEM, 246, 0)');
+  const [withKeys, locked] = box.split('\n    } else {\n');
+  assert.ok(withKeys && locked);
+  assert.match(withKeys, /item_aot_set\(13, [^;]*, 246, 129, 0, 0\);/);
+  assert.ok(withKeys.includes('set(FG_ROOM, 9, 0);'));
+  assert.equal(yard.match(/set\(FG_ROOM, 9, 0\);/g)?.length, 1);
+  const lockedSays = Number(/SCE_MESSAGE, 129, (\d+),/.exec(locked!)![1]);
+  assert.equal(message('yard', lockedSays), String.raw`\nA toolbox, bolted into the\ntruck bed. Locked.\p{0}\nThe ranger will have had\nthe key on him.`);
+  const main = procedure(yard, 'main');
+  const [taken] = branches(main, 'ck(FG_ROOM, 9, 0) && ck(FG_ITEM, 246, 1)');
+  assert.ok(taken.includes('set(FG_ROOM, 9, 1);'));
+  assert.ok(taken.includes('set(FG_ROOM, 8, 0);'));
+  assert.ok(taken.includes('setw(4, 0, 0);'));
+  const [delayed] = branches(main, 'ck(FG_ROOM, 8, 0) && cmpw(0, 4, 1, 0)');
+  assert.ok(delayed.includes('set(FG_ROOM, 8, 1);'));
+  const says = Number(/message\((\d+), 255, 0\);/.exec(delayed)![1]);
+  assert.equal(message('yard', says), String.raw`\nI should make room.\nI can leave what I don't\nneed in the cabin box.`);
+  assert.equal(yard.split(`message(${says},`).length, 2);
+});
+
 test("no room script but the lower station's own pickup reads Pete's keeper log", () => {
   const log = `FG_ITEM, ${ITEM_FLAG_BASE + BOOKS.indexOf('keeper-log')},`;
   const readers = readdirSync(new URL('.', import.meta.url)).filter((room) => existsSync(new URL(`./${room}/room.c`, import.meta.url)) && script(room).includes(log));
