@@ -784,11 +784,17 @@ async function work(p: Player, g: Goal, reached: Set<string>): Promise<void> {
       reached.add(g.id);
       break;
     case 'clear': {
-      const shots = await fight(link, { ignore: [CROW, ADDER] });
-      s = await settle(link);
-      // What still stands once she has fought: none, if the room is clear.
-      arrivals.set(g.id, s.enemies.filter((e) => e.hp > 0).map((e) => e.type));
-      run.log(s, `cleared ${g.room} (${shots} shots)`);
+      // Chasing one can take her out through a door, which ends the fight: back in until nothing stands.
+      const standing = (st: GameState) => st.enemies.filter((e) => e.hp > 0 && e.type !== CROW && e.type !== ADDER).map((e) => e.type);
+      let shots = 0;
+      for (let i = 0; i < 5 && (slugAt(s.stage, s.room) !== g.room || standing(s).length > 0); i++) {
+        if (slugAt(s.stage, s.room) !== g.room && !(await p.goTo(g.room))) throw new StuckError(`no way back to ${g.room}`, s);
+        shots += await fight(link, { ignore: [CROW, ADDER] });
+        s = await settle(link);
+      }
+      if (slugAt(s.stage, s.room) !== g.room) throw new StuckError(`the fight took her out of ${g.room}`, s);
+      arrivals.set(g.id, standing(s));
+      run.log(s, `cleared ${g.room} (${shots} shots, ${standing(s).length} standing)`);
       reached.add(g.id);
       break;
     }
