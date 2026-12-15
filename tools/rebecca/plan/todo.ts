@@ -77,6 +77,8 @@ const STATUS: Record<string, Status> = {
   ...Object.fromEntries(['cut-depot', 'tower-door', 'pry-lodge', 'workshop-door', 'pen-pack', 'hoist', 'hatch'].map((s): [string, Status] => [`puzzle-${s}`, 'done'])),
   // The other ways, each played from a checkpoint of that run (playthrough.ts --way bell, chute).
   'puzzle-ring-bell': 'done',
+  // playthrough.ts --way kill: the pack shot down in the kennels, the hoist down with the cellar key.
+  'puzzle-kill-pack': 'done',
   'puzzle-coal-chute': 'done',
   // Their keys used on the lock in the game by tests/changes.ts, which sees the lock's flag rise.
   'puzzle-cut-chain': 'done',
@@ -88,6 +90,9 @@ const STATUS: Record<string, Status> = {
   ),
   // The workshop's spur-rail hoist lifts the stack off the crate (the puzzle climb), worked by the whole day.
   'moving-crane': 'done',
+  // She comes up through it by the ladder door's animation (doors-ladder) and
+  // it ends shut, as every camera of the save room paints it: no second state.
+  'moving-hatch': 'done',
   // Taken in the game by the whole day, tests/playthrough.ts in quarters (2026-12-15).
   ...Object.fromEntries(
     ['truck-keys', 'cutters', 'office-key', 'safe', 'cog', 'jerrycan', 'fuel', 'switch-key', 'quarry-key', 'dynamite', 'op-key', 'fuses', 'crowbar', 'gate-key', 'cellar-key', 'dog-meat'].map((s): [string, Status] => [`find-${s}`, 'done']),
@@ -125,6 +130,12 @@ const STATUS: Record<string, Status> = {
   'enemy-trail': 'done',
   'enemy-yard': 'done',
   'enemy-bridge': 'done',
+  // The car's crows are painted on the pylon outside its windows, one of them
+  // moving, and land on its roof in cut-pylon; live crows meet her on the pylon.
+  'enemy-car': 'done',
+  // The day in four quarters, each from the real end of the one before, the
+  // fourth on to cut-credits (2026-12-15: rerun-2026-12-15/quarters3, acts34/q4).
+  'ship-playthrough': 'done',
   // Written up in docs/REBECCA_MAPS.md, and her map screen proved in the game
   // by tools/harness/tests/maps.ts: each map picked up, each area's plan lit,
   // dimmed and blinking as RE1's, the overview's four stages, Chris's unchanged.
