@@ -255,7 +255,7 @@ append a symbolized stack trace to `crash.log`.
 
 No game data is distributed with this repository. The player-facing importer is a
 portable Qt GUI in `tools/asset_migrator/` (released as
-`asset-migrator-<version>-windows-x64.zip`). It has two tabs:
+`asset-migrator-<version>-windows-x64.zip`). It has three tabs:
 
 - **PC Assets** — migrates a base tree from a folder (an installed GOG/retail
   copy) or from a disc image. Choose **USA** or **Japanese** for the destination
@@ -267,6 +267,8 @@ portable Qt GUI in `tools/asset_migrator/` (released as
   An image is required: a raw 2352-byte `.bin`/`.cue` keeps the `.STR` movies'
   CD-XA audio, which a 2048-byte copy truncates. Every DC room and all
   backgrounds are migrated.
+- **Rebecca's Day** — builds the `REB/` overlay for the new scenario from its
+  patch and the `USA/` tree (see [Rebecca's Day](#rebeccas-day)).
 
 The tool's own `README.md` covers building it, its options and the headless
 verifier. The same migrations are scriptable on either platform through the
@@ -292,6 +294,36 @@ through to the base tree for the folders the DC disc genuinely cannot supply, so
 the base trees stay complete and pristine and several releases can share one
 install. Build the overlay with the Director's Cut tab of the asset migrator; the
 full design is in `docs/DC_PORT.md`.
+
+### Rebecca's Day
+
+A new scenario on this port: Rebecca's day on the mountain before Chris finds
+her in the mansion's save room. It plays from the character select: New Game
+deals a third card, and choosing her starts her day. Chris's and Jill's games
+are unchanged.
+
+Its rooms, models, music and scripts are the `REB/` overlay beside `USA/`. The
+overlay is not distributed. It is built on your machine from a patch
+(`reb.rbp`) and your own copy of the game, and the patch carries none of
+Capcom's data: each file is copies out of your game files and bytes of the
+scenario's own.
+
+1. Set up the port with the **USA** release (GOG), migrated with the PC Assets
+   tab. The patch checks every game file it reads and stops, writing nothing,
+   if one is not the USA PC release's.
+2. Download `reb.rbp` from the release.
+3. In the asset migrator, open **Rebecca's Day**, choose the patch and the game
+   folder, and run it. It takes a few seconds and replaces `REB/` whole.
+4. Start the game, choose **New Game**, and pick Rebecca.
+
+On Linux, or without the migrator, the same patch applies with Node.js 22 or
+newer from a clone of this repository:
+
+```
+node tools/rebecca/patch/apply.ts <game folder>/USA reb.rbp <game folder>/REB
+```
+
+How the scenario is made and tested is in `docs/REBECCA_DAY.md`.
 
 ### PS1 ending credits
 

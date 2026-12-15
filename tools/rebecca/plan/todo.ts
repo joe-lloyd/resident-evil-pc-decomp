@@ -136,6 +136,11 @@ const STATUS: Record<string, Status> = {
   // The day in four quarters, each from the real end of the one before, the
   // fourth on to cut-credits (2026-12-15: rerun-2026-12-15/quarters3, acts34/q4).
   'ship-playthrough': 'done',
+  // tools/rebecca/patch: REB/ as copies from the player's own USA files and
+  // bytes of ours, rebuilt identical on the GOG files by the asset migrator's
+  // Rebecca's Day tab (re1am_selftest reb), with the README's steps.
+  'ship-patch': 'done',
+  'ship-install': 'done',
   // Written up in docs/REBECCA_MAPS.md, and her map screen proved in the game
   // by tools/harness/tests/maps.ts: each map picked up, each area's plan lit,
   // dimmed and blinking as RE1's, the overview's four stages, Chris's unchanged.
