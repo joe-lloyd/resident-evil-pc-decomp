@@ -111,6 +111,12 @@ export interface Cutscene {
   readonly beats: readonly Beat[];
   /** For a check trigger: what examining the thing says once the scene has run. */
   readonly after?: string;
+  /**
+   * For a check trigger: a story flag after which the scene can no longer
+   * start (Hal dead, the phone call too late). From then examining the thing
+   * says the check's own line if the scene never ran, or `after` if it did.
+   */
+  readonly lapse?: { readonly bank: 'FG_COMMON'; readonly flag: number; readonly after: string };
 }
 
 /** What a room gives the compiler: its message ids, its free room-action ids and FG_ROOM bits. */
@@ -254,8 +260,14 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
       const c = room.check;
       if (!c) throw new Error(`${scene.id}: no check in ${scene.room} starts with "${t.check}"`);
       const after = room.say(scene.after ?? '...');
-      const thereafter = `aot_set(${c.id}, ${size(c.zone)}, SCE_MESSAGE, 129, ${after}, 0, 255, 0, 0, 0);`;
-      init.push(`if (ck(FG_COMMON, ${flag}, 1)) {`, `    aot_set(${c.id}, ${size(c.zone)}, SCE_EVENT, 129, 9, 0, ${event}, 0, 0, 0);`, '} else {', `    ${thereafter}`, '}');
+      const check = (message: number) => `aot_set(${c.id}, ${size(c.zone)}, SCE_MESSAGE, 129, ${message}, 0, 255, 0, 0, 0);`;
+      const thereafter = check(after);
+      const live = [`if (ck(FG_COMMON, ${flag}, 1)) {`, `    aot_set(${c.id}, ${size(c.zone)}, SCE_EVENT, 129, 9, 0, ${event}, 0, 0, 0);`, '} else {', `    ${thereafter}`, '}'];
+      const lapse = scene.lapse;
+      if (lapse) {
+        const lapsed = [`if (ck(FG_COMMON, ${flag}, 1)) {`, `    ${check(c.message)}`, '} else {', `    ${check(room.say(lapse.after))}`, '}'];
+        init.push(`if (ck(${lapse.bank}, ${lapse.flag}, 1)) {`, ...live.map((l) => `    ${l}`), '} else {', ...lapsed.map((l) => `    ${l}`), '}');
+      } else init.push(...live);
       begin.push(thereafter);
       break;
     }

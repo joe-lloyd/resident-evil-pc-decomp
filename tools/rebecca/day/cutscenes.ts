@@ -16,6 +16,8 @@ export const CUTSCENES: readonly Cutscene[] = [
     room: 'booth',
     trigger: { on: 'check', check: 'The handset' },
     after: "The handset, back on its hook.\nHal's in the mine. He has the key.",
+    // Once cut-hal (FG_COMMON 119) has run, Hal is dead: no late call, and no line saying he is in the mine.
+    lapse: { bank: 'FG_COMMON', flag: 119, after: "The handset, back on its hook. The line's dead." },
     beats: [
       cut(1),
       face('her', { x: 7140, z: 4590 }),
