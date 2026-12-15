@@ -65,6 +65,8 @@ const STATUS: Record<string, Status> = {
   'look-vehicles': 'doing',
   'look-weak-2': 'doing',
   'words-entry': 'done',
+  // 840 lines read; contradictions with the puzzles, US spelling and one page per thought (PR #44).
+  'words-pass': 'done',
   // The hand-written yard's, played before.
   'puzzle-unlock-shed': 'done',
   'puzzle-winch-pine': 'done',
