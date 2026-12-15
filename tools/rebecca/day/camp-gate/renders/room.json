@@ -199,7 +199,7 @@
    "z0": 4517,
    "x1": 27865,
    "z1": 4578,
-   "name": "Probe: Shoved log 0"
+   "name": "Probe: Shoved log 3"
   },
   {
    "shape": "box",
@@ -343,7 +343,7 @@
    "z0": 5282,
    "x1": 28630,
    "z1": 5343,
-   "name": "Probe: Tin torn off the fence"
+   "name": "Probe: Shoved log 3"
   },
   {
    "shape": "box",
@@ -791,7 +791,7 @@
    "z0": 12677,
    "x1": 24805,
    "z1": 12738,
-   "name": "Probe: Pickup door inside"
+   "name": "Probe: Pickup door"
   },
   {
    "shape": "box",
@@ -1052,7 +1052,7 @@
     "x1": 15980,
     "z1": 7820
    },
-   "text": "The barricade. Logs off the deck, sandbags, spikes. Pulled down, or pushed."
+   "text": "The barricade: logs off the deck, sandbags, spikes.\nPulled down, or pushed."
   },
   {
    "zone": {

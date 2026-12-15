@@ -406,7 +406,7 @@
   "Woodpile": 80,
   "Cottage inside": 53,
   "Bench": 31,
-  "Cottage wall w": 20,
+  "Cottage wall w": 19,
   "Water butt": 17,
   "Chimney": 16,
   "Cottage wall e.003": 16,
@@ -414,8 +414,8 @@
   "Rocks": 15,
   "Bench back": 11,
   "Cottage wall e.001": 9,
+  "Cottage wall s": 9,
   "Cottage door": 8,
-  "Cottage wall s": 8,
   "Cottage wall s.005": 8,
   "Cottage wall s.008": 8,
   "Sign arm 2": 7,
@@ -589,7 +589,7 @@
     "x1": 10540,
     "z1": 9180
    },
-   "text": "The axe is still in the block. Somebody's woodpile, somebody's washing."
+   "text": "The axe is still in the block.\nSomebody's woodpile, somebody's washing."
   }
  ],
  "saves": null,

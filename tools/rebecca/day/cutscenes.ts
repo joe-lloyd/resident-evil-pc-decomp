@@ -29,7 +29,7 @@ export const CUTSCENES: readonly Cutscene[] = [
       line('hal', '"Not as she is. Get the generator going,"'),
       line('hal', '"then throw the breakers. That powers the line."'),
       line('hal', '"The drive cog\'s sheared. The camp has a spare."'),
-      line('hal', '"And F3 blew. There are spares in the switch house."'),
+      line('hal', '"F3 blew too. Spares are in the switch house."'),
       line('hal', '"I\'ve got the key. Come and find me... I got bit."'),
       wait(30),
       say('"Hal? Hal!"'),

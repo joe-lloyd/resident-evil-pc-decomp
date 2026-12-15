@@ -112,7 +112,7 @@
    "z0": 4517,
    "x1": 23785,
    "z1": 4578,
-   "name": "Probe: Mill wall n.006"
+   "name": "Probe: Mill wall n.003"
   },
   {
    "shape": "box",
@@ -847,7 +847,7 @@
     "x1": 23120,
     "z1": 10540
    },
-   "text": "The water wheel's shaft. The belt to the saw's been thrown off.\nThe line shaft for the crane is still belted to it."
+   "text": "The water wheel's shaft. The belt to the saw's been thrown off.\nThe dynamo on it is still belted up."
   },
   {
    "zone": {
