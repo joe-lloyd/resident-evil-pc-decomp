@@ -27,11 +27,18 @@ export const read = (slug: string): Json | undefined => {
 export const BODY = 450;
 export const inside = (r: Rect, x: number, z: number, pad = 0) => x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad;
 
-/** Whether the game has this door firing on the action button (it is in the room script as 0x80). */
+/**
+ * Whether the game has this door firing on the action button (it is in the room script as 0x80).
+ * The script's zone is the scene's, widened (scripts.ts, generous zones): it holds the scene's middle.
+ */
 export function opens(slug: string, zone: Rect): boolean {
   const c = readFileSync(path.join(day, slug, 'room.c'), 'utf8');
+  const cx = (zone.x0 + zone.x1) / 2;
+  const cz = (zone.z0 + zone.z1) / 2;
   for (const m of c.matchAll(/door_aot_set\(\d+, (\d+), (\d+), (\d+), (\d+),.*, (\d+)\);/g)) {
-    if (Number(m[1]) === zone.x0 && Number(m[2]) === zone.z0) return (Number(m[5]) & 0x80) !== 0;
+    const x0 = Number(m[1]);
+    const z0 = Number(m[2]);
+    if (inside({ x0, z0, x1: x0 + Number(m[3]), z1: z0 + Number(m[4]) }, cx, cz)) return (Number(m[5]) & 0x80) !== 0;
   }
   throw new Error(`no door at (${zone.x0}, ${zone.z0}) in ${slug}/room.c`);
 }
