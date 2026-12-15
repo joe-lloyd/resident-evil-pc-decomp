@@ -58,6 +58,8 @@ interface DayRoomBase {
    * gives these the floor. 'auto' lets the scene decide (floors.ts).
    */
   readonly cameraFloor: CameraFloor | 'auto';
+  /** Preferred views for part of an otherwise automatic floor. */
+  readonly cameraHints?: CameraFloor;
   /** Use the full scene when untagged structures block a camera's view of the floor. */
   readonly cameraDepth?: 'depth' | 'zall';
   /**
@@ -325,7 +327,7 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
 
   const depths = cameraDepths(renders, json.cameras, spec.cameraDepth);
   const scene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-  const zones = roomZones(scene, depths, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
+  const zones = roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
   const standable = standableIn(json);
   let maskBytes = 0;
   const cameras = json.cameras.map((c, i) => {

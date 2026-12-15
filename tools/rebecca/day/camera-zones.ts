@@ -450,13 +450,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as FloorScene & { voids?: Rect[] };
     const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
     const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
-    const z = roomZones(scene, depths, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
+    const z = roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
     quads += z.zones.flat().length;
     cams += z.zones.length;
     const pct = ((100 * z.misses.length) / Math.max(1, z.cells)).toFixed(1);
     // The old switch table: the rectangles' own camera, wherever she is, from either side.
     const floors = spec.cameraFloor === 'auto' ? autoFloors(scene, depths) : spec.cameraFloor;
-    const { cells } = cellsOf(scene, depths, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
+    const { cells } = cellsOf(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
     const owner = (x: number, z: number) => floors.findIndex((f) => [f].flat().some((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1));
     const old = cells.filter((c) => { const o = owner(c.x, c.z); return o >= 0 && !c.ok[o]; }).length;
     const rects = floors.map((f) => [f].flat().length);

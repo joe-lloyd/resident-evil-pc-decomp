@@ -83,8 +83,14 @@ for (const [slug, points] of [
   test(`${slug} keeps the player in view on both sides of the obstruction`, { skip: !assets && 'needs the private room renders' }, () => {
     const scene = { ...room, walls: [...room.walls, ...(room.voids ?? [])] };
     const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
-    const { holds } = roomZones(scene, depths, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
-    for (const [x, z] of points) {
+    const { holds } = roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
+    // Trace the turn from the drums into the narrow lane behind the tank.
+    const samples: (readonly [number, number])[] = [...points];
+    if (slug === 'depot') {
+      for (let z = 8400; z <= 10800; z += 100) samples.push([5350, z]);
+      for (let x = 5450; x <= 8200; x += 100) samples.push([x, 10750]);
+    }
+    for (const [x, z] of samples) {
       // In a switch gap either neighbour can be live, depending on the approach.
       const views = scene.cameras.map((_, i) => i).filter((i) => holds(i, x, z));
       assert.ok(views.length, `no view at ${x},${z}`);

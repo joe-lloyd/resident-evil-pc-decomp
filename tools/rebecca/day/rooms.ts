@@ -207,6 +207,14 @@ export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, h
   inside,
   // The booth walls, cliff and fuel tanks can hide her even when the tagged props are clear.
   cameraDepth: slug === 'platform' || slug === 'depot' ? 'zall' : 'depth',
+  // Entering along the fence, cut to the end of the tank before she turns
+  // behind it. The gap is too narrow for the smoothed floor grid to keep.
+  cameraHints: slug === 'depot' ? [
+    [], [],
+    { x0: 4500, x1: 6500, z0: 8100, z1: 11560, fixed: true },
+    [],
+    { x0: 6500, x1: 8850, z0: 10200, z1: 11560, fixed: true },
+  ] : undefined,
   // Coming back from the phone, cut to the north wall before she can open the box.
   cameraFloor: slug === 'booth' ? [
     [

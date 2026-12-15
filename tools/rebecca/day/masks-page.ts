@@ -29,7 +29,7 @@ for (const spec of dayRooms.filter((r) => !only.length || only.includes(r.slug))
   const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8'));
   const depths = cameraDepths(renders, json.cameras);
   const views = spec.cameraDepth === 'zall' ? cameraDepths(renders, json.cameras, 'zall') : depths;
-  const zones = roomZones({ ...json, walls: [...json.walls, ...(json.voids ?? [])] }, views, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
+  const zones = roomZones({ ...json, walls: [...json.walls, ...(json.voids ?? [])] }, views, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
   const standable = standableIn(json);
   const shots: Shot[] = [];
   let missing = false;
