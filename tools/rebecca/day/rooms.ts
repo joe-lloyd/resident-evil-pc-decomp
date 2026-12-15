@@ -4,6 +4,7 @@
 // Stage5 files); docs/REBECCA_DAY.md has the plan.
 import { supplyModels } from './supplies.ts';
 import { MAP_MODEL, mapModels } from '../maps/pickups.ts';
+import type { CameraFloor } from './camera-zones.ts';
 import type { DayRoom, Hour } from './room.ts';
 
 /**
@@ -198,6 +199,40 @@ const KIT_ROOMS: readonly (readonly [slug: string, stage: number, room: number, 
   ['crawl', 0, 0x1f, 'night', true],
 ];
 
+/**
+ * Rooms whose cuts are chosen from every surface the render saw, not the
+ * tagged props alone: walls, cliffs, tanks and trunks hide her there even
+ * when the tagged props are clear. Each one is a room where the cuts this
+ * gives lose her on less of the floor she can reach than the tagged depth did.
+ */
+const SURFACE_DEPTH_ROOMS: ReadonlySet<string> = new Set([
+  'platform', 'depot',
+  'logging-road', 'mess', 'sawmill',
+  'tower-foot', 'tower-stairs', 'tower-top',
+  'quarry', 'mine-entrance', 'summit-trail', 'mast',
+  'lower-yard', 'crash', 'estate-wall', 'kennels', 'cellar',
+]);
+
+/** Areas a camera is given by hand, by room (camera-zones.ts CameraFloor). */
+const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
+  // Entering along the fence, cut to the end of the tank before she turns
+  // behind it. The gap is too narrow for the smoothed floor grid to keep.
+  depot: [
+    [], [],
+    { x0: 4500, x1: 6500, z0: 8100, z1: 11560, fixed: true },
+    [],
+    { x0: 6500, x1: 8850, z0: 10200, z1: 11560, fixed: true },
+  ],
+  // The close view of the head saw keeps the walk along the far side of the
+  // carriage, where it shows her whole. Left to the fit, the corner views
+  // take that floor and the close view is never cut to.
+  sawmill: [
+    [], [], [], [],
+    { x0: 4500, x1: 11500, z0: 9500, z1: 11500 },
+    [], [], [],
+  ],
+};
+
 export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, hour, inside]) => ({
   slug,
   stage,
@@ -205,16 +240,8 @@ export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, h
   donor: 'Stage3/ROOM3000.RDT',
   hour,
   inside,
-  // The booth walls, cliff and fuel tanks can hide her even when the tagged props are clear.
-  cameraDepth: slug === 'platform' || slug === 'depot' ? 'zall' : 'depth',
-  // Entering along the fence, cut to the end of the tank before she turns
-  // behind it. The gap is too narrow for the smoothed floor grid to keep.
-  cameraHints: slug === 'depot' ? [
-    [], [],
-    { x0: 4500, x1: 6500, z0: 8100, z1: 11560, fixed: true },
-    [],
-    { x0: 6500, x1: 8850, z0: 10200, z1: 11560, fixed: true },
-  ] : undefined,
+  cameraDepth: SURFACE_DEPTH_ROOMS.has(slug) ? 'zall' : 'depth',
+  cameraHints: CAMERA_HINTS[slug],
   // Coming back from the phone, cut to the north wall before she can open the box.
   cameraFloor: slug === 'booth' ? [
     [
