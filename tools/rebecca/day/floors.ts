@@ -4,9 +4,10 @@
 // walks into one of its rectangles (room.ts switchZones), so the cells are
 // merged into rectangles per camera.
 //
-// Hidden means a foreground object of the scene (blender reb.mask) is nearer
-// the camera than she is where her body lands on screen: the depth renders
-// hold exactly those objects.
+// A room may use every surface for visibility when large structures have
+// no foreground tag. Older renders may have the tagged depth alone.
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { readPng } from '../../harness/image.ts';
 import { FRAME_H, FRAME_W } from '../masks.ts';
 
@@ -44,7 +45,16 @@ export function project(cam: FloorScene['cameras'][number], p: V3): { x: number;
   return { x: 160 + (dot(d, right) * cam.fov) / z, y: 120 - (dot(d, up) * cam.fov) / z, z };
 }
 
-/** Foreground depth from cam<N>.depth.png: view Z / 16 as R * 256 + G, Infinity where nothing is in front. */
+/** Depth used to choose views, falling back to tagged props on older renders. */
+export function cameraDepths(renders: string, cameras: readonly unknown[], source: 'depth' | 'zall' = 'depth') {
+  return cameras.map((_, i) => {
+    const file = (kind: string) => path.join(renders, `cam${i}.${kind}.png`);
+    const name = source === 'zall' && existsSync(file('zall')) ? file('zall') : file('depth');
+    return existsSync(name) ? readDepth(name) : undefined;
+  });
+}
+
+/** Foreground depth from cam<N>.depth.png or cam<N>.zall.png: view Z / 16 as R * 256 + G, Infinity where nothing is in front. */
 export function readDepth(file: string): Float32Array {
   const img = readPng(file);
   if (img.width !== FRAME_W || img.height !== FRAME_H) throw new Error(`${file} is not ${FRAME_W}x${FRAME_H}`);

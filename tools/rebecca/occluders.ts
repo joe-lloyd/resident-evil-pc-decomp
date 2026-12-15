@@ -19,13 +19,14 @@ export interface Camera {
 }
 
 /** Her half-width across the screen, in game units. */
-const HALF_WIDTH = 260;
+const HALF_WIDTH = 440;
+/** A stride can put one shoe well outside the hips or closer to the camera. */
+const STRIDE = 920;
 /** Floor cells this far apart, in game units. */
 const STEP = 170;
 /** A surface must be this much nearer than her to cover her: her own surface is not an occluder. */
 const AHEAD = 150;
-/** Surfaces lower than this above the floor (25 cm) never cover her. */
-const LOW = 425;
+const LOW = 210;
 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -48,7 +49,7 @@ export function heightAt(cam: Camera, px: number, py: number, z: number): number
 /**
  * The farthest view depth at which some part of her lands on each pixel,
  * standing anywhere in `floor` (the camera's floor) where `standable` says
- * she can: her body is a box HEIGHT tall and 2 * HALF_WIDTH across.
+ * she can. Include room for movement between floor samples.
  */
 export function bodyReach(cam: Camera, floor: readonly Rect[], standable: (x: number, z: number) => boolean): Float32Array {
   const far = new Float32Array(FRAME_W * FRAME_H);
@@ -59,21 +60,37 @@ export function bodyReach(cam: Camera, floor: readonly Rect[], standable: (x: nu
         const feet = project(cam, [x, 0, z]);
         const head = project(cam, [x, -HEIGHT, z]);
         if (!feet || !head) continue;
-        const half = Math.ceil((HALF_WIDTH * cam.fov) / feet.z);
-        const x0 = Math.max(0, Math.floor(feet.x) - half);
-        const x1 = Math.min(FRAME_W - 1, Math.ceil(feet.x) + half);
-        const y0 = Math.max(0, Math.floor(Math.min(head.y, feet.y)));
-        const y1 = Math.min(FRAME_H - 1, Math.ceil(Math.max(head.y, feet.y)));
-        for (let y = y0; y <= y1; y++) {
-          for (let px = x0; px <= x1; px++) {
-            const i = y * FRAME_W + px;
-            if (feet.z > far[i]!) far[i] = feet.z;
-          }
-        }
+        projectBody(far, cam.fov, { head, feet });
       }
     }
   }
   return far;
+}
+
+type Projected = { x: number; y: number; z: number };
+
+function projectBody(far: Float32Array, fov: number, body: { head: Projected; feet: Projected }) {
+  const { head, feet } = body;
+  // On a pitched camera, the head and feet differ in both screen X and
+  // view depth. Interpolate X and reciprocal depth down the projected body.
+  const height = feet.y - head.y;
+  const pad = Math.ceil(fov * STEP / Math.min(head.z, feet.z));
+  const y0 = Math.max(0, Math.floor(Math.min(head.y, feet.y)) - pad);
+  const sole = Math.ceil(fov * (STRIDE / 2 + STEP / 2) / feet.z);
+  const y1 = Math.min(FRAME_H - 1, Math.ceil(Math.max(head.y + pad, feet.y + sole)));
+  for (let y = y0; y <= y1; y++) {
+    const t = height === 0 ? 0.5 : Math.min(1, Math.max(0, (y + 0.5 - head.y) / height));
+    const z = 1 / ((1 - t) / head.z + t / feet.z);
+    const centre = head.x + (feet.x - head.x) * t;
+    const width = HALF_WIDTH + (STRIDE - HALF_WIDTH) * Math.max(0, 2 * t - 1);
+    const half = (width + STEP / 2) * fov / z;
+    const left = Math.max(0, Math.floor(centre - half));
+    const right = Math.min(FRAME_W - 1, Math.ceil(centre + half));
+    const back = z + STEP;
+    for (let i = y * FRAME_W + left; i <= y * FRAME_W + right; i++) {
+      if (back > far[i]!) far[i] = back;
+    }
+  }
 }
 
 /**

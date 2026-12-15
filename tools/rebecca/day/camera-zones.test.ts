@@ -1,8 +1,9 @@
 // node --test tools/rebecca/day/camera-zones.test.ts
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import type { FloorScene } from './floors.ts';
+import { fileURLToPath } from 'node:url';
+import { badness, cameraDepths, type FloorScene, type Rect } from './floors.ts';
 import { GAP, inQuad, quadsOf, roomZones, type Quad } from './camera-zones.ts';
 import { dayRooms } from './rooms.ts';
 
@@ -70,3 +71,32 @@ test('a step back and forth at the border does not flip the camera', () => {
   const cutBack = west[back.indexOf(0)]![0];
   assert.ok(cut - cutBack >= GAP - 50, `the two cuts are ${cut - cutBack} apart`);
 });
+
+for (const [slug, points] of [
+  ['platform', [[18335, 3915], [24710, 3875], [26135, 8940], [25500, 6000], [24500, 10000]]],
+  ['depot', [[4900, 6900], [8295, 11025], [12945, 11025], [15615, 8065], [13940, 9690]]],
+] as const) {
+  const renders = fileURLToPath(new URL(`./${slug}/renders/`, import.meta.url));
+  const spec = dayRooms.find((r) => r.slug === slug)!;
+  const room = JSON.parse(readFileSync(renders + 'room.json', 'utf8')) as FloorScene & { voids?: Rect[] };
+  const assets = room.cameras.every((_, i) => existsSync(renders + `cam${i}.zall.png`));
+  test(`${slug} keeps the player in view on both sides of the obstruction`, { skip: !assets && 'needs the private room renders' }, () => {
+    const scene = { ...room, walls: [...room.walls, ...(room.voids ?? [])] };
+    const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
+    const { holds } = roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
+    // Trace the turn from the drums into the narrow lane behind the tank.
+    const samples: (readonly [number, number])[] = [...points];
+    if (slug === 'depot') {
+      for (let z = 8400; z <= 10800; z += 100) samples.push([5350, z]);
+      for (let x = 5450; x <= 8200; x += 100) samples.push([x, 10750]);
+    }
+    for (const [x, z] of samples) {
+      // In a switch gap either neighbour can be live, depending on the approach.
+      const views = scene.cameras.map((_, i) => i).filter((i) => holds(i, x, z));
+      assert.ok(views.length, `no view at ${x},${z}`);
+      for (const cam of views) {
+        assert.ok(badness(scene, cam, x, z, depths[cam]) < 1.5, `view ${cam} loses her at ${x},${z}`);
+      }
+    }
+  });
+}

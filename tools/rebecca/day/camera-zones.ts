@@ -15,10 +15,10 @@
 // site's area, pulled back GAP / 2 from them, is a convex polygon: the
 // trigger quads. Once triggered, a camera holds until she is GAP / 2 past
 // the border, inside the next camera's trigger.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { autoFloors, badness, floorCells, readDepth, type FloorScene, type Rect } from './floors.ts';
+import { autoFloors, badness, floorCells, cameraDepths, type FloorScene, type Rect } from './floors.ts';
 import { dayRooms } from './rooms.ts';
 
 export type Point = readonly [number, number];
@@ -449,17 +449,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const renders = path.join(path.dirname(fileURLToPath(import.meta.url)), spec.slug, 'renders');
     const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as FloorScene & { voids?: Rect[] };
     const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-    const depths = scene.cameras.map((_, i) => {
-      const f = path.join(renders, `cam${i}.depth.png`);
-      return existsSync(f) ? readDepth(f) : undefined;
-    });
-    const z = roomZones(scene, depths, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
+    const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
+    const z = roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
     quads += z.zones.flat().length;
     cams += z.zones.length;
     const pct = ((100 * z.misses.length) / Math.max(1, z.cells)).toFixed(1);
     // The old switch table: the rectangles' own camera, wherever she is, from either side.
     const floors = spec.cameraFloor === 'auto' ? autoFloors(scene, depths) : spec.cameraFloor;
-    const { cells } = cellsOf(scene, depths, spec.cameraFloor === 'auto' ? undefined : spec.cameraFloor);
+    const { cells } = cellsOf(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
     const owner = (x: number, z: number) => floors.findIndex((f) => [f].flat().some((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1));
     const old = cells.filter((c) => { const o = owner(c.x, c.z); return o >= 0 && !c.ok[o]; }).length;
     const rects = floors.map((f) => [f].flat().length);

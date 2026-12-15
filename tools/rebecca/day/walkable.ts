@@ -26,7 +26,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FRAME_H, FRAME_W } from '../masks.ts';
-import { autoFloors, project, readDepth, type Rect } from './floors.ts';
+import { autoFloors, cameraDepths, project, readDepth, type Rect } from './floors.ts';
 import { day as plan } from '../plan/day.ts';
 import { dayRooms, dayStart } from './rooms.ts';
 
@@ -497,7 +497,7 @@ export function checkRoom(slug: string, record?: string, day?: string): Report {
     return all && seenBy(cam, all, json.bounds, knee);
   });
   // The floor each camera shows her on, as room.ts works it out.
-  const depths = json.cameras.map((_, i) => read(`cam${i}.depth.png`));
+  const depths = cameraDepths(renders, json.cameras, spec?.cameraDepth);
   const floors = !spec || spec.cameraFloor === 'auto' ? autoFloors({ ...json, walls: [...json.walls, ...(json.voids ?? [])] }, depths) : spec.cameraFloor;
   return check(json, seen, floors, readScript(slug, day));
 }

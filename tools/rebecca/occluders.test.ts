@@ -61,3 +61,33 @@ test('a pocket closed off behind a wall is not somewhere she can stand', async (
   assert.equal(can(5100, 2500), true);
   assert.equal(can(5100, 8500), false);
 });
+
+test('a low rim can hide a boot', () => {
+  const rim = project(cam, [5100, -320, 5100])!;
+  const i = Math.floor(rim.y) * FRAME_W + Math.floor(rim.x);
+  const all = new Float32Array(FRAME_W * FRAME_H).fill(Infinity);
+  all[i] = rim.z;
+  assert.equal(occluders(cam, all, floor, anywhere)[i], Math.fround(rim.z));
+});
+
+test('a pitched view reaches her head off to the side of her feet', () => {
+  const cell = [{ x0: 7915, x1: 8085, z0: 3315, z1: 3485 }];
+  const head = project(cam, [8000, -2700, 3400])!;
+  const i = Math.floor(head.y) * FRAME_W + Math.floor(head.x);
+  const all = new Float32Array(FRAME_W * FRAME_H).fill(Infinity);
+  all[i] = head.z - 400;
+  assert.ok(Number.isFinite(occluders(cam, all, cell, anywhere)[i]));
+  all[i] = head.z + 500;
+  assert.equal(occluders(cam, all, cell, anywhere)[i], Infinity);
+});
+
+test('one boot can extend outside the hips and below the projected floor point', () => {
+  const feet = project(cam, [5100, 0, 6800])!;
+  const cell = [{ x0: 5015, x1: 5185, z0: 6715, z1: 6885 }];
+  const pixel = (dx: number, dy: number) => Math.floor(feet.y + dy) * FRAME_W + Math.floor(feet.x + dx);
+  const all = new Float32Array(FRAME_W * FRAME_H).fill(4000);
+  const out = occluders(cam, all, cell, anywhere);
+  assert.equal(out[pixel(-18, 8)], 4000);
+  assert.equal(out[pixel(18, 8)], 4000);
+  assert.equal(out[pixel(42, 8)], Infinity);
+});

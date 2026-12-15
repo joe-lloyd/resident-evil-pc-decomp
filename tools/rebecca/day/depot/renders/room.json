@@ -51,6 +51,19 @@
     13600
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    4165,
+    -6375,
+    11254
+   ],
+   "to": [
+    9095,
+    -1615,
+    8925
+   ],
+   "fov": 200
   }
  ],
  "walls": [
@@ -510,6 +523,7 @@
   "from the north-east corner by the gate: the tank, the nozzle dripping, the lean-to",
   "from the south-east drums: the shut gate out to the yard, the mess hall beyond",
   "from the north-west drums: the pump and the padlocked reel, the drums in the corner",
-  "from over the pump, out through the skid road gate: its chain, the chute going down into the trees"
+  "from over the pump, out through the skid road gate: its chain, the chute going down into the trees",
+  "from the oil shelves, along the gap behind the diesel tank"
  ]
 }
