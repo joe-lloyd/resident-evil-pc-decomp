@@ -37,7 +37,7 @@ import { ACT1_END, CROW, STRETCHES, reach, stretchNames } from '../day.ts';
 import { Run } from '../scenario.ts';
 import { load, restore, save, take, type Checkpoint } from '../checkpoint.ts';
 import { existsSync, mkdirSync } from 'node:fs';
-import { loadWorld, route, slugAt, type Door, type Pickup, type Slug, type Zone } from '../world.ts';
+import { doorTarget, loadWorld, route, slugAt, type Door, type Pickup, type Slug, type Zone } from '../world.ts';
 import { CUT_FLAGS } from '../../rebecca/day/cutscenes.ts';
 import { EVENT_FLAGS, MARK_FLAGS } from '../../rebecca/day/events.ts';
 import { GEAR } from '../../rebecca/day/gear.ts';
@@ -88,6 +88,10 @@ const unless = (ok: boolean, what: string) => (ok ? [] : [what]);
 const lockOf = (from: Slug, to: Slug) => world.doors.find((d) => d.from === from && d.to === to)?.lock?.flag;
 
 const WAYS: Record<string, Way> = {
+  tower: {
+    goals: [{ id: 'tower-down', needs: [], kind: 'visit', room: 'tower-foot', from: 'tower-stairs' }],
+    checks: ({ end }) => unless(here(end) === 'tower-foot', 'the stairs should lead down to the tower foot'),
+  },
   // after-empty-can: a wrong breaker first, then the order the sketch gives.
   shock: {
     goals: [{ id: 'line-on', needs: [], kind: 'event', room: 'switch', spots: ['breaker-1', 'breaker-5', 'breaker-4', 'breaker-3', 'breaker-2', 'breaker-1'] }],
@@ -337,12 +341,16 @@ class Player {
   async through(door: Door): Promise<boolean> {
     const before = await this.link.state();
     this.watch.look();
+    const runPastPack = door.from === 'kennels' && door.to === 'back-garden' && before.player.weapon > 0;
+    if (runPastPack) useFightBack(FIGHT_BACK, [...spared, DOG]);
     let s: GameState;
     try {
-      s = await useDoor(this.link, door.zone, door.touch ? 20_000 : 15_000);
+      s = await useDoor(this.link, doorTarget(door), door.touch ? 20_000 : 15_000);
     } catch (err) {
       if (!(err instanceof StuckError) || err instanceof DiedError) throw err;
       s = await settle(this.link);
+    } finally {
+      if (runPastPack) useFightBack(FIGHT_BACK, spared);
     }
     this.watch.look(door);
     const at = here(s);
@@ -351,7 +359,7 @@ class Player {
       this.closed.set(door, Date.now());
       return false;
     }
-    if (at !== door.to) this.run.log(s, `went for ${door.to}, came out in ${at}`);
+    if (at !== door.to) this.run.fail(`from ${door.from}, went for ${door.to}, came out in ${at}`);
     else this.run.log(s, `into ${at}`);
     // Fight back only with a weapon in hand.
     useFightBack(s.player.weapon > 0 ? FIGHT_BACK : 0, spared);

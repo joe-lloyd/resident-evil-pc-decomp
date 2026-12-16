@@ -129,6 +129,12 @@ export function loadWorld(): World {
   return { doors: all.flatMap((r) => r.doors), pickups: all.flatMap((r) => r.pickups), boxes: all.flatMap((r) => r.boxes) };
 }
 
+export function doorTarget(door: Door): Zone {
+  if (door.from !== 'tower-stairs' || door.to !== 'tower-foot') return door.zone;
+  const { x, z, w, d } = door.zone;
+  return { x: x + w / 4, z: z + d / 2, w: w / 2, d: d / 4 };
+}
+
 /** The fewest doors from `from` to `to`, leaving out `closed` ones; undefined when there is no way. */
 export function route(world: World, from: Slug, to: Slug, closed: (d: Door) => boolean): Door[] | undefined {
   if (from === to) return [];

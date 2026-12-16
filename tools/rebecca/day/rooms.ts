@@ -250,6 +250,7 @@ const WAITING = 500;
 
 /** The floor an enemy waits on at (x, z), where room.c puts him, until she draws him off it. */
 const waiting = (x: number, z: number) => ({ x0: x - WAITING, z0: z - WAITING, x1: x + WAITING, z1: z + WAITING });
+const BEHIND_SAW = { x0: 7400, z0: 4960, x1: 9700, z1: 6600 } as const;
 
 /** Floor a camera's masks also cover for whoever else stands there, by room and camera (room.ts coveredFloor). */
 const CAMERA_COVER: Readonly<Record<string, DayRoom['cameraCover']>> = {
@@ -269,9 +270,9 @@ const CAMERA_COVER: Readonly<Record<string, DayRoom['cameraCover']>> = {
   // are more than that view's masks hold without cutting her (masks.ts).
   kennels: { 0: [{ x0: 5300, z0: 14500, x1: 9900, z1: 17500 }] },
   sawmill: {
-    2: [waiting(16000, 19740)],
-    4: [waiting(9200, 5460)],
-    5: [waiting(9200, 5460)],
+    2: [{ x0: 14200, z0: 17900, x1: 16500, z1: 20240 }],
+    4: [BEHIND_SAW, { x0: 15200, z0: 4960, x1: 18540, z1: 6900 }],
+    5: [BEHIND_SAW],
     // The two views from the plank walk look back at the mill's east wall. They
     // hold her outside it, so left alone they mask none of it, and the buckers
     // and the rigger inside are drawn over the wall.
