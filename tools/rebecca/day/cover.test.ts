@@ -117,9 +117,10 @@ const around = (x: number, z: number): Rect => ({ x0: x - NEARBY, z0: z - NEARBY
  */
 const ACROSS: readonly (readonly [slug: string, camera: number, x: number, z: number, keeps: Rect])[] = [
   ['mess', 0, 5800, 13280, around(5800, 13280)],
-  ['sawmill', 2, 16000, 19740, around(16000, 19740)],
-  ['sawmill', 4, 9200, 5460, around(9200, 5460)],
-  ['sawmill', 5, 9200, 5460, around(9200, 5460)],
+  ['sawmill', 2, 16000, 19740, { x0: 14400, z0: 18100, x1: 16680, z1: 20420 }],
+  ['sawmill', 4, 9200, 5460, { x0: 7600, z0: 4780, x1: 9880, z1: 6500 }],
+  ['sawmill', 4, 18040, 5460, { x0: 15400, z0: 4780, x1: 18720, z1: 6800 }],
+  ['sawmill', 5, 9200, 5460, { x0: 7600, z0: 4780, x1: 9880, z1: 6500 }],
   ['tower-stairs', 1, 5007, 8407, around(5007, 8407)],
   ['tower-top', 2, 14810, 6990, around(14810, 6990)],
   ['estate-wall', 6, 27900, 18465, around(27900, 18465)],
