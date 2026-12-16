@@ -341,12 +341,16 @@ class Player {
   async through(door: Door): Promise<boolean> {
     const before = await this.link.state();
     this.watch.look();
+    const runPastPack = door.from === 'kennels' && door.to === 'back-garden' && before.player.weapon > 0;
+    if (runPastPack) useFightBack(FIGHT_BACK, [...spared, DOG]);
     let s: GameState;
     try {
       s = await useDoor(this.link, doorTarget(door), door.touch ? 20_000 : 15_000);
     } catch (err) {
       if (!(err instanceof StuckError) || err instanceof DiedError) throw err;
       s = await settle(this.link);
+    } finally {
+      if (runPastPack) useFightBack(FIGHT_BACK, spared);
     }
     this.watch.look(door);
     const at = here(s);
