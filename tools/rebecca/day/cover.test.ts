@@ -57,34 +57,87 @@ function drawnWrong(cam: Scene['cameras'][number], surfaces: Float32Array, masks
   return { through, cut };
 }
 
-const renders = fileURLToPath(new URL('./sawmill/renders/', import.meta.url));
-const spec = dayRooms.find((r) => r.slug === 'sawmill')!;
-const assets = existsSync(renders + 'room.json') && existsSync(renders + 'cam6.zall.png');
+const dayDir = fileURLToPath(new URL('./', import.meta.url));
+const blank = { width: FRAME_W, height: FRAME_H, rgb: new Uint8Array(FRAME_W * FRAME_H * 3) };
 
-test('from the plank walk the mill wall hides whoever is inside the sawmill, and nobody in front of it', { skip: !assets && 'needs the private room renders' }, () => {
+/** A room's views as the room build reads them (room.ts buildDayRoom), every surface for the cuts. */
+function roomViews(slug: string) {
+  const spec = dayRooms.find((r) => r.slug === slug)!;
+  const renders = `${dayDir}${slug}/renders/`;
   const room = JSON.parse(readFileSync(renders + 'room.json', 'utf8')) as Scene;
   const surfaces = cameraDepths(renders, room.cameras, 'zall');
   const zones = roomZones({ ...room, walls: [...room.walls, ...(room.voids ?? [])] }, surfaces, spec.cameraHints);
   const standable = standableIn(room);
-  const blank = { width: FRAME_W, height: FRAME_H, rgb: new Uint8Array(FRAME_W * FRAME_H * 3) };
-  // The mill's east wall is at x 23800; the plank walk runs east of it to the pond gate.
-  const inside = (x: number) => x < 23800;
-  for (const camera of [6, 7]) {
+  const cells: [x: number, z: number][] = [];
+  for (let z = room.bounds.z0 + 85; z < room.bounds.z1; z += 340) {
+    for (let x = room.bounds.x0 + 85; x < room.bounds.x1; x += 340) if (standable(x, z)) cells.push([x, z]);
+  }
+  /** How one view draws someone standing at (x, z), with the masks the room build cuts for it. */
+  const view = (camera: number) => {
     const cam = room.cameras[camera]!;
     const covered = coveredFloor(spec, zones, camera);
     const mask = occluders(cam, surfaces[camera]!, [room.bounds], (x, z) => standable(x, z) && covered(x, z));
     const sorted = sortDepths(mask, buildMasks(blank, mask).sprites);
-    const through: string[] = [];
-    const cut: string[] = [];
-    for (let z = room.bounds.z0 + 85; z < room.bounds.z1; z += 340) {
-      for (let x = room.bounds.x0 + 85; x < room.bounds.x1; x += 340) {
-        if (!standable(x, z)) continue;
-        const wrong = drawnWrong(cam, surfaces[camera]!, sorted, x, z);
-        if (inside(x) && wrong.through >= SHOWS) through.push(`${x},${z}`);
-        if (wrong.cut >= SHOWS) cut.push(`${x},${z}`);
-      }
-    }
-    assert.deepEqual(through, [], `view ${camera} draws someone inside the mill over the scenery in front of them`);
-    assert.deepEqual(cut, [], `view ${camera} draws scenery over someone standing in front of it`);
+    return (x: number, z: number) => drawnWrong(cam, surfaces[camera]!, sorted, x, z);
+  };
+  return { cells, zones, view };
+}
+
+const read = new Map<string, ReturnType<typeof roomViews>>();
+/** Reading a room is slow, so each is read once. */
+function viewsOf(slug: string) {
+  if (!read.has(slug)) read.set(slug, roomViews(slug));
+  return read.get(slug)!;
+}
+
+const rendered = (slug: string, camera: number) => existsSync(`${dayDir}${slug}/renders/room.json`) && existsSync(`${dayDir}${slug}/renders/cam${camera}.zall.png`);
+const spots = (cells: readonly (readonly [number, number])[]) => cells.map(([x, z]) => `${x},${z}`);
+
+test('from the plank walk the mill wall hides whoever is inside the sawmill, and nobody in front of it', { skip: !rendered('sawmill', 6) && 'needs the private room renders' }, () => {
+  const { cells, view } = viewsOf('sawmill');
+  // The mill's east wall is at x 23800; the plank walk runs east of it to the pond gate.
+  const inside = (x: number) => x < 23800;
+  for (const camera of [6, 7]) {
+    const wrong = view(camera);
+    const through = cells.filter(([x, z]) => inside(x) && wrong(x, z).through >= SHOWS);
+    const cut = cells.filter(([x, z]) => wrong(x, z).cut >= SHOWS);
+    assert.deepEqual(spots(through), [], `view ${camera} draws someone inside the mill over the scenery in front of them`);
+    assert.deepEqual(spots(cut), [], `view ${camera} draws scenery over someone standing in front of it`);
+  }
+});
+
+/** He shifts this far from his spot, at most, before he comes for her. */
+const NEARBY = 680;
+const around = (x: number, z: number): Rect => ({ x0: x - NEARBY, z0: z - NEARBY, x1: x + NEARBY, z1: z + NEARBY });
+
+/**
+ * Views that look across at an enemy on floor they do not hold, with scenery
+ * in front of him: the room, the view, where room.c puts him, and the floor
+ * he keeps to while she stands elsewhere. The dogs run from the first frame.
+ */
+const ACROSS: readonly (readonly [slug: string, camera: number, x: number, z: number, keeps: Rect])[] = [
+  ['mess', 0, 5800, 13280, around(5800, 13280)],
+  ['sawmill', 2, 16000, 19740, around(16000, 19740)],
+  ['sawmill', 4, 9200, 5460, around(9200, 5460)],
+  ['sawmill', 5, 9200, 5460, around(9200, 5460)],
+  ['tower-stairs', 1, 5007, 8407, around(5007, 8407)],
+  ['tower-top', 2, 14810, 6990, around(14810, 6990)],
+  ['estate-wall', 6, 27900, 18465, around(27900, 18465)],
+  ['quarry', 2, 15320, 2740, { x0: 10600, z0: 2300, x1: 24500, z1: 8900 }],
+  ['kennels', 0, 6480, 16000, { x0: 5500, z0: 14900, x1: 9700, z1: 17200 }],
+];
+
+test('an enemy on floor a view does not hold is behind the scenery in front of him, where the room puts him and where he keeps to', { skip: !ACROSS.every(([slug, camera]) => rendered(slug, camera)) && 'needs the private room renders' }, () => {
+  for (const [slug, camera, x, z, keeps] of ACROSS) {
+    const script = readFileSync(`${dayDir}${slug}/room.c`, 'utf8');
+    assert.match(script, new RegExp(`enemy\\((?:[^,)]+,){10} ${x}, 0, ${z},`), `${slug}: no enemy starts at ${x}, ${z}`);
+    const { cells, zones, view } = viewsOf(slug);
+    const wrong = view(camera);
+    const his = cells.filter(([cx, cz]) => cx >= keeps.x0 && cx <= keeps.x1 && cz >= keeps.z0 && cz <= keeps.z1);
+    const held = cells.filter(([cx, cz]) => zones.holds(camera, cx, cz));
+    assert.ok(his.length > 0 && held.length > 0, `${slug} view ${camera} has floor of his and floor of her own`);
+    assert.equal(wrong(x, z).through, 0, `${slug} view ${camera} draws him over the scenery in front of him`);
+    assert.deepEqual(spots(his.filter(([cx, cz]) => wrong(cx, cz).through >= SHOWS)), [], `${slug} view ${camera} draws him over the scenery once he moves`);
+    assert.deepEqual(spots(held.filter(([cx, cz]) => wrong(cx, cz).cut >= SHOWS)), [], `${slug} view ${camera} draws scenery over her on its own floor`);
   }
 });
