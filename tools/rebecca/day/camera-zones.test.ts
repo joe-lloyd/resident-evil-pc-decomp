@@ -72,17 +72,37 @@ test('a step back and forth at the border does not flip the camera', () => {
   assert.ok(cut - cutBack >= GAP - 50, `the two cuts are ${cut - cutBack} apart`);
 });
 
-for (const [slug, points] of [
+/** Spots where the tagged props are clear but a wall, cliff, tank or trunk hid her from the camera that used to hold there. */
+const HIDING_SPOTS: readonly (readonly [slug: string, points: readonly (readonly [number, number])[]])[] = [
   ['platform', [[18335, 3915], [24710, 3875], [26135, 8940], [25500, 6000], [24500, 10000]]],
   ['depot', [[4900, 6900], [8295, 11025], [12945, 11025], [15615, 8065], [13940, 9690]]],
-] as const) {
+  ['logging-road', [[4675, 12665], [17425, 16745]]],
+  ['mess', [[9775, 4845]]],
+  ['sawmill', [[19465, 9775], [20315, 12155], [6500, 9840]]],
+  ['tower-foot', [[15385, 15215], [30175, 11305]]],
+  ['tower-stairs', [[6262, 9832], [11532, 8472]]],
+  ['tower-top', [[9265, 5525]]],
+  ['quarry', [[14025, 7735], [20315, 11305]]],
+  ['mine-entrance', [[19380, 4845]]],
+  ['summit-trail', [[3315, 13005], [14365, 13175]]],
+  ['mast', [[20655, 11815], [16575, 11985]]],
+  ['lower-yard', [[18020, 4845], [13770, 11305]]],
+  ['crash', [[26095, 9775], [13005, 9775]]],
+  ['estate-wall', [[26095, 21420]]],
+  ['kennels', [[9095, 16065], [8925, 18785]]],
+  ['cellar', [[14705, 5865], [9605, 3655]]],
+];
+
+for (const [slug, points] of HIDING_SPOTS) {
   const renders = fileURLToPath(new URL(`./${slug}/renders/`, import.meta.url));
   const spec = dayRooms.find((r) => r.slug === slug)!;
   const room = JSON.parse(readFileSync(renders + 'room.json', 'utf8')) as FloorScene & { voids?: Rect[] };
   const assets = room.cameras.every((_, i) => existsSync(renders + `cam${i}.zall.png`));
-  test(`${slug} keeps the player in view on both sides of the obstruction`, { skip: !assets && 'needs the private room renders' }, () => {
+  test(`${slug} keeps the player in view where the scenery can hide her`, { skip: !assets && 'needs the private room renders' }, () => {
     const scene = { ...room, walls: [...room.walls, ...(room.voids ?? [])] };
     const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
+    // Every surface, whatever the room's cuts were chosen from: that is what hides her in the game.
+    const surfaces = cameraDepths(renders, scene.cameras, 'zall');
     const { holds } = roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
     // Trace the turn from the drums into the narrow lane behind the tank.
     const samples: (readonly [number, number])[] = [...points];
@@ -95,8 +115,10 @@ for (const [slug, points] of [
       const views = scene.cameras.map((_, i) => i).filter((i) => holds(i, x, z));
       assert.ok(views.length, `no view at ${x},${z}`);
       for (const cam of views) {
-        assert.ok(badness(scene, cam, x, z, depths[cam]) < 1.5, `view ${cam} loses her at ${x},${z}`);
+        assert.ok(badness(scene, cam, x, z, surfaces[cam]) < 1.5, `view ${cam} loses her at ${x},${z}`);
       }
     }
+    // The close view of the head saw still has floor of its own, along the far side of the carriage.
+    if (slug === 'sawmill') assert.ok(holds(4, 6500, 9840), 'nothing cuts to the close view of the head saw');
   });
 }
