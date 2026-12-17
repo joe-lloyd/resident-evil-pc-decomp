@@ -274,7 +274,7 @@ static void player_anim_effects_at_joints(int a, int b, int c, int d,
                                           int xBias)
 {
     JointStruct* j = g_playerEntity.jointsStructs;
-    VECTOR* dead = (VECTOR*)((uintptr_t)g_deadMoveValue + 0x14);
+    VECTOR* dead = (VECTOR*)Addr32Ptr(((uintptr_t)g_deadMoveValue + 0x14));
     g_playerPosScratch = *dead;
     g_playerPosScratch.x += xBias;
     Effect_CreateBillboard(type, variant, 0, &j[a].world, &g_playerPosScratch, 0);
@@ -440,7 +440,7 @@ static void player_anim_grabbed(void)
         JointStruct* head = joints + 2;
         head->flags |= 0x0c;
         g_playerEntity.action_state = 7;
-        g_playerPosScratch = *(VECTOR*)((uintptr_t)g_deadMoveValue + 0x14);
+        g_playerPosScratch = *(VECTOR*)Addr32Ptr(((uintptr_t)g_deadMoveValue + 0x14));
         Effect_CreateBillboard(0, 3, 0, &joints[2].world, &g_playerPosScratch, 0);
         Effect_CreateBillboard(0, 0, 0, NULL, joints[0].world.t, 0);
         JointApplyColorTint(head, 0x30, 0x80820, (void*)Addr32Ptr(0x00606060));

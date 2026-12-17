@@ -110,7 +110,7 @@ extern int g_scaled_down_dist;                                     // 0x00be0de8
 
 // g_deadMoveValue is a DWORD holding an address; +0x14 is the position block
 // every effect spawn seeds from.
-#define CH_DMV          ((const char*)(uintptr_t)g_deadMoveValue)
+#define CH_DMV          ((const char*)Addr32Ptr((uintptr_t)g_deadMoveValue))
 
 // ============================================================================
 // chimera_sca_info_a @ 0x004bb410
@@ -219,7 +219,7 @@ extern void (*const chimera_idle_variant_table[3])(void);
 // g_playerPosScratch, the same seeding idiom Neptune/Cerberus use.
 static void chimera_seed_from_dead_move(void)
 {
-    g_playerPosScratch = *(VECTOR*)((uintptr_t)g_deadMoveValue + 0x14);
+    g_playerPosScratch = *(VECTOR*)Addr32Ptr(((uintptr_t)g_deadMoveValue + 0x14));
 }
 
 // ============================================================================
@@ -241,7 +241,7 @@ void chimera_update(void) // 0x00438a70
         HandleEnemyPlayerCollisions();
         ENTITY->collisionFlags = (unsigned char)(ENTITY->collisionFlags & 0xf7);
         C_WALL_HIT = (short)check_room_collision(
-            (VECTOR*)C_POS_T, *(short*)(uintptr_t)(ENTITY->Sca_info + 10));
+            (VECTOR*)C_POS_T, *(short*)Addr32Ptr((uintptr_t)(ENTITY->Sca_info + 10)));
     }
 
     ENTITY->has_enter_switch_zone =
@@ -329,7 +329,7 @@ static void chimera_state_init(void) // 0x00438880
     ENTITY->pad_ca[0] = 0;
     ENTITY->pad_ca[1] = 0;
     ENTITY->status_flags = (unsigned char)(ENTITY->status_flags & 0x1f);
-    ENTITY->Sca_info = (unsigned int)(uintptr_t)chimera_sca_info_a;
+    ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(chimera_sca_info_a);
 
     C_REPAUSE = 0;
     C_FADE_FREEZE = 0;

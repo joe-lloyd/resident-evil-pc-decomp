@@ -387,9 +387,9 @@ void hunter_update(void) // 0x004161f0
             ResolveEntityScaCollision((Entity*)&g_playerEntity, ENTITY);
             HandleEnemyPlayerCollisions();
             unsigned char hit = check_room_collision(
-                H_POS, *(short*)(uintptr_t)(ENTITY->Sca_info + 10));
+                H_POS, *(short*)Addr32Ptr((uintptr_t)(ENTITY->Sca_info + 10)));
             H_ROOM_HIT = (unsigned char)(H_ROOM_HIT | hit);
-            H_STEP_WORD = (unsigned short)(uintptr_t)g_tempVar;
+            H_STEP_WORD = (unsigned short)(uintptr_t)ToAddr32(g_tempVar);
         }
     }
 
@@ -441,12 +441,12 @@ static void hunter_state_init(void) // 0x00416020
 
     H_HEALTH = (short)hunter_health_tbl[rand() & 0xF];
 
-    ENTITY->Sca_info = (unsigned int)(uintptr_t)hunter_sca_info_a;
+    ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(hunter_sca_info_a);
     if ((ENTITY->behavior_flags & 0x20) != 0) {
-        ENTITY->Sca_info = (unsigned int)(uintptr_t)hunter_sca_info_b;
+        ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(hunter_sca_info_b);
     }
     if (get_stage_id() > 4) {
-        ENTITY->Sca_info = (unsigned int)(uintptr_t)hunter_sca_info_b;
+        ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(hunter_sca_info_b);
     }
 
     if ((ENTITY->behavior_flags & 0xF) < 2) {

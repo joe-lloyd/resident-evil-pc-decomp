@@ -120,7 +120,7 @@ void spiderweb_init(void)
 
     // 0x00443745: `MOV AL,[0x00be62e5]` - the player entity's id byte.
     ENTITY->Sca_info =
-        (unsigned int)(uintptr_t)s_spiderWebScaInfo[g_playerEntityPointer.id & 1];
+        (unsigned int)(uintptr_t)ToAddr32(s_spiderWebScaInfo[g_playerEntityPointer.id & 1]);
     SetEntityScaHitData(ENTITY);
 
     ENTITY->animationId         = 0;

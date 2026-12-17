@@ -292,12 +292,12 @@ void Room_SetupCollisionCallbacks(void)
     RDT_BoundaryHeader* hdr = (RDT_BoundaryHeader*)g_RdtPointer->boundaries;
     RDT_Boundary* base = (RDT_Boundary*)((char*)hdr + 0x18);
 
-    int running = (int)(size_t)hdr->group[0];   // still the quadrant-0 count
+    int running = (int)ToAddr32(hdr->group[0]);   // still the quadrant-0 count
     hdr->group[0] = base;
 
     g_playerDisplacement = 0;
     do {
-        int count = (int)(size_t)hdr->group[g_playerDisplacement + 1];
+        int count = (int)ToAddr32(hdr->group[g_playerDisplacement + 1]);
         hdr->group[g_playerDisplacement + 1] = base + running;
         g_playerDisplacement++;
         running += count;
@@ -319,7 +319,7 @@ static unsigned char collision_accept(short floorStep, unsigned char clearResult
     int dx = t[0] - (int)ENTITY->position.x;
     int dz = t[2] - (int)ENTITY->position.z;
 
-    g_tempVar = (void*)(size_t)(unsigned int)SquareRoot0(dz * dz + dx * dx);
+    g_tempVar = (void*)Addr32Ptr((size_t)(unsigned int)SquareRoot0(dz * dz + dx * dx));
 
     ENTITY->position.x = (short)t[0];
     ENTITY->position.y = (short)t[1];

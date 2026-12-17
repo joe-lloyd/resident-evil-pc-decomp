@@ -260,7 +260,7 @@ unsigned int FixClutVertexData(BYTE* texPtr)
             typedef int (*UnlockFn)(void* self);
             int result = ((LockFn)Addr32Ptr(vtable[4]))(matEntry, &outData, &clutPtr);
             if (result != 0) {
-                short* ptr = (short*)(ULONG_PTR)clutPtr;
+                short* ptr = (short*)Addr32Ptr((ULONG_PTR)clutPtr);
                 for (int j = 0; j < 256; j++) {
                     if (*ptr == (short)0x8000) {
                         *ptr = (short)0x8001;
@@ -303,7 +303,7 @@ unsigned int CheckTextureRecreation(BYTE* texPtr)
             typedef int (*UnlockFn)(void* self);
             int result = ((LockFn)Addr32Ptr(vtable[4]))(matEntry, &outData, &clutPtr);
             if (result != 0) {
-                short* ptr = (short*)(ULONG_PTR)clutPtr;
+                short* ptr = (short*)Addr32Ptr((ULONG_PTR)clutPtr);
                 for (int j = 0; j < 256; j++) {
                     if (*ptr == 0) {
                         found = 1;

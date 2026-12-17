@@ -625,7 +625,7 @@ int tyrant_player_distance(void)
 // Every hit test and blood billboard in the file starts with this.
 void tyrant_load_fx_anchor(int y)
 {
-    const int* dead = (const int*)((char*)(uintptr_t)g_deadMoveValue + 0x14);
+    const int* dead = (const int*)((char*)Addr32Ptr((uintptr_t)g_deadMoveValue) + 0x14);
     g_playerPosScratch.x   = dead[0];
     g_playerPosScratch.z   = dead[2];
     g_playerPosScratch.pad = dead[3];
@@ -679,7 +679,7 @@ void tyrant_flash_claw_and_stagger(unsigned char playerBehavior)
 // around is_facing_toward_entity so the reaction picks the right side.
 void tyrant_latch_player_attacker(short yawBias)
 {
-    g_playerEntity.unk_b8 = (unsigned int)(uintptr_t)ENTITY;
+    g_playerEntity.unk_b8 = (unsigned int)(uintptr_t)ToAddr32(ENTITY);
     ew(ENTITY, 0x74) = (short)(ew(ENTITY, 0x74) + yawBias);
     g_playerEntity.attackAnim = (unsigned char)is_facing_toward_entity(&g_playerEntity);
     ew(ENTITY, 0x74) = (short)(ew(ENTITY, 0x74) - yawBias);
@@ -835,7 +835,7 @@ void tyrant_draw_claw_ghosts(void)
 
     for (int i = 1; i >= 0; i--) {
         MATRIX view;
-        ApplyLVAndMul0Matrix(reinterpret_cast<void*>(static_cast<uintptr_t>(g_RoomCameraDataCopy)),
+        ApplyLVAndMul0Matrix(reinterpret_cast<void*>(Addr32Ptr(static_cast<uintptr_t>(g_RoomCameraDataCopy))),
                              block + i * 0x7c + 0x44, &view);
         SetRotAndTransMatrix(&view);
         FUN_00483250(0, 0, 0, *(int*)(block + 0x18 + i * 0x7c), 0, 4, spriteSlot);
@@ -863,9 +863,9 @@ void tyrant_draw_heart(void)
     if (joints == nullptr) return;
     if (g_RoomCameraDataCopy == 0) return;
 
-    Entity* heart = reinterpret_cast<Entity*>(static_cast<uintptr_t>(eu(owner, 0x170)));
+    Entity* heart = reinterpret_cast<Entity*>(Addr32Ptr(static_cast<uintptr_t>(eu(owner, 0x170))));
     if (!tyrant_pool_pointer(heart, sizeof(Entity))) return;
-    if (!tyrant_pool_pointer((const void*)(uintptr_t)heart->unk_18, 0xb4)) return;
+    if (!tyrant_pool_pointer((const void*)Addr32Ptr((uintptr_t)heart->unk_18), 0xb4)) return;
 
     update_entity_lighting(reinterpret_cast<VECTOR*>(&owner->scaMatrixData.localMatrix.t[0]));
 
@@ -896,12 +896,12 @@ void tyrant_draw_heart(void)
     ApplyLVAndMul0Matrix(anchor, &heart->scaMatrixData.localMatrix, &local);
     ew(heart, 0x6e) = (short)local.t[1];
 
-    ApplyLVAndMul0Matrix(reinterpret_cast<void*>(static_cast<uintptr_t>(g_RoomCameraDataCopy)),
+    ApplyLVAndMul0Matrix(reinterpret_cast<void*>(Addr32Ptr(static_cast<uintptr_t>(g_RoomCameraDataCopy))),
                          &local, &g_matrixScratch);
 
     MATRIX lightMatrix = local;
     if (g_lightMatrixPtr != 0)
-        MulMatrix0(reinterpret_cast<MATRIX*>(static_cast<uintptr_t>(g_lightMatrixPtr)),
+        MulMatrix0(reinterpret_cast<MATRIX*>(Addr32Ptr(static_cast<uintptr_t>(g_lightMatrixPtr))),
                    anchor, &lightMatrix);
 
     g_entityJointPosX = (int)heart->modelLoadBuffer;
@@ -925,10 +925,10 @@ void tyrant_clone_entity(unsigned char count, int /*animSlotBytes*/,
     g_playerDisplacement = (int)(*(unsigned int*)((char*)ENTITY->jointsStructs + 0x14) +
                                  (unsigned int)jointIndex * 0x1c);
 
-    *out = (unsigned int)(uintptr_t)g_loadDataDestPointer;
+    *out = (unsigned int)(uintptr_t)ToAddr32(g_loadDataDestPointer);
     g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)count * 0x18c;
 
-    Entity* copy = reinterpret_cast<Entity*>(static_cast<uintptr_t>(*out));
+    Entity* copy = reinterpret_cast<Entity*>(Addr32Ptr(static_cast<uintptr_t>(*out)));
     MATRIX savedLocal = ENTITY->scaMatrixData.localMatrix;
 
     unsigned char remaining = count;
@@ -937,11 +937,11 @@ void tyrant_clone_entity(unsigned char count, int /*animSlotBytes*/,
         copy->scaMatrixData.localMatrix = savedLocal;
         ew(copy, 0x74) = (short)(ew(copy, 0x74) + (short)((unsigned short)remaining * 0x100));
         copy->modelLoadBuffer = (unsigned int)g_playerDisplacement;
-        copy->unk_18 = (unsigned int)(uintptr_t)g_loadDataDestPointer;
-        SetAnimSlot(reinterpret_cast<AnimSlot*>(static_cast<uintptr_t>(copy->modelLoadBuffer)),
+        copy->unk_18 = (unsigned int)(uintptr_t)ToAddr32(g_loadDataDestPointer);
+        SetAnimSlot(reinterpret_cast<AnimSlot*>(Addr32Ptr(static_cast<uintptr_t>(copy->modelLoadBuffer))),
                     (int)ToAddr32(&copy->unk_0c), 0);
         g_loadDataDestPointer = CreateAnimObject((int)ToAddr32(&copy->unk_0c),
-            reinterpret_cast<unsigned int*>(static_cast<uintptr_t>(copy->unk_18)));
+            reinterpret_cast<unsigned int*>(Addr32Ptr(static_cast<uintptr_t>(copy->unk_18))));
         copy->state = 0;
         copy->action_state = (unsigned char)((rand() & 3) == 0);
         copy = reinterpret_cast<Entity*>((char*)copy + 0x18c);
@@ -1373,7 +1373,7 @@ void tyrant_behavior_impale(void)
         g_playerEntity.animFrameId = 0xc;
         g_playerEntity.action_behavior = 0;
         g_playerEntity.action_state = 0;
-        g_playerEntity.unk_b8 = (unsigned int)(uintptr_t)ENTITY;
+        g_playerEntity.unk_b8 = (unsigned int)(uintptr_t)ToAddr32(ENTITY);
         Snd_em(1);
         g_tyTrailTimer = 0x802f;
     } else if (sub != 1) {
@@ -1446,7 +1446,7 @@ void tyrant_behavior_charge(void)
         int sx = ei(ENTITY, 0x34), sy = ei(ENTITY, 0x38), sz = ei(ENTITY, 0x3c);
         g_playerDisplacement = (int)check_room_collision(
             reinterpret_cast<VECTOR*>(&ei(ENTITY, 0x34)),
-            *(short*)((char*)(uintptr_t)ENTITY->Sca_info + 10));
+            *(short*)((char*)Addr32Ptr((uintptr_t)ENTITY->Sca_info) + 10));
         ei(ENTITY, 0x34) = sx; ei(ENTITY, 0x38) = sy; ei(ENTITY, 0x3c) = sz;
         if (g_playerDisplacement != 0) ty_sub() = 2;
 
@@ -1669,7 +1669,7 @@ void tyrant_behavior_rush(void)
         int sx = ei(ENTITY, 0x34), sy = ei(ENTITY, 0x38), sz = ei(ENTITY, 0x3c);
         g_playerDisplacement = (int)check_room_collision(
             reinterpret_cast<VECTOR*>(&ei(ENTITY, 0x34)),
-            *(short*)((char*)(uintptr_t)ENTITY->Sca_info + 10));
+            *(short*)((char*)Addr32Ptr((uintptr_t)ENTITY->Sca_info) + 10));
         ei(ENTITY, 0x34) = sx; ei(ENTITY, 0x38) = sy; ei(ENTITY, 0x3c) = sz;
 
         if (ty_ticks() != 0) ty_ticks() = (short)(ty_ticks() - 1);
@@ -1926,11 +1926,11 @@ static void tyrant_init(void)
     ENTITY->health = 0xdc;                                   // 220
     if (ENTITY->id == 0x10) ENTITY->health = 600;
 
-    ENTITY->Sca_info = (unsigned int)(uintptr_t)s_tyrantScaInfo;   // PTR_DAT_004ba24c
+    ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(s_tyrantScaInfo);   // PTR_DAT_004ba24c
 
     // The exposed heart: one clone parked at ENTITY+0x170, riding joint 1.
     tyrant_clone_entity(1, 5000, ENTITY->jointCount, &eu(ENTITY, 0x170));
-    Entity* heart = reinterpret_cast<Entity*>(static_cast<uintptr_t>(eu(ENTITY, 0x170)));
+    Entity* heart = reinterpret_cast<Entity*>(Addr32Ptr(static_cast<uintptr_t>(eu(ENTITY, 0x170))));
     ew(heart, 0x72) = 0;
     ew(heart, 0x74) = 0;
     ew(heart, 0x76) = 0;
@@ -2328,7 +2328,7 @@ void em_scd_behavior_break_glass(void)
             g_playerPosScratch.x = (rand() & s.xzMask) + s.xBase;
             g_playerPosScratch.z = (rand() & s.xzMask) + s.zBase;
             Effect_CreateBillboard(0x15, s.variant, (short)g_animFrameIdSave,
-                                   (void*)(uintptr_t)g_deadMoveValue,
+                                   (void*)Addr32Ptr((uintptr_t)g_deadMoveValue),
                                    &g_playerPosScratch, (char)s.life);
         }
     }
@@ -2470,7 +2470,7 @@ void em_scd_behavior_rocket_death(void)
         ty_ticks() = 0;
         srand(1534);
 
-        Entity* heart = reinterpret_cast<Entity*>(static_cast<uintptr_t>(eu(ENTITY, 0x170)));
+        Entity* heart = reinterpret_cast<Entity*>(Addr32Ptr(static_cast<uintptr_t>(eu(ENTITY, 0x170))));
         if (tyrant_pool_pointer(heart, sizeof(Entity)))
             ew(heart, 0x70) = (short)0xfed4;
 
@@ -2642,7 +2642,7 @@ void em_scd_behavior_rocket_death(void)
     }
 
     // The exposed heart drops out of the chest once it clears -400.
-    Entity* heart = reinterpret_cast<Entity*>(static_cast<uintptr_t>(eu(ENTITY, 0x170)));
+    Entity* heart = reinterpret_cast<Entity*>(Addr32Ptr(static_cast<uintptr_t>(eu(ENTITY, 0x170))));
     if (tyrant_pool_pointer(heart, sizeof(Entity))) {
         if (ew(heart, 0x6e) < -400) {
             ei(heart, 0x38) += (int)ew(heart, 0x70);
@@ -2939,8 +2939,8 @@ void tyrant_update(void)
             HandleEnemyPlayerCollisions();
             eub(ENTITY, 0x16c) |= check_room_collision(
                 reinterpret_cast<VECTOR*>(&ei(ENTITY, 0x34)),
-                *(short*)((char*)(uintptr_t)ENTITY->Sca_info + 10));
-            ew(ENTITY, 0x17c) = (short)(unsigned int)(uintptr_t)g_tempVar;
+                *(short*)((char*)Addr32Ptr((uintptr_t)ENTITY->Sca_info) + 10));
+            ew(ENTITY, 0x17c) = (short)(unsigned int)(uintptr_t)ToAddr32(g_tempVar);
         }
 
         // FUN_004259f0 (pad rumble) is a bare RET on PC - see the file header.
@@ -3052,7 +3052,7 @@ void tyrant_update(void)
 namespace {
 
 // The attacker the player latched into unk_b8 when the hit landed.
-inline char* ty_attacker(void) { return (char*)(uintptr_t)g_playerEntity.unk_b8; }
+inline char* ty_attacker(void) { return (char*)Addr32Ptr((uintptr_t)g_playerEntity.unk_b8); }
 
 inline int ty_playerSoundPos(void) { return (int)ToAddr32(g_playerEntity.scaMatrixData.localMatrix.t); }
 
@@ -3101,7 +3101,7 @@ void player_tyrant_stagger(short startSpeed, int decay, int bloodY, int pushBias
         Play3DSnd(3, g_playerEntity.attackAnim + 1, 0, ty_playerSoundPos());
 
     if (g_playerEntity.animation_frame_id < 4) {
-        const int* dead = (const int*)((char*)(uintptr_t)g_deadMoveValue + 0x14);
+        const int* dead = (const int*)((char*)Addr32Ptr((uintptr_t)g_deadMoveValue) + 0x14);
         g_playerPosScratch.x   = dead[0];
         g_playerPosScratch.z   = dead[2];
         g_playerPosScratch.pad = dead[3];
@@ -3167,7 +3167,7 @@ void player_tyrant_hit_02(void)
 
         g_playerDisplacement = (int)check_room_collision(
             (VECTOR*)g_playerEntity.scaMatrixData.localMatrix.t,
-            *(short*)((char*)(uintptr_t)g_playerEntity.Sca_info + 10));
+            *(short*)((char*)Addr32Ptr((uintptr_t)g_playerEntity.Sca_info) + 10));
 
         g_playerEntity.scaMatrixData.localMatrix.t[0] = sx;
         g_playerEntity.scaMatrixData.localMatrix.t[1] = sy;
@@ -3191,7 +3191,7 @@ void player_tyrant_hit_02(void)
     case 3: {
         if ((g_playerEntity.animation_frame_id & 1) == 0 &&
             g_playerEntity.animation_frame_id < 10) {
-            const int* dead = (const int*)((char*)(uintptr_t)g_deadMoveValue + 0x14);
+            const int* dead = (const int*)((char*)Addr32Ptr((uintptr_t)g_deadMoveValue) + 0x14);
             g_playerPosScratch.x   = dead[0];
             g_playerPosScratch.y   = dead[1];   // full anchor here, y NOT overridden
             g_playerPosScratch.z   = dead[2];
@@ -3224,7 +3224,7 @@ void player_tyrant_hit_02(void)
         g_playerEntity.unk_8c = 3;
         Play3DSnd(2, 0x20, 0, ty_playerSoundPos());
         Play3DSnd(3, 2, 0, ty_playerSoundPos());
-        const int* dead = (const int*)((char*)(uintptr_t)g_deadMoveValue + 0x14);
+        const int* dead = (const int*)((char*)Addr32Ptr((uintptr_t)g_deadMoveValue) + 0x14);
         JointStruct* j = g_playerEntity.jointsStructs;
         g_playerPosScratch.y   = dead[1];
         g_playerPosScratch.z   = dead[2];

@@ -257,7 +257,7 @@ int CMarniBits::Lock(void** outData, DWORD* outPitch) {
         // (offset 0x08), NOT m_pitch (offset 0x34). Callers like
         // CheckTextureRecreation and TextureLoader use this to get the CLUT
         // palette pointer, not the row pitch.
-        *outPitch = (DWORD)(ULONG_PTR)m_pPalette;
+        *outPitch = (DWORD)ToAddr32(m_pPalette);
     }
     m_locked = 1;
     return 1;

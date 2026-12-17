@@ -264,7 +264,7 @@ void adder_state_init(void)
     ENTITY->animationId        = 0;
     Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x40);
 
-    ENTITY->Sca_info = (unsigned int)(uintptr_t)adder_sca_info_table[0];
+    ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(adder_sca_info_table[0]);
     AD_TILT   = 0x3000;
     AD_STUCK  = 0;
     AD_ACTIVE = 1;
@@ -876,7 +876,7 @@ void adder_death_writhe(void)
             g_animFrameIdSave = 10;
             for (;;) {
                 joint_setup_attack_effect(
-                    (int)(intptr_t)&joints[g_animFrameIdSave], 8, 5, 3);
+                    (int)(intptr_t)ToAddr32(&joints[g_animFrameIdSave]), 8, 5, 3);
                 unsigned int i = g_animFrameIdSave;
                 g_animFrameIdSave = g_animFrameIdSave - 1;
                 if (i == 0) break;
@@ -1044,7 +1044,7 @@ void adder_update(void)
             HandleEnemyPlayerCollisions();
             AD_COLL = (unsigned short)check_room_collision(
                 (VECTOR*)&ENTITY->scaMatrixData.localMatrix.t[0],
-                *(short*)((char*)(uintptr_t)ENTITY->Sca_info + 10));
+                *(short*)((char*)Addr32Ptr((uintptr_t)ENTITY->Sca_info) + 10));
         }
     }
 

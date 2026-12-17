@@ -2010,7 +2010,7 @@ static void FUN_00484c40(void)
         // (+0x04), outClut = m_pPalette (+0x08, the CLUT heap copy).
         // The original ignores the result; the guard is port-only defence.
         if (((LockFn)Addr32Ptr(vtable[4]))(mat, &pixelData, &clutPtr) != 0) {
-            BYTE* clut = (BYTE*)(ULONG_PTR)clutPtr;
+            BYTE* clut = (BYTE*)Addr32Ptr((ULONG_PTR)clutPtr);
             BYTE* px = (BYTE*)pixelData;
             int size = *(DWORD*)(mat + 0x2c) * *(DWORD*)(mat + 0x30);
             for (int clutIdx = 0; clutIdx < 0x100; clutIdx++) {

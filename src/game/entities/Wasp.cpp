@@ -288,7 +288,7 @@ void wasp_state_init(void)
     WA_SND_LATCH = 0;
 
     ResetJointTransforms();
-    ENTITY->Sca_info = (unsigned int)(uintptr_t)wasp_sca_info_table[0];
+    ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(wasp_sca_info_table[0]);
     WA_TILT = 0;
 
     // A wasp placed with no altitude cruises at 4000 units up (Y is negative).
@@ -911,7 +911,7 @@ void wasp_state_damaged(void)
             // global, and it runs 3 down to 0 inclusive.
             g_animFrameIdSave = 3;
             for (;;) {
-                joint_setup_attack_effect((int)(intptr_t)&joints[g_animFrameIdSave + 1],
+                joint_setup_attack_effect((int)(intptr_t)ToAddr32(&joints[g_animFrameIdSave + 1]),
                                           0x1E, 10, 3);
                 unsigned int i = g_animFrameIdSave;
                 g_animFrameIdSave = g_animFrameIdSave - 1;
@@ -1061,7 +1061,7 @@ void wasp_state_death(void)
     if (WA_BIG != 0 || (int)(ENTITY->hit_state & 0xF8) > 0x30) {
         g_animFrameIdSave = 9;
         for (;;) {
-            joint_setup_attack_effect((int)(intptr_t)&joints[g_animFrameIdSave],
+            joint_setup_attack_effect((int)(intptr_t)ToAddr32(&joints[g_animFrameIdSave]),
                                       0x1E, 10, 3);
             unsigned int i = g_animFrameIdSave;
             g_animFrameIdSave = g_animFrameIdSave - 1;
@@ -1122,7 +1122,7 @@ void wasp_update(void)
             HandleEnemyPlayerCollisions();
             WA_COLL = (unsigned short)(unsigned char)check_room_collision(
                 (VECTOR*)&ENTITY->scaMatrixData.localMatrix.t[0],
-                *(short*)((char*)(uintptr_t)ENTITY->Sca_info + 10));
+                *(short*)((char*)Addr32Ptr((uintptr_t)ENTITY->Sca_info) + 10));
         }
     }
 

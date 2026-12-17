@@ -268,10 +268,10 @@ void ws_clone_entity(unsigned char count, int /*animSlotBytes*/,
     g_playerDisplacement = (int)(*(unsigned int*)((char*)ENTITY->jointsStructs + 0x14) +
                                  (unsigned int)jointIndex * 0x1c);
 
-    *out = (unsigned int)(uintptr_t)g_loadDataDestPointer;
+    *out = (unsigned int)(uintptr_t)ToAddr32(g_loadDataDestPointer);
     g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)count * 0x18c;
 
-    Entity* copy = reinterpret_cast<Entity*>(static_cast<uintptr_t>(*out));
+    Entity* copy = reinterpret_cast<Entity*>(Addr32Ptr(static_cast<uintptr_t>(*out)));
     MATRIX savedLocal = ENTITY->scaMatrixData.localMatrix;
 
     unsigned char remaining = count;
@@ -280,11 +280,11 @@ void ws_clone_entity(unsigned char count, int /*animSlotBytes*/,
         copy->scaMatrixData.localMatrix = savedLocal;
         ew(copy, 0x74) = (short)(ew(copy, 0x74) + (short)((unsigned short)remaining * 0x100));
         copy->modelLoadBuffer = (unsigned int)g_playerDisplacement;
-        copy->unk_18 = (unsigned int)(uintptr_t)g_loadDataDestPointer;
-        SetAnimSlot(reinterpret_cast<AnimSlot*>(static_cast<uintptr_t>(copy->modelLoadBuffer)),
+        copy->unk_18 = (unsigned int)(uintptr_t)ToAddr32(g_loadDataDestPointer);
+        SetAnimSlot(reinterpret_cast<AnimSlot*>(Addr32Ptr(static_cast<uintptr_t>(copy->modelLoadBuffer))),
                     (int)ToAddr32(&copy->unk_0c), 0);
         g_loadDataDestPointer = CreateAnimObject((int)ToAddr32(&copy->unk_0c),
-            reinterpret_cast<unsigned int*>(static_cast<uintptr_t>(copy->unk_18)));
+            reinterpret_cast<unsigned int*>(Addr32Ptr(static_cast<uintptr_t>(copy->unk_18))));
         copy->state = 0;
         copy->action_state = (unsigned char)((rand() & 3) == 0);
         copy = reinterpret_cast<Entity*>((char*)copy + 0x18c);
@@ -356,7 +356,7 @@ void wsp_state0(void)
         ENTITY->health = -1;
     }
 
-    ENTITY->Sca_info = (unsigned int)(uintptr_t)ws_sca_info_big;
+    ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(ws_sca_info_big);
     ENTITY->status_flags = (unsigned char)(ENTITY->status_flags & 0x1F);
     WS_TILT = (short)((ENTITY->behavior_flags & 4) * 0xaaa);   // always 0 after the clamp to 2
 
@@ -490,7 +490,7 @@ void wsp_state5(void) { }
 // ============================================================================
 void ws_leg_reach(unsigned char part, int scale)
 {
-    int joints = (int)(uintptr_t)ENTITY->jointsStructs;
+    int joints = (int)ToAddr32(ENTITY->jointsStructs);
 
     RotMatrix(reinterpret_cast<SVECTOR*>((char*)ENTITY + 0x72),
               reinterpret_cast<MATRIX*>((char*)ENTITY + 0x20));
@@ -1138,7 +1138,7 @@ void ws_web_build(void)
             } while (i != 0);
 
             if (g_entity_bkp == 0) {
-                int joints = (int)(uintptr_t)ENTITY->jointsStructs;
+                int joints = (int)ToAddr32(ENTITY->jointsStructs);
                 ws_web_joints_used[WS_WEBIDX & 7] = chosen;
                 joint_setup_attack_effect(joints + (unsigned int)chosen * 0x7c, 0x1e, 0x14, 3);
                 joint_setup_attack_effect(joints +
@@ -1189,7 +1189,7 @@ void ws_web_shoot_a(void)
         eub(ENTITY, 0xbf) = 0;
         euw(ENTITY, 0xc4) = 0x1e;
         WS_BLEND = 3;
-        int joints = (int)(uintptr_t)ENTITY->jointsStructs;
+        int joints = (int)ToAddr32(ENTITY->jointsStructs);
         joint_setup_attack_effect(joints, 0x1e, 0x1e, 3);
         joint_setup_attack_effect(joints + 0x934, 0x1e, 0x1e, 3);
         g_playerPosScratch.x = 0;
@@ -1223,7 +1223,7 @@ void ws_web_shoot_a(void)
         eub(ENTITY, 0x00) |= 8;
         euw(ENTITY, 0xc2) = 0;
         euw(ENTITY, 0xc4) = 0x5a;
-        ENTITY->Sca_info = (unsigned int)(uintptr_t)ws_sca_info_small;
+        ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(ws_sca_info_small);
         // fall through
     case 3:
         BillboardAdjSize(&ENTITY->pushVelocity, 3, 3);
@@ -1255,7 +1255,7 @@ void ws_web_shoot_b(void)
     unsigned char sub = eub(ENTITY, 0x87);
     if (sub == 1 || sub == 3) {
         if ((WS_HITSTATE & 2) != 0) {
-            int joints = (int)(uintptr_t)ENTITY->jointsStructs;
+            int joints = (int)ToAddr32(ENTITY->jointsStructs);
             joint_setup_attack_effect(joints, 0x1e, 0x1e, 3);
             joint_setup_attack_effect(joints + 0x934, 0x1e, 0x1e, 3);
             g_playerPosScratch.x = 0;
@@ -1333,7 +1333,7 @@ void ws_web_shoot_b(void)
         euw(ENTITY, 0xc2) = 0;
         eub(ENTITY, 0x00) |= 2;
         eub(ENTITY, 0x00) |= 8;
-        ENTITY->Sca_info = (unsigned int)(uintptr_t)ws_sca_info_small;
+        ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(ws_sca_info_small);
         goto ws_shoot_b_dangle;
     case 5:
         goto ws_shoot_b_dangle;

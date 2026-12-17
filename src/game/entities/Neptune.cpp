@@ -515,10 +515,10 @@ static void neptune_state_init(void)
         // The small variant: half-size shadow, half-size boxes, pitched down.
         FUN_004565f0(&g_svecScratch, (SVECTOR*)&ENTITY->pushVelocity, 1000, 150);
         NE_PITCH = 0x0800;
-        ENTITY->Sca_info = (unsigned int)(uintptr_t)neptune_sca_info_small;
+        ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(neptune_sca_info_small);
     } else {
         FUN_004565f0(&g_svecScratch, (SVECTOR*)&ENTITY->pushVelocity, 2000, 300);
-        ENTITY->Sca_info = (unsigned int)(uintptr_t)neptune_sca_info_big;
+        ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(neptune_sca_info_big);
     }
 
     // FOUR rand() calls and the FIRST is DISCARDED (0x0043db1a) - the same
@@ -1637,7 +1637,7 @@ void neptune_update(void)
         NE_POS->x += probe.x;
         NE_POS->z += probe.z;
         ENTITY->splatter_flag |= check_room_collision(NE_POS, 600);
-        NE_ROOM_HIT = (unsigned short)(uintptr_t)g_tempVar;
+        NE_ROOM_HIT = (unsigned short)(uintptr_t)ToAddr32(g_tempVar);
         NE_POS->x -= probe.x;
         NE_POS->z -= probe.z;
     }

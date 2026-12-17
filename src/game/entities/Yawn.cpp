@@ -2115,10 +2115,10 @@ void yawn_init(void)
 
     // 0x004b19bc holds the address of the SCA record; the record's [1] field is
     // copied into the hit-data block so the segments share one hitbox height.
-    ENTITY->Sca_info = (unsigned int)(uintptr_t)s_yawnScaInfo;
-    *(short*)(uintptr_t)ENTITY->pSca_hit_data       = 0;
-    *(short*)((uintptr_t)ENTITY->pSca_hit_data + 4) = 0;
-    *(short*)((uintptr_t)ENTITY->pSca_hit_data + 2) = *(short*)Addr32Ptr((ENTITY->Sca_info + 4));
+    ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(s_yawnScaInfo);
+    *(short*)Addr32Ptr((uintptr_t)ENTITY->pSca_hit_data)       = 0;
+    *(short*)Addr32Ptr(((uintptr_t)ENTITY->pSca_hit_data + 4)) = 0;
+    *(short*)Addr32Ptr(((uintptr_t)ENTITY->pSca_hit_data + 2)) = *(short*)Addr32Ptr((ENTITY->Sca_info + 4));
 
     j[0].transform.t[0] = 0;
     j[0].transform.t[2] = 0;
@@ -2151,7 +2151,7 @@ void yawn_init(void)
     for (g_playerDisplacement = 12; ; g_playerDisplacement--, copy--) {
         memcpy(copy, ENTITY, 0x18c);
         // Segment k tracks joint 2 + k.
-        copy->scd_target_ptr = (unsigned int)(uintptr_t)(joints + g_playerDisplacement * 0x7c + 0xf8);
+        copy->scd_target_ptr = (unsigned int)(uintptr_t)ToAddr32((joints + g_playerDisplacement * 0x7c + 0xf8));
         copy->scaMatrixData.localMatrix.t[0] = *(int*)(joints + 0x150 + g_playerDisplacement * 0x7c);
         copy->scaMatrixData.localMatrix.t[1] = *(int*)(joints + 0x154 + g_playerDisplacement * 0x7c);
         copy->scaMatrixData.localMatrix.t[2] = *(int*)(joints + 0x158 + g_playerDisplacement * 0x7c);
@@ -2299,7 +2299,7 @@ void yawn_update(void)
 
     // Segment: mirror the joint it owns, and take damage from the boss's death.
     if (ENTITY->behavior_flags == 1) {
-        seg = (JointStruct*)(uintptr_t)ENTITY->scd_target_ptr;
+        seg = (JointStruct*)Addr32Ptr((uintptr_t)ENTITY->scd_target_ptr);
 
         ENTITY->scaMatrixData.localMatrix.t[0] = seg->world.t[0];
         ENTITY->scaMatrixData.localMatrix.t[1] = seg->world.t[1];
@@ -2343,7 +2343,7 @@ void yawn_update(void)
                 }
                 // A hit on joints 0-9 (the front half) with the serum taken
                 // does another 15.
-                JointStruct* hit = (JointStruct*)(uintptr_t)ENTITY->scd_target_ptr;
+                JointStruct* hit = (JointStruct*)Addr32Ptr((uintptr_t)ENTITY->scd_target_ptr);
                 if (hit->index < 10 && Flg_ck((int)ToAddr32(&g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) != 0) {
                     g_EnemiesList[0].health = (short)(g_EnemiesList[0].health - 0xf);
                 }
@@ -2404,10 +2404,10 @@ void yawn_update(void)
 
         // The head's model scale ramp (swallow grab) is applied here, with
         // ENTITY temporarily pointed at slot 0.
-        JointStruct* own = (JointStruct*)(uintptr_t)ENTITY->scd_target_ptr;
+        JointStruct* own = (JointStruct*)Addr32Ptr((uintptr_t)ENTITY->scd_target_ptr);
         Entity* saved = ENTITY;
         ENTITY = g_EnemiesList;
-        DAT_00be0e00 = (int)(uintptr_t)saved;
+        DAT_00be0e00 = (int)(uintptr_t)ToAddr32(saved);
 
         if (own->index == 4 && ew(g_EnemiesList, 0x170) != 0
             && eub(g_EnemiesList, 0x16e) == 0) {
@@ -2423,7 +2423,7 @@ void yawn_update(void)
             ScaleMatrixCols(&own->world, &g_playerPosScratch);
         }
 
-        ENTITY = (Entity*)(uintptr_t)DAT_00be0e00;
+        ENTITY = (Entity*)Addr32Ptr((uintptr_t)DAT_00be0e00);
     }
 
     ENTITY->has_enter_switch_zone &= 0x80;
@@ -2431,7 +2431,7 @@ void yawn_update(void)
             entity_pos(), g_CurrentRdtDataTypePtr);
 
     if (ENTITY->behavior_flags == 1) {
-        JointStruct* own = (JointStruct*)(uintptr_t)ENTITY->scd_target_ptr;
+        JointStruct* own = (JointStruct*)Addr32Ptr((uintptr_t)ENTITY->scd_target_ptr);
 
         if (g_EnemiesList[0].health < 0) {
             ENTITY->status_flags |= 2;
@@ -2453,7 +2453,7 @@ void yawn_update(void)
                     entity_add_fade_sprite((VECTOR*)shadowJoint->world.t,
                                            (short*)&e->pushVelocity, 0, e->angle);
                 }
-                shadowJoint = (JointStruct*)(uintptr_t)e[1].scd_target_ptr;
+                shadowJoint = (JointStruct*)Addr32Ptr((uintptr_t)e[1].scd_target_ptr);
                 e++;
                 int n = g_playerDisplacement--;
                 if (n == 0) break;

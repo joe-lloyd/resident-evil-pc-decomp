@@ -696,7 +696,7 @@ int CMarniDirect3DTMD::Transform(void* d3dContext, void* depth, void* matrix, in
     if (objCount != 0) {
         BYTE* dataPtr = m_objectData + shift * 0x84;
         for (DWORD i = 0; i < objCount; i++) {
-            otInsert(d3dContext, dataPtr, (unsigned int)(size_t)depth);
+            otInsert(d3dContext, dataPtr, (unsigned int)(size_t)ToAddr32(depth));
             dataPtr += 0x84;
         }
     }

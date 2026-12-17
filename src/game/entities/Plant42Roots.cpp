@@ -267,7 +267,7 @@ void roots_init(void)
     set_state_word(1);                          // -> state 1, ignore/beh/action zeroed
 
     PR_HEALTH = 1;
-    ENTITY->Sca_info = (unsigned int)(uintptr_t)s_rootsScaInfo;
+    ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(s_rootsScaInfo);
 
     ENTITY->status_flags &= 0x1F;
     ENTITY->status_flags |= 0x04;

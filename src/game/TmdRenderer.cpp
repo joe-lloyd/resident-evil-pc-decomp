@@ -1258,7 +1258,7 @@ void FUN_00483080(void* spriteData, int depthShift)
     // NOT the matrix — an earlier revision passed the matrix as arg 2, which
     // left every object with a garbage depth and no stored transform).
     CMarniDirect3DTMD* tmd = (CMarniDirect3DTMD*)(void*)Addr32Ptr(tmdObj);
-    tmd->Transform(g_pMarniDirect3D, (void*)(size_t)depth, transformMatrix, 0);
+    tmd->Transform(g_pMarniDirect3D, (void*)Addr32Ptr((size_t)depth), transformMatrix, 0);
 }
 
 // ============================================================================
@@ -1345,7 +1345,7 @@ static void FUN_00483270(unsigned char* objPtr, int depthShift)
     FUN_00486190(m);
 
     CMarniDirect3DTMD* tmd = (CMarniDirect3DTMD*)(void*)Addr32Ptr(tmdObj);
-    tmd->Transform(g_pMarniDirect3D, (void*)(size_t)depth, m, 0);
+    tmd->Transform(g_pMarniDirect3D, (void*)Addr32Ptr((size_t)depth), m, 0);
 
     // 0x004834d2: copy the anim object's live blend weight (spriteData[5] ==
     // spriteData + 0x14, what scd_model_tint_apply -> TmdObjectSetLightScale
@@ -1387,7 +1387,7 @@ static void FUN_00484eb0(void)
     m[3] = 0.0f; m[7] = 0.0f; m[11] = 0.0f; m[15] = 1.0f;
 
     CMarniDirect3DTMD* tmd = (CMarniDirect3DTMD*)g_renderStateTMD;
-    tmd->Transform(g_pMarniDirect3D, (void*)(size_t)depth, m, 0);
+    tmd->Transform(g_pMarniDirect3D, (void*)Addr32Ptr((size_t)depth), m, 0);
 }
 
 // (0x00485000) - schedule the dining-hall table render asynchronously

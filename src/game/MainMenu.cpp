@@ -825,7 +825,7 @@ static void menu_draw_inventory(void)
     // 0x00464050: Draw equipped item quantity
     g_invDepthLayer = 9;
     if (g_EquippedItemId != 0) {
-        iVar5 = (int)((unsigned int)g_EquippedItemId * 2 + (unsigned int)(uintptr_t)ITEM_SLOTS);
+        iVar5 = (int)((unsigned int)g_EquippedItemId * 2 + (unsigned int)(uintptr_t)ToAddr32(ITEM_SLOTS));
         g_TextureDesc.texturePage = 0x1c;
         display_item_qty(*(unsigned char*)Addr32Ptr((iVar5 - 2)), *(unsigned char*)Addr32Ptr((iVar5 - 1)), 9);
     }
@@ -6939,7 +6939,7 @@ static void FUN_004844c0(void)
     if (slot >= 3) slot = 0;
     // 0x004846f0: queue the screen-offset background quad record at `depth`.
     FUN_004846f0(slot, depth);
-    ((CMarniDirect3DTMD*)g_itemTmdSlots[slot])->Transform(g_pMarniDirect3D, (void*)(size_t)depth, transformMatrix, 0);
+    ((CMarniDirect3DTMD*)g_itemTmdSlots[slot])->Transform(g_pMarniDirect3D, (void*)Addr32Ptr((size_t)depth), transformMatrix, 0);
 
     // 0x00484670: the semi-transparency pass, and the only place the item
     // viewer's blend alpha is ever applied. The gate is the SHARED slot's
@@ -6963,7 +6963,7 @@ static void FUN_004844c0(void)
         // only). Coplanar with the first: DrawTriangles3D depth-tests
         // LESS_EQUAL, so both survive, and where the two agree the texel
         // colour is identical - so the pass order does not matter.
-        shared->Transform(g_pMarniDirect3D, (void*)(size_t)10, transformMatrix, 0);
+        shared->Transform(g_pMarniDirect3D, (void*)Addr32Ptr((size_t)10), transformMatrix, 0);
     }
     // 0x00484740: queue the fixed 160x120 full-screen quad record at `depth`
     // (tail of item_viewer_async_draw).

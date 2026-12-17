@@ -320,7 +320,7 @@ static void DoorDrawOrder(void)
     m[11] = 0.0f;
     m[15] = 1.0f;
 
-    g_doorTmdSlots[idx]->Transform(g_pMarniDirect3D, (void*)(size_t)depth, m, 0);
+    g_doorTmdSlots[idx]->Transform(g_pMarniDirect3D, (void*)Addr32Ptr((size_t)depth), m, 0);
 }
 
 // DoorRequestDraw (0x00484ba0)
@@ -423,7 +423,7 @@ static void DoorAsyncCreateTmd(void)
     // Object-creation flag: 1 when the door type maps to sequence 0, else 2
     // (FUN_00486910 is exactly `g_doorTypeToSeq[byteVar2] == 0`).
     int db = (g_doorTypeToSeq[DOOR_BYTEVAR2] == 0) ? 1 : 2;
-    int cr = slot->Create(g_pMarniDirect3D, g_doorTexPage, (void*)(size_t)db);
+    int cr = slot->Create(g_pMarniDirect3D, g_doorTexPage, (void*)Addr32Ptr((size_t)db));
 
     // 0x0048497c: mark every per-object entry UNLIT. Bit 2 of the entry's
     // +0x80 word is what the original's renderer tests at 0x00446e99 and
@@ -771,7 +771,7 @@ static int door_op_order_setup(void)
     if (p[3] != 0xFF) {
         owner = &g_doorOrders[p[3]].sca;
     }
-    InitScaMatrix((int)(size_t)owner, &e->sca);
+    InitScaMatrix((int)(size_t)ToAddr32(owner), &e->sca);
 
     if ((p[5] & 0x80) != 0) {
         DoorRequestTmdCreate(g_doorAnimData - 0xC, p[2], p[1]);
@@ -1067,7 +1067,7 @@ static void DoorComposeChain(ScaMatrixData* node, MATRIX* out)
     ScaMatrixData* p = node;
     while (p != 0 && count < 0x14) {
         chain[count++] = p;
-        p = (ScaMatrixData*)(size_t)p->owner;
+        p = (ScaMatrixData*)Addr32Ptr((size_t)p->owner);
     }
 
     for (int i = count - 1; i >= 0; i--) {
@@ -1079,7 +1079,7 @@ static void DoorComposeChain(ScaMatrixData* node, MATRIX* out)
                 ((int*)&j->worldMatrix)[k] = ((int*)&j->localMatrix)[k];
             }
         } else {
-            CompMatrix(&((ScaMatrixData*)(size_t)j->owner)->worldMatrix,
+            CompMatrix(&((ScaMatrixData*)Addr32Ptr((size_t)j->owner))->worldMatrix,
                        &j->localMatrix, &j->worldMatrix);
         }
     }

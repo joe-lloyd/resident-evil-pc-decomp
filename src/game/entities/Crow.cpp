@@ -749,7 +749,7 @@ static void crow_beh_peck(void)
                     // `PUSH 0xbe6318` - the player's TRANSLATION VECTOR
                     // (player + 0x34), not the entity base at 0xbe62e4.
                     Play3DSnd(3, 0, 0,
-                              (int)(intptr_t)&g_playerEntity.scaMatrixData.localMatrix.t[0]);
+                              (int)(intptr_t)ToAddr32(&g_playerEntity.scaMatrixData.localMatrix.t[0]));
 
                     crow_seed_effect_pos();
                     g_playerPosScratch.y = -0x9d8;
@@ -974,7 +974,7 @@ static void crow_state_init(void)
     }
 
     // 0x004badcc holds a pointer to the record, so this loads 0x004badc0.
-    ENTITY->Sca_info = (unsigned int)(uintptr_t)crow_sca_info;
+    ENTITY->Sca_info = (unsigned int)(uintptr_t)ToAddr32(crow_sca_info);
     *(unsigned short*)((char*)ENTITY + 0xCA) = 0x14cc;
 }
 
@@ -1224,7 +1224,7 @@ static void crow_state_death(void)
         // living in the g_animFrameIdSave scratch rather than a register.
         g_animFrameIdSave = (unsigned int)ENTITY->jointCount;
         while (g_animFrameIdSave-- != 0) {
-            joint_setup_attack_effect((int)(intptr_t)&joints[g_animFrameIdSave],
+            joint_setup_attack_effect((int)(intptr_t)ToAddr32(&joints[g_animFrameIdSave]),
                                       0x1e, 0x1e, 3);
         }
         Snd_em(0);
@@ -1343,7 +1343,7 @@ void crow_update(void)
         HandleEnemyPlayerCollisions();
         CR_COLL = (unsigned short)check_room_collision(
             (VECTOR*)&ENTITY->scaMatrixData.localMatrix.t[0],
-            *(short*)((char*)(uintptr_t)ENTITY->Sca_info + 10));
+            *(short*)((char*)Addr32Ptr((uintptr_t)ENTITY->Sca_info) + 10));
         // check_room_collision reports the floor/step height it crossed through
         // g_animFrameIdSave; the crow keeps it as its ground reference.
         CR_FLOOR_STEP = (short)g_animFrameIdSave;

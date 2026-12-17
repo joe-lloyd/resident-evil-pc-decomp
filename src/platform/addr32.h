@@ -96,6 +96,8 @@ struct Ptr32 {
 
     operator T*() const { return (T*)re1_addr32_ptr(addr); }
     T* get() const { return (T*)re1_addr32_ptr(addr); }
+    // (U*)slot, like (U*)rawPointer: only in an explicit cast.
+    template <class U> explicit operator U*() const { return (U*)get(); }
     T* operator->() const { return get(); }
 
     Ptr32& operator+=(ptrdiff_t n) { addr += (Addr32)(n * (ptrdiff_t)sizeof(T)); return *this; }
@@ -105,6 +107,12 @@ struct Ptr32 {
     T* operator++(int) { T* old = get(); *this += 1; return old; }
     T* operator--(int) { T* old = get(); *this -= 1; return old; }
 };
+
+template <class T>
+inline Addr32 re1_to_addr32_ptr(const Ptr32<T>& p, const char*, int)
+{
+    return p.addr;
+}
 
 #endif  // 64-bit host
 

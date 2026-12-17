@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Wrap every pointer<->32-bit-integer cast in the guest-address helpers.
+"""Route every pointer<->32-bit-integer conversion through the guest mapping.
 
 The 64-bit port keeps the original 4-byte pointer slots and stores guest
-addresses in them (src/platform/addr32.h). Every cast the 32-bit code makes
+addresses in them (src/platform/addr32.h). Every conversion the code makes
 between a pointer and a 32-bit integer has to go through the mapping:
 
     (int)ptr      ->  (int)ToAddr32(ptr)
@@ -11,14 +11,20 @@ between a pointer and a 32-bit integer has to go through the mapping:
 Both helpers are the identity cast on a 32-bit build, so rewritten code
 compiles to the same Windows/Linux x86 binaries.
 
-The casts are found in clang's JSON AST of a 32-bit parse (i386), where the
-code is valid and the integer widths are the original program's. Casts to or
-from pointer-sized integer types (uintptr_t, size_t, ...) are left alone:
-those already hold a full host pointer on any target.
+Two passes find the conversions in clang's JSON AST:
 
-Usage: python3 tools/addr32_rewrite.py [--dry-run] <tu.cpp>...
-Run from the repository root. Edits are applied to whichever file spells the
-cast (headers included), each edit once.
+  --mode i386    (default) a 32-bit parse, where the code is valid and the
+                 integer widths are the original program's: every direct cast
+                 between a pointer and an integer that is not pointer-sized.
+  --mode host64  an arm64 parse, for conversions that go through a
+                 pointer-sized integer and are therefore invisible to the
+                 first pass: `(int)(uintptr_t)ptr` (a host pointer narrowed to
+                 32 bits) and `(T*)(uintptr_t)int32` (a 32-bit value widened
+                 into a host pointer).
+
+Usage: python3 tools/addr32_rewrite.py [--dry-run] [--mode i386|host64] <tu.cpp>...
+Run from the repository root. Edits go to whichever file spells the
+conversion (headers included), each edit once.
 """
 import json
 import os
@@ -26,8 +32,9 @@ import subprocess
 import sys
 
 CLANG = os.environ.get('CLANG', 'clang++')
-FLAGS = ['-target', 'i386-apple-macos10.13', '-std=c++17', '-Isrc', '-D_XOPEN_SOURCE=700', '-D_DARWIN_C_SOURCE',
-         '-fsyntax-only', '-w', '-Xclang', '-ast-dump=json']
+COMMON = ['-std=c++17', '-Isrc', '-D_XOPEN_SOURCE=700', '-D_DARWIN_C_SOURCE',
+          '-fsyntax-only', '-w', '-Xclang', '-ast-dump=json']
+TARGETS = {'i386': 'i386-apple-macos10.13', 'host64': 'arm64-apple-macos11'}
 
 POINTER_SIZED = {
     'uintptr_t', 'intptr_t', 'size_t', 'ssize_t', 'ptrdiff_t',
@@ -37,16 +44,41 @@ POINTER_SIZED = {
     'std::uintptr_t', 'std::intptr_t', 'std::ptrdiff_t',
 }
 
-CAST_KINDS = {'CStyleCastExpr', 'CXXFunctionalCastExpr', 'CXXReinterpretCastExpr'}
+SIZES64 = {
+    'bool': 1, 'char': 1, 'signed char': 1, 'unsigned char': 1,
+    'short': 2, 'unsigned short': 2, 'wchar_t': 4,
+    'int': 4, 'unsigned int': 4,
+    'long': 8, 'unsigned long': 8, 'long long': 8, 'unsigned long long': 8,
+}
+
+EXPLICIT_CASTS = {'CStyleCastExpr', 'CXXFunctionalCastExpr',
+                  'CXXReinterpretCastExpr', 'CXXStaticCastExpr'}
 
 
-class Walker:
-    """Document-order walk that resolves clang's elided 'file' fields."""
+def type_name(node):
+    t = node.get('type', {})
+    return t.get('desugaredQualType', t.get('qualType', ''))
+
+
+def int_size64(node):
+    """Size in bytes of an integer-typed expression on arm64, else None."""
+    name = type_name(node).replace('const ', '').replace('volatile ', '').strip()
+    if name.startswith('enum '):
+        return 4
+    return SIZES64.get(name)
+
+
+class Locator:
+    """Document-order pass resolving clang's elided 'file' fields.
+
+    Annotates every node that has a range with '_b'/'_e': dicts
+    {sp, ex, kind} where sp/ex are (file, offset, tokLen) for the spelling
+    and expansion locations and kind is 'plain', 'macro' (from a macro
+    body) or 'arg' (a macro argument, spelled at the call site).
+    """
 
     def __init__(self):
         self.cur_file = None
-        self.edits = {}      # (file, offset) -> list of (rank, text)
-        self.skipped = []
 
     def bare(self, d):
         if 'file' in d:
@@ -56,13 +88,6 @@ class Walker:
         return (self.cur_file, d['offset'], d.get('tokLen', 0))
 
     def loc(self, d):
-        """Resolve one location dict.
-
-        Returns a dict {sp, ex, kind}: sp/ex are (file, offset, tokLen) for
-        the spelling and expansion locations; kind is 'plain', 'macro' (the
-        token comes from a macro body) or 'arg' (a macro argument, spelled at
-        the call site).
-        """
         if not isinstance(d, dict):
             return None
         if 'spellingLoc' in d:
@@ -74,13 +99,6 @@ class Walker:
         b = self.bare(d)
         return {'sp': b, 'ex': b, 'kind': 'plain'}
 
-    def rng(self, r):
-        if not isinstance(r, dict):
-            return None, None
-        b = self.loc(r.get('begin', {}))
-        e = self.loc(r.get('end', {}))
-        return b, e
-
     def walk(self, node):
         if isinstance(node, list):
             for n in node:
@@ -88,85 +106,33 @@ class Walker:
             return
         if not isinstance(node, dict):
             return
-        own = None
-        for key, val in node.items():
+        for key in list(node.keys()):
+            val = node[key]
             if key == 'loc':
                 self.loc(val)
             elif key == 'range':
-                own = self.rng(val)
-            elif key == 'inner':
-                if node.get('kind') in CAST_KINDS and val:
-                    # Resolve the operand range in document order before
-                    # descending, then descend.
-                    self.cast(node, own, val[0])
+                if isinstance(val, dict):
+                    node['_b'] = self.loc(val.get('begin', {}))
+                    node['_e'] = self.loc(val.get('end', {}))
+            elif key == 'type':
+                continue
+            elif isinstance(val, (dict, list)):
                 self.walk(val)
-            elif isinstance(val, (dict, list)) and key not in ('type',):
-                self.walk(val)
-
-    def cast(self, node, own, operand):
-        kind = node.get('castKind')
-        if kind == 'PointerToIntegral':
-            dst = node.get('type', {}).get('qualType', '')
-            if dst in POINTER_SIZED or dst == 'bool':
-                return
-            helper = 'ToAddr32('
-        elif kind == 'IntegralToPointer':
-            src = operand.get('type', {}).get('qualType', '')
-            if src in POINTER_SIZED:
-                return
-            helper = 'Addr32Ptr('
-        else:
-            return
-        saved = self.cur_file
-        ob, oe = self.rng(operand.get('range', {}))
-        self.cur_file = saved
-        if own is None or own[0] is None or ob is None or oe is None:
-            self.skipped.append((node.get('id'), 'unresolved range'))
-            return
-        cb = own[0]
-        if cb['kind'] == 'macro':
-            # The cast is written inside a macro body: edit the body, but
-            # only if the operand is spelled there too.
-            if ob['kind'] != 'macro' or oe['kind'] != 'macro':
-                self.skipped.append((node.get('id'), 'cast in macro, operand not', cb['sp']))
-                return
-            start, end = ob['sp'], oe['sp']
-            mode = 'sp'
-        elif cb['kind'] == 'arg':
-            if ob['kind'] != 'arg' or oe['kind'] != 'arg':
-                self.skipped.append((node.get('id'), 'cast in macro arg, operand not', cb['sp']))
-                return
-            start, end = ob['sp'], oe['sp']
-            mode = 'sp'
-        else:
-            # Cast at the call site; an operand that is (or ends in) a macro
-            # expansion is wrapped around the macro use.
-            start = ob['sp'] if ob['kind'] in ('plain',) else ob['ex']
-            end = oe['sp'] if oe['kind'] in ('plain',) else oe['ex']
-            mode = 'ex' if oe['kind'] != 'plain' else 'sp'
-        if start is None or end is None or start[0] != end[0] or start[0] is None:
-            self.skipped.append((node.get('id'), 'file mismatch'))
-            return
-        f = start[0]
-        a = start[1]
-        if mode == 'ex':
-            z = macro_use_end(f, end[1], end[2])
-        else:
-            z = end[1] + end[2]
-        span = z - a
-        self.edits.setdefault((f, a), []).append((-span, helper))
-        self.edits.setdefault((f, z), []).append((span, ')'))
 
 
 _texts = {}
 
 
-def macro_use_end(f, off, toklen):
-    """End offset of a macro use starting at `off`: the name, plus the
-    argument list when the macro is function-like."""
+def source(f):
     if f not in _texts:
         _texts[f] = open(f, 'rb').read().decode('latin-1')
-    t = _texts[f]
+    return _texts[f]
+
+
+def macro_use_end(f, off, toklen):
+    """End offset of a macro use at `off`: the name, plus its argument list
+    when the macro is function-like."""
+    t = source(f)
     i = off + toklen
     j = i
     while j < len(t) and t[j] in ' \t':
@@ -184,15 +150,132 @@ def macro_use_end(f, off, toklen):
     return i
 
 
-def collect(tu):
-    proc = subprocess.run([CLANG] + FLAGS + [tu], capture_output=True)
-    if proc.returncode != 0:
+class Rewriter:
+    def __init__(self):
+        self.edits = {}      # (file, offset) -> set of (rank, text)
+        self.skipped = []
+
+    def wrap(self, context, target, helper):
+        """Wrap `target`'s source text in helper(...). `context` is the
+        node whose spelling decides whether the edit belongs in a macro
+        body or at the use site."""
+        cb, ob, oe = context.get('_b'), target.get('_b'), target.get('_e')
+        if cb is None or ob is None or oe is None:
+            self.skipped.append((context.get('id'), 'no range'))
+            return
+        if cb['kind'] == 'macro' or cb['kind'] == 'arg':
+            if ob['kind'] != cb['kind'] or oe['kind'] != cb['kind']:
+                self.skipped.append((context.get('id'), 'macro boundary', cb['sp']))
+                return
+            start, end, mode = ob['sp'], oe['sp'], 'sp'
+        else:
+            start = ob['sp'] if ob['kind'] == 'plain' else ob['ex']
+            end = oe['sp'] if oe['kind'] == 'plain' else oe['ex']
+            mode = 'sp' if oe['kind'] == 'plain' else 'ex'
+        if start is None or end is None or start[0] is None or start[0] != end[0]:
+            self.skipped.append((context.get('id'), 'file mismatch'))
+            return
+        f, a = start[0], start[1]
+        z = macro_use_end(f, end[1], end[2]) if mode == 'ex' else end[1] + end[2]
+        if source(f)[a:a + len(helper)] == helper:
+            return
+        span = z - a
+        self.edits.setdefault((f, a), set()).add((-span, helper))
+        self.edits.setdefault((f, z), set()).add((span, ')'))
+
+    # -- i386 pass ---------------------------------------------------------
+    def i386(self, node):
+        for n in iter_nodes(node):
+            if n.get('kind') not in EXPLICIT_CASTS or not n.get('inner'):
+                continue
+            kind = n.get('castKind')
+            operand = n['inner'][0]
+            if kind == 'PointerToIntegral':
+                dst = n.get('type', {}).get('qualType', '')
+                if dst not in POINTER_SIZED and dst != 'bool':
+                    self.wrap(n, operand, 'ToAddr32(')
+            elif kind == 'IntegralToPointer':
+                src = operand.get('type', {}).get('qualType', '')
+                if src not in POINTER_SIZED:
+                    self.wrap(n, operand, 'Addr32Ptr(')
+
+    # -- host64 pass -------------------------------------------------------
+    def host64(self, node):
+        for n in iter_nodes(node):
+            kind = n.get('castKind')
+            inner = n.get('inner') or []
+            if not inner:
+                continue
+            if kind == 'IntegralCast':
+                dst = int_size64(n)
+                src = int_size64(inner[0])
+                if dst is not None and src == 8 and dst <= 4:
+                    for cast in pointer_sources(inner[0]):
+                        self.wrap(cast, cast['inner'][0], 'ToAddr32(')
+            elif kind == 'IntegralToPointer' and n.get('kind') in EXPLICIT_CASTS:
+                if narrow_origin(inner[0]):
+                    self.wrap(n, inner[0], 'Addr32Ptr(')
+
+
+PASS_THROUGH = {'ParenExpr', 'ImplicitCastExpr', 'CStyleCastExpr',
+                'CXXFunctionalCastExpr', 'CXXStaticCastExpr'}
+
+
+def pointer_sources(n):
+    """Explicit pointer->integer casts feeding a 64-bit integer value."""
+    out = []
+    k = n.get('kind')
+    if k in EXPLICIT_CASTS and n.get('castKind') == 'PointerToIntegral':
+        out.append(n)
+        return out
+    if k in PASS_THROUGH or (k == 'BinaryOperator'
+                             and n.get('opcode') in ('+', '-', '|', '&', '^')):
+        for c in n.get('inner') or []:
+            out.extend(pointer_sources(c))
+    return out
+
+
+def narrow_origin(n):
+    """True when an integer value converted to a pointer was at most 32 bits
+    wide somewhere along its cast chain."""
+    size = int_size64(n)
+    if size is not None and size <= 4:
+        return True
+    k = n.get('kind')
+    if k in EXPLICIT_CASTS and n.get('castKind') == 'PointerToIntegral':
+        return False
+    if k in PASS_THROUGH:
+        return any(narrow_origin(c) for c in n.get('inner') or [])
+    if k == 'BinaryOperator' and n.get('opcode') in ('+', '-', '|', '&', '^'):
+        kids = n.get('inner') or []
+        return any(narrow_origin(c) for c in kids[:1])
+    return False
+
+
+def iter_nodes(node):
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, list):
+            stack.extend(reversed(n))
+        elif isinstance(n, dict):
+            yield n
+            for key, val in n.items():
+                if key in ('type', '_b', '_e', 'range', 'loc'):
+                    continue
+                if isinstance(val, (dict, list)):
+                    stack.append(val)
+
+
+def collect(tu, mode, rw):
+    cmd = [CLANG, '-target', TARGETS[mode]] + COMMON + [tu]
+    proc = subprocess.run(cmd, capture_output=True)
+    if not proc.stdout:
         sys.stderr.write(proc.stderr.decode(errors='replace'))
-        raise SystemExit('clang failed on %s' % tu)
+        raise SystemExit('clang produced no AST for %s' % tu)
     ast = json.loads(proc.stdout)
-    w = Walker()
-    w.walk(ast)
-    return w
+    Locator().walk(ast)
+    getattr(rw, mode)(ast)
 
 
 def balanced(text):
@@ -207,56 +290,50 @@ def balanced(text):
     return depth == 0
 
 
-def balanced_edit(f, data, edit, lst):
-    """Keep an opening edit only if its operand text is bracket-balanced."""
-    off, items = edit
-    for rank, text in items:
-        if text == ')':
+def apply(rw, dry):
+    by_file = {}
+    for (f, off), items in rw.edits.items():
+        by_file.setdefault(os.path.normpath(f), {}).setdefault(off, set()).update(items)
+    root = os.path.join(os.getcwd(), 'src')
+    for f, offs in sorted(by_file.items()):
+        if not os.path.abspath(f).startswith(root):
             continue
-        end = off - rank
-        seg = data[off:end].decode('latin-1')
-        if not balanced(seg) or '#define' in seg:
-            print('SKIP-UNBALANCED %s@%d %r' % (f, off, seg[:60]))
-            # Drop the matching close too.
-            for o, its in lst:
-                if o == end:
-                    its[:] = [x for x in its if x[0] != -rank]
-            return False
-    return True
+        data = source(f)
+        for off, items in list(offs.items()):
+            for rank, text in list(items):
+                if text == ')':
+                    continue
+                seg = data[off:off - rank]
+                if not balanced(seg) or '#define' in seg:
+                    print('SKIP-UNBALANCED %s@%d %r' % (f, off, seg[:60]))
+                    items.discard((rank, text))
+                    offs.get(off - rank, set()).discard((-rank, ')'))
+        opens = sum(1 for items in offs.values() for _, t in items if t != ')')
+        print('%-50s %d conversions' % (f, opens))
+        if dry or opens == 0:
+            continue
+        out = data
+        for off in sorted(offs, reverse=True):
+            text = ''.join(t for _, t in sorted(offs[off]))
+            out = out[:off] + text + out[off:]
+        open(f, 'wb').write(out.encode('latin-1'))
 
 
 def main():
     args = sys.argv[1:]
     dry = '--dry-run' in args
+    mode = 'i386'
+    if '--mode' in args:
+        mode = args[args.index('--mode') + 1]
+        args = [a for i, a in enumerate(args)
+                if a != '--mode' and (i == 0 or args[i - 1] != '--mode')]
     tus = [a for a in args if a != '--dry-run']
-    all_edits = {}
+    rw = Rewriter()
     for tu in tus:
-        w = collect(tu)
-        for (f, off), items in w.edits.items():
-            key = (os.path.normpath(f), off)
-            cur = all_edits.setdefault(key, set())
-            for it in items:
-                cur.add(it)
-        for s in w.skipped:
-            print('SKIP %s %s' % (tu, s))
-    by_file = {}
-    for (f, off), items in all_edits.items():
-        by_file.setdefault(f, []).append((off, sorted(items)))
-    root = os.getcwd()
-    for f, lst in sorted(by_file.items()):
-        if not os.path.abspath(f).startswith(os.path.join(root, 'src')):
-            continue
-        data = open(f, 'rb').read()
-        lst = [x for x in lst if balanced_edit(f, data, x, lst)]
-        lst.sort(key=lambda x: x[0], reverse=True)
-        opens = sum(1 for _, it in lst for _, t in it if t != ')')
-        print('%-50s %d casts' % (f, opens))
-        if dry:
-            continue
-        for off, items in lst:
-            text = ''.join(t for _, t in items)
-            data = data[:off] + text.encode() + data[off:]
-        open(f, 'wb').write(data)
+        collect(tu, mode, rw)
+    for s in rw.skipped:
+        print('SKIP %s' % (s,))
+    apply(rw, dry)
 
 
 if __name__ == '__main__':
