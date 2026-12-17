@@ -91,13 +91,15 @@ if [ ! -f "$PREFIX/lib/libavcodec.a" ]; then
     [ "$ARCH" = x86_64 ] && ASM=(--disable-x86asm)
     (
         cd "$WORK/ffmpeg-$FF_VER"
+        # --prefix=/ with DESTDIR and --disable-debug keep this machine's paths
+        # out of the libraries: FFmpeg embeds its configure line, and debug
+        # info records the build folder. Its own __FILE__ is already relative.
         ./configure \
-            --prefix="$PREFIX" \
+            --prefix=/ --disable-debug \
             --arch="$FFARCH" ${CROSS[@]+"${CROSS[@]}"} ${ASM[@]+"${ASM[@]}"} \
             --cc="clang -arch $ARCH -isysroot $SDK -mmacosx-version-min=$MIN_MACOS" \
             --cxx="clang++ -arch $ARCH -isysroot $SDK -mmacosx-version-min=$MIN_MACOS" \
             --extra-ldflags="-arch $ARCH -isysroot $SDK -mmacosx-version-min=$MIN_MACOS" \
-            --extra-cflags="-fmacro-prefix-map=$WORK/=" \
             --enable-static --disable-shared --enable-pic \
             --disable-programs --disable-doc --disable-network \
             --disable-autodetect --disable-everything \
@@ -108,7 +110,7 @@ if [ ! -f "$PREFIX/lib/libavcodec.a" ]; then
             --enable-parser=h264,aac \
             --enable-decoder=cinepak,h264,aac,pcm_u8,pcm_s16le,adpcm_ima_wav,adpcm_ms
         make -j "$JOBS"
-        make install
+        make install DESTDIR="$PREFIX"
     )
 fi
 
