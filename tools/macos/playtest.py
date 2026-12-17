@@ -184,9 +184,20 @@ def walk(link, report):
     report('walked: (%s,%s) -> (%s,%s) -> (%s,%s), moved %d units, turned %s'
            % (p[0].get('x'), p[0].get('z'), p[1].get('x'), p[1].get('z'),
               p[3].get('x'), p[3].get('z'), moved, turned))
-    if moved < 200:
-        raise RuntimeError('the player did not move when walking')
-    return s3
+    return s3 if moved >= 200 else None
+
+
+def walk_when_free(link, report, attempts=4):
+    """A room can open a scripted scene a few seconds after the player first
+    has control (the mansion's opening does). Settle and walk again until the
+    player really moves."""
+    for _ in range(attempts):
+        s = walk(link, report)
+        if s is not None:
+            return s
+        report('no movement yet: a scripted scene took over, pressing on')
+        settle(link, report, 300)
+    raise RuntimeError('the player did not move when walking')
 
 
 def main():
@@ -211,7 +222,7 @@ def main():
                 settle(link, report, 180)
             else:
                 new_game(link, args.character, report)
-            s = walk(link, report)
+            s = walk_when_free(link, report)
             tracks = music(s)
             report('music playing: %s' % (', '.join(tracks) if tracks else 'none'))
             if args.shot:
