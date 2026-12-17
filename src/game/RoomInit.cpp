@@ -260,7 +260,7 @@ void init_room(void)
     // running off the end of either. g_roomBgmState is 224 bytes inside
     // g_BioCard, so an unfolded stage 7 would have written into the save block's
     // next field. (Globals.h, get_stage_id)
-    g_StageDataPtr = (void*)g_StageVoiceOffsetTable[get_stage_id()];
+    g_StageDataPtr = (void*)g_StageVoiceOffsetTable[(int)(get_stage_id())];
     g_RoomBgmStatePtr = &g_roomBgmState[get_stage_id() * 32];
 
     set_player_animations_functions();

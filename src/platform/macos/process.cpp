@@ -3,6 +3,8 @@
 // four replace the Linux /proc-based versions (src/platform/linux/process.cpp).
 #include "../platform.h"
 
+#include <CoreFoundation/CoreFoundation.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <limits.h>
 #include <mach-o/dyld.h>
@@ -42,6 +44,44 @@ void StripAppBundle(char* dir)
     *slash = '\0';                           // the folder holding the .app
 }
 
+// macOS runs a quarantined app that the user has not moved with Finder from
+// a randomised read-only copy ("App Translocation"), so nothing beside the
+// translocated .app exists. Security.framework can say where the original is;
+// the functions are exported but not in the public headers, so they are
+// looked up at run time, and any failure just leaves the path as it was.
+typedef Boolean (*IsTranslocatedFn)(CFURLRef, bool*, CFErrorRef*);
+typedef CFURLRef (*OriginalPathFn)(CFURLRef, CFErrorRef*);
+
+void UntranslocateBundle(char* path, size_t size)
+{
+    if (strstr(path, "/AppTranslocation/") == NULL) return;
+    void* sec = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY);
+    if (sec == NULL) return;
+    IsTranslocatedFn isTranslocated =
+        (IsTranslocatedFn)dlsym(sec, "SecTranslocateIsTranslocatedURL");
+    OriginalPathFn originalPath =
+        (OriginalPathFn)dlsym(sec, "SecTranslocateCreateOriginalPathForURL");
+    if (isTranslocated == NULL || originalPath == NULL) return;
+
+    CFURLRef url = CFURLCreateFromFileSystemRepresentation(
+        NULL, (const UInt8*)path, (CFIndex)strlen(path), true);
+    if (url == NULL) return;
+    bool translocated = false;
+    if (isTranslocated(url, &translocated, NULL) && translocated) {
+        CFURLRef original = originalPath(url, NULL);
+        if (original != NULL) {
+            char resolved[PATH_MAX];
+            if (CFURLGetFileSystemRepresentation(original, true, (UInt8*)resolved,
+                                                 sizeof(resolved)) &&
+                strlen(resolved) < size) {
+                strcpy(path, resolved);
+            }
+            CFRelease(original);
+        }
+    }
+    CFRelease(url);
+}
+
 }  // namespace
 
 // The game folder every relative asset, save and config path is resolved
@@ -49,7 +89,9 @@ void StripAppBundle(char* dir)
 //   1. $RE1_GAME_DIR, so a launcher can point the app at any data folder;
 //   2. for a binary inside Name.app/Contents/MacOS, the folder holding the
 //      .app - config.ini, USA/, SAVE/ and the mode overlays sit beside it,
-//      the same layout as the Windows and Linux packages;
+//      the same layout as the Windows and Linux packages. A translocated app
+//      (a download opened where it was unpacked) is traced back to its
+//      original folder;
 //   3. the executable's own folder.
 BOOL plat_exe_dir(char* out, size_t size)
 {
@@ -71,6 +113,14 @@ BOOL plat_exe_dir(char* out, size_t size)
     char* slash = strrchr(real, '/');
     if (slash == NULL) return FALSE;
     *slash = '\0';
+    // ".../Name.app/Contents/MacOS" -> the bundle, untranslocated, then back.
+    const char* suffix = "/Contents/MacOS";
+    size_t n2 = strlen(real), s2 = strlen(suffix);
+    if (n2 > s2 && strcmp(real + n2 - s2, suffix) == 0) {
+        real[n2 - s2] = '\0';
+        UntranslocateBundle(real, sizeof(real) - s2);
+        strcat(real, suffix);
+    }
     StripAppBundle(real);
     return CopyOut(real, out, size);
 }

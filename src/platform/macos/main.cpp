@@ -15,6 +15,7 @@
 #include <SDL2/SDL.h>
 
 #include <limits.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -80,6 +81,19 @@ static BOOL s_testModeOk = FALSE;
 static void GameStartTestMode(void)
 {
     s_testModeOk = TestMode_Start(s_testPort) ? TRUE : FALSE;
+}
+
+// The asset tree's Data folder exists. Without it every loader returns
+// nothing and the game only falls over much later, on New Game.
+static BOOL AssetTreePresent(char* where, size_t size)
+{
+    char probe[PATH_MAX];
+    char norm[PATH_MAX];
+    snprintf(where, size, "%s", GetAssetRoot());
+    snprintf(probe, sizeof(probe), "%sData", GetAssetRoot());
+    struct stat st;
+    return stat(plat_normalize_path(probe, norm, sizeof(norm)), &st) == 0 &&
+           S_ISDIR(st.st_mode) ? TRUE : FALSE;
 }
 
 static void GameLoadConfig(void)
@@ -197,6 +211,18 @@ int main(int argc, char** argv)
     }
 
     GuestCall(GameLoadConfig);
+
+    char assetRoot[PATH_MAX];
+    if (!AssetTreePresent(assetRoot, sizeof(assetRoot))) {
+        char msg[PATH_MAX + 512];
+        snprintf(msg, sizeof(msg),
+                 "The game data was not found.\n\nLooked for the asset tree in:\n%s\n\n"
+                 "Put the USA folder (migrated with the asset migrator) beside "
+                 "ResidentEvil.app, or set [Assets] Path in config.ini.", assetRoot);
+        fprintf(stderr, "[RE1] %s\n", msg);
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "RESIDENT EVIL", msg, NULL);
+        return 2;
+    }
 
     const int width  = (int)g_dwScreenWidth;
     const int height = (int)g_dwScreenHeight;
