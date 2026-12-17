@@ -810,7 +810,25 @@ static bool JoyRemapTableIsEmpty(const void* table)
 // 0x800 memcpy; the port models that region as g_BioCard + the input-config
 // globals, so each part is copied into its own global (the unmodeled
 // tail 0x43D..0x800 is discarded).
-static void RestoreSaveBlock(const char* fileBuffer, int fileSize)
+// Port addition: the save-file assembly from the save path below, named so
+// the 64-bit build's tests can check a save round-trips byte for byte.
+void BuildSaveBlock(char* fileBuffer)
+{
+    memset(fileBuffer, 0, SAVE_FILE_SIZE);
+    memcpy(fileBuffer + 0x000, g_BioCardData, sizeof(BioCardLayout));
+    memcpy(fileBuffer + OFFSET_PAD_REMAP, g_padRemapSubTable3,
+           sizeof(g_padRemapSubTable3));
+    fileBuffer[OFFSET_CONTROLLER_CFG] = g_controllerConfig;
+    memcpy(fileBuffer + OFFSET_KEY_BINDINGS, g_keyBindingData, 0x20);
+    memcpy(fileBuffer + OFFSET_JOY_REMAP, g_JoyRemapTbl, 0x100);
+    memcpy(fileBuffer + OFFSET_ROOM_BGM, g_roomBgmState, 0xE0);
+    fileBuffer[OFFSET_SIDEWINDER] = (char)g_bPadConnected;
+    fileBuffer[OFFSET_COSTUME_VARIANT]   = (char)g_bCostumeVariant;
+    memcpy(fileBuffer + OFFSET_JOY_BACKUP, g_joyRemapBackupJoy, 0x80);
+    memcpy(fileBuffer + OFFSET_KEY_BACKUP, g_joyRemapBackupKey, 0x80);
+}
+
+void RestoreSaveBlock(const char* fileBuffer, int fileSize)
 {
     // Keep the live pad bindings; they are the last-resort fallback if the
     // save turns out to carry nothing usable.
@@ -1216,18 +1234,7 @@ void LoadSaveGameState(int mode, int flags, int useInkRibbon, int sfxBank, int c
             // (0x43D..0x800) stays deterministic instead of stack garbage.
             // Port addition: mark a save from her day, so it loads back into it.
             SaveMode_MarkCard();
-            memset(fileBuffer, 0, SAVE_FILE_SIZE);
-            memcpy(fileBuffer + 0x000, g_BioCardData, sizeof(BioCardLayout));
-            memcpy(fileBuffer + OFFSET_PAD_REMAP, g_padRemapSubTable3,
-                   sizeof(g_padRemapSubTable3));
-            fileBuffer[OFFSET_CONTROLLER_CFG] = g_controllerConfig;
-            memcpy(fileBuffer + OFFSET_KEY_BINDINGS, g_keyBindingData, 0x20);
-            memcpy(fileBuffer + OFFSET_JOY_REMAP, g_JoyRemapTbl, 0x100);
-            memcpy(fileBuffer + OFFSET_ROOM_BGM, g_roomBgmState, 0xE0);
-            fileBuffer[OFFSET_SIDEWINDER] = (char)g_bPadConnected;
-            fileBuffer[OFFSET_COSTUME_VARIANT]   = (char)g_bCostumeVariant;
-            memcpy(fileBuffer + OFFSET_JOY_BACKUP, g_joyRemapBackupJoy, 0x80);
-            memcpy(fileBuffer + OFFSET_KEY_BACKUP, g_joyRemapBackupKey, 0x80);
+            BuildSaveBlock(fileBuffer);
             FileWrite(g_saveFileName, fileBuffer, SAVE_FILE_SIZE);
 
             // Build the save-animation reveal string:

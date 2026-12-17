@@ -69,7 +69,11 @@
 // culprit's instruction pointer in crash.log, instead of silently corrupting
 // a neighbouring task's saved registers (which killed standalone Release
 // runs at room load as POPAD-restored garbage).
+#if RE1_GUEST64
+#define TASK_GUARD_SIZE   16384       // arm64 macOS pages are 16 KB
+#else
 #define TASK_GUARD_SIZE   4096
+#endif
 static BYTE* g_TaskStackBase = NULL;   // start of slot 0's usable area
 
 // Base of a task slot's usable stack. The layout is
@@ -186,7 +190,51 @@ static void TaskSwitch_Resume(void)
     ReturnToScheduler_Resume();
 }
 
-#else  // !(MSVC x86)
+#elif RE1_GUEST64
+
+// ============================================================================
+// 64-bit hosts: callee-saved register switch (src/platform/guest_context.h).
+//
+// Same contract as the assembly above and the ucontext path below. The task
+// stacks come from plat_alloc_guarded_stacks, which on a 64-bit host carves
+// them out of guest memory so a task's locals have guest addresses.
+// ============================================================================
+#include "../platform/guest_context.h"
+
+static GuestContext s_SchedContext;
+static GuestContext s_TaskContext[TASK_MAX];
+
+void Task_exit(void);   // forward: a task function that returns has ended
+static void TaskYield(void);
+
+static void TaskEntry(void)
+{
+    void (*fn)(void) = (void (*)(void))g_TasksEIP[g_CurrentTaskID];
+    fn();
+    Task_exit();
+    // Task_exit switched away for good; this slot is only resumed through a
+    // fresh TaskSwitch_Start.
+    for (;;) TaskYield();
+}
+
+static void TaskSwitch_Start(void)
+{
+    int id = g_CurrentTaskID;
+    guest_context_init(&s_TaskContext[id], TaskStackBase(id), TASK_STACK_SIZE, TaskEntry);
+    guest_context_switch(&s_SchedContext, &s_TaskContext[id]);
+}
+
+static void TaskSwitch_Resume(void)
+{
+    guest_context_switch(&s_SchedContext, &s_TaskContext[g_CurrentTaskID]);
+}
+
+static void TaskYield(void)
+{
+    guest_context_switch(&s_TaskContext[g_CurrentTaskID], &s_SchedContext);
+}
+
+#else  // 32-bit, not MSVC
 
 // ============================================================================
 // Portable switch primitives (ucontext).
