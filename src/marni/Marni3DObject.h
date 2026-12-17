@@ -4,6 +4,7 @@
 #pragma once
 #include "../platform/types.h"
 #include <new>
+#include <stddef.h>
 
 // ============================================================================
 // CDirect3DObject - Base class for 3D vertex/index buffer management
@@ -18,12 +19,14 @@
 // ============================================================================
 class CDirect3DObject {
 public:
+    // Pointer fields are 4-byte guest slots (src/platform/addr32.h): the game
+    // walks pools of these objects by raw 0x38/0x4C strides and DWORD index.
     // --- VTable pointer (offset 0x00) ---
-    void** vtable;                    // 0x00
+    Ptr32<void*> vtable;              // 0x00
 
     // --- Buffer pointers (offset 0x04 - 0x0B) ---
-    void*  m_pVertexBuffer;           // 0x04 - vertex data (32 bytes per vertex)
-    void*  m_pIndexBuffer;            // 0x08 - index list data (8/16 bytes per primitive)
+    Ptr32<void> m_pVertexBuffer;      // 0x04 - vertex data (32 bytes per vertex)
+    Ptr32<void> m_pIndexBuffer;       // 0x08 - index list data (8/16 bytes per primitive)
 
     // --- State flags (offset 0x0C - 0x23) ---
     DWORD  m_bHasBuffers;             // 0x0C - buffers allocated flag
@@ -148,14 +151,17 @@ struct TMDObjectData {
 
 class CMarniDirect3DTMD {
 public:
+    // Slots of this class sit back to back at a 0x1594 stride and are read by
+    // raw offset (PSXObject_Store writes +0x4C0/+0x4C4), so every pointer
+    // field is a 4-byte guest slot (src/platform/addr32.h).
     // --- VTable pointer (offset 0x00) ---
-    void** vtable;                    // 0x00
+    Ptr32<void*> vtable;              // 0x00
 
     // --- Unknown/padding (0x04 - 0x47) ---
     BYTE   m_pad1[0x44];             // 0x04 - 0x47
 
     // --- Material data pointer (0x48) ---
-    void*  m_pMaterialData;          // 0x48 - material/texture descriptor array (0x4C stride)
+    Ptr32<void> m_pMaterialData;     // 0x48 - material/texture descriptor array (0x4C stride)
 
     // --- Padding to object management fields ---
     BYTE   m_pad2[0x474];            // 0x4C - 0x4BF
@@ -164,7 +170,7 @@ public:
     DWORD  m_objectCount;            // 0x4C0 - number of TMD mesh objects (max 16)
     DWORD  m_flag4C4;                // 0x4C4
     DWORD  m_unknown4C8;             // 0x4C8
-    void*  m_pD3DContext;            // 0x4CC - pointer to MarniSystem Direct3D context
+    Ptr32<void> m_pD3DContext;       // 0x4CC - pointer to MarniSystem Direct3D context
 
     // --- Per-object data array (0x4D0 - 0xD0F) ---
     // 16 objects × 0x84 bytes each = 0x840 bytes
@@ -200,6 +206,19 @@ public:
     // Helper to clear the object data arrays
     void ClearObjectData();
 };
+
+// The 32-bit layouts every raw-offset access in Marni3DObject.cpp, TmdAnimation.cpp
+// and TmdRenderer.cpp is written against. A 64-bit host must match them.
+static_assert(sizeof(CDirect3DObject) == 0x38, "CDirect3DObject must stay 0x38 bytes");
+static_assert(offsetof(CDirect3DObject, m_pIndexBuffer) == 0x08, "CDirect3DObject.m_pIndexBuffer");
+static_assert(offsetof(CDirect3DObject, m_primitiveType) == 0x2C, "CDirect3DObject.m_primitiveType");
+static_assert(sizeof(CMarniViewport2) == 0x44, "CMarniViewport2 must stay 0x44 bytes");
+static_assert(offsetof(CMarniViewport2, m_renderStyle) == 0x38, "CMarniViewport2.m_renderStyle");
+static_assert(sizeof(CMarniDirect3DTMD) == 0x1594, "CMarniDirect3DTMD slots are 0x1594 apart");
+static_assert(offsetof(CMarniDirect3DTMD, m_pMaterialData) == 0x48, "CMarniDirect3DTMD.m_pMaterialData");
+static_assert(offsetof(CMarniDirect3DTMD, m_objectCount) == 0x4C0, "CMarniDirect3DTMD.m_objectCount");
+static_assert(offsetof(CMarniDirect3DTMD, m_pD3DContext) == 0x4CC, "CMarniDirect3DTMD.m_pD3DContext");
+static_assert(offsetof(CMarniDirect3DTMD, m_initialized) == 0x1590, "CMarniDirect3DTMD.m_initialized");
 
 // ============================================================================
 // MarniSystem PSXObject::Store (FUN_004450e0, 0x004450e0)
