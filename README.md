@@ -146,6 +146,23 @@ drive an attract-demo run headlessly.
 For the sanitizer build (ASan/UBSan) and the rest of the porting notes see
 `docs/LINUX_PORT.md`.
 
+### macOS (Apple Silicon or Intel)
+
+A native 64-bit `ResidentEvil.app`, with no Rosetta or Wine. It needs the Xcode
+command line tools and CMake. The two dependencies are built from pinned
+sources into `build/macos-deps`, so nothing is installed system-wide:
+
+```
+bash tools/macos/build_deps.sh arm64
+cmake -S . -B build/macos-arm64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+cmake --build build/macos-arm64 -j
+bash tools/macos/install_app.sh build/macos-arm64/ResidentEvil.app <game folder>
+```
+
+The game folder holds `USA/` (and optionally `REB/`), and the app finds it
+beside itself. How a 32-bit game runs on a 64-bit host, the tests and the
+install layout are in [docs/MACOS_PORT.md](docs/MACOS_PORT.md).
+
 ### Packaging a portable bundle
 
 `build/linux/residentevil` is linked against the build host's ffmpeg, so it only
