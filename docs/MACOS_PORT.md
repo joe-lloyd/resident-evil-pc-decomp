@@ -40,6 +40,17 @@ change gives byte-identical objects. The exceptions are the intended
 
 Rerun it after porting new code. A clean tree reports nothing new.
 
+A pointer field is only safe as a native pointer when nothing reaches its
+record by raw offset or stride. `tools/macos/compare_layouts.py` checks this
+for every record. It compiles each shared translation unit for i386 and arm64
+with clang's record-layout dump, and it fails on any record under `src/` whose
+size or field offsets differ, unless `tools/macos/layout_allowlist.txt` names
+it with the reason it is host-only. The first 64-bit build missed
+`CDirect3DObject`, `CMarniViewport2` and `CMarniDirect3DTMD`, which had no
+size pins: model creation failed and the object pools overwrote each other's
+vtables. Those classes now use `Ptr32` fields and `static_assert`s, and
+`tests/macos/test_marni3d.cpp` drives the pools the way the game does.
+
 ## Build
 
 On the Mac that will run the game (native), or cross-compiled from an Intel Mac:
@@ -67,10 +78,20 @@ RE1_TEST_ASSETS=<folder holding USA/> RE1_TEST_SAVE_DIR=<folder of savedat*.dat>
 ```
 
 It covers guest addresses and the guest heap, the task scheduler on the new
-context switch, and a save round trip. With the environment variables set, it
+context switch, and a save round trip. It also covers the 3D object pools and
+the test-mode link and key injection. With the environment variables set, it
 also relocates every room file in the asset tree and round-trips each save file
 byte for byte. Build an `x86_64` tree the same way to run the tests on an Intel
 Mac.
+
+`bash tests/macos/run_host_checks.sh build/macos-arm64` runs every check that
+needs no window:
+
+- the layout comparison;
+- the i386 object comparison;
+- the app's architecture, libraries, rpath and signature;
+- `re1_tests`, when the build matches the host;
+- the packaging test.
 
 ## Install and play
 
@@ -100,6 +121,20 @@ test hooks also work here:
 - `--capture <file> [frames]` dumps the game's back buffer. Convert it with
   `python3 tests/rgba_to_png.py`.
 - `--press <scancode> <frame> [hold]` injects a key press.
+
+The Windows test-mode flags work as well. `--test-port <n>` opens the
+harness link, and the main loop services it after every movie and game frame.
+`--boot chris|jill|rebecca[:stage:room]` skips to gameplay, and `--god` turns
+on god mode. Test mode skips movies. `tools/macos/playtest.py`, which needs
+only the Python standard library, plays from the title screen to the first room
+and walks. It logs every state line as evidence.
+
+To copy a build to another Mac, use
+`bash tools/macos/make_kit.sh build/macos-arm64 [parent folder]`. It writes a
+new `re1-macos-<arch>-<commit>` folder and tarball with the app, the tests,
+the playtest driver and the installer. It never deletes or overwrites anything.
+It stops if that name exists, or if the kit would hold game data or a path
+from the build machine.
 
 ## What is different from Linux
 
