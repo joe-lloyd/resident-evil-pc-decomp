@@ -32,7 +32,8 @@ import subprocess
 import sys
 
 CLANG = os.environ.get('CLANG', 'clang++')
-COMMON = ['-std=c++17', '-Isrc', '-D_XOPEN_SOURCE=700', '-D_DARWIN_C_SOURCE',
+COMMON = ['-std=c++17', '-Isrc', '-Isrc/third_party/khronos',
+          '-Ibuild/macos-deps/arm64/include', '-D_XOPEN_SOURCE=700', '-D_DARWIN_C_SOURCE',
           '-fsyntax-only', '-w', '-Xclang', '-ast-dump=json']
 TARGETS = {'i386': 'i386-apple-macos10.13', 'host64': 'arm64-apple-macos11',
            'slots': 'arm64-apple-macos11'}
@@ -259,8 +260,10 @@ class Rewriter:
         arg = inner[1]
         t = type_name(arg)
         if ptr_depth(t) >= 2 or '*(*)[' in t.replace(' ', '') or '*[' in t.replace(' ', ''):
-            b = n.get('_b')
-            loc = b and (b['ex'] if b['kind'] == 'macro' else b['sp'])
+            # The argument is a macro argument of ToAddr32, so its spelling
+            # location is the call site's own text.
+            b = arg.get('_b')
+            loc = b and b['sp']
             if loc and loc[0]:
                 self.report.add((loc[0], line_of(loc[0], loc[1]), t, 'ToAddr32'))
 
