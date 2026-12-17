@@ -60,6 +60,20 @@ Automated playtest (test mode skips movies):
   open -n <game folder>/ResidentEvil.app --args --test-port 7811
   python3 playtest.py --port 7811 --log playtest.jsonl
 TXT
+# The kit is code only: no game data, saves or settings, and nothing that
+# names this machine's user (absolute build paths would).
+DATA="$(find "$STAGE/$NAME" -type f \( -iname '*.rdt' -o -iname '*.tim' -o -iname '*.pak' \
+        -o -iname '*.pix' -o -iname '*.emd' -o -iname '*.wav' -o -iname '*.avi' -o -iname '*.mp4' \
+        -o -iname '*.str' -o -iname '*.dat' -o -iname '*.ini' -o -iname '*.rbp' \) )"
+if [ -n "$DATA" ]; then
+    echo "refusing: game data or settings in the kit: $DATA" >&2
+    exit 1
+fi
+LEAK="$(grep -rlaF "$HOME" "$STAGE/$NAME" || true)"
+if [ -n "$LEAK" ]; then
+    echo "refusing: these files contain this machine's home path ($HOME): $LEAK" >&2
+    exit 1
+fi
 tar -C "$STAGE" -czf "$STAGE/$NAME.tar.gz" "$NAME"
 mv -n "$STAGE/$NAME" "$OUT"
 mv -n "$STAGE/$NAME.tar.gz" "$OUT.tar.gz"
