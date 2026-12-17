@@ -892,8 +892,8 @@ extern void*         g_RoomActionTail;              // 0x00d91bc0
 extern void*         g_pRoomActionEntry;               // 0x00d226a4
 
 // Room model record tables (populated by room_set from the RDT VB region)
-extern void*         g_omodel_table[8];      // 0x00d226b0 - room-object (omodel) records
-extern void*         g_item_model_table[8]; // 0x00d21360 - item model records (room pick-up 3D models)
+extern Ptr32<void>   g_omodel_table[8];      // 0x00d226b0 - room-object (omodel) records
+extern Ptr32<void>   g_item_model_table[8]; // 0x00d21360 - item model records (room pick-up 3D models)
 
 // Enemy model loading state (used by room_set and cmd_omodel_set)
 extern int           g_omodelCount;                    // 0x00ae9ef4 - object model count (cmd_omodel_set)
@@ -1581,7 +1581,7 @@ extern unsigned int  g_animFrameIdSave;                // 0x00be0dfc - temp save
 extern int           g_entityJointPosX;                // 0x00be0e18 - joint position X during render (DAT_00be0e18)
 extern int           g_playerDisplacement;             // 0x00be0de0 - joint displacement for animation
 extern int           g_weaponHitEnemyType;             // 0x00be0de4 - enemy type snapshot for the post-hit callbacks
-extern void*         g_tempVar;                        // 0x00be0df8 - temp pointer for joint processing
+extern Ptr32<void>   g_tempVar;                        // 0x00be0df8 - temp pointer for joint processing
 extern void*         g_playerAnimFunctions[52];        // 0x00bebbd8
 
 // ----------------------------------------------------------------------------
@@ -2062,6 +2062,9 @@ void update_title_options(void);
 void LoadSaveGameState(int mode, int flags, int useInkRibbon, int sfxBank, int cutsceneReset);
 int  FileWrite(const char* name, void* buf, int len);
 int  ReadSaveFile(const char* path, void* buffer);
+// Port addition: the save file (0xA82 bytes) from the live globals, and back.
+void BuildSaveBlock(char* fileBuffer);
+void RestoreSaveBlock(const char* fileBuffer, int fileSize);
 void EnsureDirectoryExists(const char* path);
 int  GetSaveLocationIndex(int stageId, int roomId);
 void DrawSaveCursor(short x, short y, int mode);

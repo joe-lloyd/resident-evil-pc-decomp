@@ -2418,7 +2418,7 @@ int cmd_item_record_transfer(void)
     //   (&DAT_00d91aa8)[slot * 3]   ==  *(u8**)(table + slot * 0xC + 8)
     // The old code indexed the table entry itself at +9 / +8, i.e. it read and wrote
     // the bytes of the pointer instead of following it.
-    unsigned char* rec = *(unsigned char**)&g_RoomActionTable[slotIdx * 0xc + 8];
+    unsigned char* rec = *(Ptr32<unsigned char>*)&g_RoomActionTable[slotIdx * 0xc + 8];
 
     if (mode == 0) {
         (&g_stageId)[fieldIdx] = rec[9];
@@ -2702,7 +2702,7 @@ static void TmdObjectTintAdd(void* modelObj, int r, int g, int b)
         return;   // complex-TMD path, not modelled (see the note above)
     }
 
-    unsigned char* tmd = *(unsigned char**)(obj + 0x20);
+    unsigned char* tmd = *(Ptr32<unsigned char>*)(obj + 0x20);
     if (tmd == NULL || (*(unsigned int*)(tmd + 0x4C0) & 0x7FFFFFFF) == 0) {
         return;
     }
@@ -2774,7 +2774,7 @@ static void TmdObjectTintSet(void* modelObj, int r, int g, int b)
         return;   // complex-TMD path, not modelled
     }
 
-    unsigned char* tmd = *(unsigned char**)(obj + 0x20);
+    unsigned char* tmd = *(Ptr32<unsigned char>*)(obj + 0x20);
     if (tmd == NULL || (*(unsigned int*)(tmd + 0x4C0) & 0x7FFFFFFF) == 0) {
         return;
     }
@@ -2893,10 +2893,10 @@ void scd_model_tint_apply(short p1, short p2, short p3, unsigned short p4, unsig
 
     if (e[3] == e[4] && e[3] == e[5]) {
         int obj = (int)ToAddr32(g_omodel_table[(unsigned char)p6 & 0x7F]);
-        TmdObjectSetLightScale(*(void**)((unsigned char*)Addr32Ptr(obj) + 0x18), (int)(char)e[3]);
+        TmdObjectSetLightScale(*(Ptr32<void>*)((unsigned char*)Addr32Ptr(obj) + 0x18), (int)(char)e[3]);
     } else {
         int obj = (int)ToAddr32(g_omodel_table[(unsigned char)p6 & 0x3F]);
-        TmdObjectTintAdd(*(void**)((unsigned char*)Addr32Ptr(obj) + 0x18), (int)p1, (int)p2, (int)p3);
+        TmdObjectTintAdd(*(Ptr32<void>*)((unsigned char*)Addr32Ptr(obj) + 0x18), (int)p1, (int)p2, (int)p3);
     }
 }
 
@@ -3109,9 +3109,9 @@ void FUN_0048a190(void* param1, int param2, int param3, int param4)
 void FUN_0048bfe0(void)
 {
     unsigned char* ent = (unsigned char*)ENTITY;
-    *(void**)(ent + 0xB0) = g_loadDataDestPointer;
+    *(Ptr32<void>*)(ent + 0xB0) = g_loadDataDestPointer;
     g_loadDataDestPointer = (char*)g_loadDataDestPointer + 0x7A00;
-    *(void**)(ent + 0xB4) = g_loadDataDestPointer;
+    *(Ptr32<void>*)(ent + 0xB4) = g_loadDataDestPointer;
     g_loadDataDestPointer = (char*)g_loadDataDestPointer + 0x1A00;
 }
 
@@ -3139,14 +3139,14 @@ void FUN_0048c020(int param)
     int dst = *(int*)(ent + 0xac) + (unsigned int)(unsigned char)param * 0x7c;
     int src = *(int*)(ent + 0x98) + (unsigned int)(unsigned char)param * 0x7c;
 
-    int* animSlot = *(int**)Addr32Ptr((src + 0x14));
-    void* buf0 = *(void**)(ent + 0xb0);
-    void* buf1 = *(void**)(ent + 0xb4);
+    int* animSlot = *(Ptr32<int>*)Addr32Ptr((src + 0x14));
+    void* buf0 = *(Ptr32<void>*)(ent + 0xb0);
+    void* buf1 = *(Ptr32<void>*)(ent + 0xb4);
     memcpy(buf0, animSlot, (size_t)(*animSlot - (int)ToAddr32(animSlot)));
 
     int slotPtr = dst + 0xc;
-    *(void**)Addr32Ptr((dst + 0x14)) = buf0;
-    *(void**)Addr32Ptr((dst + 0x18)) = buf1;
+    *(Ptr32<void>*)Addr32Ptr((dst + 0x14)) = buf0;
+    *(Ptr32<void>*)Addr32Ptr((dst + 0x18)) = buf1;
     SetAnimSlot((AnimSlot*)buf0, slotPtr, 0);
 
     int* fixup = (int*)Addr32Ptr((*(int*)Addr32Ptr((dst + 0x14)) + 0x10));

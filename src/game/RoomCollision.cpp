@@ -836,17 +836,17 @@ int ChkEntitySlide(unsigned char* ent, unsigned char* obj, int moveObject)
     if ((ent[0] & 0x08) != 0) return 0;     // entity has collision disabled
     if ((obj[0] & 0x02) != 0) return 0;     // object is intangible
 
-    short* offsets = *(short**)(ent + 8);   // pSca_hit_data - per-part x,y,z
-    short* sizes   = *(short**)(ent + 4);   // Sca_info - the walked size list
+    short* offsets = *(Ptr32<short>*)(ent + 8);   // pSca_hit_data - per-part x,y,z
+    short* sizes   = *(Ptr32<short>*)(ent + 4);   // Sca_info - the walked size list
 
     // PORT GUARD, no equivalent in the original: an entity whose SCA data has
     // not been bound yet would walk a null list. The original is always called
     // after SetEntityScaHitData; the port has more stubbed init paths.
-    if (offsets == NULL || sizes == NULL || *(short**)(obj + 4) == NULL) return 0;
+    if (offsets == NULL || sizes == NULL || *(Ptr32<short>*)(obj + 4) == NULL) return 0;
 
     for (;;) {
-        short* entSize = *(short**)(ent + 4);   // always the base record
-        short* objSize = *(short**)(obj + 4);
+        short* entSize = *(Ptr32<short>*)(ent + 4);   // always the base record
+        short* objSize = *(Ptr32<short>*)(obj + 4);
 
         int objX = *(int*)(obj + 0x34);
         int objZ = *(int*)(obj + 0x3c);
@@ -920,8 +920,8 @@ static int ChkObjSlide(unsigned char* mover, unsigned char* other)
     int dx = *(int*)(other + 0x34) - *(int*)(mover + 0x34);
     int dz = *(int*)(other + 0x3c) - *(int*)(mover + 0x3c);
 
-    short* moverSize = *(short**)(mover + 4);
-    short* otherSize = *(short**)(other + 4);
+    short* moverSize = *(Ptr32<short>*)(mover + 4);
+    short* otherSize = *(Ptr32<short>*)(other + 4);
 
     int extX = (int)otherSize[1] + (int)moverSize[1];
     int extZ = (int)otherSize[3] + (int)moverSize[3];

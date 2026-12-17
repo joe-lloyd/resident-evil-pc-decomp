@@ -1538,8 +1538,8 @@ void LoadImage(int srcData, int srcSlot, int dstSlot, short format,
     // Lock source CMarniBits to get its pixel data buffer
     CMarniBits* srcBits = (CMarniBits*)((BYTE*)&g_VideoDriverArray_4d0 + srcOff);
     void* lockedPixels = NULL;
-    void* lockedPalette = NULL;
-    if (!srcBits->Lock(&lockedPixels, (DWORD*)&lockedPalette))
+    DWORD lockedPaletteAddr = 0;   // Lock reports m_pPalette as a 4-byte value
+    if (!srcBits->Lock(&lockedPixels, &lockedPaletteAddr))
         return;
 
     // Copy raw pixel data from srcData into the locked CMarniBits buffer.

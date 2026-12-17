@@ -385,7 +385,7 @@ void zombie_init(void)
     // instead - which is why a corpse's ground shadow ramped from a wrong dark
     // tint into the bright 0xffff50 the death path sets.
     g_animFrameIdSave = 0x00ffff50;
-    FUN_004565f0(&g_svecScratch, *(SVECTOR**)&ENTITY->sca_data_ptr, 400, 400);
+    FUN_004565f0(&g_svecScratch, *(Ptr32<SVECTOR>*)&ENTITY->sca_data_ptr, 400, 400);
     ResetJointTransforms();
 
     g_animFrameIdSave = 0x00808080;

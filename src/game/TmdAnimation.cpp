@@ -48,9 +48,9 @@ void ResolveAnimPointers(unsigned char* data)
     pbVar2 = basePtr;
     if (iVar1 > 0) {
         do {
-            *(unsigned char**)pbVar2 = basePtr + *(int*)pbVar2;
-            *(unsigned char**)(pbVar2 + 8) = basePtr + *(int*)(pbVar2 + 8);
-            *(unsigned char**)(pbVar2 + 0x10) = basePtr + *(int*)(pbVar2 + 0x10);
+            *(Ptr32<unsigned char>*)pbVar2 = basePtr + *(int*)pbVar2;
+            *(Ptr32<unsigned char>*)(pbVar2 + 8) = basePtr + *(int*)(pbVar2 + 8);
+            *(Ptr32<unsigned char>*)(pbVar2 + 0x10) = basePtr + *(int*)(pbVar2 + 0x10);
             iVar1--;
             pbVar2 += 0x1c;
         } while (iVar1 != 0);
@@ -163,7 +163,7 @@ void SetupTextureBank(DWORD** param_1, int param_2)
 
     int matCount = *(int*)(dstTex + 0x340);
     if (matCount != 0) {
-        void** vtable = *(void***)g_pMarniDirect3D;
+        void** vtable = *(Ptr32<void*>*)g_pMarniDirect3D;
         typedef DWORD (*CreateTextureFn)(void*, void*, int, int);
         CreateTextureFn createTex = (CreateTextureFn)vtable[6];
 
@@ -186,7 +186,7 @@ void SetupTextureBank(DWORD** param_1, int param_2)
 unsigned int CheckTmdTransparency(int param_1)
 {
     unsigned int count = 0;
-    unsigned int* objData = *(unsigned int**)Addr32Ptr((param_1 + 0x10));
+    unsigned int* objData = *(Ptr32<unsigned int>*)Addr32Ptr((param_1 + 0x10));
     unsigned int objCount = *(unsigned int*)Addr32Ptr((param_1 + 0x14));
 
     for (unsigned int i = 0; i < objCount; i++) {
@@ -214,7 +214,7 @@ static const int g_TmdBlendModeTable[4] = { 0x80, 0x00, 0x80, 0xD0 };
 // ============================================================================
 int GetTmdBlendMode(int param_1)
 {
-    unsigned int* objData = *(unsigned int**)Addr32Ptr((param_1 + 0x10));
+    unsigned int* objData = *(Ptr32<unsigned int>*)Addr32Ptr((param_1 + 0x10));
     unsigned int objCount = *(unsigned int*)Addr32Ptr((param_1 + 0x14));
 
     for (unsigned int i = 0; i < objCount; i++) {
@@ -253,12 +253,12 @@ unsigned int FixClutVertexData(BYTE* texPtr)
             // FUN_00483eb0: vtable[4] = CMarniBits::Lock, vtable[5] = CMarniBits::Unlock
             // Original passes matEntry as this (ECX) for __thiscall. The decomp
             // vtable wrappers are __cdecl with self as the first argument.
-            int* vtable = *(int**)matEntry;
+            void** vtable = *(Ptr32<void*>*)matEntry;   // native table behind the 4-byte vtable slot
             void* outData = NULL;    // receives m_pPixelData (offset 0x04)
             DWORD clutPtr = 0;       // receives m_pPalette  (offset 0x08)
             typedef int (*LockFn)(void* self, void** outData, DWORD* outPitch);
             typedef int (*UnlockFn)(void* self);
-            int result = ((LockFn)Addr32Ptr(vtable[4]))(matEntry, &outData, &clutPtr);
+            int result = ((LockFn)vtable[4])(matEntry, &outData, &clutPtr);
             if (result != 0) {
                 short* ptr = (short*)Addr32Ptr((ULONG_PTR)clutPtr);
                 for (int j = 0; j < 256; j++) {
@@ -271,7 +271,7 @@ unsigned int FixClutVertexData(BYTE* texPtr)
                     ptr++;
                 }
             }
-            ((UnlockFn)Addr32Ptr(vtable[5]))(matEntry);
+            ((UnlockFn)vtable[5])(matEntry);
             // Original clobbers outer loop counter after a successful Lock
             // (MOV ESI,EAX at 0x00483efb), so only the first 8-bit material
             // is ever processed.
@@ -296,12 +296,12 @@ unsigned int CheckTextureRecreation(BYTE* texPtr)
             // FUN_00483f40: vtable[4] = CMarniBits::Lock, vtable[5] = CMarniBits::Unlock
             // Original passes matEntry as this (ECX) for __thiscall. The decomp
             // vtable wrappers are __cdecl with self as the first argument.
-            int* vtable = *(int**)matEntry;
+            void** vtable = *(Ptr32<void*>*)matEntry;   // native table behind the 4-byte vtable slot
             void* outData = NULL;    // receives m_pPixelData (offset 0x04)
             DWORD clutPtr = 0;       // receives m_pPalette  (offset 0x08)
             typedef int (*LockFn)(void* self, void** outData, DWORD* outPitch);
             typedef int (*UnlockFn)(void* self);
-            int result = ((LockFn)Addr32Ptr(vtable[4]))(matEntry, &outData, &clutPtr);
+            int result = ((LockFn)vtable[4])(matEntry, &outData, &clutPtr);
             if (result != 0) {
                 short* ptr = (short*)Addr32Ptr((ULONG_PTR)clutPtr);
                 for (int j = 0; j < 256; j++) {
@@ -311,7 +311,7 @@ unsigned int CheckTextureRecreation(BYTE* texPtr)
                     ptr++;
                 }
             }
-            ((UnlockFn)Addr32Ptr(vtable[5]))(matEntry);
+            ((UnlockFn)vtable[5])(matEntry);
             // Original clobbers outer loop counter after a successful Lock
             // (MOV EBX,EAX at 0x00483f8b), so only the first 8-bit material
             // is ever checked. Match that to avoid scanning uninitialized
@@ -433,7 +433,7 @@ slotFound:
                                         FixClutVertexData(pagePtr);
 
                                         // Create D3D texture handles for each material
-                                        void** vtable = *(void***)g_pMarniDirect3D;
+                                        void** vtable = *(Ptr32<void*>*)g_pMarniDirect3D;
                                         typedef DWORD (*CreateTextureFn)(void*, BYTE*, int, int);
                                         CreateTextureFn createTex = (CreateTextureFn)vtable[6];
 
@@ -603,7 +603,7 @@ void ComplexTmdObjectSetup(int* param_1)
             // Textured triangle primitive - process for D3D rendering
 
             // Release existing D3D handle
-            void** d3dVtable = *(void***)g_pMarniDirect3D;
+            void** d3dVtable = *(Ptr32<void*>*)g_pMarniDirect3D;
             typedef void (*DeleteHandleFn)(void*, DWORD);
             DeleteHandleFn deleteHandle = (DeleteHandleFn)d3dVtable[9];
             deleteHandle(g_pMarniDirect3D, *d3dHandle);
@@ -791,8 +791,8 @@ void ComplexTmdObjectSetup(int* param_1)
 // ============================================================================
 unsigned int* CreateAnimObject(int slotPtr, unsigned int* param2)
 {
-    *(unsigned int**)Addr32Ptr((slotPtr + 0xc)) = param2;
-    AnimSlot* slot = *(AnimSlot**)Addr32Ptr((slotPtr + 8));
+    *(Ptr32<unsigned int>*)Addr32Ptr((slotPtr + 0xc)) = param2;
+    AnimSlot* slot = *(Ptr32<AnimSlot>*)Addr32Ptr((slotPtr + 8));
     *param2 = (unsigned int)ToAddr32(slot);
     unsigned int uVar1 = FindMinClutDepth(slot);
     param2[1] = uVar1;
@@ -1005,7 +1005,7 @@ void ProcessTmdAsync(unsigned int param1)
 // ============================================================================
 void reverse_anim_frame_data(int param_1)
 {
-    AnimSlot* slot = *(AnimSlot**)Addr32Ptr((param_1 + 8));
+    AnimSlot* slot = *(Ptr32<AnimSlot>*)Addr32Ptr((param_1 + 8));
     unsigned short count = slot->entryCount;
     int baseAddr = count * 0x1c + (int)ToAddr32(slot->data2);
 

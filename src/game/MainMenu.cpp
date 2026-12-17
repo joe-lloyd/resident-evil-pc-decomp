@@ -4337,7 +4337,7 @@ static int menu_update_status_screen(void)
         if ((state[1] == 0) && (pickup_fade_update(0) != 0)) {
             state[0] = 1;
             state[7] = (g_main_state_flags & MSF_CHAR_VARIANT) != 0;
-            unsigned char itemId = *(unsigned char*)(*(unsigned char**)Addr32Ptr(((int)ToAddr32(g_pRoomActionEntry) + 8)) + 8);
+            unsigned char itemId = *(unsigned char*)(*(Ptr32<unsigned char>*)Addr32Ptr(((int)ToAddr32(g_pRoomActionEntry) + 8)) + 8);
             unsigned char uVar3 = itemId - 0x5f;
             file_set_collected_flag(uVar3);
             pickup_mark_seen(state);
@@ -4367,7 +4367,7 @@ static int menu_update_status_screen(void)
                 g_playerEntity.attackAnim = 0;
                 Joint_move(0, g_playerEntity.animHeader, g_playerEntity.animBase, 0x400);
                 state[3] = 0;
-                g_selectedItemId = *(unsigned char*)(*(unsigned char**)Addr32Ptr(((int)ToAddr32(g_pRoomActionEntry) + 8)) + 8);
+                g_selectedItemId = *(unsigned char*)(*(Ptr32<unsigned char>*)Addr32Ptr(((int)ToAddr32(g_pRoomActionEntry) + 8)) + 8);
                 set_message_display(0xc6, 0);
             }
         }
@@ -4387,7 +4387,7 @@ static int menu_update_status_screen(void)
     if ((state[8] == 1) && ((g_menu_choice_id & 0x80) == 0)) {
         // Pickup complete: consume the entry and clear its flags.
         unsigned char* evt = (unsigned char*)g_pRoomActionEntry;
-        unsigned char* record = *(unsigned char**)(evt + 8);
+        unsigned char* record = *(Ptr32<unsigned char>*)(evt + 8);
         ((unsigned char*)g_item_model_table[record[10]])[0] = 0;
         *evt = 0;
         FUN_00473f10((int*)&g_roomItemsFlags, record[0x14]);
@@ -6591,7 +6591,7 @@ int FUN_0044e1b0(void)
                 int uVar6 = bVar5;
                 bVar5 = bVar5 + 1;
                 *(int*)((BYTE*)g_viewerJoints + uVar6 * 0x14) = 0;
-                *(int**)((BYTE*)g_viewerJoints + 4 + uVar6 * 0x14) = (int*)((BYTE*)g_viewerScaMatrices + bVar4 * 0x50);
+                *(Ptr32<int>*)((BYTE*)g_viewerJoints + 4 + uVar6 * 0x14) = (int*)((BYTE*)g_viewerScaMatrices + bVar4 * 0x50);
                 *(short*)((BYTE*)&DAT_00ae9f54 + uVar6 * 8) = 0;
                 *(short*)((BYTE*)&DAT_00ae9f56 + uVar6 * 8) = 0;
                 *(short*)((BYTE*)&DAT_00ae9f58 + uVar6 * 8) = 0;
@@ -6994,7 +6994,7 @@ static void FUN_0044ea50(void)
                       (MATRIX*)((BYTE*)g_viewerScaMatrices + 4 + uVar1 * 0x50));
             *(int*)((BYTE*)g_viewerScaMatrices + uVar1 * 0x50) = 0;
             // Compose the Sca chain from the joint's matrix
-            int* joint = *(int**)((BYTE*)g_viewerJoints + 4 + uVar1 * 0x14);
+            int* joint = *(Ptr32<int>*)((BYTE*)g_viewerJoints + 4 + uVar1 * 0x14);
             // The compose already carries the zoom into t[2] via the camera.
             FUN_00483580(joint, &g_viewerMatrixBe0f60);
             // 0x0044eaef - multAndSetLightMatrix(&g_RoomCameraData)

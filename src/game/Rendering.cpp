@@ -2001,7 +2001,7 @@ static void FUN_00484c40(void)
     int matCount = *(DWORD*)(page + 0x340);     // m_NumCLUTs
     for (int i = 0; i < matCount; i++) {
         BYTE* mat = page + i * 0x68;
-        int* vtable = *(int**)mat;
+        void** vtable = *(Ptr32<void*>*)mat;   // native table behind the 4-byte vtable slot
         void* pixelData = NULL;
         DWORD clutPtr = 0;
         typedef int (*LockFn)(void* self, void** outData, DWORD* outClut);
@@ -2009,7 +2009,7 @@ static void FUN_00484c40(void)
         // vtable[4] = CMarniBits::Lock (0x00403450): outData = m_pPixelData
         // (+0x04), outClut = m_pPalette (+0x08, the CLUT heap copy).
         // The original ignores the result; the guard is port-only defence.
-        if (((LockFn)Addr32Ptr(vtable[4]))(mat, &pixelData, &clutPtr) != 0) {
+        if (((LockFn)vtable[4])(mat, &pixelData, &clutPtr) != 0) {
             BYTE* clut = (BYTE*)Addr32Ptr((ULONG_PTR)clutPtr);
             BYTE* px = (BYTE*)pixelData;
             int size = *(DWORD*)(mat + 0x2c) * *(DWORD*)(mat + 0x30);
@@ -2021,7 +2021,7 @@ static void FUN_00484c40(void)
                 }
             }
         }
-        ((UnlockFn)Addr32Ptr(vtable[5]))(mat);
+        ((UnlockFn)vtable[5])(mat);
     }
 
     // 0x00484cfd-0x00484d77: patch each material's CLUT descriptor (the same
@@ -2033,7 +2033,7 @@ static void FUN_00484c40(void)
         *(DWORD*)(mat + 0x58) = depth + 0x1e0;
         *(DWORD*)(mat + 0x5c) = (bank & 0xf) << 6;
         *(DWORD*)(mat + 0x60) = (bank & 0x10) << 4;
-        void** d3dVtable = *(void***)g_pMarniDirect3D;
+        void** d3dVtable = *(Ptr32<void*>*)g_pMarniDirect3D;
         typedef DWORD (*CreateTextureFn)(void*, BYTE*, int, int);
         CreateTextureFn createTex = (CreateTextureFn)d3dVtable[6];
         DWORD handle = createTex(g_pMarniDirect3D, mat, 0x21, 0);

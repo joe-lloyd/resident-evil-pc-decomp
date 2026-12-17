@@ -2460,7 +2460,7 @@ static int is_point_in_action_zone(VECTOR* pos, unsigned short* zone); // 0x0041
 int check_climb_object(void)
 {
     if ((g_main_state_flags & MSF_DOOR_TRANSITION) == 0) {
-        void** p = &g_omodel_table[(unsigned char)g_omodelCount];
+        Ptr32<void>* p = &g_omodel_table[(unsigned char)g_omodelCount];
         unsigned char* obj;
         do {
             // Original compares the raw byte address against &table + 1; on a
@@ -2534,13 +2534,13 @@ int check_action_object(void)
                 if ((flags & 1) != 0 && (flags & 0x80) != 0) {
                     if ((flags & 0x40) == 0) {
                         if (is_point_in_action_zone((VECTOR*)&g_playerPosScratch,
-                                                    *(unsigned short**)(entry + 8)) != 0) {
+                                                    *(Ptr32<unsigned short>*)(entry + 8)) != 0) {
                             g_fwdPosActionId = (unsigned char)(index + 1);
                             return ((int(*)(unsigned char*))room_check_actions[*entry])(entry);
                         }
                     } else {
                         if (is_point_in_action_zone((VECTOR*)g_playerEntity.scaMatrixData.localMatrix.t,
-                                                    *(unsigned short**)(entry + 8)) != 0) {
+                                                    *(Ptr32<unsigned short>*)(entry + 8)) != 0) {
                             g_entPosActionId = (unsigned char)(index + 1);
                             return ((int(*)(unsigned char*))room_check_actions[*entry])(entry);
                         }
@@ -6741,7 +6741,7 @@ int door_try_enter(unsigned char* entry)
         return 0;
     }
 
-    unsigned char* record = *(unsigned char**)(entry + 8);
+    unsigned char* record = *(Ptr32<unsigned char>*)(entry + 8);
     unsigned char  lock   = record[0xc];
 
     // 0x0041b41a: some doors are barred for one of the two characters: they
@@ -6840,7 +6840,7 @@ int check_door(unsigned char* entry)
     short*         appr  = (short*)(ent + 0xC4);   // PlayerEntity::attackDirection
     unsigned char* afid  = ent + 0x85;             // PlayerEntity::animFrameId
 
-    unsigned short* record = *(unsigned short**)(entry + 8);
+    unsigned short* record = *(Ptr32<unsigned short>*)(entry + 8);
     int playerX = ENTITY->scaMatrixData.localMatrix.t[0];
     short angle = (short)ENTITY->angle;
 
@@ -6906,7 +6906,7 @@ int include_key(unsigned char* entry)
 {
     if (g_EquippedItemId != 0 &&
         ((unsigned char*)g_ItemSlotsPointer)[-2 + (unsigned int)g_EquippedItemId * 2] ==
-            *(unsigned char*)(*(unsigned char**)(entry + 8) + 8)) {
+            *(unsigned char*)(*(Ptr32<unsigned char>*)(entry + 8) + 8)) {
         return 0;
     }
     g_pRoomActionEntry = entry;
@@ -6947,7 +6947,7 @@ int check_door_side(unsigned char* entry)
     short*         appr = (short*)(ent + 0xC4);   // PlayerEntity::attackDirection
     unsigned char* afid = ent + 0x85;             // PlayerEntity::animFrameId
 
-    unsigned short* record = *(unsigned short**)(entry + 8);
+    unsigned short* record = *(Ptr32<unsigned short>*)(entry + 8);
     int playerZ = ENTITY->scaMatrixData.localMatrix.t[2];
     short angle  = (short)ENTITY->angle;
 
@@ -7203,9 +7203,9 @@ int pickup_key_event(unsigned char* entry)
 {
     *entry = 0;
     ((unsigned char*)g_item_model_table[*(unsigned short*)(entry + 4)])[0] = 0;
-    FUN_00473f10((int*)&g_roomItemsFlags, *(unsigned char*)(*(unsigned char**)(entry + 8) + 0x14));
-    set_room_item_seen_flag(ITEM_TO_MAP_INDEX(*(unsigned char*)(*(unsigned char**)(entry + 8) + 8)));
-    g_pickedItemId = *(unsigned char*)(*(unsigned char**)(entry + 8) + 8);
+    FUN_00473f10((int*)&g_roomItemsFlags, *(unsigned char*)(*(Ptr32<unsigned char>*)(entry + 8) + 0x14));
+    set_room_item_seen_flag(ITEM_TO_MAP_INDEX(*(unsigned char*)(*(Ptr32<unsigned char>*)(entry + 8) + 8)));
+    g_pickedItemId = *(unsigned char*)(*(Ptr32<unsigned char>*)(entry + 8) + 8);
     return 0;
 }
 
@@ -7253,7 +7253,7 @@ int check_typewriter(unsigned char* entry)
 // ============================================================================
 int stairs_height_update(unsigned char* entry)
 {
-    unsigned short* zone = *(unsigned short**)(entry + 8);
+    unsigned short* zone = *(Ptr32<unsigned short>*)(entry + 8);
     int local4;
     switch (*(unsigned short*)(entry + 2)) {
     case 0:  local4 = g_playerEntity.scaMatrixData.localMatrix.t[0] - (unsigned int)zone[0]; break;
@@ -7310,13 +7310,13 @@ void update_player_position(PlayerEntity* ent, int mask)
             bool hit = false;
             if ((flags & 0x40) == 0) {
                 if (is_point_in_action_zone((VECTOR*)&g_playerPosScratch,
-                                            *(unsigned short**)(entry + 8)) != 0) {
+                                            *(Ptr32<unsigned short>*)(entry + 8)) != 0) {
                     g_fwdPosActionId = (unsigned char)(index + 1);
                     hit = true;
                 }
             } else {
                 if (is_point_in_action_zone((VECTOR*)ent->scaMatrixData.localMatrix.t,
-                                            *(unsigned short**)(entry + 8)) != 0) {
+                                            *(Ptr32<unsigned short>*)(entry + 8)) != 0) {
                     g_entPosActionId = (unsigned char)(index + 1);
                     hit = true;
                 }

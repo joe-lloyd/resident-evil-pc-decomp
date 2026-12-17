@@ -1011,7 +1011,7 @@ int           g_entityJointPosX = 0;
 int           g_playerDisplacement = 0;
 
 // 0x00be0df8 - Temp pointer for joint processing (second joint in weapon pair)
-void*         g_tempVar = NULL;
+Ptr32<void>   g_tempVar = NULL;
 
 // 0x00be0de4 - Enemy type snapshot written by apply_weapon_damage for the
 // post-hit callbacks and hit reactions.
@@ -1865,7 +1865,7 @@ char           g_pakStringBuf[512] = {};
 // 0xA4-byte record carved from the RDT VB region by room_set (count = RDT
 // omodel_slot_count) and filled by cmd_omodel_set; walked by
 // update_room_objects / check_climb_object and targetable from SCD scripts.
-void*          g_omodel_table[8] = {};
+Ptr32<void>    g_omodel_table[8] = {};
 
 // 0x00d21360 - Item model record table. One 0xA4-byte record per RDT item_models
 // pair (count = RDT item_count), carved from the VB region by room_set and filled
@@ -1873,7 +1873,7 @@ void*          g_omodel_table[8] = {};
 // the one lying on the floor, or the one a desk close-up reveals. Byte 0 bit 0 is
 // "currently drawn" (renderer pass 1); pickup clears it and frees the sparkle
 // billboard at +0x86. Also an entity target for event scripts.
-void*          g_item_model_table[8] = {};
+Ptr32<void>    g_item_model_table[8] = {};
 
 // 0x00ae9ef4 - Count of object models loaded by cmd_omodel_set in current room
 int            g_omodelCount = 0;

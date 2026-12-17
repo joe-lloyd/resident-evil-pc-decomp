@@ -137,7 +137,7 @@ void LoadSoundBank(int sound_bank_id, void* buffer)
         *((char*)&bankPtr[1]) = 0;
         *((char*)&bankPtr[1] + 1) = 0;
 
-        const char* filename = *(const char**)((BYTE*)subtable + iVar6);
+        const char* filename = subtable[iVar6 / 4];   // iVar6: the original's byte offset into a 4-byte table
         if (filename != NULL) {
             char path[256];
             sprintf(path, GAME_DATA_ROOT "sound\\%s.wav", filename);
@@ -476,7 +476,7 @@ void load_room_sfx(unsigned char soundTableIndex)
         *((unsigned char*)&piVar7[1] + 1) = 0;
 
         if (puVar2 != NULL) {
-            const char* filename = *(const char**)((BYTE*)puVar2 + iVar6);
+            const char* filename = puVar2[iVar6 / 4];   // iVar6: the original's byte offset into a 4-byte table
             if (filename != NULL) {
                 char path[260];
                 sprintf(path, GAME_DATA_ROOT "sound\\%s.wav", filename);
@@ -589,7 +589,7 @@ void load_character_sfx(unsigned char charId)
         *((unsigned char*)&piVar7[1] + 1) = 0;
 
         if (puVar2 != NULL) {
-            const char* filename = *(const char**)((BYTE*)puVar2 + iVar6);
+            const char* filename = puVar2[iVar6 / 4];   // iVar6: the original's byte offset into a 4-byte table
             if (filename != NULL) {
                 char path[260];
                 sprintf(path, GAME_DATA_ROOT "sound\\%s.wav", filename);

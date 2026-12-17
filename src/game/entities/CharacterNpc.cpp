@@ -166,7 +166,7 @@ static void LoadCharacterWeaponTmd(void)
     void* tmdBase = g_loadDataDestPointer;
     g_dwJointAnimCopyBase = tmdBase;
     g_loadDataDestPointer = (void*)((char*)g_loadDataDestPointer + (fileSize & 0xFFFFFFFC));
-    *(void**)(weaponSlot + 0x14) = tmdBase;
+    *(Ptr32<void>*)(weaponSlot + 0x14) = tmdBase;
 
     // 0x004625a0: the character's own texture bank/depth is swapped in for the
     // texture pass and restored afterwards.
@@ -174,13 +174,13 @@ static void LoadCharacterWeaponTmd(void)
     unsigned char savedBank  = g_TextureBankID;
     g_TextureCurrentPage = ENTITY->attacking_direction;   // +0x16c
     g_TextureBankID    = ENTITY->texBank;               // +0x16e
-    ProcessTmdTextures(2, *(unsigned int**)(weaponSlot + 0x14),
+    ProcessTmdTextures(2, *(Ptr32<unsigned int>*)(weaponSlot + 0x14),
                        g_TextureBankID, g_TextureCurrentPage);
     g_TextureBankID    = savedBank;
     g_TextureCurrentPage = savedPage;
 
-    *(char**)(weaponSlot + 0x14) = *(char**)(weaponSlot + 0x14) + 0xc;
-    *(void**)(weaponSlot + 0x18) = g_loadDataDestPointer;
+    *(Ptr32<char>*)(weaponSlot + 0x14) = *(Ptr32<char>*)(weaponSlot + 0x14) + 0xc;
+    *(Ptr32<void>*)(weaponSlot + 0x18) = g_loadDataDestPointer;
     g_loadDataDestPointer = CreateAnimObject((int)ToAddr32((weaponSlot + 0xc)),
                                             (unsigned int*)g_loadDataDestPointer);
 }

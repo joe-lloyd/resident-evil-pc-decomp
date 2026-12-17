@@ -387,7 +387,7 @@ void FUN_004850d0(void)
 void FUN_0048a210(void* jointPtr)
 {
     unsigned char* j = (unsigned char*)jointPtr;
-    int* path = *(int**)(j + 0x14);
+    int* path = *(Ptr32<int>*)(j + 0x14);
 
     MATRIX m;
     MATRIX* src = &g_identityMatrixData;
@@ -436,18 +436,18 @@ void FUN_0048a210(void* jointPtr)
                 bright = 0xff0;
             }
             seg -= 0x1C;
-            FUN_00485820(*(void**)(j + 0x18), player_distance_z);
+            FUN_00485820(*(Ptr32<void>*)(j + 0x18), player_distance_z);
         }
 
         ApplyLVAndMul0Matrix(&g_RoomCameraData, j + 0x44, &g_matrixScratch);
         SetRotAndTransMatrix(&g_matrixScratch);
-        FUN_00485a00(*(void**)(j + 0x18), (int)bright);
+        FUN_00485a00(*(Ptr32<void>*)(j + 0x18), (int)bright);
     }
 
     unsigned char prevStep = j[2];
     j[2] = prevStep + 1;
     if (j[3] < prevStep) {
-        FUN_00485aa0(*(void**)(j + 0x18));
+        FUN_00485aa0(*(Ptr32<void>*)(j + 0x18));
         *j &= 0xDE;                     // clear bits 0x01 | 0x20
         j[2] = 0x80;
     }

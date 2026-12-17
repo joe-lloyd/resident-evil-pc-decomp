@@ -664,7 +664,7 @@ void DebugRoomChange_ApplyPendingPlacement(void)
         if (entry[0] != 1) {            // room_check_actions[1] = door
             continue;
         }
-        unsigned char* rec = *(unsigned char**)(entry + 8);
+        unsigned char* rec = *(Ptr32<unsigned char>*)(entry + 8);
         if (rec == NULL) {
             continue;
         }

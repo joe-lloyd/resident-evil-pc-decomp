@@ -571,8 +571,8 @@ short entity_swerve_around_obstacle(short angleStep, char blocked,
 // ============================================================================
 void SetEntityScaHitData(Entity* ent)
 {
-    short* srcVol = *(short**)((char*)ent + 4);
-    short* dstVol = *(short**)((char*)ent + 8);
+    short* srcVol = *(Ptr32<short>*)((char*)ent + 4);
+    short* dstVol = *(Ptr32<short>*)((char*)ent + 8);
 
     g_svecScratch.y = ent->angle;
     g_svecScratch.z = 0;
@@ -624,13 +624,13 @@ unsigned int ResolveEntityScaCollision(Entity* entA, Entity* entB)
     // AFTER each volume pair is processed, so a record is always walked at
     // least once - the player/zombie records carry their single volume in the
     // same 16 bytes as the terminator.
-    short* volAWorld = *(short**)((char*)entA + 8);
-    short* volALocal = *(short**)((char*)entA + 4);
+    short* volAWorld = *(Ptr32<short>*)((char*)entA + 8);
+    short* volALocal = *(Ptr32<short>*)((char*)entA + 4);
     unsigned char hitFlag = 0;
 
     for (;;) {
-        short* volBWorld = *(short**)((char*)entB + 8);
-        short* volBLocal = *(short**)((char*)entB + 4);
+        short* volBWorld = *(Ptr32<short>*)((char*)entB + 8);
+        short* volBLocal = *(Ptr32<short>*)((char*)entB + 4);
 
         for (;;) {
             int dx = ((int)volBWorld[0] - (int)volAWorld[0])
@@ -1504,7 +1504,7 @@ void joint_enable_special_effect(int joint, unsigned char a, int b, unsigned cha
         *flags = f | 0x28;
         g_playerDisplacement = *(int*)Addr32Ptr((*(int*)Addr32Ptr((joint + 0x14)) + 0x14)) * 2;
         extern void FUN_004855d0(void*, int, int, int);
-        FUN_004855d0(*(void**)Addr32Ptr((joint + 0x18)), a, (int)b, (int)c);
+        FUN_004855d0(*(Ptr32<void>*)Addr32Ptr((joint + 0x18)), a, (int)b, (int)c);
     }
 }
 

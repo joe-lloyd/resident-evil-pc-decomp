@@ -911,7 +911,7 @@ void tyrant_draw_heart(void)
                  (void*)((char*)&g_spriteAnimSlots[2] +
                          (unsigned int)g_spriteAnimActive * 0x14));
 
-    ENTITY = reinterpret_cast<Entity*>(g_tempVar);
+    ENTITY = static_cast<Entity*>((void*)g_tempVar);
 }
 
 // ---------------------------------------------------------------------------
@@ -1989,7 +1989,7 @@ static void tyrant_init(void)
     }
     for (int i = 1; i >= 0; i--) {
         char* dst = block + i * 0x7c;
-        *(unsigned int**)(dst + 0x18) = (unsigned int*)g_loadDataDestPointer;
+        *(Ptr32<unsigned int>*)(dst + 0x18) = (unsigned int*)g_loadDataDestPointer;
         g_loadDataDestPointer = CreateAnimObject((int)ToAddr32((dst + 0x0c)),
                                                  (unsigned int*)g_loadDataDestPointer);
     }

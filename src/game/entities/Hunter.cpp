@@ -109,7 +109,7 @@ extern int g_scaled_down_dist;                                     // 0x00be0de8
 #define H_POS_T         ((int*)            ((char*)ENTITY + 0x34))
 #define H_ROT           ((SVECTOR*)        ((char*)ENTITY + 0x72))
 #define H_LOCAL_MATRIX  ((MATRIX*)         ((char*)ENTITY + 0x20))
-#define H_PARTNER       (*(Entity**)((char*)ENTITY + 0x174))       // +0x174 dword
+#define H_PARTNER       (*(Ptr32<Entity>*)((char*)ENTITY + 0x174))       // +0x174 dword
 #define H_PATH_LATCH    (*(short*) ((char*)ENTITY + 0x170))        // port: angle_turn_delta/move_timer
 #define H_GRAB_WORD     (*(short*) ((char*)ENTITY + 0x172))        // port: is_moving/move_max_steps
 #define H_TARGET_X      (*(short*) ((char*)ENTITY + 0x178))

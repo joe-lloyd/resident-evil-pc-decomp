@@ -522,7 +522,7 @@ CMarniDirect3DTMD::~CMarniDirect3DTMD()
 int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* param3)
 {
     // 0x00415650 - decompiled faithfully from Ghidra
-    void** d3dVtable = *(void***)d3dContext;
+    void** d3dVtable = *(Ptr32<void*>*)d3dContext;
 
     // Store material context pointer
     m_pD3DContext = d3dContext;
@@ -668,7 +668,7 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
 int CMarniDirect3DTMD::Transform(void* d3dContext, void* depth, void* matrix, int doubleBuffer)
 {
     // 0x00415520
-    void** d3dVtable = *(void***)d3dContext;
+    void** d3dVtable = *(Ptr32<void*>*)d3dContext;
     int*   ctxFields = (int*)d3dContext;
 
     if (m_initialized == 0) {
@@ -729,7 +729,7 @@ int CMarniDirect3DTMD::Destroy(void* d3dContext)
         return 0;
     }
 
-    void** d3dVtable = *(void***)d3dContext;
+    void** d3dVtable = *(Ptr32<void*>*)d3dContext;
 
     DWORD objCount = m_objectCount;
     DWORD* handles = m_objectHandles;

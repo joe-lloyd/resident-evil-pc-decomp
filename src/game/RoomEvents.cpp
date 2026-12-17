@@ -17,7 +17,7 @@ static void ScdEventEntry_Init(ScdEventEntry* entry, int scriptIndex)
 {
     entry->active = 1;
     entry->state = 0;
-    entry->scriptPtr = ((unsigned char**)g_RoomEventScripts)[scriptIndex];
+    entry->scriptPtr = ((Ptr32<unsigned char>*)g_RoomEventScripts)[scriptIndex];
     entry->stackDepth = 0xFF;
     entry->entity = ENTITY;
 }
@@ -889,7 +889,7 @@ void* room_check_actions[ROOM_CHECK_ACTION_COUNT] = {
 void room_event_item_pickup(void)
 {
     unsigned char* evt = (unsigned char*)g_pRoomActionEntry;
-    unsigned char* record = *(unsigned char**)(evt + 8);
+    unsigned char* record = *(Ptr32<unsigned char>*)(evt + 8);
 
     *evt = 0;                                     // deactivate the event entry
     ((unsigned char*)g_item_model_table[record[10]])[0] = 0;
@@ -981,7 +981,7 @@ void room_event_item_pickup(void)
 // ============================================================================
 void room_event_take_item(void)
 {
-    unsigned char* record = *(unsigned char**)((char*)g_pRoomActionEntry + 8);
+    unsigned char* record = *(Ptr32<unsigned char>*)((char*)g_pRoomActionEntry + 8);
     if ((char)record[8] == ITEM_COMM_RADIO) {
         Flg_on((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_HAS_RADIO);
         return;

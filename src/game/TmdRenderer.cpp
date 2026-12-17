@@ -1294,7 +1294,7 @@ static void FUN_00483270(unsigned char* objPtr, int depthShift)
 {
     // spriteData = *(record + 0x18): the animation object CreateAnimObject
     // built when the SCD command bound the TMD (FUN_00473ea0).
-    int* spriteData = *(int**)(objPtr + 0xc);
+    int* spriteData = *(Ptr32<int>*)(objPtr + 0xc);
 
     if (spriteData == NULL) return;
 
@@ -1408,7 +1408,7 @@ static void RoomObjectRender(unsigned char* obj)
 
     // 0x0047460e: compose the ScaMatrixData chain (rooted at record +0x10)
     // into localMatrix, then fold in the camera.
-    FUN_00483580(*(int**)(obj + 0x10), &localMatrix);
+    FUN_00483580(*(Ptr32<int>*)(obj + 0x10), &localMatrix);
 
     // 0x00474624: object light matrix = g_lightMatrix * obj rotation matrix
     MulMatrix0(&g_lightMatrix, (MATRIX*)(obj + 0x20), &g_matrixScratch);

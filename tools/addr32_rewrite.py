@@ -34,7 +34,8 @@ import sys
 CLANG = os.environ.get('CLANG', 'clang++')
 COMMON = ['-std=c++17', '-Isrc', '-D_XOPEN_SOURCE=700', '-D_DARWIN_C_SOURCE',
           '-fsyntax-only', '-w', '-Xclang', '-ast-dump=json']
-TARGETS = {'i386': 'i386-apple-macos10.13', 'host64': 'arm64-apple-macos11'}
+TARGETS = {'i386': 'i386-apple-macos10.13', 'host64': 'arm64-apple-macos11',
+           'slots': 'arm64-apple-macos11'}
 
 POINTER_SIZED = {
     'uintptr_t', 'intptr_t', 'size_t', 'ssize_t', 'ptrdiff_t',
@@ -154,6 +155,7 @@ class Rewriter:
     def __init__(self):
         self.edits = {}      # (file, offset) -> set of (rank, text)
         self.skipped = []
+        self.report = set()
 
     def wrap(self, context, target, helper):
         """Wrap `target`'s source text in helper(...). `context` is the
@@ -215,6 +217,67 @@ class Rewriter:
             elif kind == 'IntegralToPointer' and n.get('kind') in EXPLICIT_CASTS:
                 if narrow_origin(inner[0]):
                     self.wrap(n, inner[0], 'Addr32Ptr(')
+
+
+    # -- slots listing -------------------------------------------------------
+    def slots(self, node):
+        """Report casts that reinterpret memory as native pointer slots (or
+        native pointer arrays as something else): on a 64-bit host a slot
+        that holds a guest address is 4 bytes, a native pointer 8."""
+        for n in iter_nodes(node):
+            if n.get('kind') == 'CallExpr':
+                self.slot_call(n)
+                continue
+            if n.get('kind') not in EXPLICIT_CASTS or n.get('castKind') != 'BitCast':
+                continue
+            inner = n.get('inner') or []
+            if not inner:
+                continue
+            dst = type_name(n)
+            src = type_name(inner[0])
+            if ptr_depth(dst) >= 2 or ptr_depth(src) >= 2:
+                if ptr_depth(dst) == ptr_depth(src) and strip_ptr(dst) == strip_ptr(src):
+                    continue
+                b = n.get('_b')
+                if not b:
+                    continue
+                loc = b['sp'] if b['kind'] != 'plain' else b['sp']
+                if loc and loc[0]:
+                    self.report.add((loc[0], line_of(loc[0], loc[1]), src, dst))
+
+
+    def slot_call(self, n):
+        """ToAddr32(&pointerStorage): pointer storage addressed as guest
+        memory, so it must be a 4-byte slot."""
+        inner = n.get('inner') or []
+        if len(inner) < 2:
+            return
+        callee = inner[0]
+        names = [c.get('referencedDecl', {}).get('name') for c in iter_nodes(callee)]
+        if 're1_to_addr32_ptr' not in names:
+            return
+        arg = inner[1]
+        t = type_name(arg)
+        if ptr_depth(t) >= 2 or '*(*)[' in t.replace(' ', '') or '*[' in t.replace(' ', ''):
+            b = n.get('_b')
+            loc = b and (b['ex'] if b['kind'] == 'macro' else b['sp'])
+            if loc and loc[0]:
+                self.report.add((loc[0], line_of(loc[0], loc[1]), t, 'ToAddr32'))
+
+
+def ptr_depth(t):
+    t = t.replace(' ', '')
+    if '(*' in t or '(**' in t:
+        return t.count('*')
+    return len(t) - len(t.rstrip('*'))
+
+
+def strip_ptr(t):
+    return t.replace(' ', '').replace('const', '').rstrip('*')
+
+
+def line_of(f, off):
+    return source(f).count('\n', 0, off) + 1
 
 
 PASS_THROUGH = {'ParenExpr', 'ImplicitCastExpr', 'CStyleCastExpr',
@@ -333,6 +396,12 @@ def main():
         collect(tu, mode, rw)
     for s in rw.skipped:
         print('SKIP %s' % (s,))
+    if mode == 'slots':
+        root = os.path.join(os.getcwd(), 'src')
+        for f, line, src, dst in sorted(rw.report):
+            if os.path.abspath(f).startswith(root):
+                print('%s:%d: (%s) <- %s' % (os.path.normpath(f), line, dst, src))
+        return
     apply(rw, dry)
 
 

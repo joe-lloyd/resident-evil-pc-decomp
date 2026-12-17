@@ -455,7 +455,7 @@ void InitScaMatrix(int param1, ScaMatrixData* scaData)
     scaData->field_00 = 0;
     scaData->owner = (unsigned int)param1;
     if (param1 != 0) {
-        *(unsigned int**)Addr32Ptr((param1 + 0x4c)) = (unsigned int*)scaData;
+        *(Ptr32<unsigned int>*)Addr32Ptr((param1 + 0x4c)) = (unsigned int*)scaData;
     }
     scaData->field_4c = 0;
 
