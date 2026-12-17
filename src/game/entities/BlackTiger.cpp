@@ -677,16 +677,16 @@ void bt_behaviour_bite(void)
         if (eub(ENTITY, 0xBE) == 0xC && g_playerEntity.isBeingAttackedFlag == 0) {
             // Stage the g_deadMoveValue + 0x14 block into g_playerPosScratch, then
             // test the two fang joints against the player's position (0xbe6318).
-            const int* seed = (const int*)((char*)g_deadMoveValue + 0x14);
+            const int* seed = (const int*)((char*)Addr32Ptr(g_deadMoveValue) + 0x14);
             g_playerPosScratch.x = seed[0];
             g_playerPosScratch.y = seed[1];
             g_playerPosScratch.z = seed[2];
             g_playerPosScratch.pad = seed[3];
             int joints = (int)(uintptr_t)ENTITY->jointsStructs;
-            unsigned char b1 = FUN_0048ae00((MATRIX*)(joints + 0xC0), &g_playerPosScratch,
+            unsigned char b1 = FUN_0048ae00((MATRIX*)Addr32Ptr((joints + 0xC0)), &g_playerPosScratch,
                                             0x514, (int*)PLAYER_T);
             player_distance_z = (unsigned int)b1;
-            unsigned char b2 = FUN_0048ae00((MATRIX*)(joints + 0x13C), &g_playerPosScratch,
+            unsigned char b2 = FUN_0048ae00((MATRIX*)Addr32Ptr((joints + 0x13C)), &g_playerPosScratch,
                                             0x514, (int*)PLAYER_T);
             g_scaled_down_dist = (unsigned int)b2;
             if (player_distance_z != 0 || g_scaled_down_dist != 0) {
@@ -765,7 +765,7 @@ void bt_leg_reach(unsigned char part, int scale)
     int joints = (int)(uintptr_t)ENTITY->jointsStructs;
 
     RotMatrix(BT_ROT, BT_MATRIX);
-    CompMatrix(BT_MATRIX, (MATRIX*)(joints + 0x24), &g_matrixScratch);
+    CompMatrix(BT_MATRIX, (MATRIX*)Addr32Ptr((joints + 0x24)), &g_matrixScratch);
 
     if (scale != 0) {
         g_playerPosScratch.x = scale;
@@ -776,7 +776,7 @@ void bt_leg_reach(unsigned char part, int scale)
 
     // 0x1f0 = joint 4 * 0x7c; 0x3e0 = an eight-joint stride. The legs are packed
     // eight joints apart, so `part` selects a leg pair.
-    unsigned char* tip = (unsigned char*)(joints + (unsigned int)part * 0x3E0 + 0x1F0);
+    unsigned char* tip = (unsigned char*)Addr32Ptr((joints + (unsigned int)part * 0x3E0 + 0x1F0));
 
     if ((*tip & 1) == 0) {
         BT_SPEED = 0;
@@ -842,10 +842,10 @@ void bt_web_build(void)
                 g_playerPosScratch.y = 0;
                 g_playerPosScratch.z = 0;
                 Effect_CreateBillboard(0, 8, 0,
-                    (void*)(joints + (unsigned int)(unsigned char)bt_web_joints[pick] * 0x7C + 0x44),
+                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)bt_web_joints[pick] * 0x7C + 0x44)),
                     &g_playerPosScratch, 0);
                 Effect_CreateBillboard(0, 8, 0,
-                    (void*)(joints + (unsigned int)(unsigned char)bt_web_joints[pick] * 0x7C + 0xC0),
+                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)bt_web_joints[pick] * 0x7C + 0xC0)),
                     &g_playerPosScratch, 0);
                 Snd_em(5);
                 BT_WEBIDX = (short)(BT_WEBIDX + 1);
@@ -892,16 +892,16 @@ void bt_web_shoot_a(void)
         g_playerPosScratch.x = 0;
         g_playerPosScratch.y = 0;
         g_playerPosScratch.z = 0;
-        Effect_CreateBillboard(0, 8, 0, (void*)(joints + 0x44), &g_playerPosScratch, 0);
-        Effect_CreateBillboard(0, 8, 0, (void*)(joints + 0x978), &g_playerPosScratch, 0);
+        Effect_CreateBillboard(0, 8, 0, (void*)Addr32Ptr((joints + 0x44)), &g_playerPosScratch, 0);
+        Effect_CreateBillboard(0, 8, 0, (void*)Addr32Ptr((joints + 0x978)), &g_playerPosScratch, 0);
         Snd_em(5);
         unsigned int j = 8;
         do {
-            unsigned char* p = (unsigned char*)(joints + 0x7C + j * 0xF8);
+            unsigned char* p = (unsigned char*)Addr32Ptr((joints + 0x7C + j * 0xF8));
             unsigned char v = *p;
             if (v != 0 && (v & 0x20) == 0) {
-                *(unsigned char*)(joints + 0xF8 + j * 0xF8) |= 0xC;
-                *(unsigned char*)(joints + 0x174 + j * 0xF8) |= 0x10;
+                *(unsigned char*)Addr32Ptr((joints + 0xF8 + j * 0xF8)) |= 0xC;
+                *(unsigned char*)Addr32Ptr((joints + 0x174 + j * 0xF8)) |= 0x10;
             }
             j--;
         } while (j != 0);
@@ -919,19 +919,19 @@ void bt_web_shoot_a(void)
         euw(ENTITY, 0xC2) = 0;
         euw(ENTITY, 0xC4) = 0x5A;
         ENTITY->Sca_info = (unsigned int)(uintptr_t)bt_sca_info_shoot;
-        Flg_on((int)g_EnemiesFlags, BT_DEATH_EV);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), BT_DEATH_EV);
         // fall through
     case 3:
         BillboardAdjSize(&ENTITY->pushVelocity, 9, 9);
         BT_DWELL = (short)(BT_DWELL - 1);
         if (BT_DWELL == 0) {
-            Flg_on((int)g_EnemiesFlags, BT_DEATH_EV);
+            Flg_on((int)ToAddr32(g_EnemiesFlags), BT_DEATH_EV);
             BT_SUBSTATE = 4;
             ws_clone_entity(0x33, 0xF2, ENTITY->jointCount, (unsigned int*)&ENTITY->scd_target_ptr);
         }
         return;
     case 4:
-        Flg_on((int)g_EnemiesFlags, BT_DEATH_EV);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), BT_DEATH_EV);
         ws_update_webs(0x33);
         return;
     }
@@ -954,16 +954,16 @@ void bt_web_shoot_b(void)
             g_playerPosScratch.x = 0;
             g_playerPosScratch.y = 0;
             g_playerPosScratch.z = 0;
-            Effect_CreateBillboard(0, 8, 0, (void*)(joints + 0x44), &g_playerPosScratch, 0);
-            Effect_CreateBillboard(0, 8, 0, (void*)(joints + 0x978), &g_playerPosScratch, 0);
+            Effect_CreateBillboard(0, 8, 0, (void*)Addr32Ptr((joints + 0x44)), &g_playerPosScratch, 0);
+            Effect_CreateBillboard(0, 8, 0, (void*)Addr32Ptr((joints + 0x978)), &g_playerPosScratch, 0);
             Snd_em(5);
             unsigned int j = 8;
             do {
-                unsigned char* p = (unsigned char*)(joints + 0x7C + j * 0xF8);
+                unsigned char* p = (unsigned char*)Addr32Ptr((joints + 0x7C + j * 0xF8));
                 unsigned char v = *p;
                 if (v != 0 && (v & 0x20) == 0) {
                     *p = (unsigned char)(v | 0xC);
-                    *(unsigned char*)(joints + 0xF8 + j * 0xF8) |= 0x10;
+                    *(unsigned char*)Addr32Ptr((joints + 0xF8 + j * 0xF8)) |= 0x10;
                 }
                 j--;
             } while (j != 0);
@@ -1002,7 +1002,7 @@ void bt_web_shoot_b(void)
         BT_TIMING = 0;
         BT_HITSTATE = 0;
         BT_DWELL = 0xB4;
-        Flg_on((int)g_EnemiesFlags, BT_DEATH_EV);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), BT_DEATH_EV);
         // fall through
     case 3: {
         ENTITY->status_flags = (unsigned char)(ENTITY->status_flags & 0x1F);
@@ -1040,7 +1040,7 @@ void bt_web_shoot_b(void)
                         ENTITY->jointCount, (unsigned int*)&ENTITY->scd_target_ptr);
         return;
     case 6:
-        Flg_on((int)g_EnemiesFlags, BT_DEATH_EV);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), BT_DEATH_EV);
         ws_update_webs((char)((BT_HITSTATE >> 3) * 5 + 1));
         return;
     }
@@ -1064,16 +1064,16 @@ void bt_web_shoot_c(void)
             g_playerPosScratch.x = 0;
             g_playerPosScratch.y = 0;
             g_playerPosScratch.z = 0;
-            Effect_CreateBillboard(0, 8, 0, (void*)(joints + 0x44), &g_playerPosScratch, 0);
-            Effect_CreateBillboard(0, 8, 0, (void*)(joints + 0x978), &g_playerPosScratch, 0);
+            Effect_CreateBillboard(0, 8, 0, (void*)Addr32Ptr((joints + 0x44)), &g_playerPosScratch, 0);
+            Effect_CreateBillboard(0, 8, 0, (void*)Addr32Ptr((joints + 0x978)), &g_playerPosScratch, 0);
             Snd_em(5);
             unsigned int j = 8;
             do {
-                unsigned char* p = (unsigned char*)(joints + 0x7C + j * 0xF8);
+                unsigned char* p = (unsigned char*)Addr32Ptr((joints + 0x7C + j * 0xF8));
                 unsigned char v = *p;
                 if (v != 0 && (v & 0x20) == 0) {
                     *p = (unsigned char)(v | 0xC);
-                    *(unsigned char*)(joints + 0xF8 + j * 0xF8) |= 0x10;
+                    *(unsigned char*)Addr32Ptr((joints + 0xF8 + j * 0xF8)) |= 0x10;
                 }
                 j--;
             } while (j != 0);
@@ -1103,10 +1103,10 @@ void bt_web_shoot_c(void)
         g_playerPosScratch.x = 0;
         g_playerPosScratch.y = 0;
         g_playerPosScratch.z = 0;
-        Effect_CreateBillboard(0, 8, 0, (void*)(joints + 0x44), &g_playerPosScratch, 0);
-        Effect_CreateBillboard(0, 8, 0, (void*)(joints + 0x44), &g_playerPosScratch, 0);
-        Effect_CreateBillboard(0, 0xB, 0, (void*)(joints + 0xC0), &g_playerPosScratch, 0);
-        Effect_CreateBillboard(0, 0xB, 0, (void*)(joints + 0x13C), &g_playerPosScratch, 0);
+        Effect_CreateBillboard(0, 8, 0, (void*)Addr32Ptr((joints + 0x44)), &g_playerPosScratch, 0);
+        Effect_CreateBillboard(0, 8, 0, (void*)Addr32Ptr((joints + 0x44)), &g_playerPosScratch, 0);
+        Effect_CreateBillboard(0, 0xB, 0, (void*)Addr32Ptr((joints + 0xC0)), &g_playerPosScratch, 0);
+        Effect_CreateBillboard(0, 0xB, 0, (void*)Addr32Ptr((joints + 0x13C)), &g_playerPosScratch, 0);
         Snd_em(5);
         // fall through
     }
@@ -1122,7 +1122,7 @@ void bt_web_shoot_c(void)
         BT_DWELL = 0xD2;
         eub(ENTITY, 0x00) |= 0xA;         // status_flags
         BT_HITSTATE = 0;
-        Flg_on((int)g_EnemiesFlags, BT_DEATH_EV);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), BT_DEATH_EV);
         BT_SUBSTATE = 3;
         // fall through
     case 3: {
@@ -1138,8 +1138,8 @@ void bt_web_shoot_c(void)
             g_playerPosScratch.y = 0;
             g_playerPosScratch.z = 0;
             int joints = (int)(uintptr_t)ENTITY->jointsStructs;
-            Effect_CreateBillboard(0, 0xB, 0, (void*)(joints + 0xC0), &g_playerPosScratch, 0);
-            Effect_CreateBillboard(0, 0xB, 0, (void*)(joints + 0x13C), &g_playerPosScratch, 0);
+            Effect_CreateBillboard(0, 0xB, 0, (void*)Addr32Ptr((joints + 0xC0)), &g_playerPosScratch, 0);
+            Effect_CreateBillboard(0, 0xB, 0, (void*)Addr32Ptr((joints + 0x13C)), &g_playerPosScratch, 0);
         }
         if (euw(ENTITY, 0xC4) == 0) {
             BT_SUBSTATE = 4;
@@ -1193,7 +1193,7 @@ void bt_web_shoot_c(void)
         }
         break;
     case 8:
-        Flg_on((int)g_EnemiesFlags, BT_DEATH_EV);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), BT_DEATH_EV);
         ws_update_webs((char)((BT_HITSTATE >> 3) * 5 + 1));
         return;
     }
@@ -1220,7 +1220,7 @@ void black_tiger_update(void)
         euw(ENTITY, 0x170) = (unsigned short)ResolveEntityScaCollision((Entity*)&g_playerEntity, ENTITY);
         HandleEnemyPlayerCollisions();
         euw(ENTITY, 0x176) = (unsigned short)check_room_collision(
-            (VECTOR*)((char*)ENTITY + 0x34), *(short*)(*(int*)((char*)ENTITY + 4) + 10));
+            (VECTOR*)((char*)ENTITY + 0x34), *(short*)Addr32Ptr((*(int*)((char*)ENTITY + 4) + 10)));
     }
 
     eub(ENTITY, 0x03) = (unsigned char)is_entity_in_switch_zone(

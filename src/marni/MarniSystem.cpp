@@ -103,7 +103,7 @@ static CMarniDirect3D* MarniDirect3D_Construct(CMarniDirect3D* pThis,
     // Original base ctor (0x0044efc0): field_0x8/0xc (logical resolution) are
     // initialized to the same width/height as the physical surface (0x10/0x14);
     // SetVideoResolution later toggles ONLY the logical pair.
-    pThis->m_hWnd         = (DWORD)hWnd;
+    pThis->m_hWnd         = (DWORD)ToAddr32(hWnd);
     pThis->m_logicalWidth = (DWORD)width;
     pThis->m_logicalHeight= (DWORD)height;
     pThis->m_width        = (DWORD)width;

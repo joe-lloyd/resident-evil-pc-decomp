@@ -148,8 +148,8 @@ static inline Entity* plant42_roots(void)
 static inline MATRIX* jw(int n)  { return reinterpret_cast<MATRIX*>((char*)ENTITY->jointsStructs + n * 0x7c + 0x44); }
 static inline int*    jwt(int n) { return reinterpret_cast<int*>((char*)ENTITY->jointsStructs + n * 0x7c + 0x58); }
 
-static inline int player_sound_pos(void) { return (int)&g_playerEntity.scaMatrixData.localMatrix.t[0]; }
-static inline int joint_sound_pos(int n) { return (int)jwt(n); }
+static inline int player_sound_pos(void) { return (int)ToAddr32(&g_playerEntity.scaMatrixData.localMatrix.t[0]); }
+static inline int joint_sound_pos(int n) { return (int)ToAddr32(jwt(n)); }
 
 // ---------------------------------------------------------------------------
 // Small GTE helpers the original inlines from libgte (0x0040a990 / 0x0040a530
@@ -208,21 +208,21 @@ static unsigned int plant42_joint_move(char reverse, unsigned int animHeader,
     unsigned char* timing = &ENTITY->timing_control;
     if (*timing != 0) *timing = (unsigned char)(*timing - 1);
 
-    g_playerDisplacement = (int)(*(short*)(animHeader + 6) / 2);
+    g_playerDisplacement = (int)(*(short*)Addr32Ptr((animHeader + 6)) / 2);
 
-    unsigned short* animSlot = (unsigned short*)(animBase + (unsigned int)ENTITY->animationId * 4);
-    unsigned short* frameEntry = (unsigned short*)((animSlot[1] & 0xFFFFFFFC) +
-        (unsigned int)ENTITY->animation_frame_id * 4 + animBase);
+    unsigned short* animSlot = (unsigned short*)Addr32Ptr((animBase + (unsigned int)ENTITY->animationId * 4));
+    unsigned short* frameEntry = (unsigned short*)Addr32Ptr(((animSlot[1] & 0xFFFFFFFC) +
+        (unsigned int)ENTITY->animation_frame_id * 4 + animBase));
     if (reverse != 0) {
         frameEntry = frameEntry +
             ((unsigned int)*animSlot + (unsigned int)ENTITY->animation_frame_id * (unsigned int)-2) * 2 +
             (unsigned int)-2;
     }
 
-    short headerStride = *(short*)(animHeader + 2);
+    short headerStride = *(short*)Addr32Ptr((animHeader + 2));
     short aligned = (short)(((int)headerStride + ((int)headerStride >> 31 & 3)) >> 2);
-    short* animData = (short*)(animHeader + (int)aligned * 4 +
-        (unsigned int)*frameEntry * g_playerDisplacement * 2);
+    short* animData = (short*)Addr32Ptr((animHeader + (int)aligned * 4 +
+        (unsigned int)*frameEntry * g_playerDisplacement * 2));
 
     unsigned char* joint = (unsigned char*)ENTITY->jointsStructs;
 
@@ -449,7 +449,7 @@ static void plant42_sweep_hit(void)
     }
 
     Play3DSnd(2, soundId, 0, soundPos);
-    if (Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0)
+    if (Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0)
         g_playerEntity.health -= 0x10;
     else
         g_playerEntity.health -= 0x19;
@@ -657,7 +657,7 @@ static void plant42_behavior_spit(void)
             g_playerEntity.isBeingAttackedFlag = 1;
             *(unsigned int*)&g_playerEntity.animationId = 0x00640002;
             p42_step() -= 8;
-            if (Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0)
+            if (Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0)
                 g_playerEntity.health -= 8;
             else
                 g_playerEntity.health -= 15;
@@ -913,7 +913,7 @@ static void plant42_behavior_hold(void)
         g_playerEntity.animFrameId = 8;
         g_playerEntity.action_behavior = 2;
         g_playerEntity.action_state = 0;
-        if (Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0)
+        if (Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0)
             g_playerEntity.health -= 0x14;
         else
             g_playerEntity.health -= 0x28;
@@ -1187,9 +1187,9 @@ static void plant42_behavior_kill(void)
             JointStruct* headJoint = (JointStruct*)((char*)ENTITY->jointsStructs + 0x45c);
             ENTITY->action_state = 3;
             p42_ticks() = 0x50;
-            JointApplyColorTint(headJoint, 0x30, 0x80820, (void*)0x00606060);
-            JointApplyColorTint(headJoint, 0x30, 0x80820, (void*)0x00606060);
-            JointApplyColorTint(headJoint, 0x30, 0x80820, (void*)0x00606060);
+            JointApplyColorTint(headJoint, 0x30, 0x80820, (void*)Addr32Ptr(0x00606060));
+            JointApplyColorTint(headJoint, 0x30, 0x80820, (void*)Addr32Ptr(0x00606060));
+            JointApplyColorTint(headJoint, 0x30, 0x80820, (void*)Addr32Ptr(0x00606060));
             JointStruct* pj = g_playerEntity.jointsStructs;
             g_playerPosScratch = *reinterpret_cast<VECTOR*>(static_cast<uintptr_t>(g_deadMoveValue) + 0x14);
             Effect_CreateBillboard(0, 3, 0, &pj[0].world, &g_playerPosScratch, 0);
@@ -1468,7 +1468,7 @@ static void plant42_behavior_death(void)
         eub(ENTITY, 0x16c) = (unsigned char)((rand() & 1) * -0x40 + 0x20);
         eb(ENTITY, 0x16d)  = (signed char)((char)rand() * -0x80 + 0x40);
         if ((ENTITY->behavior_flags & 1) == 0) {
-            Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+            Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
             Snd_em(7);
             g_playerPosScratch = *reinterpret_cast<VECTOR*>(static_cast<uintptr_t>(g_deadMoveValue) + 0x14);
             Effect_CreateBillboard(0, 0x1b, 0, &ENTITY->scaMatrixData.localMatrix, &g_playerPosScratch, 0);
@@ -1657,7 +1657,7 @@ static void plant42_ambient_effects(void)
 // The "last vine down" payoff, shared by 0x00465310 and plant42_die.
 static void plant42_award_kill(void)
 {
-    Flg_on((int)g_ScenarioFlags, SCENARIO_FLAG_PLANT42_DEAD);
+    Flg_on((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_PLANT42_DEAD);
     if ((g_playerEntity.id & 1) != 0)
         g_message_flags |= 0x100;
     for (int i = 5; ; --i) {
@@ -1817,7 +1817,7 @@ static void plant42_scd_state(void)
         g_playerDisplacement = step;
         ENTITY->angle += (short)step;
         if (g_playerDisplacement == 0)
-            Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+            Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
         plant42_behavior_idle();
         break;
     }
@@ -1869,7 +1869,7 @@ static void plant42_scd_state(void)
             }
             eub(ENTITY, 0x177) = 0x0d;
             if (body != NULL) {
-                Play3DSnd(2, 0x1e, 0, (int)&body->scaMatrixData.localMatrix.t[0]);
+                Play3DSnd(2, 0x1e, 0, (int)ToAddr32(&body->scaMatrixData.localMatrix.t[0]));
                 if (-300 < body->scaMatrixData.localMatrix.t[1]) eub(ENTITY, 0x177) = 0;
             }
         }
@@ -2028,7 +2028,7 @@ static void plant42_body_fall(void)
             g_playerPosScratch.x = 0; g_playerPosScratch.y = -600; g_playerPosScratch.z = 0;
             Effect_CreateBillboard(0, 0x1b, 0,      &ENTITY->scaMatrixData.localMatrix, &g_playerPosScratch, 0x3c);
         }
-        int soundPos = (int)&ENTITY->scaMatrixData.localMatrix.t[0];
+        int soundPos = (int)ToAddr32(&ENTITY->scaMatrixData.localMatrix.t[0]);
         Play3DSnd(2, 8, 0, soundPos);
         Play3DSnd(2, 0, 0, soundPos);
         Play3DSnd(2, 0, 0, soundPos);
@@ -2218,8 +2218,8 @@ static void plant42_clone_entity(unsigned char count, int animSlotBytes,
         copy->modelLoadBuffer = (unsigned int)g_playerDisplacement;
         copy->unk_18 = (unsigned int)(uintptr_t)g_loadDataDestPointer;
         SetAnimSlot(reinterpret_cast<AnimSlot*>(static_cast<uintptr_t>(copy->modelLoadBuffer)),
-                    (int)&copy->unk_0c, 0);
-        g_loadDataDestPointer = CreateAnimObject((int)&copy->unk_0c,
+                    (int)ToAddr32(&copy->unk_0c), 0);
+        g_loadDataDestPointer = CreateAnimObject((int)ToAddr32(&copy->unk_0c),
             reinterpret_cast<unsigned int*>(static_cast<uintptr_t>(copy->unk_18)));
         copy->state = 0;
         copy->action_state = (unsigned char)((rand() & 3) == 0);
@@ -2261,9 +2261,9 @@ void plant42_init(void)
         ENTITY->hit_state = 1;
         ENTITY->Sca_info = (unsigned int)(uintptr_t)s_plant42ScaInfo[2];
         if (ENTITY->pSca_hit_data != 0) {
-            *(short*)(ENTITY->pSca_hit_data + 6) = 0;
-            *(short*)(ENTITY->pSca_hit_data + 8) = 0;
-            *(short*)(ENTITY->pSca_hit_data + 10) = 0;
+            *(short*)Addr32Ptr((ENTITY->pSca_hit_data + 6)) = 0;
+            *(short*)Addr32Ptr((ENTITY->pSca_hit_data + 8)) = 0;
+            *(short*)Addr32Ptr((ENTITY->pSca_hit_data + 10)) = 0;
         }
 
         // ---- flower body ----
@@ -2385,7 +2385,7 @@ void plant42_update(void)
         // Keep the SCA hit box glued to the head joint. Missing entirely from
         // the old port, so the plant's hurt box never left the origin.
         if (ENTITY->jointsStructs != NULL && ENTITY->pSca_hit_data != 0) {
-            short* hit = (short*)ENTITY->pSca_hit_data;
+            short* hit = (short*)Addr32Ptr(ENTITY->pSca_hit_data);
             hit[0] = (short)((short)jwt(14)[0] - (short)ENTITY->scaMatrixData.localMatrix.t[0]);
             hit[1] = (short)((short)jwt(14)[1] - (short)ENTITY->scaMatrixData.localMatrix.t[1]);
             hit[2] = (short)((short)jwt(14)[2] - (short)ENTITY->scaMatrixData.localMatrix.t[2]);

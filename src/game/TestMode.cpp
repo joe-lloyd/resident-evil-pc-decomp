@@ -230,7 +230,7 @@ static void on_command(const char* line)
         extern void menu_update_equipped_weapon(void); // 0x00463ec0
         menu_update_equipped_weapon();
         LoadEquippedWeaponAnimation(g_playerEntity.equippedWeaponId, 0x0e,
-                                   (unsigned int)g_animationBuffer, (unsigned int)&g_animObjectBuffer);
+                                   (unsigned int)ToAddr32(g_animationBuffer), (unsigned int)ToAddr32(&g_animObjectBuffer));
     } else if (strcmp(cmd, "keyboard") == 0 && (a == 0 || a == 1)) {
         // A restored feedback mark can be explored by hand with the link open.
         memset(s_heldUntil, 0, sizeof(s_heldUntil));

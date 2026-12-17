@@ -21,14 +21,14 @@ void ObjectList_Cleanup(void)
 
                 // Call vtable[9] (DeleteObjectHandle) on countPtr[0x15]
                 void** d3dVtable = *(void***)g_pMarniDirect3D;
-                ((void(*)(void*))d3dVtable[9])((void*)countPtr[0x15]);
+                ((void(*)(void*))d3dVtable[9])((void*)Addr32Ptr(countPtr[0x15]));
                 countPtr[0x15] = 0;
 
                 // Call Release (vtable[0]) on the entry. Original 0x0048707f:
                 // mov ecx, edi (this = the entry); call [vtable]. The port's
                 // adapters are __stdcall with self as the first stack argument,
                 // so self must be basePtr (the entry), not the vtable.
-                void** funcPtr = (void**)*basePtr;
+                void** funcPtr = (void**)Addr32Ptr(*basePtr);
                 if (funcPtr) {
                     ((void (__stdcall*)(void*))*funcPtr)(basePtr);
                 }

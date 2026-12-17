@@ -759,9 +759,9 @@ static void bgm_load_and_start(unsigned char bgmState)
     // channel and the cutscene ran with no voices.
     if (g_stageId == STAGE_COURTYARD && g_roomId == ROOM_UNDERGROUND_ENTRY &&
         !((g_playerEntity.id & 3) == 1 &&
-          Flg_ck((int)&g_ScenarioFlags2, SCENARIO2_FLAG_PROGRESS_5C) &&
-          Flg_ck((int)&g_ScenarioFlags2, SCENARIO2_FLAG_PROGRESS_48) &&
-          !Flg_ck((int)&g_ScenarioFlags2, SCENARIO2_FLAG_PROGRESS_55))) {
+          Flg_ck((int)ToAddr32(&g_ScenarioFlags2), SCENARIO2_FLAG_PROGRESS_5C) &&
+          Flg_ck((int)ToAddr32(&g_ScenarioFlags2), SCENARIO2_FLAG_PROGRESS_48) &&
+          !Flg_ck((int)ToAddr32(&g_ScenarioFlags2), SCENARIO2_FLAG_PROGRESS_55))) {
         slotCount = 2;
         if (g_SndBank[2].handle != 0) {
             destroySndBank(g_SndBank[2].handle);
@@ -1108,7 +1108,7 @@ int CalcPanVolume(int panL, int panR) // 0x00480610
 // ============================================================================
 void Play3DSnd(int bank, int soundId, int vol, int pos) // 0x0047f9c0
 {
-    VECTOR* soundPos = (VECTOR*)pos;
+    VECTOR* soundPos = (VECTOR*)Addr32Ptr(pos);
     int handle = 0;
 
     switch (bank) {

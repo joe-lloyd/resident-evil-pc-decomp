@@ -296,8 +296,8 @@ void AdjustWeaponAnimationPositions(int param1)
     int local_8 = 5;
 
     do {
-        unsigned int uVar5 = *(unsigned int*)(animEnd + local_8 * 4);
-        unsigned int* puVar6 = (unsigned int*)((((int)uVar5 >> 16) & 0xFFFFFFFC) + animEnd);
+        unsigned int uVar5 = *(unsigned int*)Addr32Ptr((animEnd + local_8 * 4));
+        unsigned int* puVar6 = (unsigned int*)Addr32Ptr(((((int)uVar5 >> 16) & 0xFFFFFFFC) + animEnd));
         for (unsigned int count = uVar5 & 0xFFFF; count != 0; count--) {
             unsigned int uVar4 = *puVar6;
             puVar6++;
@@ -309,34 +309,34 @@ void AdjustWeaponAnimationPositions(int param1)
             // short promoted to int then shifted right 16 - always 0 - so every
             // frame collapsed onto offset 0 and the angles were added to the
             // EMR armature header instead of to the aim frames.
-            int stride = (int)*(short*)(animBuffer + 6);
-            int base   = (int)*(short*)(animBuffer + 2);
+            int stride = (int)*(short*)Addr32Ptr((animBuffer + 6));
+            int base   = (int)*(short*)Addr32Ptr((animBuffer + 2));
             int offset = (stride * (int)(uVar4 & 0xFFFF) + base) & 0xFFFFFFFC;
             if (param1 == 0) {
                 short* psVar1;
-                psVar1 = (short*)(animBuffer + offset + 0x42);
+                psVar1 = (short*)Addr32Ptr((animBuffer + offset + 0x42));
                 *psVar1 = *psVar1 + (short)((g_weaponAngle_PrimX << 12) / 360);
-                psVar1 = (short*)(animBuffer + offset + 0x44);
+                psVar1 = (short*)Addr32Ptr((animBuffer + offset + 0x44));
                 *psVar1 = *psVar1 + (short)((g_weaponAngle_PrimY << 12) / 360);
-                psVar1 = (short*)(animBuffer + offset + 0x46);
+                psVar1 = (short*)Addr32Ptr((animBuffer + offset + 0x46));
                 *psVar1 = *psVar1 + (short)((g_weaponAngle_PrimZ << 12) / 360);
                 if (local_8 == 6) {
-                    psVar1 = (short*)(animBuffer + offset + 0x48);
+                    psVar1 = (short*)Addr32Ptr((animBuffer + offset + 0x48));
                     *psVar1 = *psVar1 + (short)((g_weaponAngle_Sec2X << 12) / 360);
-                    psVar1 = (short*)(animBuffer + offset + 0x4a);
+                    psVar1 = (short*)Addr32Ptr((animBuffer + offset + 0x4a));
                     *psVar1 = *psVar1 + (short)((g_weaponAngle_Sec2Y << 12) / 360);
-                    psVar1 = (short*)(animBuffer + offset + 0x4c);
+                    psVar1 = (short*)Addr32Ptr((animBuffer + offset + 0x4c));
                     *psVar1 = *psVar1 + (short)((g_weaponAngle_Sec2Z << 12) / 360);
                 } else {
-                    psVar1 = (short*)(animBuffer + offset + 0x48);
+                    psVar1 = (short*)Addr32Ptr((animBuffer + offset + 0x48));
                     *psVar1 = *psVar1 + (short)((g_weaponAngle_Sec1X << 12) / 360);
-                    psVar1 = (short*)(animBuffer + offset + 0x4a);
+                    psVar1 = (short*)Addr32Ptr((animBuffer + offset + 0x4a));
                     *psVar1 = *psVar1 + (short)((g_weaponAngle_Sec1Y << 12) / 360);
-                    psVar1 = (short*)(animBuffer + offset + 0x4c);
+                    psVar1 = (short*)Addr32Ptr((animBuffer + offset + 0x4c));
                     *psVar1 = *psVar1 + (short)((g_weaponAngle_Sec1Z << 12) / 360);
                 }
             } else {
-                short* psVar1 = (short*)(animBuffer + offset + 100);
+                short* psVar1 = (short*)Addr32Ptr((animBuffer + offset + 100));
                 *psVar1 = *psVar1 + (short)((g_weaponAngle_Special << 12) / 360);
             }
         }
@@ -351,10 +351,10 @@ void AdjustWeaponAnimationPositions(int param1)
 // ============================================================================
 void Entity_SetJoints(Entity* em, unsigned int param2)
 {
-    unsigned char jointCount = *(unsigned char*)(em->animHeader + 4);
+    unsigned char jointCount = *(unsigned char*)Addr32Ptr((em->animHeader + 4));
     em->jointCount = jointCount;
     em->jointsStructs = (JointStruct*)g_loadDataDestPointer;
-    g_loadDataDestPointer = (void*)((unsigned int)g_loadDataDestPointer + (param2 & 0xFFFC) * jointCount);
+    g_loadDataDestPointer = (void*)Addr32Ptr(((unsigned int)ToAddr32(g_loadDataDestPointer) + (param2 & 0xFFFC) * jointCount));
 }
 
 // ============================================================================
@@ -365,8 +365,8 @@ void InitAnimStructure(void* animHeaderValue)
 {
     AnimDataHeader* header = (AnimDataHeader*)animHeaderValue;
     ResolveAnimPointers(&header->resolved);
-    SetAnimSlot(header->slots, (int)&ENTITY->unk_0c, 0);
-    *(DWORD*)&ENTITY->unk_10 = (DWORD)&ENTITY->scaMatrixData;
+    SetAnimSlot(header->slots, (int)ToAddr32(&ENTITY->unk_0c), 0);
+    *(DWORD*)&ENTITY->unk_10 = (DWORD)ToAddr32(&ENTITY->scaMatrixData);
     ENTITY->blend_counter = 0;
 }
 
@@ -387,7 +387,7 @@ unsigned int SetupJointStructures(unsigned int param1)
     }
 
     do {
-        SetAnimSlot((AnimSlot*)uVar2, (int)&joint->anim_field, local_1);
+        SetAnimSlot((AnimSlot*)Addr32Ptr(uVar2), (int)ToAddr32(&joint->anim_field), local_1);
         joint->index = local_1;
         joint->flags = 3;
         joint->data_ptr = &joint->scale_flag;
@@ -396,7 +396,7 @@ unsigned int SetupJointStructures(unsigned int param1)
         joint->anim_object = 0;
         joint->field_02 = 0;
         joint->anim_field = 0;
-        param1 = (unsigned int)CreateAnimObject((int)&joint->anim_field, (unsigned int*)param1);
+        param1 = (unsigned int)ToAddr32(CreateAnimObject((int)ToAddr32(&joint->anim_field), (unsigned int*)Addr32Ptr(param1)));
 
         if (ENTITY->id == 0x29) {
             switch (local_1) {
@@ -423,7 +423,7 @@ unsigned int SetupJointStructures(unsigned int param1)
 void ResetJointTransforms(void)
 {
     unsigned char jointCount = ENTITY->jointCount;
-    short* psVar2 = (short*)(ENTITY->animHeader + 8);
+    short* psVar2 = (short*)Addr32Ptr((ENTITY->animHeader + 8));
     JointStruct* joint = ENTITY->jointsStructs;
 
     ENTITY->lookAtJointIdx = 1;
@@ -455,7 +455,7 @@ void InitScaMatrix(int param1, ScaMatrixData* scaData)
     scaData->field_00 = 0;
     scaData->owner = (unsigned int)param1;
     if (param1 != 0) {
-        *(unsigned int**)(param1 + 0x4c) = (unsigned int*)scaData;
+        *(unsigned int**)Addr32Ptr((param1 + 0x4c)) = (unsigned int*)scaData;
     }
     scaData->field_4c = 0;
 
@@ -518,7 +518,7 @@ void LoadEntityEMD(Entity* em, unsigned char entity_id)
     SetSpriteBufferFlag();
 
     unsigned int fileSize = LoadFile(FILE_PATH, g_loadDataDestPointer, 32);
-    int data_pointer = (int)g_loadDataDestPointer;
+    int data_pointer = (int)ToAddr32(g_loadDataDestPointer);
 
     if ((g_main_state_flags2 & MSF2_COSTUME_VARIANT) != 0 && (unsigned int)g_bCostumeVariant - entity_id == -51) {
         entity_id = g_playerEntity.id & 1;
@@ -530,8 +530,8 @@ void LoadEntityEMD(Entity* em, unsigned char entity_id)
         dc_emd_post_load(entity_id);
     }
 
-    unsigned int* puVar2 = (unsigned int*)(((fileSize & 0xFFFFFFFC) - 0x14) + data_pointer);
-    g_loadDataDestPointer = (void*)(data_pointer + (*(unsigned int*)(((fileSize & 0xFFFFFFFC) - 4) + data_pointer) & 0xFFFFFFFC));
+    unsigned int* puVar2 = (unsigned int*)Addr32Ptr((((fileSize & 0xFFFFFFFC) - 0x14) + data_pointer));
+    g_loadDataDestPointer = (void*)Addr32Ptr((data_pointer + (*(unsigned int*)Addr32Ptr((((fileSize & 0xFFFFFFFC) - 4) + data_pointer)) & 0xFFFFFFFC)));
 
     unsigned char entityType = ENTITY->id;
     if (entityType > 0x1f) {
@@ -555,7 +555,7 @@ void LoadEntityEMD(Entity* em, unsigned char entity_id)
             break;
     }
 
-    ProcessTmdAsync((unsigned int)g_loadDataDestPointer);
+    ProcessTmdAsync((unsigned int)ToAddr32(g_loadDataDestPointer));
 
     if ((DAT_004c1a2c >> (entityType & 0x1f) & 1) != 0) {
         QueueTextureForProcessing(bVar6, entityType);
@@ -563,7 +563,7 @@ void LoadEntityEMD(Entity* em, unsigned char entity_id)
 
     int texDataPtr = (puVar2[3] & 0xFFFFFFFC) + data_pointer;
     em->modelLoadBuffer = texDataPtr;
-    ProcessTmdTextures(2, (unsigned int*)texDataPtr, bVar5, bVar6);
+    ProcessTmdTextures(2, (unsigned int*)Addr32Ptr(texDataPtr), bVar5, bVar6);
     em->animBase = (puVar2[2] & 0xFFFFFFFC) + data_pointer;
     em->animHeader = (puVar2[1] & 0xFFFFFFFC) + data_pointer;
 
@@ -582,7 +582,7 @@ void LoadEntityModel(void)
 {
     void* data_pointer_bkp = g_loadDataDestPointer;
 
-    g_playerEntity.modelLoadBuffer = (DWORD)&g_entityModelBuffer;
+    g_playerEntity.modelLoadBuffer = (DWORD)ToAddr32(&g_entityModelBuffer);
     g_loadDataDestPointer = &g_entityModelBuffer;
 
     LoadEntityEMD(ENTITY, g_playerEntity.id & 3);
@@ -591,11 +591,11 @@ void LoadEntityModel(void)
 
     g_loadDataDestPointer = data_pointer_bkp;
 
-    InitAnimStructure((void*)g_playerEntity.modelLoadBuffer);
+    InitAnimStructure((void*)Addr32Ptr(g_playerEntity.modelLoadBuffer));
 
     g_playerEntity.jointCount++;
 
-    SetupJointStructures((unsigned int)&g_entityModelBuffer2);
+    SetupJointStructures((unsigned int)ToAddr32(&g_entityModelBuffer2));
 
     g_playerEntity.jointCount--;
 
@@ -656,10 +656,10 @@ void LoadEquippedWeaponAnimation(unsigned char weapon_id, unsigned char param_2,
                              : g_weaponPathTable[g_playerEntity.id & 3][weapon_id]);
     SetSpriteBufferFlag();
 
-    unsigned int fileSize = LoadFile(FILE_PATH, (void*)anim_buffer, 32);
+    unsigned int fileSize = LoadFile(FILE_PATH, (void*)Addr32Ptr(anim_buffer), 32);
     g_playerEntity.jointMoveData0 = anim_buffer;
 
-    unsigned int* puVar1 = (unsigned int*)(((fileSize & 0xFFFFFFFC) - 8) + (int)anim_buffer);
+    unsigned int* puVar1 = (unsigned int*)Addr32Ptr((((fileSize & 0xFFFFFFFC) - 8) + (int)anim_buffer));
     g_playerEntity.jointMoveData1 = (*puVar1 & 0xFFFFFFFC) + (int)anim_buffer;
 
     if (weapon_id > 0xb) {
@@ -668,21 +668,21 @@ void LoadEquippedWeaponAnimation(unsigned char weapon_id, unsigned char param_2,
 
     if (weapon_id == 0) {
         joint->anim_slot_ptr = g_playerEntity.weaponPartAnimSlot;
-        joint->anim_object = (void*)g_playerEntity.weaponPartAnimObject;
+        joint->anim_object = (void*)Addr32Ptr(g_playerEntity.weaponPartAnimObject);
     } else {
         joint->anim_slot_ptr = (puVar1[1] & 0xFFFFFFFC) + (int)anim_buffer;
         unsigned char prevPage = g_TextureCurrentPage;
         unsigned char prevBank = g_TextureBankID;
         g_TextureCurrentPage = 7;
         g_TextureBankID = 0x16;
-        ProcessTmdTextures(2, (unsigned int*)joint->anim_slot_ptr, 0x16, 7);
+        ProcessTmdTextures(2, (unsigned int*)Addr32Ptr(joint->anim_slot_ptr), 0x16, 7);
         g_TextureBankID = prevBank;
         g_TextureCurrentPage = prevPage;
         joint->anim_slot_ptr += 0xc;
-        joint->anim_object = (void*)param_4;
+        joint->anim_object = (void*)Addr32Ptr(param_4);
     }
 
-    CreateAnimObject((int)&joint->anim_field, (unsigned int*)joint->anim_object);
+    CreateAnimObject((int)ToAddr32(&joint->anim_field), (unsigned int*)joint->anim_object);
 }
 
 // ============================================================================
@@ -694,7 +694,7 @@ void SetWeaponBodyParts(unsigned char param1)
 {
     JointStruct* joint = &ENTITY->jointsStructs[param1];
     ENTITY->weaponPartAnimSlot = joint->anim_slot_ptr;
-    ENTITY->weaponPartAnimObject = (unsigned int)joint->anim_object;
+    ENTITY->weaponPartAnimObject = (unsigned int)ToAddr32(joint->anim_object);
 }
 
 // ============================================================================
@@ -731,7 +731,7 @@ void SetupCharacterData(void)
         g_playerEntity.equippedWeaponId = g_itemboxSlots[g_EquippedItemId + 47].Id;
     }
     LoadEquippedWeaponAnimation(
-        g_playerEntity.equippedWeaponId, 0xe, (unsigned int)g_animationBuffer, (unsigned int)&g_animObjectBuffer);
+        g_playerEntity.equippedWeaponId, 0xe, (unsigned int)ToAddr32(g_animationBuffer), (unsigned int)ToAddr32(&g_animObjectBuffer));
 
     // The original copies the position into the matrix translation here
     // (0x0049508e: t[0] = position.x, t[2] = position.z, t[1] = 0) — this was
@@ -783,14 +783,14 @@ void SetupJointStructures(void* buf)
     unsigned int* paramBuf = (unsigned int*)buf;
     unsigned char jointIdx = 0;
     JointStruct* joint = ENTITY->jointsStructs;
-    void* modelLoadBuffer = (void*)ENTITY->modelLoadBuffer;
+    void* modelLoadBuffer = (void*)Addr32Ptr(ENTITY->modelLoadBuffer);
     unsigned char count = ENTITY->jointCount;
 
     if (count == 0) return;
 
     do {
         // Link animation slot data for this joint
-        SetAnimSlot((AnimSlot*)modelLoadBuffer, (int)&joint->anim_field, jointIdx);
+        SetAnimSlot((AnimSlot*)modelLoadBuffer, (int)ToAddr32(&joint->anim_field), jointIdx);
 
         // Initialize joint fields
         joint->index = jointIdx;
@@ -803,7 +803,7 @@ void SetupJointStructures(void* buf)
         joint->anim_field = 0;
 
         // Create animation object in the buffer
-        paramBuf = CreateAnimObject((int)&joint->anim_field, paramBuf);
+        paramBuf = CreateAnimObject((int)ToAddr32(&joint->anim_field), paramBuf);
 
         // Special case: entity ID 0x29 disables certain joints
         if (ENTITY->id == 0x29) {

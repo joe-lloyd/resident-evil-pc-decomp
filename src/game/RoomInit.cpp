@@ -301,10 +301,10 @@ void room_set_visited_flag(unsigned char stageId, unsigned char roomId) {
     // Her room ids run past each stage's own, and RE1's bit for stage 4 room
     // 0x1E is the first file's "collected" bit (0x82).
     if (g_bRebMode) {
-        if (const RebMapRoom* r = reb_map_room(stageId % 5, roomId)) Flg_on((int)g_RoomFlags, r->bit);
+        if (const RebMapRoom* r = reb_map_room(stageId % 5, roomId)) Flg_on((int)ToAddr32(g_RoomFlags), r->bit);
         return;
     }
-    Flg_on((int)g_RoomFlags, (unsigned int)g_StageRoomFlagOffset[stageId % 5] + roomId);
+    Flg_on((int)ToAddr32(g_RoomFlags), (unsigned int)g_StageRoomFlagOffset[stageId % 5] + roomId);
 }
 
 // ============================================================================
@@ -495,8 +495,8 @@ void room_set(void)
             // one of the three choices, so this store is the only thing that
             // tells them apart.
             if ((g_main_state_flags2 & MSF2_DC_ADVANCED) != 0 &&
-                Flg_ck((int)g_ScenarioFlags, DC_SCENARIO_FLAG_OUTFIT_A) == 0 &&
-                Flg_ck((int)g_ScenarioFlags, DC_SCENARIO_FLAG_OUTFIT_B) == 0) {
+                Flg_ck((int)ToAddr32(g_ScenarioFlags), DC_SCENARIO_FLAG_OUTFIT_A) == 0 &&
+                Flg_ck((int)ToAddr32(g_ScenarioFlags), DC_SCENARIO_FLAG_OUTFIT_B) == 0) {
                 g_main_state_flags2 &= ~MSF2_COSTUME_VARIANT;
             } else {
                 g_main_state_flags2 |= MSF2_COSTUME_VARIANT;
@@ -536,9 +536,9 @@ void room_set(void)
     // tests the raw room id with no stage guard; the Tyrant-room (main lab)
     // is the only one with a camera 4.
     if ((g_roomCameraId == 4) && (g_roomId == ROOM_MAIN_LAB)) {
-        Flg_on((int)&g_EnemiesFlags, 0x52);
-        Flg_on((int)&g_EnemiesFlags, 0x53);
-        Flg_on((int)&g_EnemiesFlags, 0x54);
+        Flg_on((int)ToAddr32(&g_EnemiesFlags), 0x52);
+        Flg_on((int)ToAddr32(&g_EnemiesFlags), 0x53);
+        Flg_on((int)ToAddr32(&g_EnemiesFlags), 0x54);
     }
 
     printf("after of Room load\n");
@@ -621,8 +621,8 @@ void room_set(void)
     object_delete_00442170(9);
 
     // 0x00477c84: Set player joint movement data from RDT
-    g_playerEntity.jointMoveData2 = (unsigned int)g_RdtPointer->player_anim_header;
-    g_playerEntity.jointMoveData3 = (unsigned int)g_RdtPointer->player_anim_base;
+    g_playerEntity.jointMoveData2 = (unsigned int)ToAddr32(g_RdtPointer->player_anim_header);
+    g_playerEntity.jointMoveData3 = (unsigned int)ToAddr32(g_RdtPointer->player_anim_base);
 
     // 0x00477ca0: Reset enemy model cache and set up entity loop
     g_LastEnemyModelId = 0xff;
@@ -644,8 +644,8 @@ void room_set(void)
                     LoadEntityEMD(ENTITY, ENTITY->id + 4);
                 }
                 Entity_SetJoints(ENTITY, 0x7c);
-                InitAnimStructure((void*)ENTITY->modelLoadBuffer);
-                g_loadDataDestPointer = (void*)SetupJointStructures((unsigned int)g_loadDataDestPointer);
+                InitAnimStructure((void*)Addr32Ptr(ENTITY->modelLoadBuffer));
+                g_loadDataDestPointer = (void*)Addr32Ptr(SetupJointStructures((unsigned int)ToAddr32(g_loadDataDestPointer)));
                 pPrevEntity = ENTITY;
                 if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
                     SetupEntityJointAnimation();
@@ -769,8 +769,8 @@ void LoadRoomRdt(void)
     // that need to be converted to absolute addresses.
     int cameraCount = g_RdtPointer->cameras_count;
     for (int i = 0; i < cameraCount; i++) {
-        *(int*)(cameras) += (int)g_RdtPointer;
-        *(int*)(cameras + 4) += (int)g_RdtPointer;
+        *(int*)(cameras) += (int)ToAddr32(g_RdtPointer);
+        *(int*)(cameras + 4) += (int)ToAddr32(g_RdtPointer);
         cameras += 0x2C; // sizeof(RDT_Camera)
     }
 
@@ -779,7 +779,7 @@ void LoadRoomRdt(void)
     int* ptrField = (int*)((unsigned char*)g_RdtPointer + 0x48);
     int* ptrEnd = (int*)((unsigned char*)g_RdtPointer + 0x94);
     while (ptrField < ptrEnd) {
-        *ptrField += (int)g_RdtPointer;
+        *ptrField += (int)ToAddr32(g_RdtPointer);
         ptrField++;
     }
 
@@ -790,8 +790,8 @@ void LoadRoomRdt(void)
     for (int i = omodelCount; i > 0; i--) {
         // Zero out table entry (reverse order: table[count-1] down to table[0])
         ((int*)g_omodel_table)[i - 1] = 0;
-        if (omodelPtr[0] != 0) omodelPtr[0] += (int)g_RdtPointer;
-        if (omodelPtr[1] != 0) omodelPtr[1] += (int)g_RdtPointer;
+        if (omodelPtr[0] != 0) omodelPtr[0] += (int)ToAddr32(g_RdtPointer);
+        if (omodelPtr[1] != 0) omodelPtr[1] += (int)ToAddr32(g_RdtPointer);
         omodelPtr += 2;
     }
 
@@ -801,8 +801,8 @@ void LoadRoomRdt(void)
     int itemCount = g_RdtPointer->item_count;
     for (int i = itemCount; i > 0; i--) {
         ((int*)g_item_model_table)[i - 1] = 0;
-        if (itemPtr[0] != 0) itemPtr[0] += (int)g_RdtPointer;
-        if (itemPtr[1] != 0) itemPtr[1] += (int)g_RdtPointer;
+        if (itemPtr[0] != 0) itemPtr[0] += (int)ToAddr32(g_RdtPointer);
+        if (itemPtr[1] != 0) itemPtr[1] += (int)ToAddr32(g_RdtPointer);
         itemPtr += 2;
     }
 
@@ -814,7 +814,7 @@ void LoadRoomRdt(void)
     // 0x00477f2d-0x00477f3f: Resolve EVT script relative offsets
     int* evtPtr = (int*)g_RoomEventScripts;
     while (*evtPtr != 0) {
-        *evtPtr += (int)g_RoomEventScripts;
+        *evtPtr += (int)ToAddr32(g_RoomEventScripts);
         evtPtr++;
     }
 

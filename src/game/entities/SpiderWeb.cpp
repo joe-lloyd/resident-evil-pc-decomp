@@ -208,7 +208,7 @@ void spiderweb_destroy(void)
     ENTITY->status_flags |= 0x02;
 
     // The room script polls this flag to open the door.
-    Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+    Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
 
     set_state_word(4);                                  // -> the do-nothing state
 }

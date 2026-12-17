@@ -1185,9 +1185,9 @@ DWORD         g_scaJillData[4] = {
 // 0x004d4540 - SCA data pointer table (index = (characterId & 1) * 2)
 // [0]: Chris, [1]: table2, [2]: Jill, [3]: NULL sentinel
 DWORD         g_scaDataTable[4] = {
-    (DWORD)g_scaChrisData,
-    (DWORD)g_scaData2,
-    (DWORD)g_scaJillData,
+    (DWORD)ToAddr32(g_scaChrisData),
+    (DWORD)ToAddr32(g_scaData2),
+    (DWORD)ToAddr32(g_scaJillData),
     0x00000000
 };
 

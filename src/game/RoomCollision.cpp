@@ -147,7 +147,7 @@ static void collision_flag_set(short* bounds, int* pos, short* prevPos)
 // ===========================================================================
 static void collision_push_rect(short* bounds, int* pos, short* prevPos)
 {
-    short radius = *(short*)(ENTITY->Sca_info + 10);
+    short radius = *(short*)Addr32Ptr((ENTITY->Sca_info + 10));
 
     // The original does all four subtractions in 16 bits, against only the low
     // word of the 32-bit position. `bounds` is signed here even though the
@@ -245,7 +245,7 @@ static void collision_push_circle(short* bounds, int* pos, short* prevPos)
 {
     (void)prevPos;
     unsigned short* b = (unsigned short*)bounds;
-    unsigned int radius = (unsigned int)*(unsigned short*)(ENTITY->Sca_info + 10);
+    unsigned int radius = (unsigned int)*(unsigned short*)Addr32Ptr((ENTITY->Sca_info + 10));
 
     // (width / 2) + entity radius, then the offsets from the circle centre.
     int reach = (int)(((unsigned int)b[0] - (unsigned int)b[2]) + radius * 2) / 2;
@@ -718,7 +718,7 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
             if (shape == 4 || shape == 5) continue;
 
             unsigned short s = boundary_classify(&g_svecScratch, rec,
-                (unsigned short)*(short*)(ENTITY->Sca_info + 10));
+                (unsigned short)*(short*)Addr32Ptr((ENTITY->Sca_info + 10)));
             if (s == 0xFFFF) continue;
 
             g_CollisionShapeHandlers[s]((short*)rec, (int*)centre, &world->x);
@@ -755,7 +755,7 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
             if (shape == 4 || shape == 5) continue;
 
             unsigned short s = boundary_classify(&g_svecScratch, rec,
-                (unsigned short)*(short*)(ENTITY->Sca_info + 10));
+                (unsigned short)*(short*)Addr32Ptr((ENTITY->Sca_info + 10)));
             if ((s & 0x8000) != 0) continue;
 
             bitsB |= (unsigned short)((rec->flags & 0x300) >> 8);
@@ -998,7 +998,7 @@ void update_room_objects(void)
         // not run when the first two have already failed.
         if (ChkEntitySlide((unsigned char*)&g_playerEntity, obj, 1) == 0 ||
             ((unsigned char)g_PlayerDpadHeld & 1) == 0 ||
-            ChkPlReachEntity((int)obj) == 0) {
+            ChkPlReachEntity((int)ToAddr32(obj)) == 0) {
             obj[0x86] = 0;
             obj[0x87] = 0;
         } else {
@@ -1030,12 +1030,12 @@ void update_room_objects(void)
                 // player lets go, so a blocked object cannot re-trigger.
                 obj[0x86] = 10;
                 obj[0x87] = 0;
-                DAT_00ae9ee8 = (unsigned int)obj;
+                DAT_00ae9ee8 = (unsigned int)ToAddr32(obj);
             } else {
                 pushStarted = 1;
                 obj[0x86] = 8;
                 obj[0x87] = 0;
-                DAT_00ae9ee8 = (unsigned int)obj;
+                DAT_00ae9ee8 = (unsigned int)ToAddr32(obj);
 
                 // Snap the player square to the object before the animation.
                 g_playerEntity.directionAngle =
@@ -1066,7 +1066,7 @@ void update_room_objects(void)
                     if (ChkObjSlide(other, obj) != 0) {
                         obj[0x86] = 10;
                         obj[0x87] = 0;
-                        DAT_00ae9ee8 = (unsigned int)obj;
+                        DAT_00ae9ee8 = (unsigned int)ToAddr32(obj);
                         vetoed = 1;
                         break;
                     }

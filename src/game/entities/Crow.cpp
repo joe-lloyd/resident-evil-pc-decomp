@@ -136,7 +136,7 @@ static inline void crow_set_state(unsigned char state, unsigned char airborne,
 // ---------------------------------------------------------------------------
 static void crow_seed_effect_pos(void)
 {
-    const int* seed = (const int*)((char*)g_deadMoveValue + 0x14);
+    const int* seed = (const int*)((char*)Addr32Ptr(g_deadMoveValue) + 0x14);
     g_playerPosScratch.x   = seed[0];
     g_playerPosScratch.y   = seed[1];
     g_playerPosScratch.z   = seed[2];
@@ -366,7 +366,7 @@ static void crow_anim_grab(void)
         // reads; the crow pecks for 4 instead of 3 when it is set.
         g_playerEntity.health =
             (short)(g_playerEntity.health -
-                    ((Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) ? 3 : 4));
+                    ((Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) ? 3 : 4));
         Snd_em(3);
     }
 }
@@ -740,7 +740,7 @@ static void crow_beh_peck(void)
                 if (g_playerEntity.isBeingAttackedFlag == 0) {
                     g_playerEntity.health =
                         (short)(g_playerEntity.health -
-                                ((Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) ? 6 : 16));
+                                ((Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) ? 6 : 16));
                     g_playerEntity.isBeingAttackedFlag = 1;
                     g_playerEntity.animationId     = 6;
                     g_playerEntity.animFrameId     = 5;
@@ -882,7 +882,7 @@ static void crow_behavior_dispatch(void)
         CR_PATH_W = (unsigned short)(CR_PATH_W | ((unsigned short)g_animFrameIdSave & 1));
     }
 
-    g_tempVar    = (void*)(int)(short)turn_toward_target(CROW_PLAYER_T, 0x100);
+    g_tempVar    = (void*)Addr32Ptr((int)(short)turn_toward_target(CROW_PLAYER_T, 0x100));
     g_entity_bkp = (unsigned int)(int)(short)turn_toward_target(CROW_PLAYER_T, 0x200);
 
     // The original is a bare `JMP [ECX*4 + 0x4badf8]` with NO range check - the
@@ -1178,7 +1178,7 @@ static void crow_state_death(void)
 
     switch (ENTITY->action_behavior) {
     case 0:
-        Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
         ENTITY->animationId = 6;
         // hit_state bit 0 means the killing blow already knocked it sideways;
         // in that case it just tumbles instead of flapping.

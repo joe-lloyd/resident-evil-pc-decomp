@@ -94,7 +94,7 @@ int cmd_if(void)
 {
     unsigned short val = scd_read_u16(0);
     g_ScdOpcodes += 2;
-    *g_CmdOpcodesPointer = (unsigned int)(val >> 8) + (unsigned int)g_ScdOpcodes;
+    *g_CmdOpcodesPointer = (unsigned int)(val >> 8) + (unsigned int)ToAddr32(g_ScdOpcodes);
     g_CmdOpcodesPointer++;
     g_ScriptContinueFlag++;
     return 1;
@@ -307,13 +307,13 @@ int cmd_cut_lock_set(void)
 
     // Walk cam_switch_zones to find matching camera
     unsigned short camId = *(unsigned short*)((char*)g_RdtPointer->cam_switch_zones + 2);
-    unsigned int zonePtr = (unsigned int)g_RdtPointer->cam_switch_zones;
+    unsigned int zonePtr = (unsigned int)ToAddr32(g_RdtPointer->cam_switch_zones);
     while (camId != g_roomCameraId) {
-        g_CurrentRdtDataTypePtr = (void*)(zonePtr + 0x14);
-        camId = *(unsigned short*)(zonePtr + 0x16);
-        zonePtr = (unsigned int)g_CurrentRdtDataTypePtr;
+        g_CurrentRdtDataTypePtr = (void*)Addr32Ptr((zonePtr + 0x14));
+        camId = *(unsigned short*)Addr32Ptr((zonePtr + 0x16));
+        zonePtr = (unsigned int)ToAddr32(g_CurrentRdtDataTypePtr);
     }
-    g_CurrentRdtDataTypePtr = (void*)zonePtr;
+    g_CurrentRdtDataTypePtr = (void*)Addr32Ptr(zonePtr);
     cut_set();
     g_ScdOpcodes++;
     g_main_state_flags |= MSF_CAMERA_LOCK;
@@ -328,13 +328,13 @@ int cmd_current_cut_set(void)
 {
     g_roomCameraId = g_cutId;
     unsigned short camId = *(unsigned short*)((char*)g_RdtPointer->cam_switch_zones + 2);
-    unsigned int zonePtr = (unsigned int)g_RdtPointer->cam_switch_zones;
+    unsigned int zonePtr = (unsigned int)ToAddr32(g_RdtPointer->cam_switch_zones);
     while (camId != g_cutId) {
-        g_CurrentRdtDataTypePtr = (void*)(zonePtr + 0x14);
-        camId = *(unsigned short*)(zonePtr + 0x16);
-        zonePtr = (unsigned int)g_CurrentRdtDataTypePtr;
+        g_CurrentRdtDataTypePtr = (void*)Addr32Ptr((zonePtr + 0x14));
+        camId = *(unsigned short*)Addr32Ptr((zonePtr + 0x16));
+        zonePtr = (unsigned int)ToAddr32(g_CurrentRdtDataTypePtr);
     }
-    g_CurrentRdtDataTypePtr = (void*)zonePtr;
+    g_CurrentRdtDataTypePtr = (void*)Addr32Ptr(zonePtr);
     cut_set();
     g_main_state_flags &= ~MSF_CAMERA_LOCK;
     g_ScdOpcodes += 2;
@@ -373,7 +373,7 @@ int cmd_door_set(void)
     entry[0] = 1;
     entry[1] = g_ScdOpcodes[0x19];
     *(unsigned short*)(entry + 2) = (unsigned short)doorNumber;
-    *(unsigned int*)(entry + 8) = (unsigned int)(g_ScdOpcodes + 2);
+    *(unsigned int*)(entry + 8) = (unsigned int)ToAddr32((g_ScdOpcodes + 2));
     g_ScdOpcodes += 0x1a;
     dbg_printf("DOOR_AT_SET END %s\n", "door_at_set");
     return 1;
@@ -401,7 +401,7 @@ int cmd_room_action_set(void)
     *(unsigned short*)(entry + 2) = *(unsigned short*)(g_ScdOpcodes + 12);
     *(unsigned short*)(entry + 4) = *(unsigned short*)(g_ScdOpcodes + 14);
     *(unsigned short*)(entry + 6) = *(unsigned short*)(g_ScdOpcodes + 16);
-    *(unsigned int*)(entry + 8) = (unsigned int)(g_ScdOpcodes + 2);
+    *(unsigned int*)(entry + 8) = (unsigned int)ToAddr32((g_ScdOpcodes + 2));
     g_ScdOpcodes += 18;
     return 1;
 }
@@ -581,17 +581,17 @@ int cmd_sfx_3d_play(void)
         g_playerPosScratch.y = 0;
         g_playerPosScratch.z = (int)scd_read_s16(2);
         g_ScdOpcodes += 4;
-        Play3DSnd(sndType, sndId, (int)vol, (unsigned int)&g_playerPosScratch);
+        Play3DSnd(sndType, sndId, (int)vol, (unsigned int)ToAddr32(&g_playerPosScratch));
         break;
     case 1:
         g_ScdOpcodes += 4;
         Play3DSnd(sndType, sndId, (int)vol,
-            (unsigned int)g_playerEntity.scaMatrixData.localMatrix.t);
+            (unsigned int)ToAddr32(g_playerEntity.scaMatrixData.localMatrix.t));
         break;
     case 2:
         g_ScdOpcodes += 4;
         Play3DSnd(sndType, sndId, (int)vol,
-            (unsigned int)g_EnemiesList[op3 >> 8].scaMatrixData.localMatrix.t);
+            (unsigned int)ToAddr32(g_EnemiesList[op3 >> 8].scaMatrixData.localMatrix.t));
         break;
     case 3:
         // Original pushes a third (unused) argument; play_sfx reads only two.
@@ -613,7 +613,7 @@ int cmd_item_model_set(void)
 
     // skip ink ribbon model set if jill's first playthrough
     if ((char)g_ScdOpcodes[10] == ITEM_INK_RIBBONS && (g_playerEntity.id & 3) == 1) {
-        if (Flg_ck((int)&g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) {
+        if (Flg_ck((int)ToAddr32(&g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) {
             FUN_00473f10((int*)&g_roomItemsFlags, g_ScdOpcodes[0x16]);
             g_ScdOpcodes += 0x1a;
             return 1;
@@ -634,14 +634,14 @@ int cmd_item_model_set(void)
     unsigned char visFlag;
     if (itemType <= ITEM_MAP_LAST) {
         if (itemType < ITEM_MAP_FIRST) {
-            visFlag = (Flg_ck((int)&g_roomItemsFlags, g_ScdOpcodes[0x16]) == 0) - 1;
+            visFlag = (Flg_ck((int)ToAddr32(&g_roomItemsFlags), g_ScdOpcodes[0x16]) == 0) - 1;
             visFlag &= 4;
         } else {
-            visFlag = (Flg_ck((int)&g_roomItemsFlags, g_ScdOpcodes[0x16]) == 0) - 1;
+            visFlag = (Flg_ck((int)ToAddr32(&g_roomItemsFlags), g_ScdOpcodes[0x16]) == 0) - 1;
             visFlag &= 0xf;
         }
     } else {
-        visFlag = (Flg_ck((int)&g_roomItemsFlags, g_ScdOpcodes[0x16]) == 0) - 1;
+        visFlag = (Flg_ck((int)ToAddr32(&g_roomItemsFlags), g_ScdOpcodes[0x16]) == 0) - 1;
         visFlag &= 0xd;
     }
     entry[0] = visFlag;
@@ -656,7 +656,7 @@ int cmd_item_model_set(void)
     *(unsigned short*)(entry + 2) = scd_read_u16(0x18);
     *(unsigned short*)(entry + 4) = (unsigned short)g_ScdOpcodes[0xc];
     *(unsigned short*)(entry + 6) = (unsigned short)g_ScdOpcodes[0x16];
-    *(unsigned int*)(entry + 8) = (unsigned int)(g_ScdOpcodes + 2);
+    *(unsigned int*)(entry + 8) = (unsigned int)ToAddr32((g_ScdOpcodes + 2));
     if (entry > (unsigned char*)g_RoomActionTail) {
         g_RoomActionTail = entry;
     }
@@ -680,7 +680,7 @@ int cmd_item_model_set(void)
             // 9, clamped at 0, bit 15 kept. This loop was missing entirely.
             if ((char)g_ScdOpcodes[10] == ITEM_MAP_GUARDHOUSE ||
                 (char)g_ScdOpcodes[10] == ITEM_MAP_COURTYARD) {
-                unsigned short* pal = (unsigned short*)(itemModelData[1] + 0x14);
+                unsigned short* pal = (unsigned short*)Addr32Ptr((itemModelData[1] + 0x14));
                 for (int n = 0; n < 256; n++) {
                     unsigned short c = *pal;
                     unsigned char r = (unsigned char)(c & 0x1f);
@@ -696,7 +696,7 @@ int cmd_item_model_set(void)
             ProcessTmdAsync((unsigned int)itemModelData[1]);
         }
         if ((char)g_ItemModelCount == 0 || *itemModelData != *DAT_00bca0d0) {
-            ProcessTmdTextures(2, (unsigned int*)(unsigned int)*itemModelData, DAT_008e1c78, DAT_008e1c70);
+            ProcessTmdTextures(2, (unsigned int*)Addr32Ptr((unsigned int)*itemModelData), DAT_008e1c78, DAT_008e1c70);
         }
         FUN_00473ea0(*itemModelData, modelPtr + 0xc, (ScaMatrixData*)(modelPtr + 0x1c));
         if ((char)g_ScdOpcodes[10] == ITEM_CRANK_HEX) {
@@ -722,11 +722,11 @@ int cmd_item_model_set(void)
             modelPtr[0x66] = 0; modelPtr[0x67] = 0;
             spriteInfo = (MATRIX*)(modelPtr + 0x20);
         } else if (parentType == 0xfe) {
-            *(int*)(modelPtr + 100) = (int)&g_playerEntity + 0x1c;
+            *(int*)(modelPtr + 100) = (int)ToAddr32(&g_playerEntity) + 0x1c;
             spriteInfo = &g_playerEntity.scaMatrixData.localMatrix;
         } else {
-            *(int*)(modelPtr + 100) = (int)g_omodel_table[parentType] + 0x1c;
-            spriteInfo = (MATRIX*)((int)g_omodel_table[parentType] + 0x20);
+            *(int*)(modelPtr + 100) = (int)ToAddr32(g_omodel_table[parentType]) + 0x1c;
+            spriteInfo = (MATRIX*)Addr32Ptr(((int)ToAddr32(g_omodel_table[parentType]) + 0x20));
         }
         InitScaMatrix(*(int*)(modelPtr + 100), (ScaMatrixData*)(modelPtr + 0x1c));
     }
@@ -734,7 +734,7 @@ int cmd_item_model_set(void)
     modelPtr[0x86] = 0;
     modelPtr[0x87] = 0;
 
-    int flagResult = Flg_ck((int)&g_roomItemsFlags, g_ScdOpcodes[0x16]);
+    int flagResult = Flg_ck((int)ToAddr32(&g_roomItemsFlags), g_ScdOpcodes[0x16]);
     if (flagResult != 0 && (flags18 & 0x8000) != 0) {
         unsigned int animType = (unsigned int)(flags18 & 0xf00);
         unsigned char effectId;
@@ -773,11 +773,11 @@ int cmd_item_model_set(void)
     // These two writes target the item model's byte 0 (`*pcVar5` in the original),
     // not the room action entry - the entry's byte 0 was already set from
     // visFlag further up.
-    flagResult = Flg_ck((int)&g_roomItemsFlags, g_ScdOpcodes[0x16]);
+    flagResult = Flg_ck((int)ToAddr32(&g_roomItemsFlags), g_ScdOpcodes[0x16]);
     modelPtr[0] = (char)(1 - (flagResult == 0));
 
     if ((char)g_ScdOpcodes[10] == ITEM_INK_RIBBONS && (g_playerEntity.id & 3) == CHAR_JILL) {
-        if (Flg_ck((int)&g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) {
+        if (Flg_ck((int)ToAddr32(&g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) {
             modelPtr[0] = 0;
         }
     }
@@ -849,7 +849,7 @@ int cmd_enemy_set(void)
     dbg_printf("ENEMY SET START %s\n", "enemy_set");
 
     if ((char)g_ScdOpcodes[3] != -1) {
-        if (Flg_ck((int)g_EnemiesFlags, (unsigned char)g_ScdOpcodes[3]) != 0) {
+        if (Flg_ck((int)ToAddr32(g_EnemiesFlags), (unsigned char)g_ScdOpcodes[3]) != 0) {
             g_ScdOpcodes += 0x16;
             dbg_printf("ENEMY SET END %s\n", "enemy_set");
             return 1;
@@ -1057,7 +1057,7 @@ int cmd_omodel_set(void)
         if (doPaletteBlock) {
             // Stage 1 room 12: adjust TMD colors
             if (g_stageId == STAGE_MANSION_1F && g_roomId == ROOM_GREENHOUSE && (g_ScdOpcodes[1] & 0x3f) == 0) {
-                unsigned short* colorPtr = (unsigned short*)(modelData[1] + 0x14);
+                unsigned short* colorPtr = (unsigned short*)Addr32Ptr((modelData[1] + 0x14));
                 for (int i = 0; i < 256; i++) {
                     unsigned short c = *colorPtr;
                     unsigned short r = (c & 0x1f) + 3;
@@ -1078,7 +1078,7 @@ int cmd_omodel_set(void)
             // Mansion 2F (stages 2/7) room 11: fix transparent colors.
             // The original zeroes palette entry 0 before the scan; that was missing.
             if ((get_stage_id() + 1) % 5 == 2 && g_roomId == ROOM_FRONT_LESSON_ROOM && (g_ScdOpcodes[1] & 0x3f) == 0) {
-                unsigned short* colorPtr = (unsigned short*)(modelData[1] + 0x14);
+                unsigned short* colorPtr = (unsigned short*)Addr32Ptr((modelData[1] + 0x14));
                 *colorPtr = 0;
                 for (int i = 0; i < 256; i++) {
                     if ((*colorPtr & 0x7fff) == 0x7fff) *colorPtr = 0x4e73;
@@ -1094,7 +1094,7 @@ int cmd_omodel_set(void)
 
     // TMD texture processing
     if ((char)g_omodelCount == 0 || *DAT_00bca0d4 != *modelData) {
-        unsigned int texResult = ProcessTmdTextures(2, (unsigned int*)(unsigned int)*modelData, DAT_008e1c7c, DAT_008e1c74);
+        unsigned int texResult = ProcessTmdTextures(2, (unsigned int*)Addr32Ptr((unsigned int)*modelData), DAT_008e1c7c, DAT_008e1c74);
         if (g_ScdOpcodes[1] & 0x80) {
             QueueTextureForProcessing((char)DAT_008e1c74,
                 (unsigned char)(((unsigned int)texResult & 0xFFFFFF00) | (g_ScdOpcodes[1] & 0xBF)));
@@ -1124,18 +1124,18 @@ int cmd_omodel_set(void)
     parentByte = g_ScdOpcodes[3];
     parentIdx = (unsigned int)parentByte;
     if (parentIdx == 0xfe) {
-        *(int*)(objPtr + 100) = (int)&g_playerEntity + 0x1c;
+        *(int*)(objPtr + 100) = (int)ToAddr32(&g_playerEntity) + 0x1c;
     } else if (parentIdx == 0xff) {
         *(int*)(objPtr + 100) = 0;
     } else if (parentByte < 0x80) {
-        *(int*)(objPtr + 100) = (int)g_omodel_table[parentIdx] + 0x1c;
+        *(int*)(objPtr + 100) = (int)ToAddr32(g_omodel_table[parentIdx]) + 0x1c;
     } else {
         // Original: (parent & 0x7F) * 0x18C + 0xBE6480, i.e. the scaMatrixData (+0x1C)
         // of g_EnemiesList[parent & 0x7F] - g_EnemiesList is at 0x00BE6464. Must be
         // computed from the symbol: a literal 0xBE6480 does not point at the port's
         // array.
         *(unsigned int*)(objPtr + 100) =
-            (unsigned int)&g_EnemiesList[parentByte & 0x7f].scaMatrixData;
+            (unsigned int)ToAddr32(&g_EnemiesList[parentByte & 0x7f].scaMatrixData);
     }
     InitScaMatrix(*(int*)(objPtr + 100), (ScaMatrixData*)(objPtr + 0x1c));
 
@@ -1154,7 +1154,7 @@ setupObject:
     *(unsigned short*)(objPtr + 0x76) = 0;
 
     // Set up entry data pointer
-    *(unsigned int*)(objPtr + 4) = (unsigned int)(objPtr + 0x88);
+    *(unsigned int*)(objPtr + 4) = (unsigned int)ToAddr32((objPtr + 0x88));
     *(unsigned short*)(objPtr + 0x88) = 0x8000;
     *(unsigned short*)(objPtr + 0x8a) = scd_read_u16(0x18);
     *(unsigned short*)(objPtr + 0x8c) = scd_read_u16(0x16);
@@ -1593,7 +1593,7 @@ int cmd_effect_spawn(void)
         spriteInfo = (MATRIX*)((char*)g_EnemiesList +
                                (int)(parentType - 2) * sizeof(Entity) + 0x20);
     } else {
-        spriteInfo = (MATRIX*)((int)g_omodel_table[(parentParam & 0x7f00) >> 8] + 0x20);
+        spriteInfo = (MATRIX*)Addr32Ptr(((int)ToAddr32(g_omodel_table[(parentParam & 0x7f00) >> 8]) + 0x20));
     }
 
     Effect_CreateBillboard(
@@ -1698,9 +1698,9 @@ int cmd_boundary_set(void)
     unsigned short op2 = scd_read_u16(0);
     g_ScdOpcodes += 2;
 
-    unsigned short* boundary = (unsigned short*)(
+    unsigned short* boundary = (unsigned short*)Addr32Ptr((
         (op2 & 0xff) * 0xc +
-        *(int*)(((op1 >> 6) & 0xfffffffc) + 4 + (unsigned int)g_RdtPointer->boundaries));
+        *(int*)Addr32Ptr((((op1 >> 6) & 0xfffffffc) + 4 + (unsigned int)ToAddr32(g_RdtPointer->boundaries)))));
 
     if ((op2 & 0xff00) != 0) {
         unsigned short flags = boundary[5];
@@ -1955,8 +1955,8 @@ int cmd_obj_field_test(void)
     unsigned short op2 = scd_read_u16(0);
     g_ScdOpcodes += 2;
 
-    unsigned short* objField = (unsigned short*)(
-        *(int*)((int)&g_omodel_table + ((op1 >> 6) & 0xfffffffc)) + 0x86);
+    unsigned short* objField = (unsigned short*)Addr32Ptr((
+        *(int*)Addr32Ptr(((int)ToAddr32(&g_omodel_table) + ((op1 >> 6) & 0xfffffffc))) + 0x86));
     unsigned short fieldVal = *objField;
     unsigned short compareVal = op2 >> 8;
 
@@ -2025,9 +2025,9 @@ int cmd_enemy_flags_get(void)
 int cmd_cut_zone_set(void)
 {
     unsigned char zoneIdx = g_ScdOpcodes[1];
-    *(unsigned short*)((unsigned int)zoneIdx * 0x14 + 2 + (unsigned int)g_RdtPointer->cam_switch_zones) =
+    *(unsigned short*)Addr32Ptr(((unsigned int)zoneIdx * 0x14 + 2 + (unsigned int)ToAddr32(g_RdtPointer->cam_switch_zones))) =
         (unsigned short)g_ScdOpcodes[2];
-    *(unsigned short*)((unsigned int)zoneIdx * 0x14 + (unsigned int)g_RdtPointer->cam_switch_zones) =
+    *(unsigned short*)Addr32Ptr(((unsigned int)zoneIdx * 0x14 + (unsigned int)ToAddr32(g_RdtPointer->cam_switch_zones))) =
         (unsigned short)g_ScdOpcodes[3];
     g_ScdOpcodes += 4;
     return 1;
@@ -2073,9 +2073,9 @@ int cmd_player_dist_test(void)
     if ((targetSpec & 0xff) == 0) {
         targetPos = g_EnemiesList[targetSpec >> 8].scaMatrixData.localMatrix.t;
     } else if ((targetSpec & 0xff) == 1) {
-        targetPos = (int*)(*(int*)((int)&g_omodel_table + ((targetSpec >> 6) & 0xfffffffc)) + 0x34);
+        targetPos = (int*)Addr32Ptr((*(int*)Addr32Ptr(((int)ToAddr32(&g_omodel_table) + ((targetSpec >> 6) & 0xfffffffc))) + 0x34));
     } else if ((targetSpec & 0xff) == 2) {
-        targetPos = (int*)(*(int*)((int)&g_item_model_table + ((targetSpec >> 6) & 0xfffffffc)) + 0x34);
+        targetPos = (int*)Addr32Ptr((*(int*)Addr32Ptr(((int)ToAddr32(&g_item_model_table) + ((targetSpec >> 6) & 0xfffffffc))) + 0x34));
     } else {
         return 0;
     }
@@ -2123,14 +2123,14 @@ int cmd_bullet_effect_spawn(void)
         // The original indexes with the ALREADY-shifted high byte (`uVar2 >> 6` where
         // uVar2 == typeParam >> 8), so the byte offset is always 0 - i.e. itembox 0.
         // Using `typeParam >> 6` instead picked a different object entirely.
-        spriteInfo = (MATRIX*)(*(int*)((char*)&g_omodel_table +
-                        (((unsigned int)(typeParam >> 8) >> 6) & 0xFFFFFFFC)) + 0x20);
+        spriteInfo = (MATRIX*)Addr32Ptr((*(int*)((char*)&g_omodel_table +
+                        (((unsigned int)(typeParam >> 8) >> 6) & 0xFFFFFFFC)) + 0x20));
     }
 
     unsigned char effectType = (unsigned char)(typeParam >> 8);
     Effect_CreateBillboard(effectType, (unsigned char)parentParam, effectFlags, spriteInfo, &spawnPos, 0);
     g_bulletEffectId = effectType;
-    DAT_00bf0a34 = (int)spriteInfo;
+    DAT_00bf0a34 = (int)ToAddr32(spriteInfo);
     return 1;
 }
 
@@ -2142,7 +2142,7 @@ int cmd_bullet_effect_spawn(void)
 // ============================================================================
 int cmd_bullet_effect_clear(void)
 {
-    FUN_0047cf80(9, g_bulletEffectId, 0, 0, (MATRIX*)DAT_00bf0a34);
+    FUN_0047cf80(9, g_bulletEffectId, 0, 0, (MATRIX*)Addr32Ptr(DAT_00bf0a34));
     g_ScdOpcodes += 2;
     return 1;
 }
@@ -2303,19 +2303,19 @@ int cmd_obj_transform_set(void)
 {
     unsigned short slot = scd_read_u16(0);
     g_ScdOpcodes += 14;
-    int objBase = (int)g_omodel_table[slot >> 8];
-    *(short*)(objBase + 0x72) = scd_read_s16(-12);
-    *(short*)(objBase + 0x74) = scd_read_s16(-10);
-    *(short*)(objBase + 0x76) = scd_read_s16(-8);
+    int objBase = (int)ToAddr32(g_omodel_table[slot >> 8]);
+    *(short*)Addr32Ptr((objBase + 0x72)) = scd_read_s16(-12);
+    *(short*)Addr32Ptr((objBase + 0x74)) = scd_read_s16(-10);
+    *(short*)Addr32Ptr((objBase + 0x76)) = scd_read_s16(-8);
     short posX = scd_read_s16(-6);
-    *(short*)(objBase + 0x6c) = posX;
-    *(int*)(objBase + 0x34) = (int)posX;
+    *(short*)Addr32Ptr((objBase + 0x6c)) = posX;
+    *(int*)Addr32Ptr((objBase + 0x34)) = (int)posX;
     short posY = scd_read_s16(-4);
-    *(short*)(objBase + 0x6e) = posY;
-    *(int*)(objBase + 0x38) = (int)posY;
+    *(short*)Addr32Ptr((objBase + 0x6e)) = posY;
+    *(int*)Addr32Ptr((objBase + 0x38)) = (int)posY;
     short posZ = scd_read_s16(-2);
-    *(short*)(objBase + 0x70) = posZ;
-    *(int*)(objBase + 0x3c) = (int)posZ;
+    *(short*)Addr32Ptr((objBase + 0x70)) = posZ;
+    *(int*)Addr32Ptr((objBase + 0x3c)) = (int)posZ;
     return 1;
 }
 
@@ -2627,7 +2627,7 @@ extern void ResolveAnimPointers(unsigned char* data);        // TmdAnimation.cpp
 // ---------------------------------------------------------------------------
 void Flg_on(int baseAddr, unsigned int bitIndex)
 {
-    unsigned int* flagWord = (unsigned int*)(((bitIndex & 0xffffffe7) >> 3) + baseAddr);
+    unsigned int* flagWord = (unsigned int*)Addr32Ptr((((bitIndex & 0xffffffe7) >> 3) + baseAddr));
     *flagWord = *flagWord | (0x80000000U >> ((unsigned char)bitIndex & 0x1f));
 }
 
@@ -2892,11 +2892,11 @@ void scd_model_tint_apply(short p1, short p2, short p3, unsigned short p4, unsig
     }
 
     if (e[3] == e[4] && e[3] == e[5]) {
-        int obj = (int)g_omodel_table[(unsigned char)p6 & 0x7F];
-        TmdObjectSetLightScale(*(void**)((unsigned char*)obj + 0x18), (int)(char)e[3]);
+        int obj = (int)ToAddr32(g_omodel_table[(unsigned char)p6 & 0x7F]);
+        TmdObjectSetLightScale(*(void**)((unsigned char*)Addr32Ptr(obj) + 0x18), (int)(char)e[3]);
     } else {
-        int obj = (int)g_omodel_table[(unsigned char)p6 & 0x3F];
-        TmdObjectTintAdd(*(void**)((unsigned char*)obj + 0x18), (int)p1, (int)p2, (int)p3);
+        int obj = (int)ToAddr32(g_omodel_table[(unsigned char)p6 & 0x3F]);
+        TmdObjectTintAdd(*(void**)((unsigned char*)Addr32Ptr(obj) + 0x18), (int)p1, (int)p2, (int)p3);
     }
 }
 
@@ -2960,13 +2960,13 @@ void FUN_00473d60(char p1, unsigned char p2, unsigned char p3)
 // ============================================================================
 void FUN_00473e40(int param)
 {
-    unsigned int* p = (unsigned int*)param;
+    unsigned int* p = (unsigned int*)Addr32Ptr(param);
     if (p[1] == 0) {
         ResolveAnimPointers((unsigned char*)(p + 1));
     }
     unsigned int* group = p + 3;
     for (int groups = (int)p[2]; groups != 0; groups--) {
-        unsigned int* prim = (unsigned int*)group[4];
+        unsigned int* prim = (unsigned int*)Addr32Ptr(group[4]);
         for (int prims = (int)group[5]; prims != 0; prims--) {
             unsigned int cmd = *prim;
             if ((cmd & 0x04000000) != 0) {
@@ -2990,13 +2990,13 @@ void FUN_00473ea0(int param1, void* param2, ScaMatrixData* param3)
     extern void SetAnimSlot(AnimSlot* slots, int slotPtr, int index);
     extern unsigned int* CreateAnimObject(int slotPtr, unsigned int* param2);
 
-    if (*(int*)(param1 + 4) == 0) {
-        ResolveAnimPointers((unsigned char*)(param1 + 4));
+    if (*(int*)Addr32Ptr((param1 + 4)) == 0) {
+        ResolveAnimPointers((unsigned char*)Addr32Ptr((param1 + 4)));
     }
-    SetAnimSlot((AnimSlot*)(param1 + 0xc), (int)param2, 0);
-    ((unsigned int*)param2)[1] = (unsigned int)param3;
+    SetAnimSlot((AnimSlot*)Addr32Ptr((param1 + 0xc)), (int)ToAddr32(param2), 0);
+    ((unsigned int*)param2)[1] = (unsigned int)ToAddr32(param3);
     *((unsigned int*)param2) = 0;
-    g_loadDataDestPointer = CreateAnimObject((int)param2, (unsigned int*)g_loadDataDestPointer);
+    g_loadDataDestPointer = CreateAnimObject((int)ToAddr32(param2), (unsigned int*)g_loadDataDestPointer);
 }
 
 // ============================================================================
@@ -3033,7 +3033,7 @@ void FUN_0047cf80(int param1, unsigned int param2, unsigned int param3, unsigned
         if ((mask & 4) != 0 && e->animHeader[2] == (unsigned char)param4) {
             matched |= 4;
         }
-        if ((mask & 8) != 0 && e->spriteInfo == (int)param5) {
+        if ((mask & 8) != 0 && e->spriteInfo == (int)ToAddr32(param5)) {
             matched |= 8;
         }
 
@@ -3056,11 +3056,11 @@ void FUN_0047cf80(int param1, unsigned int param2, unsigned int param3, unsigned
 // ============================================================================
 void FUN_004870d0(int param)
 {
-    int base = *(int*)(param + 0x20);
+    int base = *(int*)Addr32Ptr((param + 0x20));
     int offset = 0;
     do {
         offset += 0x84;
-        unsigned int* flags = (unsigned int*)(base + 0x4CC + offset);
+        unsigned int* flags = (unsigned int*)Addr32Ptr((base + 0x4CC + offset));
         *flags |= 2;
     } while (offset < 0x1080);
 }
@@ -3086,7 +3086,7 @@ void FUN_0048a190(void* param1, int param2, int param3, int param4)
 
     unsigned char* joint = (unsigned char*)param1;
     *joint |= 0x80;
-    g_playerDisplacement = *(int*)(*(int*)(joint + 0x14) + 0x14) * 2;
+    g_playerDisplacement = *(int*)Addr32Ptr((*(int*)(joint + 0x14) + 0x14)) * 2;
     JointSetColorTint(*(int*)(joint + 0x18), (unsigned int)param2);
 
     if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
@@ -3094,7 +3094,7 @@ void FUN_0048a190(void* param1, int param2, int param3, int param4)
                   *(int*)((unsigned char*)ENTITY + 0x98));
         g_tempVar = joint;
         *joint |= 0x80;
-        g_playerDisplacement = *(int*)(*(int*)(joint + 0x14) + 0x14) * 2;
+        g_playerDisplacement = *(int*)Addr32Ptr((*(int*)(joint + 0x14) + 0x14)) * 2;
         JointSetColorTint(*(int*)(joint + 0x18), (unsigned int)param2);
     }
 }
@@ -3139,18 +3139,18 @@ void FUN_0048c020(int param)
     int dst = *(int*)(ent + 0xac) + (unsigned int)(unsigned char)param * 0x7c;
     int src = *(int*)(ent + 0x98) + (unsigned int)(unsigned char)param * 0x7c;
 
-    int* animSlot = *(int**)(src + 0x14);
+    int* animSlot = *(int**)Addr32Ptr((src + 0x14));
     void* buf0 = *(void**)(ent + 0xb0);
     void* buf1 = *(void**)(ent + 0xb4);
-    memcpy(buf0, animSlot, (size_t)(*animSlot - (int)animSlot));
+    memcpy(buf0, animSlot, (size_t)(*animSlot - (int)ToAddr32(animSlot)));
 
     int slotPtr = dst + 0xc;
-    *(void**)(dst + 0x14) = buf0;
-    *(void**)(dst + 0x18) = buf1;
+    *(void**)Addr32Ptr((dst + 0x14)) = buf0;
+    *(void**)Addr32Ptr((dst + 0x18)) = buf1;
     SetAnimSlot((AnimSlot*)buf0, slotPtr, 0);
 
-    int* fixup = (int*)(*(int*)(dst + 0x14) + 0x10);
-    *fixup += *(int*)(dst + 0x14) - *(int*)(src + 0x14);
+    int* fixup = (int*)Addr32Ptr((*(int*)Addr32Ptr((dst + 0x14)) + 0x10));
+    *fixup += *(int*)Addr32Ptr((dst + 0x14)) - *(int*)Addr32Ptr((src + 0x14));
 
     reverse_anim_frame_data(slotPtr);
     CreateAnimObject(slotPtr, (unsigned int*)buf1);

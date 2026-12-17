@@ -132,7 +132,7 @@ extern int g_scaled_down_dist;                                     // 0x00be0de8
 
 // g_deadMoveValue is a DWORD holding an address; +0x14 is the position block
 // every effect spawn seeds from.
-#define H_DMV           ((const char*)g_deadMoveValue)
+#define H_DMV           ((const char*)Addr32Ptr(g_deadMoveValue))
 
 // ============================================================================
 // hunter_sca_info_a @ 0x004b47e0 / hunter_sca_info_b @ 0x004b47f0
@@ -590,7 +590,7 @@ static void hunter_death_dispatch(void) // 0x004164c0
             ENTITY->action_behavior = 6;
         }
 
-        Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
         hunter_scream_latch = 0;
     }
 
@@ -1179,7 +1179,7 @@ static void hunter_atk_swing(void) // 0x00417480
                 g_playerEntity.isBeingAttackedFlag = 1;
                 *(unsigned int*)&g_playerEntity.animationId = 0x00640002;
                 ENTITY->action_state = 2;
-                if (Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) != 0) {
+                if (Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) != 0) {
                     g_playerEntity.health = (short)(g_playerEntity.health - 13);
                     return;
                 }
@@ -1209,7 +1209,7 @@ static void hunter_atk_lunge(void) // 0x004175a0
     hunter_seed_from_dead_move();
     g_playerPosScratch.x = 200;
     Effect_CreateBillboard(0, 0, 0, (void*)((char*)H_JOINTS + 0x4A0), &g_playerPosScratch, 0);
-    JointApplyColorTint((JointStruct*)((char*)H_JOINTS + 0x45C), 0x30, 0x80820, (void*)0x606060);
+    JointApplyColorTint((JointStruct*)((char*)H_JOINTS + 0x45C), 0x30, 0x80820, (void*)Addr32Ptr(0x606060));
 }
 
 // ============================================================================
@@ -1301,7 +1301,7 @@ static void hunter_pounce_bite(void) // 0x00417870
             g_playerPosScratch.x = 200;
             Effect_CreateBillboard(0, 3, 0, mouth, &g_playerPosScratch, 0);
             JointApplyColorTint((JointStruct*)((char*)H_JOINTS + H_JOINT_SEL * 0x7C),
-                                0x30, 0x80820, (void*)0x606060);
+                                0x30, 0x80820, (void*)Addr32Ptr(0x606060));
             Snd_em(5);
             return;
         }
@@ -1425,9 +1425,9 @@ static void hunter_dodge_swipe(void) // 0x00417ba0
                     ENTITY->action_state = 4;
                     JointApplyColorTint((JointStruct*)((char*)H_JOINTS +
                                                        rec->joint_idx * 0x7C),
-                                        0x30, 0x80820, (void*)0x606060);
+                                        0x30, 0x80820, (void*)Addr32Ptr(0x606060));
                     Snd_em(3);
-                    if (Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) != 0) {
+                    if (Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) != 0) {
                         g_playerEntity.health = (short)(g_playerEntity.health - 0x14);
                         return;
                     }
@@ -1627,7 +1627,7 @@ static void hunter_behavior_ledgejump(void) // 0x00418220
             H_GRAB_WORD = 0;
             ENTITY->status_flags &= 0xFB;
             if ((ENTITY->behavior_flags & 0x40) != 0) {
-                Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+                Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
                 H_BEH_WORD = 0;
             }
         }
@@ -1662,7 +1662,7 @@ static void hunter_behavior_scream(void) // 0x00418400
 
     if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x200) != 0) {
         if ((ENTITY->behavior_flags & 0x40) != 0) {
-            Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+            Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
         }
         H_BEH_WORD = 0;
     }
@@ -1826,7 +1826,7 @@ static void hunter_act_swipe(void) // 0x004187b0
             ENTITY->action_behavior = 1;
             ENTITY->action_state = 0;
         } else {
-            Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+            Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
             ENTITY->action_behavior = 0;
             ENTITY->action_state = 0;
         }
@@ -1974,7 +1974,7 @@ static void hunter_act_leapattack(void) // 0x00418a50
                 H_LEAP_FLAG &= 0xFE;
             }
         } else {
-            Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+            Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
             ENTITY->action_behavior = 0;
             ENTITY->action_state = 0;
         }
@@ -2050,7 +2050,7 @@ static void hunter_act_pounce(void) // 0x00418ef0
         ENTITY->behavior_flags = 2;
     }
     if ((ENTITY->behavior_flags & 0x40) != 0) {
-        Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+        Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
         H_BEH_WORD = 0;
     }
 }
@@ -2079,7 +2079,7 @@ static void hunter_act_flurry(void) // 0x00419100
     if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x200) != 0) {
         H_BEH_WORD = 0x604;
         if ((ENTITY->behavior_flags & 0x40) != 0) {
-            Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+            Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
             H_BEH_WORD = 0;
         }
         ENTITY->animation_frame_id = 0;
@@ -2278,7 +2278,7 @@ static void hunter_death_fall_driver(void) // 0x00419310
     case 2:
         BillboardSetColor((short*)((char*)ENTITY + 0xE4), 1, 2, 0x00FFFF50);
         BillboardAdjSize((short*)((char*)ENTITY + 0xE4), -100, -100);
-        Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
         ENTITY->action_state = 3;
         ENTITY->status_flags |= 0x0A;
         H_SPEED_W = 0;
@@ -2294,7 +2294,7 @@ static void hunter_death_fall_driver(void) // 0x00419310
 
     case 4:
         if ((ENTITY->behavior_flags & 0x40) != 0) {
-            Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+            Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
         }
         break;
     }
@@ -2484,7 +2484,7 @@ static void hunter_scd_walk(void) // 0x0048f4d0
         return;
     }
     case 2:
-        Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+        Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
         if ((ENTITY->collisionFlags & 0x80) != 0) {
             ENTITY->action_state = 1;
             return;
@@ -2529,7 +2529,7 @@ static void hunter_scd_run(void) // 0x0048f680
         return;
     }
     case 2:
-        Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+        Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
         if ((ENTITY->collisionFlags & 0x80) != 0) {
             ENTITY->action_state = 1;
             return;
@@ -2630,7 +2630,7 @@ static void hunter_scd_dodge_run(void) // 0x0048f820
 static void hunter_scd_anim_release(void) // 0x0048f840
 {
     if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x400) != 0) {
-        Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+        Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
         H_BEH_WORD = 0;
     }
 }
@@ -2665,7 +2665,7 @@ static void hunter_scd_pounce_run(void) // 0x0048f8a0
 // ============================================================================
 static void hunter_scd_flag_release(void) // 0x0048f930
 {
-    Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+    Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
     H_BEH_WORD = 0;
 }
 
@@ -2687,8 +2687,8 @@ static void hunter_scd_swipe_run(void) // 0x0048f960
 static void hunter_scd_tint_release(void) // 0x0048f980
 {
     JointApplyColorTint((JointStruct*)((char*)H_JOINTS + 0x45C), 0x30, 0x80820,
-                        (void*)0x606060);
-    Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+                        (void*)Addr32Ptr(0x606060));
+    Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
     H_BEH_WORD = 0;
 }
 
@@ -2757,7 +2757,7 @@ static void hunter_scd_bite_driver(void) // 0x0048fae0
         Effect_CreateBillboard(0, 0, 0, (void*)((char*)joints + 0x32C),
                                &g_playerPosScratch, 0);
         JointApplyColorTint((JointStruct*)((char*)joints + 0x2E8), 0x30, 0x80820,
-                            (void*)0x606060);
+                            (void*)Addr32Ptr(0x606060));
         Snd_em(5);
         return;
     }
@@ -2774,7 +2774,7 @@ static void hunter_scd_bite_driver(void) // 0x0048fae0
 static void hunter_scd_bite_end(void) // 0x0048fc10
 {
     if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x200) != 0) {
-        Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+        Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
         H_BEH_WORD = 7;
     }
     hunter_scd_target->jointsStructs[1].flags &= (unsigned char)~0x01;
@@ -2814,7 +2814,7 @@ static void hunter_scd_stalk_player(void) // 0x0048fef0
         ENTITY->angle = (short)(ENTITY->angle + (short)g_animFrameIdSave);
         return;
     }
-    Flg_on((int)g_SysFlags, ENTITY->scd_anim_param);
+    Flg_on((int)ToAddr32(g_SysFlags), ENTITY->scd_anim_param);
     H_BEH_WORD = 0;
     ENTITY->player_pos_x = (short)PLAYER_T_INT[0];
     ENTITY->player_pos_z = (short)PLAYER_T_INT[2];

@@ -675,7 +675,7 @@ void wasp_behavior_sting(void)
         g_playerEntity.isBeingAttackedFlag = 1;
         g_playerEntity.action_behavior     = 100;
 
-        short dmg = (Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0)
+        short dmg = (Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0)
                     ? (short)((-1 - (unsigned short)WA_BIG) * 4)
                     : (short)((-1 - (unsigned short)WA_BIG) * 10);
         g_playerEntity.health = (short)(g_playerEntity.health + dmg);
@@ -814,7 +814,7 @@ void wasp_behavior_grab(void)
             g_playerEntity.pad_174 = 0x96;                               // 150-frame timer
         }
 
-        if (Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) {
+        if (Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) {
             g_playerEntity.health = (short)(g_playerEntity.health - 8);
         } else {
             g_playerEntity.health = (short)(g_playerEntity.health - 15);
@@ -834,7 +834,7 @@ void wasp_behavior_grab(void)
     ENTITY->death_timer  = (unsigned char)(ENTITY->death_timer + 1);
 
     if (ENTITY->animation_frame_id == 4) {
-        Play3DSnd(3, 0, 0, (int)g_playerEntity.scaMatrixData.localMatrix.t);
+        Play3DSnd(3, 0, 0, (int)ToAddr32(g_playerEntity.scaMatrixData.localMatrix.t));
     }
     if ((unsigned char)((g_playerEntity.id & 1) * 2 + 0x22) == ENTITY->animation_frame_id) {
         ENTITY->action_state = 2;
@@ -1003,7 +1003,7 @@ void wasp_state_death(void)
         WA_TIMER = (short)(t - 1);
         if (t == 0) {
             ENTITY->action_state = 4;
-            Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+            Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
         }
         return;
     }
@@ -1093,7 +1093,7 @@ void wasp_state_death(void)
     }
 
     ENTITY->action_state = 4;
-    Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+    Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
 }
 
 }  // namespace

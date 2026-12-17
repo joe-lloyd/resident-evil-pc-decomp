@@ -1244,7 +1244,7 @@ unsigned char* message_item_name_lookup(unsigned char itemId)
     unsigned char bVar2 = itemId - 1;
     unsigned char* puVar3 = (unsigned char*)names[bVar2];
     if ((bVar2 < 0x4d) && ((bVar2 = g_ItemImageLookupTable[(unsigned int)bVar2 * 4 + 6], (bVar2 & 0x80) == 0))) {
-        if (Flg_ck((int)g_itemExaminedFlags, (unsigned int)bVar2) == 0) {
+        if (Flg_ck((int)ToAddr32(g_itemExaminedFlags), (unsigned int)bVar2) == 0) {
             puVar3 = (unsigned char*)unknown[bVar2];
         }
     }
@@ -1401,7 +1401,7 @@ msg_next_char:
 // ============================================================================
 static void handle_message_post_action(void)
 {
-    g_MessageCurrentPtr = (unsigned char*)((int)g_MessageCurrentPtr + 1);
+    g_MessageCurrentPtr = (unsigned char*)Addr32Ptr(((int)ToAddr32(g_MessageCurrentPtr) + 1));
     unsigned char* pbVar2 = g_MessageCurrentPtr;
     int iVar5 = (unsigned int)(g_menu_choice_id & 1) * (unsigned int)*g_MessageCurrentPtr;
     g_MessageCurrentPtr = g_MessageCurrentPtr + iVar5 + 1;
@@ -1993,7 +1993,7 @@ static void FUN_00484c40(void)
     if (*(DWORD*)(page + 0x348) == 1) return;
 
     // 0x00484c86: load the TIM image + CLUT into the page
-    ((PSXTexture*)page)->Store((int*)tmdData, 1);
+    ((PSXTexture*)page)->Store((int*)Addr32Ptr(tmdData), 1);
 
     // 0x00484c8d-0x00484cfb: per-material transparent-colour cleanup. Every
     // palette entry with 5551 bit 15 set has its index zeroed out of the pixel
@@ -2009,7 +2009,7 @@ static void FUN_00484c40(void)
         // vtable[4] = CMarniBits::Lock (0x00403450): outData = m_pPixelData
         // (+0x04), outClut = m_pPalette (+0x08, the CLUT heap copy).
         // The original ignores the result; the guard is port-only defence.
-        if (((LockFn)vtable[4])(mat, &pixelData, &clutPtr) != 0) {
+        if (((LockFn)Addr32Ptr(vtable[4]))(mat, &pixelData, &clutPtr) != 0) {
             BYTE* clut = (BYTE*)(ULONG_PTR)clutPtr;
             BYTE* px = (BYTE*)pixelData;
             int size = *(DWORD*)(mat + 0x2c) * *(DWORD*)(mat + 0x30);
@@ -2021,7 +2021,7 @@ static void FUN_00484c40(void)
                 }
             }
         }
-        ((UnlockFn)vtable[5])(mat);
+        ((UnlockFn)Addr32Ptr(vtable[5]))(mat);
     }
 
     // 0x00484cfd-0x00484d77: patch each material's CLUT descriptor (the same
@@ -2046,7 +2046,7 @@ static void FUN_00484c40(void)
 // (0x00484dc0)
 static void FUN_00484dc0(void)
 {
-    int* tmdHdr = (int*)DAT_00aae740;
+    int* tmdHdr = (int*)Addr32Ptr(DAT_00aae740);
     int bank = DAT_00aad6ec;
 
     CMarniDirect3DTMD* tmd = (CMarniDirect3DTMD*)g_renderStateTMD;
@@ -2058,7 +2058,7 @@ static void FUN_00484dc0(void)
     PSXObject_Store(tmd, tmdHdr, 0, bank, 0x80);
 
     // 0x00484e05: bind the render-state texture page
-    tmd->Create(g_pMarniDirect3D, g_renderStateTex, (void*)1);
+    tmd->Create(g_pMarniDirect3D, g_renderStateTex, (void*)Addr32Ptr(1));
 
     // 0x00484e0c-0x00484e2f: mark every embedded object's transparency flag
     // (stride 0x108: each m_objectData entry and its copy, +0 and +0x84)

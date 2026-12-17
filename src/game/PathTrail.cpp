@@ -192,13 +192,13 @@ void FUN_004850d0(void)
     if (animObj == NULL) {
         return;
     }
-    unsigned int* slotData = (unsigned int*)animObj[0];    // the AnimSlot
+    unsigned int* slotData = (unsigned int*)Addr32Ptr(animObj[0]);    // the AnimSlot
     if (slotData == NULL) {
         return;
     }
 
     int vertBase = slotData[0];                 // AnimSlot[0] = data0 (frame verts)
-    unsigned int* prims = (unsigned int*)slotData[4];  // AnimSlot[4] = data2 (TMD prims)
+    unsigned int* prims = (unsigned int*)Addr32Ptr(slotData[4]);  // AnimSlot[4] = data2 (TMD prims)
     int count = slotData[5];                    // AnimSlot[5] = entryCount
 
     // Texture page from the primitive data's page bits, remapped by the bank
@@ -270,7 +270,7 @@ void FUN_004850d0(void)
 
                 for (int v = 0; v < 3; v++) {
                     unsigned int vtxOff = pkt[4 + v] >> 0x10;
-                    const short* src = (const short*)(vertBase + vtxOff * 8);
+                    const short* src = (const short*)Addr32Ptr((vertBase + vtxOff * 8));
                     float vert[11];
                     vert[0] = (float)(short)src[0];
                     vert[1] = -(float)(short)src[1];
@@ -415,8 +415,8 @@ void FUN_0048a210(void* jointPtr)
     if (is_entity_in_switch_zone((VECTOR*)(j + 0x58), g_CurrentRdtDataTypePtr) != 0 &&
         (int)j[2] + 1 <= (int)j[3]) {
 
-        char* seg = (char*)path[4] + player_distance_z * 0x1C - 0x1C;
-        short* wpt = (short*)((unsigned int)*(unsigned short*)(seg + 0x12) * 8 + path[0]);
+        char* seg = (char*)Addr32Ptr(path[4]) + player_distance_z * 0x1C - 0x1C;
+        short* wpt = (short*)Addr32Ptr(((unsigned int)*(unsigned short*)(seg + 0x12) * 8 + path[0]));
         m.t[0] = (*wpt >> 4) * g_scaled_down_dist + (*wpt >> 1) * g_playerDisplacement;
         m.t[1] = (wpt[1] >> 4) * g_scaled_down_dist + (wpt[1] >> 1) * g_playerDisplacement;
         m.t[2] = (wpt[2] >> 4) * g_scaled_down_dist + (wpt[2] >> 1) * g_playerDisplacement;
@@ -425,7 +425,7 @@ void FUN_0048a210(void* jointPtr)
 
         while (player_distance_z != 0) {
             player_distance_z--;
-            wpt = (short*)((unsigned int)*(unsigned short*)(seg + 0x12) * 8 + path[0]);
+            wpt = (short*)Addr32Ptr(((unsigned int)*(unsigned short*)(seg + 0x12) * 8 + path[0]));
             if (player_distance_z % g_collPushDepthZHi == 0) {
                 m.t[0] = (*wpt >> 4) * g_scaled_down_dist + (*wpt >> 1) * g_playerDisplacement;
                 m.t[1] = (wpt[1] >> 4) * g_scaled_down_dist + (wpt[1] >> 1) * g_playerDisplacement;

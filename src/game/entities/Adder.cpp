@@ -219,7 +219,7 @@ void* const adder_behavior_jumptable[7] = {
 // ---------------------------------------------------------------------------
 void adder_seed_effect_pos(void)
 {
-    const int* seed = (const int*)((char*)g_deadMoveValue + 0x14);
+    const int* seed = (const int*)((char*)Addr32Ptr(g_deadMoveValue) + 0x14);
     g_playerPosScratch.x   = seed[0];
     g_playerPosScratch.y   = seed[1];
     g_playerPosScratch.z   = seed[2];
@@ -707,7 +707,7 @@ void adder_behavior_bite(void)
         g_playerEntity.isBeingAttackedFlag = 1;
         g_playerEntity.action_behavior     = 100;
         g_playerEntity.health = (short)(g_playerEntity.health - 6);
-        Play3DSnd(3, 0, 0, (int)g_playerEntity.scaMatrixData.localMatrix.t);
+        Play3DSnd(3, 0, 0, (int)ToAddr32(g_playerEntity.scaMatrixData.localMatrix.t));
 
         g_playerPosScratch.x = 0;
         g_playerPosScratch.y = -520;
@@ -883,7 +883,7 @@ void adder_death_writhe(void)
             }
             BillboardSetSize(&ENTITY->pushVelocity, 0, 0);
             ENTITY->action_behavior = 4;
-            Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+            Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
             return;
         }
 
@@ -904,7 +904,7 @@ void adder_death_writhe(void)
             return;
         }
         ENTITY->action_behavior = 4;
-        Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+        Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
         return;
     }
 
