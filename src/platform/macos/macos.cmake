@@ -34,7 +34,11 @@ target_include_directories(re1_game PUBLIC
 # relies on 32-bit wrap-around the way the original x86 code did; neither flag
 # changes a well-defined program, they only stop clang optimising on the
 # assumption that it does neither. -w as in the Linux build.
-target_compile_options(re1_game PUBLIC -fno-strict-aliasing -fwrapv -w)
+# The prefix maps keep this machine's paths out of the binaries: __FILE__ in
+# the guest-address checks reads "src/game/...", not an absolute path.
+set(RE1_MACOS_CFLAGS -fno-strict-aliasing -fwrapv
+    "-fmacro-prefix-map=${CMAKE_SOURCE_DIR}/=" "-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=")
+target_compile_options(re1_game PUBLIC ${RE1_MACOS_CFLAGS} -w)
 
 set(RE1_MACOS_LIBS
     "${RE1_SDL_DYLIB}"
@@ -53,7 +57,7 @@ add_executable(residentevil MACOSX_BUNDLE
     src/platform/macos/main.cpp)
 target_include_directories(residentevil PRIVATE
     src ${RE1_MACOS_DEPS}/include src/third_party/khronos)
-target_compile_options(residentevil PRIVATE -fno-strict-aliasing -fwrapv -w)
+target_compile_options(residentevil PRIVATE ${RE1_MACOS_CFLAGS} -w)
 target_link_libraries(residentevil PRIVATE ${RE1_MACOS_LIBS})
 set_target_properties(residentevil PROPERTIES
     OUTPUT_NAME "ResidentEvil"
@@ -91,8 +95,9 @@ add_executable(re1_tests
     tests/macos/test_marni3d.cpp)
 target_include_directories(re1_tests PRIVATE
     src tests/macos ${RE1_MACOS_DEPS}/include src/third_party/khronos)
-target_compile_options(re1_tests PRIVATE -fno-strict-aliasing -fwrapv)
+target_compile_options(re1_tests PRIVATE ${RE1_MACOS_CFLAGS})
 target_link_libraries(re1_tests PRIVATE ${RE1_MACOS_LIBS})
-# Found beside the app in a kit (tools/macos/make_kit.sh) or in the build tree.
+# SDL2 comes from the app beside it, in the build tree and in a kit alike.
 set_target_properties(re1_tests PROPERTIES BUILD_WITH_INSTALL_RPATH TRUE
-    INSTALL_RPATH "@executable_path/ResidentEvil.app/Contents/Frameworks;${RE1_MACOS_DEPS}/lib")
+    INSTALL_RPATH "@executable_path/ResidentEvil.app/Contents/Frameworks")
+add_dependencies(re1_tests residentevil)

@@ -67,6 +67,7 @@ if [ ! -f "$PREFIX/lib/libSDL2-2.0.0.dylib" ]; then
         -DCMAKE_OSX_DEPLOYMENT_TARGET="$MIN_MACOS" \
         -DCMAKE_OSX_SYSROOT="$SDK" \
         -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+        -DCMAKE_C_FLAGS="-fmacro-prefix-map=$WORK/=" \
         -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST=OFF \
         -DSDL_INSTALL_TESTS=OFF
     cmake --build "$WORK/sdl-build" -j "$JOBS"
@@ -96,6 +97,7 @@ if [ ! -f "$PREFIX/lib/libavcodec.a" ]; then
             --cc="clang -arch $ARCH -isysroot $SDK -mmacosx-version-min=$MIN_MACOS" \
             --cxx="clang++ -arch $ARCH -isysroot $SDK -mmacosx-version-min=$MIN_MACOS" \
             --extra-ldflags="-arch $ARCH -isysroot $SDK -mmacosx-version-min=$MIN_MACOS" \
+            --extra-cflags="-fmacro-prefix-map=$WORK/=" \
             --enable-static --disable-shared --enable-pic \
             --disable-programs --disable-doc --disable-network \
             --disable-autodetect --disable-everything \
