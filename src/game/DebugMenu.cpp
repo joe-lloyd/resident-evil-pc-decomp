@@ -737,10 +737,10 @@ void DebugRoomChange_ApplyPendingPlacement(void)
                         end = size - 26;
                     }
                     for (unsigned int p = init + 2; p < end; p++) {
-                        if (s_neighbourRdt[p] != 0x0C) {
+                        if (s_neighbourRdt[(int)(p)] != 0x0C) {
                             continue;
                         }
-                        unsigned char* r = s_neighbourRdt + p + 2;
+                        unsigned char* r = s_neighbourRdt + (int)(p) + 2;
                         unsigned short rzw = *(unsigned short*)(r + 4);
                         unsigned short rzd = *(unsigned short*)(r + 6);
                         // Zone extents: the widest shipped door zone is 6000

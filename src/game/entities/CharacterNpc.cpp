@@ -165,7 +165,7 @@ static void LoadCharacterWeaponTmd(void)
     unsigned int fileSize = LoadFile(FILE_PATH, g_loadDataDestPointer, 0x20);
     void* tmdBase = g_loadDataDestPointer;
     g_dwJointAnimCopyBase = tmdBase;
-    g_loadDataDestPointer = (void*)((char*)g_loadDataDestPointer + (fileSize & 0xFFFFFFFC));
+    g_loadDataDestPointer = (void*)((char*)g_loadDataDestPointer + (int)((fileSize & 0xFFFFFFFC)));
     *(Ptr32<void>*)(weaponSlot + 0x14) = tmdBase;
 
     // 0x004625a0: the character's own texture bank/depth is swapped in for the
@@ -1186,7 +1186,7 @@ static const NpcFireFx kFireFxFlash2[14] = {   // 0x004c0ef8
 // behavior_flags was never initialised, which is worth seeing in the log.
 static const NpcFireFx* fire_fx_row(const NpcFireFx* table, unsigned int idx)
 {
-    return (idx < 14) ? &table[idx] : NULL;
+    return (idx < 14) ? &table[(int)(idx)] : NULL;
 }
 
 // Effect_CreateBillboard returns 0xFF when the pool is full, and the original
@@ -1197,7 +1197,7 @@ static void fire_fx_tag(unsigned char slot, unsigned int field, unsigned char va
 {
     g_playerDisplacement = (int)(signed char)slot;
     if (g_playerDisplacement >= 0 && g_playerDisplacement < 64) {
-        g_effectPool[g_playerDisplacement].animHeader[field] = value;
+        g_effectPool[g_playerDisplacement].animHeader[(int)(field)] = value;
     }
 }
 
@@ -1546,9 +1546,9 @@ static unsigned char FUN_004720d0(char flag, int pos_x, int pos_z)
 {
     unsigned char* zoneBase = g_RdtPointer->walk_zones;
     unsigned short* entryA = (unsigned short*)(zoneBase + 2
-                             + (unsigned int)ENTITY->splatter_flag * 0xC);
+                             + (int)((unsigned int)ENTITY->splatter_flag * 0xC));
     unsigned short* entryB = (unsigned short*)(zoneBase + 2
-                             + (unsigned int)ENTITY->bob_speed * 0xC);
+                             + (int)((unsigned int)ENTITY->bob_speed * 0xC));
 
     unsigned short lo, hi, pos;
     if (flag == 0) {
@@ -1605,9 +1605,9 @@ static unsigned short zone_crossing_heading(short pos_x, short pos_z,
     }
 
     unsigned short* entryE = (unsigned short*)(zoneBase + 2
-                             + (unsigned int)entityZone * 0xC);
+                             + (int)((unsigned int)entityZone * 0xC));
     unsigned short* entryP = (unsigned short*)(zoneBase + 2
-                             + (unsigned int)pathIdx * 0xC);
+                             + (int)((unsigned int)pathIdx * 0xC));
 
     unsigned short crossX, crossZ;
     if (entryP[2] == entryE[0] || entryE[2] == entryP[0]) {
@@ -2063,14 +2063,14 @@ static void FUN_00471e90(void)
         npc_report_missing("walk behaviour swap index");
         return;
     }
-    if (g_npcWalkNearThresh[behavior] != 0 &&
-        dist < (unsigned int)g_npcWalkNearThresh[behavior]) {
-        *(unsigned short*)&ENTITY->action_behavior = g_npcWalkNearSwap[behavior];
+    if (g_npcWalkNearThresh[(int)(behavior)] != 0 &&
+        dist < (unsigned int)g_npcWalkNearThresh[(int)(behavior)]) {
+        *(unsigned short*)&ENTITY->action_behavior = g_npcWalkNearSwap[(int)(behavior)];
         return;
     }
-    if (g_npcWalkFarThresh[behavior] != 0 &&
-        (unsigned int)g_npcWalkFarThresh[behavior] <= dist) {
-        *(unsigned short*)&ENTITY->action_behavior = g_npcWalkFarSwap[behavior];
+    if (g_npcWalkFarThresh[(int)(behavior)] != 0 &&
+        (unsigned int)g_npcWalkFarThresh[(int)(behavior)] <= dist) {
+        *(unsigned short*)&ENTITY->action_behavior = g_npcWalkFarSwap[(int)(behavior)];
     }
 }
 
@@ -2093,7 +2093,7 @@ static void npc_state9_pathfind(void)
 
     unsigned int behavior = ENTITY->action_behavior;
     if (behavior < 4) {
-        ((void(*)(void))g_npcWalkBehaviors[behavior])();
+        ((void(*)(void))g_npcWalkBehaviors[(int)(behavior)])();
     } else {
         npc_report_missing("walk behaviour slot");
     }
@@ -2191,13 +2191,13 @@ static void* const g_npcDispatch[45] = {
 static void npc_state1_idle(void)
 {
     unsigned int idx = (NPC_IDLE_VIEW_ID - NPC_DISPATCH_BASE_ID) + ENTITY->action_behavior;
-    if (idx >= 45 || g_npcDispatch[idx] == nullptr) {
+    if (idx >= 45 || g_npcDispatch[(int)(idx)] == nullptr) {
         // action_behavior above 18 is a NULL slot in the original's table too, so
         // this reports what would have been a jump to address 0.
         npc_report_missing("idle behavior slot");
         return;
     }
-    ((void(*)(void))g_npcDispatch[idx])();
+    ((void(*)(void))g_npcDispatch[(int)(idx)])();
 }
 
 // ============================================================================
@@ -2237,11 +2237,11 @@ static void npc_idle_walk_00(void)
     }
 
     unsigned int idx = id - 2;   // array[20 + id] in g_npcDispatch's numbering
-    if (idx >= 45 || g_npcDispatch[idx] == nullptr) {
+    if (idx >= 45 || g_npcDispatch[(int)(idx)] == nullptr) {
         npc_report_missing("idle behavior 0 id slot");
         return;
     }
-    ((void(*)(void))g_npcDispatch[idx])();
+    ((void(*)(void))g_npcDispatch[(int)(idx)])();
 }
 
 // ============================================================================
@@ -2274,10 +2274,10 @@ static void npc_state0_init(void)
 
     // 0x0046adcd: CALL [id*4 + 0x4c2bf8] - the per-character init
     unsigned int idx = (unsigned int)ENTITY->id - NPC_DISPATCH_BASE_ID;
-    if (idx >= 42 || g_npcDispatch[idx] == nullptr) {
+    if (idx >= 42 || g_npcDispatch[(int)(idx)] == nullptr) {
         char_init_missing();
     } else {
-        ((void(*)(void))g_npcDispatch[idx])();
+        ((void(*)(void))g_npcDispatch[(int)(idx)])();
     }
 
     SetEntityScaHitData(ENTITY);

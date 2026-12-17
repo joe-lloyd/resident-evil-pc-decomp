@@ -177,12 +177,12 @@ namespace {
 // ---------------------------------------------------------------------------
 // Raw field access
 // ---------------------------------------------------------------------------
-inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + o); }
-inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + o); }
-inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + o); }
-inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + o); }
-inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + o); }
-inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + o); }
+inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + (int)(o)); }
+inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + (int)(o)); }
+inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + (int)(o)); }
+inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + (int)(o)); }
+inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + (int)(o)); }
+inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + (int)(o)); }
 
 // Entity+0x84 is written as one DWORD everywhere Yawn changes state:
 // state | ignore_player<<8 | action_behavior<<16 | action_state<<24.
@@ -1231,7 +1231,7 @@ grab_hold:
         eub(ENTITY, 0x87) = 2;
         for (g_entity_bkp = 0xc; ; g_entity_bkp--) {
             unsigned int i = g_entity_bkp;
-            g_EnemiesList[i].status_flags |= 4;
+            g_EnemiesList[(int)(i)].status_flags |= 4;
             if (i == 0) break;
         }
         pj = g_playerEntity.jointsStructs;
@@ -1866,7 +1866,7 @@ void yawn_die_run(void)
                 g_playerPosScratch.x = (int)((unsigned int)rand() & 0x3ff) - 0x200;
                 g_playerPosScratch.z = (int)((unsigned int)rand() & 0x3ff) - 0x200;
                 Effect_CreateBillboard(9, 0x11, 0,
-                                       (void*)(j + g_animFrameIdSave * 0x7c + 0x44),
+                                       (void*)(j + (int)(g_animFrameIdSave * 0x7c) + 0x44),
                                        &g_playerPosScratch, 0x14);
             }
         }
@@ -1881,7 +1881,7 @@ void yawn_die_run(void)
                 g_playerPosScratch.x = (int)((unsigned int)rand() & 0x3ff) - 0x200;
                 g_playerPosScratch.z = (int)((unsigned int)rand() & 0x3ff) - 0x200;
                 Effect_CreateBillboard(9, 0x11, 0,
-                                       (void*)(j + g_animFrameIdSave * 0x7c + 0x44),
+                                       (void*)(j + (int)(g_animFrameIdSave * 0x7c) + 0x44),
                                        &g_playerPosScratch, 0x14);
             }
         }
@@ -2373,7 +2373,7 @@ void yawn_update(void)
             player_distance_z  = seg->world.t[0] - ENTITY->scaMatrixData.localMatrix.t[0];
             g_scaled_down_dist = seg->world.t[2] - ENTITY->scaMatrixData.localMatrix.t[2];
             for (g_animFrameIdSave = 3; ; g_animFrameIdSave--) {
-                JointStruct* back = seg - g_animFrameIdSave;
+                JointStruct* back = seg - (int)(g_animFrameIdSave);
                 back->world.t[0] -= player_distance_z;
                 back->world.t[2] -= g_scaled_down_dist;
                 if (g_animFrameIdSave == 1) break;

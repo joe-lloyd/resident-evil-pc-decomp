@@ -636,7 +636,7 @@ static unsigned short effect_probe_ground(SVECTOR* pos, SVECTOR* offset, unsigne
                                        (int)*(short*)((char*)g_RdtPointer->boundaries + 2));
 
     unsigned char* boundaries = g_RdtPointer->boundaries;
-    unsigned int* group = (unsigned int*)(boundaries + 8 + cell * 4);
+    unsigned int* group = (unsigned int*)(boundaries + 8 + (int)(cell * 4));
     unsigned int rec = group[-1];
     unsigned int last = *group;
 
@@ -818,16 +818,16 @@ unsigned char mirror_point_visible(void* light, unsigned char param_2, int param
     char* lp = (char*)light;
     char* pp = (char*)Addr32Ptr(param_3);
 
-    int iVar3 = *(int*)(pp - uVar4 + 8);
-    int iVar1 = *(int*)(lp - uVar4 + 8);
+    int iVar3 = *(int*)(pp - (int)(uVar4) + 8);
+    int iVar1 = *(int*)(lp - (int)(uVar4) + 8);
 
     unsigned int uVar2 = (unsigned int)(iVar1 - (int)uVar5) ^ (unsigned int)(iVar3 - (int)uVar5);
     if ((uVar2 & 0x80000000) != 0) return 0;
 
-    int product = (*(int*)(pp + uVar4) - *(int*)(lp + uVar4)) * (iVar1 - (int)uVar5);
+    int product = (*(int*)(pp + (int)(uVar4)) - *(int*)(lp + (int)(uVar4))) * (iVar1 - (int)uVar5);
     int quotient = product / (int)(iVar3 - (int)(uVar5 * 2) + iVar1);
 
-    g_entity_bkp = (unsigned int)(*(int*)(lp + uVar4) + quotient);
+    g_entity_bkp = (unsigned int)(*(int*)(lp + (int)(uVar4)) + quotient);
     return (unsigned char)(g_entity_bkp - (unsigned int)g_mirrorExtentMin
                            < (unsigned int)g_mirrorExtentMax - (unsigned int)g_mirrorExtentMin);
 }
@@ -2565,15 +2565,15 @@ static void effect_submit_sprite(Effect* eff, short screenX, short screenY,
         (g_TextureDesc.texV + g_effectSpriteBandV[eff->effectType]);
 
     int i = 0;
-    int count = g_EffectBlendCount[rec];
-    const unsigned char* row = g_EffectBlendTable[g_EffectBlendStart[rec]];
+    int count = g_EffectBlendCount[(int)(rec)];
+    const unsigned char* row = g_EffectBlendTable[g_EffectBlendStart[(int)(rec)]];
     while (i < count) {
         if (bandV < (unsigned int)row[0] + (unsigned int)row[1]) break;
         row += 4;
         i++;
     }
     if (i >= count) i = 0;
-    row = g_EffectBlendTable[g_EffectBlendStart[rec]] + i * 4;
+    row = g_EffectBlendTable[g_EffectBlendStart[(int)(rec)]] + i * 4;
 
     unsigned char blendMode = row[2];
     if ((g_stageId == STAGE_GUARDHOUSE) && ((g_roomId == ROOM_WATER_TANK) || (g_roomId == ROOM_SECURITY_ROOM) || (g_roomId == ROOM_CONTROL_ROOM))) {
@@ -2592,9 +2592,9 @@ static void effect_submit_sprite(Effect* eff, short screenX, short screenY,
     }
 
     if (colorIdx >= 60) return;   // port-only guard
-    if (g_EffectColorRecords[colorIdx].count <= tint) tint = 0;
+    if (g_EffectColorRecords[(int)(colorIdx)].count <= tint) tint = 0;
 
-    const unsigned char* color = g_EffectColorRecords[colorIdx].table + tint * 3;
+    const unsigned char* color = g_EffectColorRecords[(int)(colorIdx)].table + tint * 3;
 
     // ---- room effect sprites draw in their OWN authored colours ----
     //
@@ -2631,7 +2631,7 @@ static void effect_submit_sprite(Effect* eff, short screenX, short screenY,
     if (stage > 4) stage -= 5;
     unsigned int iCam = ((unsigned int)g_roomId + stage * 0x20) * 8 + (unsigned int)g_roomCameraId;
     if (iCam >= sizeof(g_EffectCameraLightIndex)) return;   // port-only guard
-    unsigned int lightRec = g_EffectCameraLightIndex[iCam];
+    unsigned int lightRec = g_EffectCameraLightIndex[(int)(iCam)];
     if (lightRec >= 7) return;   // port-only guard
 
     int scaleXadd = g_EffectLightRecords[lightRec][0] + g_EffectScaleBiasX;

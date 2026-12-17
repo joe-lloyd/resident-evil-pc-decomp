@@ -209,7 +209,7 @@ static void TaskYield(void);
 
 static void TaskEntry(void)
 {
-    void (*fn)(void) = (void (*)(void))g_TasksEIP[g_CurrentTaskID];
+    void (*fn)(void) = (void (*)(void))g_TasksEIP[(int)(g_CurrentTaskID)];
     fn();
     Task_exit();
     // Task_exit switched away for good; this slot is only resumed through a
@@ -226,12 +226,12 @@ static void TaskSwitch_Start(void)
 
 static void TaskSwitch_Resume(void)
 {
-    guest_context_switch(&s_SchedContext, &s_TaskContext[g_CurrentTaskID]);
+    guest_context_switch(&s_SchedContext, &s_TaskContext[(int)(g_CurrentTaskID)]);
 }
 
 static void TaskYield(void)
 {
-    guest_context_switch(&s_TaskContext[g_CurrentTaskID], &s_SchedContext);
+    guest_context_switch(&s_TaskContext[(int)(g_CurrentTaskID)], &s_SchedContext);
 }
 
 #else  // 32-bit, not MSVC

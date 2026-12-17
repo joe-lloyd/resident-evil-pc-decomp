@@ -564,8 +564,8 @@ void DrawRoomSpr(void)
     const RoomSprDepthRecord* rec = &kRoomSprDepthRecords[0];
     unsigned char pathFlags = 0;
     if (roomIdx < 160 && cam < 8) {
-        rec = &kRoomSprDepthRecords[kRoomSprRecordIndex[roomIdx * 8 + cam]];
-        pathFlags = kRoomSprPathFlags[roomIdx];
+        rec = &kRoomSprDepthRecords[kRoomSprRecordIndex[(int)(roomIdx * 8 + cam)]];
+        pathFlags = kRoomSprPathFlags[(int)(roomIdx)];
     }
     const short depthBias = (short)rec->depthBias;
     const int   fadeBias  = rec->fadeBias;

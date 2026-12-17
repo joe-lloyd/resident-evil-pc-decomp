@@ -89,7 +89,7 @@ unsigned int FindMinClutDepth(AnimSlot* slot)
                     }
                 }
                 iVar2--;
-                puVar5 = puVar5 + ((*puVar5 >> 8) & 0xff) + 1;
+                puVar5 = puVar5 + (int)(((*puVar5 >> 8) & 0xff)) + 1;
             } while (iVar2 != 0);
         }
         slot++;
@@ -194,7 +194,7 @@ unsigned int CheckTmdTransparency(int param_1)
             return 1;
         }
         count++;
-        objData = objData + ((*objData >> 8) & 0xFF) + 1;
+        objData = objData + (int)(((*objData >> 8) & 0xFF)) + 1;
     }
     return 0;
 }
@@ -231,9 +231,9 @@ int GetTmdBlendMode(int param_1)
             // is the table at 0x004d2c00, not &DAT_004d2be0 (0x20 bytes
             // earlier); with both errors the abr-0 case happened to read
             // DAT_004d2be0 (-1, "non-zero") and only looked right.
-            return g_TmdBlendModeTable[(objData[2] & 0x600000) >> 0x15];
+            return g_TmdBlendModeTable[(int)((objData[2] & 0x600000) >> 0x15)];
         }
-        objData = objData + ((*objData >> 8) & 0xFF) + 1;
+        objData = objData + (int)(((*objData >> 8) & 0xFF)) + 1;
     }
     return 0;
 }
@@ -248,7 +248,7 @@ unsigned int FixClutVertexData(BYTE* texPtr)
     unsigned int matCount = *(unsigned int*)(texPtr + 0x340);
 
     for (unsigned int i = 0; i < matCount; i++) {
-        BYTE* matEntry = texPtr + i * 0x68;
+        BYTE* matEntry = texPtr + (int)(i * 0x68);
         if (*(char*)(matEntry + 0x2A) == 8) {
             // FUN_00483eb0: vtable[4] = CMarniBits::Lock, vtable[5] = CMarniBits::Unlock
             // Original passes matEntry as this (ECX) for __thiscall. The decomp
@@ -291,7 +291,7 @@ unsigned int CheckTextureRecreation(BYTE* texPtr)
     unsigned int found = 0;
 
     for (unsigned int i = 0; i < matCount; i++) {
-        BYTE* matEntry = texPtr + i * 0x68;
+        BYTE* matEntry = texPtr + (int)(i * 0x68);
         if (*(char*)(matEntry + 0x2A) == 8) {
             // FUN_00483f40: vtable[4] = CMarniBits::Lock, vtable[5] = CMarniBits::Unlock
             // Original passes matEntry as this (ECX) for __thiscall. The decomp
@@ -568,10 +568,10 @@ void ComplexTmdObjectSetup(int* param_1)
 
     // Resolve texture bank
     unsigned int bankID = (objTable[2] & 0x1F0000) >> 16;
-    if (g_textureBankRedirect[bankID] != 0) {
-        bankID = g_textureBankRedirect[bankID];
+    if (g_textureBankRedirect[(int)(bankID)] != 0) {
+        bankID = g_textureBankRedirect[(int)(bankID)];
     }
-    BYTE* texBank = &g_psxTextureArray[bankID * 0x1b60];
+    BYTE* texBank = &g_psxTextureArray[(int)(bankID * 0x1b60)];
 
     // Setup texture bank
     DWORD* texBankPtr = (DWORD*)texBank;
@@ -776,7 +776,7 @@ void ComplexTmdObjectSetup(int* param_1)
 
         // Advance to next TMD object (variable-size entries)
         unsigned int advance = ((flags & 0xFF00) >> 6) + 4;
-        objTable = (unsigned int*)((BYTE*)objTable + advance);
+        objTable = (unsigned int*)((BYTE*)objTable + (int)(advance));
     }
 
     g_objectListCleanupCount = outCount;
@@ -848,7 +848,7 @@ unsigned int ProcessTmdTextures(char param1, unsigned int* param2, int param3, i
                     }
                 }
             }
-            puVar2 = puVar2 + ((*puVar2 >> 8) & 0xff) + 1;
+            puVar2 = puVar2 + (int)(((*puVar2 >> 8) & 0xff)) + 1;
         }
         cursor += 7;
         iVar3--;
@@ -890,7 +890,7 @@ unsigned char QueueTextureForProcessing(char param1, unsigned char param2)
     // and entry[3] is the RED tint accumulator - `param1 - 10` is negative for
     // param1 < 10, so its high byte seeded entry[3] to 0xFF (-1) and knocked the
     // whole death/fade colour ramp one step out.
-    unsigned char* e = g_textureQueueData + idx * 10;
+    unsigned char* e = g_textureQueueData + (int)(idx * 10);
     e[0] = param2;
     e[2] = (unsigned char)(param1 - 10);
     DAT_00ae9f04++;
@@ -918,13 +918,13 @@ void ParseTmdTextureHeader(void* data, TmdTextureHeader* header)
     header->ptr_10 = (int)ToAddr32(((BYTE*)data + 0x10));
 
     DWORD offset = d[1] & 0xFFFFFFFC;
-    src = (short*)((BYTE*)data + offset + 8);
+    src = (short*)((BYTE*)data + (int)(offset) + 8);
     header->field_04 = *src++;
     header->field_06 = *src++;
     header->field_08 = *src++;
     header->field_0A = *src++;
 
-    header->dataPtr = (int)ToAddr32(((BYTE*)data + offset + 0x10));
+    header->dataPtr = (int)ToAddr32(((BYTE*)data + (int)(offset) + 0x10));
 }
 
 // ============================================================================
@@ -956,7 +956,7 @@ void TmdProcessingCallback(void)
     DWORD savedVar7 = *puVar7;
 
     DWORD subOffset = *(DWORD*)(tmdData + 8) & 0xFFFFFFFC;
-    DWORD* puVar1 = (DWORD*)(tmdData + subOffset + 0xC);
+    DWORD* puVar1 = (DWORD*)(tmdData + (int)(subOffset) + 0xC);
     DWORD savedVar1 = *puVar1;
 
     *puVar7 = ((unsigned int)(g_TextureCurrentPage + 0x1E0) << 16) | (header.field_10 & 0xFFFF);
@@ -1040,7 +1040,7 @@ void SetupEntityJointAnimation(void)
 
     // 0x0048bf05: Advance load pointer past joint data
     unsigned char jointCount = ENTITY->jointCount;
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)jointCount * 0x7c;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((unsigned int)jointCount * 0x7c);
 
     // 0x0048bf1e: Copy animation slot data
     JointStruct* joints = ENTITY->jointsStructs;
@@ -1054,7 +1054,7 @@ void SetupEntityJointAnimation(void)
     // 0x0048bf4d: Set up new animation slot base
     DAT_00be0e00 = (int)ToAddr32(g_loadDataDestPointer);
     *(int*)Addr32Ptr((jointBase + 0x14)) = (int)ToAddr32(g_loadDataDestPointer);
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (animEnd - (int)ToAddr32(animSlotSrc) & 0xFFFFFFFCU);
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((animEnd - (int)ToAddr32(animSlotSrc) & 0xFFFFFFFCU));
 
     // 0x0048bf6c: Save new and original anim slot pointers for delta fixup
     int newAnimSlotPtr = *(int*)Addr32Ptr((jointBase + 0x14));

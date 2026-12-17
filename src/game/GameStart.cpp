@@ -200,7 +200,7 @@ void CountHeldItems(void) // 0x00451600
     while (itemSlot != 0 &&
            g_TotalHeldItems < (unsigned char)((4 - ((g_playerEntity.id & 3) != 1)) * 2)) {
         g_TotalHeldItems = g_TotalHeldItems + 1;
-        itemSlot = ((unsigned char*)g_ItemSlotsPointer)[(unsigned int)g_TotalHeldItems * 2];
+        itemSlot = ((unsigned char*)g_ItemSlotsPointer)[(int)((unsigned int)g_TotalHeldItems * 2)];
     }
 }
 
@@ -227,8 +227,8 @@ void LoadHeldItemsImages(void) // 0x00451640
         totalItems = totalItems - 1;
         index = (unsigned int)totalItems;
         g_ItemSlotsPointer = savedSlotPointer;
-        g_ItemSlotIndices[index] = totalItems;
-        unsigned char itemId = ((unsigned char*)savedSlotPointer)[index * 2];
+        g_ItemSlotIndices[(int)(index)] = totalItems;
+        unsigned char itemId = ((unsigned char*)savedSlotPointer)[(int)(index * 2)];
         unsigned char imageType = g_ItemImageLookupTable[itemId * 4];
         LoadItemImage(imageType - 1, (int)index, (int)ToAddr32(g_ItemsImageBuffer));
         savedSlotPointer = g_ItemSlotsPointer;
@@ -250,7 +250,7 @@ int get_item_slot(unsigned char itemId)
         unsigned int i = 0;
         do {
             if (*slot == itemId) {
-                g_pCurrentItemSlot = (unsigned char*)g_ItemSlotsPointer + i * 2;
+                g_pCurrentItemSlot = (unsigned char*)g_ItemSlotsPointer + (int)(i * 2);
                 return (int)i;
             }
             i++;
@@ -386,8 +386,8 @@ void dc_apply_item_tables(void)
     memcpy(g_ItemCombineData, g_dcItemCombineData, DC_ITEM_COMBINE_BYTES);
     memcpy(g_ItemImageTypeTable, g_dcItemImageTypeTable, DC_ITEM_IMAGE_TYPE_COUNT);
     for (i = 0; i < DC_ITEM_COMBINE_COUNT; i++) {
-        g_ItemCombinePtrs[i] = g_ItemCombineData +
-            (unsigned int)(g_dcItemCombinePtrs[i] - g_dcItemCombineData);
+        g_ItemCombinePtrs[(int)(i)] = g_ItemCombineData +
+            (int)((unsigned int)(g_dcItemCombinePtrs[(int)(i)] - g_dcItemCombineData));
     }
 
     // The max-quantity table overlaps the image lookup by one byte, exactly as on
@@ -395,7 +395,7 @@ void dc_apply_item_tables(void)
     // 0x8008E18D), so the DC's is just the DC lookup shifted by one - no separate
     // extraction is needed.
     for (i = 1; i < sizeof(g_ItemMaxQty); i++) {
-        g_ItemMaxQty[i] = g_ItemImageLookupTable[i - 1];
+        g_ItemMaxQty[(int)(i)] = g_ItemImageLookupTable[(int)(i - 1)];
     }
 }
 

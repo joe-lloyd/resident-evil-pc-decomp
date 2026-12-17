@@ -876,7 +876,7 @@ void adder_death_writhe(void)
             g_animFrameIdSave = 10;
             for (;;) {
                 joint_setup_attack_effect(
-                    (int)(intptr_t)ToAddr32(&joints[g_animFrameIdSave]), 8, 5, 3);
+                    (int)(intptr_t)ToAddr32(&joints[(int)(g_animFrameIdSave)]), 8, 5, 3);
                 unsigned int i = g_animFrameIdSave;
                 g_animFrameIdSave = g_animFrameIdSave - 1;
                 if (i == 0) break;
@@ -976,7 +976,7 @@ void adder_death_retreat(void)
         // Hide every joint - the snake vanishes rather than leaving a corpse.
         g_animFrameIdSave = 10;
         for (;;) {
-            joints[g_animFrameIdSave].flags = 0;
+            joints[(int)(g_animFrameIdSave)].flags = 0;
             unsigned int i = g_animFrameIdSave;
             g_animFrameIdSave = g_animFrameIdSave - 1;
             if (i == 0) break;
@@ -995,7 +995,7 @@ void adder_death_retreat(void)
         if (ticks == 0) {
             g_animFrameIdSave = 10;
             for (;;) {
-                joints[g_animFrameIdSave].flags = 3;
+                joints[(int)(g_animFrameIdSave)].flags = 3;
                 unsigned int i = g_animFrameIdSave;
                 g_animFrameIdSave = g_animFrameIdSave - 1;
                 if (i == 0) break;

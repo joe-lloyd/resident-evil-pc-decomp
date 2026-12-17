@@ -186,14 +186,14 @@ static void passcode_panel_animation_step(void)
 
     const unsigned int patternIndex = g_passcodePanelPatternIndex;
     if (patternIndex < 18) {
-        g_passcodePanelSprites[s_passcodePanelAnimationDelays[patternIndex]] = 0;
+        g_passcodePanelSprites[s_passcodePanelAnimationDelays[(int)(patternIndex)]] = 0;
     }
     // The original table interleaves sprite IDs and their delays. It advances
     // once after selecting the sprite and once more after loading the delay.
     ++g_passcodePanelPatternIndex;
     const unsigned int nextIndex = g_passcodePanelPatternIndex;
     g_passcodePanelTimer = nextIndex < 18
-        ? s_passcodePanelAnimationDelays[nextIndex]
+        ? s_passcodePanelAnimationDelays[(int)(nextIndex)]
         : 0;
     ++g_passcodePanelPatternIndex;
     if (g_passcodePanelTimer == 0) {

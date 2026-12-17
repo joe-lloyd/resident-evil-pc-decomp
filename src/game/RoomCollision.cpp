@@ -710,8 +710,8 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
         // fail depending purely on which side it was approached from.
         g_playerPosScratch = *centre;
 
-        RDT_Boundary* first = hdr->group[*cell];
-        RDT_Boundary* last  = hdr->group[*cell + 1];
+        RDT_Boundary* first = hdr->group[(int)(*cell)];
+        RDT_Boundary* last  = hdr->group[(int)(*cell + 1)];
 
         for (RDT_Boundary* rec = first; rec < last; rec++) {
             unsigned char shape = (unsigned char)(rec->type & 0xFF);
@@ -748,8 +748,8 @@ unsigned char check_room_collision_two_point(SVECTOR* endA, SVECTOR* endB)
         // before the re-walk, the same 16-byte copy as in the loop above.
         g_playerPosScratch = rotatedB;
 
-        RDT_Boundary* first = hdr->group[cellB - 1];
-        RDT_Boundary* last  = hdr->group[cellB];
+        RDT_Boundary* first = hdr->group[(int)(cellB - 1)];
+        RDT_Boundary* last  = hdr->group[(int)(cellB)];
         for (RDT_Boundary* rec = first; rec < last; rec++) {
             unsigned char shape = (unsigned char)(rec->type & 0xFF);
             if (shape == 4 || shape == 5) continue;

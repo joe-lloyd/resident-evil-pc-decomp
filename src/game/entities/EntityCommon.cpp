@@ -1055,8 +1055,8 @@ unsigned int walk_zone_find(short x, short z)
 // ============================================================================
 unsigned char walk_zone_shared_edge(unsigned int zoneA, unsigned int zoneB)
 {
-    unsigned short* a = (unsigned short*)(g_RdtPointer->walk_zones + 2 + (zoneA & 0xFFFF) * 0xC);
-    unsigned short* b = (unsigned short*)(g_RdtPointer->walk_zones + 2 + (zoneB & 0xFFFF) * 0xC);
+    unsigned short* a = (unsigned short*)(g_RdtPointer->walk_zones + 2 + (int)((zoneA & 0xFFFF) * 0xC));
+    unsigned short* b = (unsigned short*)(g_RdtPointer->walk_zones + 2 + (int)((zoneB & 0xFFFF) * 0xC));
 
     if (b[2] == a[0]) {                     // B sits left of A, sharing x = a.x1
         g_playerDisplacement = (unsigned int)a[0];
@@ -1140,7 +1140,7 @@ static unsigned char zone_walk_ccw(unsigned int zoneStart, unsigned char zoneTar
 
         // The zone's adjacency bitmask (record +10, verified against the RDTs).
         unsigned short flags = *(unsigned short*)(zoneBase + 0xC
-                                + (unsigned int)g_zonePathIdx[i] * 0xC);
+                                + (int)((unsigned int)g_zonePathIdx[i] * 0xC));
 
         if ((flags & (1u << (zoneTarget & 0x1F))) == 0) {
             // ---- target not adjacent: extend the walk ----
@@ -1270,7 +1270,7 @@ static unsigned char zone_walk_cw(unsigned int zoneStart, unsigned char zoneTarg
         int i = step;
 
         unsigned short flags = *(unsigned short*)(zoneBase + 0xC
-                                + (unsigned int)g_zonePathIdx[i] * 0xC);
+                                + (int)((unsigned int)g_zonePathIdx[i] * 0xC));
 
         if ((flags & (1u << (zoneTarget & 0x1F))) == 0) {
             // ---- target not adjacent: extend the walk ----
@@ -1409,7 +1409,7 @@ unsigned char zone_path_find(int pos1_x, int pos1_z, int* pos2_x, int* pos2_z)
     if ((short)pos1_z == 0) {
         // z == 0: pos1_x is a zone index - the target is that zone's midpoint.
         targetZone = (unsigned char)((unsigned int)pos1_x & 0xFF);
-        unsigned char* e = zoneBase + ((unsigned int)pos1_x & 0xFF) * 0xC;
+        unsigned char* e = zoneBase + (int)(((unsigned int)pos1_x & 0xFF) * 0xC);
         pos1_x = ((int)*(unsigned short*)(e + 2) + (int)*(unsigned short*)(e + 6)) >> 1;
         targetZ = (unsigned short)(((int)*(unsigned short*)(e + 4) + (int)*(unsigned short*)(e + 8)) >> 1);
     } else {
@@ -1516,7 +1516,7 @@ void joint_enable_special_effect(int joint, unsigned char a, int b, unsigned cha
 // ============================================================================
 void set_next_entity_data_buffer(int count)
 {
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)count * 0x78;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((unsigned int)count * 0x78);
 }
 
 // ============================================================================
@@ -1600,9 +1600,9 @@ void entity_build_mirror_joints(void)
     }
 
     unsigned char* src = (unsigned char*)ENTITY->jointsStructs
-                         + (unsigned int)count * 0x7c - 0x7c;
+                         + (int)((unsigned int)count * 0x7c) - 0x7c;
     unsigned char* dst = (unsigned char*)Addr32Ptr(ENTITY->weaponJointsPtr)
-                         + (unsigned int)count * 0x7c - 0x7c;
+                         + (int)((unsigned int)count * 0x7c) - 0x7c;
 
     do {
         JointStruct* s = (JointStruct*)src;
@@ -1616,7 +1616,7 @@ void entity_build_mirror_joints(void)
         if ((d->flags & 0x40) != 0) {
             unsigned char visible = mirror_point_visible(
                 (void*)((char*)g_RdtPointer + 0x9c
-                        + (unsigned int)g_roomCameraId * 0x2c),
+                        + (int)((unsigned int)g_roomCameraId * 0x2c)),
                 (unsigned char)((g_main_state_flags & MSF_MIRROR_PLANE_X) != 0),
                 (int)ToAddr32(d->world.t));
 
@@ -1669,7 +1669,7 @@ void entity_draw_mirror_reflection(void)
     ENTITY->jointsStructs = (JointStruct*)Addr32Ptr(ENTITY->weaponJointsPtr);
 
     int* camera = (int*)((char*)g_RdtPointer + 0x9c
-                         + (unsigned int)g_roomCameraId * 0x2c);
+                         + (int)((unsigned int)g_roomCameraId * 0x2c));
 
     // 0x0048bdcf-0x0048be1d: reflect the camera and install it.
     FlipSprite(camera, &mirrorCam,

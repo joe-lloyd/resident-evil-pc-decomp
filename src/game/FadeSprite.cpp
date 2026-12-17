@@ -292,7 +292,7 @@ static unsigned int fade_spr_param_index(void)
     if (i >= sizeof(g_FadeSprParamIndex)) {
         return 0;
     }
-    unsigned int rec = g_FadeSprParamIndex[i];
+    unsigned int rec = g_FadeSprParamIndex[(int)(i)];
     return (rec < 20) ? rec : 0;
 }
 
@@ -321,11 +321,11 @@ void entity_add_fade_sprite(VECTOR* pos, short* quad, short yOffset, short angle
     unsigned int depth = (unsigned int)RotAverage4(
         (SVECTOR*)(quad + 0x2C), (SVECTOR*)(quad + 0x30),
         (SVECTOR*)(quad + 0x34), (SVECTOR*)(quad + 0x38),
-        (int*)(quad + slot * 0x14 + 8),    (int*)(quad + slot * 0x14 + 0xC),
-        (int*)(quad + slot * 0x14 + 0x10), (int*)(quad + slot * 0x14 + 0x14),
+        (int*)(quad + (int)(slot * 0x14) + 8),    (int*)(quad + (int)(slot * 0x14) + 0xC),
+        (int*)(quad + (int)(slot * 0x14) + 0x10), (int*)(quad + (int)(slot * 0x14) + 0x14),
         &discard0, &discard1);
 
-    const FadeSprParam* prm = &g_FadeSprParams[fade_spr_param_index()];
+    const FadeSprParam* prm = &g_FadeSprParams[(int)(fade_spr_param_index())];
     short sortBase = (short)(prm->sortBias + 100);
 
     // The original duplicates the store block across the two branches of
@@ -399,7 +399,7 @@ void DrawFadeSpr(void)
         // (0x0046ffc0), so it lifts or drops the shadow relative to the
         // entity - which is what the -200 / +100 / +120 values in the table
         // are for.
-        const FadeSprParam* prm = &g_FadeSprParams[fade_spr_param_index()];
+        const FadeSprParam* prm = &g_FadeSprParams[(int)(fade_spr_param_index())];
         int offY = prm->offsetY + g_FadeSprOffsetX;
 
         // Transform the four world-space corners to view space, clip the quad
@@ -546,7 +546,7 @@ void DrawFadeSpr(void)
         // shadow, 0x00FFFF50 for the death blood pool. The original reads
         // record + 0x1C + slot*0x28 (the double-buffered half's copy of the
         // same header, memcpy'd by FUN_004565f0), not any position bytes.
-        unsigned char* rgb = (unsigned char*)FS_REC(i) + 0x1C + slot * 0x28;
+        unsigned char* rgb = (unsigned char*)FS_REC(i) + 0x1C + (int)(slot * 0x28);
 
         // The tpage parameter becomes the SRV slot in AddFadePoly. The
         // original looked the texture up by tpage in its page descriptor

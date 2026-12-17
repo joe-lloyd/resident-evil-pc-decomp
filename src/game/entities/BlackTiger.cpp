@@ -104,12 +104,12 @@
 // ============================================================================
 // Raw field access. Every width here is one the original actually uses.
 // ============================================================================
-static inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + o); }
-static inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + o); }
-static inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + o); }
-static inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + o); }
-static inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + o); }
-static inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + o); }
+static inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + (int)(o)); }
+static inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + (int)(o)); }
+static inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + (int)(o)); }
+static inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + (int)(o)); }
+static inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + (int)(o)); }
+static inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + (int)(o)); }
 
 // ============================================================================
 // Offset accessors for the black tiger's reinterpreted bytes.
@@ -785,7 +785,7 @@ void bt_leg_reach(unsigned char part, int scale)
 
     unsigned char b = 2;
     do {
-        CompMatrix(&g_matrixScratch, (MATRIX*)(tip + (unsigned int)b * 0x7C - 0x58), &g_matrixScratch);
+        CompMatrix(&g_matrixScratch, (MATRIX*)(tip + (int)((unsigned int)b * 0x7C) - 0x58), &g_matrixScratch);
         b--;
     } while (b != 0);
 
@@ -822,7 +822,7 @@ void bt_web_build(void)
 
         if ((BT_HITSTATE & 1) == 0) {
             unsigned int pick = (unsigned int)rand() & 7;
-            unsigned char chosen = bt_web_joints[pick];
+            unsigned char chosen = bt_web_joints[(int)(pick)];
             g_entity_bkp = 0;
             int tvar = 7;
             int i;
@@ -837,15 +837,15 @@ void bt_web_build(void)
                 bt_web_joints_used[BT_WEBIDX & 7] = chosen;
                 joint_setup_attack_effect(joints + (unsigned int)chosen * 0x7C, 0x1E, 0x14, 3);
                 joint_setup_attack_effect(joints +
-                    (unsigned int)(unsigned char)bt_web_joints[pick] * 0x7C + 0x7C, 0x1E, 0x14, 3);
+                    (unsigned int)(unsigned char)bt_web_joints[(int)(pick)] * 0x7C + 0x7C, 0x1E, 0x14, 3);
                 g_playerPosScratch.x = 0;
                 g_playerPosScratch.y = 0;
                 g_playerPosScratch.z = 0;
                 Effect_CreateBillboard(0, 8, 0,
-                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)bt_web_joints[pick] * 0x7C + 0x44)),
+                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)bt_web_joints[(int)(pick)] * 0x7C + 0x44)),
                     &g_playerPosScratch, 0);
                 Effect_CreateBillboard(0, 8, 0,
-                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)bt_web_joints[pick] * 0x7C + 0xC0)),
+                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)bt_web_joints[(int)(pick)] * 0x7C + 0xC0)),
                     &g_playerPosScratch, 0);
                 Snd_em(5);
                 BT_WEBIDX = (short)(BT_WEBIDX + 1);
@@ -1169,7 +1169,7 @@ void bt_web_shoot_c(void)
         {
             unsigned int i = (unsigned int)rand() & 7;
             unsigned int j = (unsigned int)rand();
-            Add_speedXZ(((j & 1) + 1) * (int)(unsigned char)bt_web_joints[i] * 100);
+            Add_speedXZ(((j & 1) + 1) * (int)(unsigned char)bt_web_joints[(int)(i)] * 100);
         }
         BT_DWELL = (short)(BT_DWELL - 1);
         if (BT_DWELL == 0) {

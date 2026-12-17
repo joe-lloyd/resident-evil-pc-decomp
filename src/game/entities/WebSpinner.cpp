@@ -103,12 +103,12 @@
 // ============================================================================
 // Raw field access. Every width here is one the original actually uses.
 // ============================================================================
-static inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + o); }
-static inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + o); }
-static inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + o); }
-static inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + o); }
-static inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + o); }
-static inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + o); }
+static inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + (int)(o)); }
+static inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + (int)(o)); }
+static inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + (int)(o)); }
+static inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + (int)(o)); }
+static inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + (int)(o)); }
+static inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + (int)(o)); }
 
 // ============================================================================
 // Offset accessors. The port's Entity struct names these bytes from the
@@ -269,7 +269,7 @@ void ws_clone_entity(unsigned char count, int /*animSlotBytes*/,
                                  (unsigned int)jointIndex * 0x1c);
 
     *out = (unsigned int)(uintptr_t)ToAddr32(g_loadDataDestPointer);
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)count * 0x18c;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((unsigned int)count * 0x18c);
 
     Entity* copy = reinterpret_cast<Entity*>(Addr32Ptr(static_cast<uintptr_t>(*out)));
     MATRIX savedLocal = ENTITY->scaMatrixData.localMatrix;
@@ -1127,7 +1127,7 @@ void ws_web_build(void)
 
         if ((WS_HITSTATE & 1) == 0) {
             unsigned int pick = (unsigned int)rand() & 7;
-            unsigned char chosen = ws_web_joints[pick];
+            unsigned char chosen = ws_web_joints[(int)(pick)];
             g_entity_bkp = 0;
             int tvar = 7;
             int i;
@@ -1142,15 +1142,15 @@ void ws_web_build(void)
                 ws_web_joints_used[WS_WEBIDX & 7] = chosen;
                 joint_setup_attack_effect(joints + (unsigned int)chosen * 0x7c, 0x1e, 0x14, 3);
                 joint_setup_attack_effect(joints +
-                    (unsigned int)(unsigned char)ws_web_joints[pick] * 0x7c + 0x7c, 0x1e, 0x14, 3);
+                    (unsigned int)(unsigned char)ws_web_joints[(int)(pick)] * 0x7c + 0x7c, 0x1e, 0x14, 3);
                 g_playerPosScratch.x = 0;
                 g_playerPosScratch.y = 0;
                 g_playerPosScratch.z = 0;
                 Effect_CreateBillboard(0, 8, 0,
-                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)ws_web_joints[pick] * 0x7c + 0xc0)),
+                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)ws_web_joints[(int)(pick)] * 0x7c + 0xc0)),
                     &g_playerPosScratch, 0);
                 Effect_CreateBillboard(0, 8, 0,
-                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)ws_web_joints[pick] * 0x7c + 0x44)),
+                    (void*)Addr32Ptr((joints + (unsigned int)(unsigned char)ws_web_joints[(int)(pick)] * 0x7c + 0x44)),
                     &g_playerPosScratch, 0);
                 Snd_em(5);
                 WS_WEBIDX = (short)(WS_WEBIDX + 1);
@@ -1496,7 +1496,7 @@ void ws_update_webs(char count)
         SetRotAndTransMatrix(&g_matrixScratch);
         if (eub(ENTITY, 0x03) != 0) {
             FUN_00483250(0, 0, 0, *(int*)((char*)ENTITY + 0x18), 0, 4,
-                (void*)((char*)&g_spriteAnimSlots[2] + (unsigned int)g_spriteAnimActive * 0x14));
+                (void*)((char*)&g_spriteAnimSlots[2] + (int)((unsigned int)g_spriteAnimActive * 0x14)));
         }
 
         ENTITY = (Entity*)((char*)ENTITY + 0x18c);

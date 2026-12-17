@@ -181,19 +181,19 @@ unsigned char load_effect_sprite_data(unsigned char* effectAnimIndex, unsigned c
     unsigned char i = 0;
     do {
         unsigned int idx = (unsigned int)i;
-        unsigned char spriteIdx = effectAnimIndex[idx];
-        g_abEffSpriteIndexTable[startSlot + idx] = spriteIdx;
+        unsigned char spriteIdx = effectAnimIndex[(int)(idx)];
+        g_abEffSpriteIndexTable[(int)(startSlot + idx)] = spriteIdx;
         if (spriteIdx == 0xFF) {
             lastValid = i;
             i = 8;
         } else {
             i = i + 1;
             unsigned int si = (unsigned int)spriteIdx;
-            int dataOffset = *(int*)(effectAnimData - idx * 4);
-            g_effectSpriteInfo[si] = (DWORD)ToAddr32(rdtBase) + dataOffset;
-            g_effectAnimData[si] = (DWORD)ToAddr32(rdtBase) + dataOffset;
-            unsigned char* spriteInfo = (unsigned char*)Addr32Ptr(g_effectSpriteInfo[si]);
-            g_effectAnimData[si] = g_effectAnimData[si] +
+            int dataOffset = *(int*)(effectAnimData - (int)(idx * 4));
+            g_effectSpriteInfo[(int)(si)] = (DWORD)ToAddr32(rdtBase) + dataOffset;
+            g_effectAnimData[(int)(si)] = (DWORD)ToAddr32(rdtBase) + dataOffset;
+            unsigned char* spriteInfo = (unsigned char*)Addr32Ptr(g_effectSpriteInfo[(int)(si)]);
+            g_effectAnimData[(int)(si)] = g_effectAnimData[(int)(si)] +
                 ((unsigned int)spriteInfo[2] + (unsigned int)spriteInfo[0]) * 4 + 8;
         }
     } while (i < 8);
@@ -355,7 +355,7 @@ void setup_effect_sprite_textures(unsigned char startSlot)
             unsigned int uvCount = spriteInfo[0];
             unsigned char vAdd = (unsigned char)curU;
             for (unsigned int u = 0; u < uvCount; u++) {
-                uvPtr[u * 4 + 1] = (unsigned char)(uvPtr[u * 4 + 1] + vAdd);
+                uvPtr[(int)(u * 4 + 1)] = (unsigned char)(uvPtr[(int)(u * 4 + 1)] + vAdd);
             }
             // The page V offset is carried in g_effectSpritePageV so
             // load_effect_sprites can blit this sprite's RDT-embedded TIM (the
@@ -446,14 +446,14 @@ static void blit_effect_tim_at(DWORD* page, const unsigned char* tim,
     unsigned int hClip = (h + yOff <= 256) ? h : (256 - yOff);
     for (unsigned int y = 0; y < hClip; y++) {
         for (unsigned int x = 0; x < w; x++) {
-            const unsigned char* src = p + y * imgW * 2 + x / 2;
+            const unsigned char* src = p + (int)(y * imgW * 2) + (int)(x / 2);
             unsigned int idx = (x & 1) ? ((*src >> 4) & 0xF) : (*src & 0xF);
             if (idx == 0) continue;                  // transparent key
-            unsigned short c = clut[idx];
+            unsigned short c = clut[(int)(idx)];
             unsigned int r = ((c >> 0)  & 0x1F) * 255 / 31;
             unsigned int g = ((c >> 5)  & 0x1F) * 255 / 31;
             unsigned int b = ((c >> 10) & 0x1F) * 255 / 31;
-            page[(y + yOff) * 256 + x] = 0xFF000000u | (b << 16) | (g << 8) | r;
+            page[(int)((y + yOff) * 256 + x)] = 0xFF000000u | (b << 16) | (g << 8) | r;
         }
     }
 }
@@ -490,10 +490,10 @@ static void load_effect_sprites(void)
     // tint. clutW/clutH live at TIM+16/+18 (the +24/+26 misread made the first
     // LoadEffectTextureSheetVariants attempt a silent no-op - see that note).
     for (unsigned int slot = 0; slot < 8; slot++) {
-        unsigned char type = g_abEffSpriteIndexTable[8 + slot];
+        unsigned char type = g_abEffSpriteIndexTable[(int)(8 + slot)];
         if (type == 0xFF) continue;
         unsigned int rows = 1;
-        const unsigned char* tim = (const unsigned char*)Addr32Ptr(DAT_00ac9cd0[slot]);
+        const unsigned char* tim = (const unsigned char*)Addr32Ptr(DAT_00ac9cd0[(int)(slot)]);
         if (tim != NULL && *(const unsigned int*)tim == 0x10 &&
             (*(const unsigned int*)(tim + 4) & 8)) {
             unsigned int clutH = *(const unsigned short*)(tim + 18);
@@ -510,7 +510,7 @@ static void load_effect_sprites(void)
         memset(s_pageBuffer[i], 0, sizeof(s_pageBuffer[i]));
     }
     for (unsigned int slot = 0; slot < 8; slot++) {
-        unsigned char type = g_abEffSpriteIndexTable[8 + slot];
+        unsigned char type = g_abEffSpriteIndexTable[(int)(8 + slot)];
         if (type == 0xFF) continue;
         unsigned char sheetSlot = g_effectSpriteSheetSlot[type];
         if (sheetSlot == 0xFF) continue;             // page > 3, unmapped
@@ -520,7 +520,7 @@ static void load_effect_sprites(void)
         // were already made page-absolute with the same offset, so the render
         // samples exactly the blitted region.
         blit_effect_tim_at(s_pageBuffer[page],
-                           (const unsigned char*)Addr32Ptr(DAT_00ac9cd0[slot]),
+                           (const unsigned char*)Addr32Ptr(DAT_00ac9cd0[(int)(slot)]),
                            g_effectSpritePageV[type], 0);
     }
 
@@ -550,7 +550,7 @@ static void load_effect_sprites(void)
             memset(s_pageBuffer[i], 0, sizeof(s_pageBuffer[i]));
         }
         for (unsigned int slot = 0; slot < 8; slot++) {
-            unsigned char type = g_abEffSpriteIndexTable[8 + slot];
+            unsigned char type = g_abEffSpriteIndexTable[(int)(8 + slot)];
             if (type == 0xFF) continue;
             unsigned char sheetSlot = g_effectSpriteSheetSlot[type];
             if (sheetSlot == 0xFF) continue;
@@ -558,7 +558,7 @@ static void load_effect_sprites(void)
             if (page >= 4) continue;
             if ((unsigned int)g_effectSpriteClutRows[type] <= row) continue;
             blit_effect_tim_at(s_pageBuffer[page],
-                               (const unsigned char*)Addr32Ptr(DAT_00ac9cd0[slot]),
+                               (const unsigned char*)Addr32Ptr(DAT_00ac9cd0[(int)(slot)]),
                                g_effectSpritePageV[type], row);
             anyRow = true;
         }
@@ -682,12 +682,12 @@ static int BakeWeaponSheetFromPage(int slot, const char* pageName)
     static DWORD rgba[256 * 256];
     const unsigned char* pix = p;
     for (unsigned short y = 0; y < height; y++) {
-        const unsigned char* src = pix + (pageV + y) * pixW;
+        const unsigned char* src = pix + (int)((pageV + y) * pixW);
         DWORD* row = &rgba[y * 256];
         for (unsigned short x = 0; x < 256; x++) {
             unsigned int idx = src[x];
             if (idx == 0) { row[x] = 0x00000000u; continue; }
-            unsigned short c = clut[idx];
+            unsigned short c = clut[(int)(idx)];
             unsigned int r = ((c >> 0)  & 0x1F) * 255 / 31;
             unsigned int g = ((c >> 5)  & 0x1F) * 255 / 31;
             unsigned int b = ((c >> 10) & 0x1F) * 255 / 31;
@@ -715,7 +715,7 @@ static int BakeWeaponSheetFromPage(int slot, const char* pageName)
 void RebakeWeaponSheetsForRoom(void)
 {
     unsigned char nameIdx = g_RoomEffectSpriteTable
-        [(get_stage_id() * 0x20 + (unsigned int)g_roomId) * 4 + 1];
+        [(int)((get_stage_id() * 0x20 + (unsigned int)g_roomId) * 4 + 1)];
     if (nameIdx == 0xFF) return;
     const char* pageName = (const char*)(g_EffectSpriteNames + nameIdx);
     for (int slot = 4; slot < 8; slot++) {
@@ -741,7 +741,7 @@ void load_shoot_direction_data(void)
     sprintf(path, GAME_DATA_ROOT "data\\core00.esp");
     unsigned char* espBase = (unsigned char*)g_loadDataDestPointer;
     unsigned int size = LoadFile(path, espBase, 0x20);
-    unsigned char* espEnd = espBase + (size & 0xfffffffc) + ((size & 3) ? 4 : 0) - 4;
+    unsigned char* espEnd = espBase + (int)((size & 0xfffffffc)) + ((size & 3) ? 4 : 0) - 4;
     g_loadDataDestPointer = espEnd;
     unsigned char lastValid = load_effect_sprite_data(espBase, espEnd, espBase, 0);
 
@@ -750,7 +750,7 @@ void load_shoot_direction_data(void)
     g_loadDataDestPointer = g_DataBuffer;
     sprintf(path, GAME_DATA_ROOT "data\\core00.etm");
     size = LoadFile(path, g_DataBuffer, 0x20);
-    unsigned char* etmEnd = (unsigned char*)g_DataBuffer + (size & 0xfffffffc)
+    unsigned char* etmEnd = (unsigned char*)g_DataBuffer + (int)((size & 0xfffffffc))
                           + ((size & 3) ? 4 : 0);
     for (unsigned char i = 0; i < lastValid; i++) {
         DAT_00ac9cd0[i] = (int)ToAddr32(g_DataBuffer) + *(int*)(etmEnd - 4 - i * 4);
@@ -816,14 +816,14 @@ void InitRoomEffSprite(void)
     unsigned char i = 0;
     do {
         unsigned int idx = (unsigned int)i;
-        unsigned char spriteIdx = g_abEffSpriteIndexTable[idx + 8];
+        unsigned char spriteIdx = g_abEffSpriteIndexTable[(int)(idx + 8)];
         if (spriteIdx == 0xFF) {
             i = 8;
         } else {
             i = i + 1;
             g_effectSpriteInfo[spriteIdx] = 0xFFFFFFFF;
             g_effectAnimData[spriteIdx] = 0xFFFFFFFF;
-            g_abEffSpriteIndexTable[idx + 8] = 0xFF;
+            g_abEffSpriteIndexTable[(int)(idx + 8)] = 0xFF;
             // Port-only companion tables - keep them in step so a departing
             // room's sheet mapping cannot be reached from the next room.
             g_effectSpriteSheetSlot[spriteIdx] = 0xFF;
@@ -843,7 +843,7 @@ void InitRoomEffSprite(void)
         unsigned int idx = (unsigned int)i;
         i = i + 1;
         // (RDT+3)-3 in the decompile: the offsets are relative to the RDT base.
-        DAT_00ac9cd0[idx] = (int)ToAddr32(pRdt) + *(int*)(spriteImBase - idx * 4);
+        DAT_00ac9cd0[(int)(idx)] = (int)ToAddr32(pRdt) + *(int*)(spriteImBase - (int)(idx * 4));
     } while (i < 8);
 
     // 0x0047ba5c: Set up effect sprite texture positions

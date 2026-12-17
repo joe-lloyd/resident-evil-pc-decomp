@@ -907,7 +907,7 @@ void EntityComputeJointWorldMatrices(int ca)
         // Parse animation header to get joint hierarchy
         unsigned short* animPtr = (unsigned short*)Addr32Ptr(ent->animHeader);
         unsigned short baseOffset = *animPtr;
-        unsigned char* animBase = (unsigned char*)animPtr + (baseOffset & 0xFFFFFFFC);
+        unsigned char* animBase = (unsigned char*)animPtr + (int)((baseOffset & 0xFFFFFFFC));
         unsigned short rootChildOffset = *(unsigned short*)(animBase + 2);
         unsigned char* rootChildList = animBase + rootChildOffset;
 
@@ -1184,7 +1184,7 @@ void FUN_004896c0(void* jointPtr, short gravity, short floorY, int siblingIdx)
     JointStruct* j = (JointStruct*)jointPtr;
 
     int thisY  = j->world.t[1];
-    int otherY = *(int*)((char*)j + (unsigned int)(unsigned char)siblingIdx * 0x7C + 0x5C);
+    int otherY = *(int*)((char*)j + (int)((unsigned int)(unsigned char)siblingIdx * 0x7C) + 0x5C);
     int floor  = (int)floorY;
 
     // 0x004896e4: the gap is built in 16 bits and compared UNSIGNED against 400,

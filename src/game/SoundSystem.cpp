@@ -23,7 +23,7 @@ static const char* s_emSndFile[48];
 
 void sound_probe_note(SoundProbeBank* b, const char* file)
 {
-    b->recent[b->plays % 8] = file;
+    b->recent[(int)(b->plays % 8)] = file;
     b->plays++;
     b->last = file;
 }
@@ -677,7 +677,7 @@ static unsigned char bgm_group_for(unsigned char roomId, unsigned char bgmState)
         return 0xFF;
     }
     const unsigned char* hers = g_bRebMode ? RebMusic_RoomTable() : NULL;
-    return (hers != NULL ? hers : g_bgmDataTable)[idx];
+    return (hers != NULL ? hers : g_bgmDataTable)[(int)(idx)];
 }
 
 // The WAV a group plays on a channel, and its loop flag: RE1's tables for
@@ -1271,7 +1271,7 @@ static void voice_load_and_play(unsigned int id)
     }
 
     const unsigned int voiceRow = get_stage_id();
-    if (voiceRow >= 8 || g_StageVoiceNamesTable[voiceRow] == NULL) {
+    if (voiceRow >= 8 || g_StageVoiceNamesTable[(int)(voiceRow)] == NULL) {
         return;
     }
 
@@ -1285,7 +1285,7 @@ static void voice_load_and_play(unsigned int id)
     char path[260];
     unsigned int row = voiceRow;
     for (unsigned int r = 0; r < voiceRow; r++) {
-        if (g_StageVoiceNamesTable[r] == g_StageVoiceNamesTable[voiceRow]) {
+        if (g_StageVoiceNamesTable[(int)(r)] == g_StageVoiceNamesTable[(int)(voiceRow)]) {
             row = r;
             break;
         }
@@ -1293,7 +1293,7 @@ static void voice_load_and_play(unsigned int id)
     sprintf(path, GAME_DATA_ROOT "voice\\P%u_%03X.wav", row, (unsigned int)id);
 
     if (findAndOpenFile(path) == 0) {
-        const char* name = g_StageVoiceNamesTable[voiceRow] + id * 9;
+        const char* name = g_StageVoiceNamesTable[(int)(voiceRow)] + (int)(id * 9);
         if (name[0] == '\0') {
             return;
         }
@@ -1418,7 +1418,7 @@ void PlayEntitySnd(unsigned char soundType) // 0x0047fbf0
 
     Calc3DSndPan((VECTOR*)ENTITY->scaMatrixData.localMatrix.t);
 
-    int handle = g_emSndBanks[(unsigned int)soundType * 2];
+    int handle = g_emSndBanks[(int)((unsigned int)soundType * 2)];
 
     if (handle != 0) {
         sound_probe_note(&g_soundProbe.step, s_emSndFile[soundType]);
@@ -1531,7 +1531,7 @@ void Room_LoadEnemySoundBanks(void) {
 
     do {
         // Look up per-room sound name table
-        const char** soundTable = roomIdxValid ? g_RoomSoundNameTable[roomIdx] : NULL;
+        const char** soundTable = roomIdxValid ? g_RoomSoundNameTable[(int)(roomIdx)] : NULL;
         emsnd_load_slot(iVar6 / 4, soundTable ? soundTable[iVar6 / 4] : NULL);
 
         iVar6 += 4;
@@ -1617,7 +1617,7 @@ void play_sfx(int bank, int soundId, int mode) { play_sfx(bank, soundId); }
 void FUN_004804a0(short param1, unsigned int param2, short param3, unsigned int param4)
 {
     (void)param1;
-    if ((short)param2 < 3 && g_SndBank[param2].handle != 0) {
+    if ((short)param2 < 3 && g_SndBank[(int)(param2)].handle != 0) {
         g_SndRampBankIndex   = (short)param2;
         g_SndRampDirection   = (short)((int)param3 / (int)param4) * 0x4E;
         g_SndRampFramesLeft  = (int)param4 * 2;
@@ -1633,7 +1633,7 @@ void FUN_004804a0(short param1, unsigned int param2, short param3, unsigned int 
 void FUN_004805d0(short param1, unsigned int param2, unsigned int param3, unsigned int param4)
 {
     (void)param1;   // pushed by callers, never read by the original
-    int handle = g_SndBank[param2].handle;
+    int handle = g_SndBank[(int)(param2)].handle;
     if (handle != 0) {
         set_volume(handle, CalcPanVolume((int)(short)param3, (int)(short)param4));
     }

@@ -105,7 +105,7 @@ int Direct3DTIM_Create(void* pagePtr, void* context)
         DWORD k = 0;
         do {
             DWORD handle = createTex(context, matEntry, 0x29, matEntry + 0x64);
-            handlePtr[k] = handle;
+            handlePtr[(int)(k)] = handle;
             if (handle == 0) {
                 // Original: printf(&DAT_004b4664, "MarniSystem Direct3DTIM::Create")
                 *(DWORD*)((BYTE*)pagePtr + 0x348) = 0;

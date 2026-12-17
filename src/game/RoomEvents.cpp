@@ -42,7 +42,7 @@ void ScdEventEntry_Create(unsigned int slot, int scriptIndex)
             } while (*pActive != 0);
         }
     }
-    ScdEventEntry_Init(&g_ScdEventTable[slot], scriptIndex);
+    ScdEventEntry_Init(&g_ScdEventTable[(int)(slot)], scriptIndex);
 }
 
 // ============================================================================
@@ -149,7 +149,7 @@ void run_command_functions(unsigned short* scd_opcodes)
             g_ScriptContinueFlag--;
         }
 
-        scd_opcodes = (unsigned short*)((unsigned char*)scd_opcodes + (unsigned int)blockSize);
+        scd_opcodes = (unsigned short*)((unsigned char*)scd_opcodes + (int)((unsigned int)blockSize));
         blockSize = *scd_opcodes;
     }
     g_ScdOpcodes = (unsigned char*)scd_opcodes;
@@ -550,8 +550,8 @@ static int scd_event_state1_anim(void)
                     ent->action_state = 3;
                 } else {
                     // g_ScdAnimRemap (0x004bec80): (actionStateBase, animationId) pairs
-                    ent->action_state = g_ScdAnimRemap[(unsigned int)ent->animationId * 2] + 1;
-                    ent->animationId = g_ScdAnimRemap[(unsigned int)ent->animationId * 2 + 1];
+                    ent->action_state = g_ScdAnimRemap[(int)((unsigned int)ent->animationId * 2)] + 1;
+                    ent->animationId = g_ScdAnimRemap[(int)((unsigned int)ent->animationId * 2 + 1)];
                 }
             } else {
                 ent->action_state = 1;
@@ -926,7 +926,7 @@ void room_event_item_pickup(void)
         unsigned char slotCount = (unsigned char)((4 - ((g_playerEntity.id & 3) != 1)) * 2);
         unsigned char idx = 0;
         while (slotCount != 0) {
-            unsigned char* slot = (unsigned char*)g_ItemSlotsPointer + (unsigned int)idx * 2;
+            unsigned char* slot = (unsigned char*)g_ItemSlotsPointer + (int)((unsigned int)idx * 2);
             if (slot[0] == itemId) {
                 unsigned short merged = (unsigned short)(slot[1] + (unsigned short)quantity);
                 if (merged < 0xfb) {
@@ -945,8 +945,8 @@ void room_event_item_pickup(void)
     }
 
     // New slot.
-    ((unsigned char*)g_ItemSlotsPointer)[(unsigned int)g_TotalHeldItems * 2] = itemId;
-    ((unsigned char*)g_ItemSlotsPointer)[1 + (unsigned int)g_TotalHeldItems * 2] = quantity;
+    ((unsigned char*)g_ItemSlotsPointer)[(int)((unsigned int)g_TotalHeldItems * 2)] = itemId;
+    ((unsigned char*)g_ItemSlotsPointer)[(int)(1 + (unsigned int)g_TotalHeldItems * 2)] = quantity;
 
     unsigned char freeIdx = 0;
     if ((g_ItemSlotsBitmask & 1) != 0) {
@@ -956,7 +956,7 @@ void room_event_item_pickup(void)
     }
     unsigned int held = (unsigned int)g_TotalHeldItems;
     g_TotalHeldItems++;
-    g_ItemSlotIndices[held] = freeIdx;
+    g_ItemSlotIndices[(int)(held)] = freeIdx;
     g_ItemSlotsBitmask |= 1u << (freeIdx & 0x1f);
     LoadHeldItemsImages();
     StMask(0, 1);

@@ -342,7 +342,7 @@ static void MarniStpKnock_Set(unsigned int src, unsigned int twin)
         s_stpKnock = (unsigned int*)calloc(MARNI_HANDLE_MAX, sizeof(unsigned int));
         if (s_stpKnock == NULL) return;
     }
-    s_stpKnock[src] = twin;
+    s_stpKnock[(int)(src)] = twin;
 }
 
 // Detach the twin of `src` and return it (0 if none). The caller destroys it:
@@ -350,8 +350,8 @@ static void MarniStpKnock_Set(unsigned int src, unsigned int twin)
 static unsigned int MarniStpKnock_Take(unsigned int src)
 {
     if (s_stpKnock == NULL || src == 0 || src >= MARNI_HANDLE_MAX) return 0;
-    unsigned int twin = s_stpKnock[src];
-    s_stpKnock[src] = 0;
+    unsigned int twin = s_stpKnock[(int)(src)];
+    s_stpKnock[(int)(src)] = 0;
     return twin;
 }
 
@@ -360,7 +360,7 @@ MarniHandle MarniStpKnockoutTwin(MarniHandle tex)
     if (s_stpKnock == NULL) return MARNI_NULL_HANDLE;
     if ((unsigned int)tex == 0 || (unsigned int)tex >= MARNI_HANDLE_MAX)
         return MARNI_NULL_HANDLE;
-    return (MarniHandle)s_stpKnock[(unsigned int)tex];
+    return (MarniHandle)s_stpKnock[(int)((unsigned int)tex)];
 }
 
 // [6] CreateTextureHandle — 0x0044c900

@@ -170,14 +170,14 @@ static unsigned int dc_title_build_page(const unsigned char* file,
         memcpy(p, cell, n);
         if (i == greenFrom) {
             for (unsigned int k = 0; k < n; k++) {
-                unsigned char lo = (unsigned char)(p[k] & 0xF);
-                unsigned char hi = (unsigned char)(p[k] >> 4);
+                unsigned char lo = (unsigned char)(p[(int)(k)] & 0xF);
+                unsigned char hi = (unsigned char)(p[(int)(k)] >> 4);
                 if (lo == 1) lo = DC_TITLE_GREEN_SLOT;
                 if (hi == 1) hi = DC_TITLE_GREEN_SLOT;
-                p[k] = (unsigned char)(lo | (hi << 4));
+                p[(int)(k)] = (unsigned char)(lo | (hi << 4));
             }
         }
-        p += n;
+        p += (int)(n);
     }
     return (unsigned int)(p - out);
 }

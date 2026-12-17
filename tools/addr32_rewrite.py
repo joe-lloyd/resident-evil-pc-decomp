@@ -36,7 +36,7 @@ COMMON = ['-std=c++17', '-Isrc', '-Isrc/third_party/khronos',
           '-Ibuild/macos-deps/arm64/include', '-D_XOPEN_SOURCE=700', '-D_DARWIN_C_SOURCE',
           '-fsyntax-only', '-w', '-Xclang', '-ast-dump=json']
 TARGETS = {'i386': 'i386-apple-macos10.13', 'host64': 'arm64-apple-macos11',
-           'slots': 'arm64-apple-macos11'}
+           'slots': 'arm64-apple-macos11', 'uoffset': 'arm64-apple-macos11'}
 
 POINTER_SIZED = {
     'uintptr_t', 'intptr_t', 'size_t', 'ssize_t', 'ptrdiff_t',
@@ -268,6 +268,32 @@ class Rewriter:
                 self.report.add((loc[0], line_of(loc[0], loc[1]), t, 'ToAddr32'))
 
 
+    # -- uoffset pass ------------------------------------------------------
+    def uoffset(self, node):
+        """Pointer arithmetic with a 32-bit unsigned operand. On a 32-bit host
+        `p + u` wraps modulo 2^32, so a "negative" u steps backwards; on a
+        64-bit host u is zero-extended and lands gigabytes away. (int)(u) is
+        the original's arithmetic on every host and the same code on i386."""
+        for n in iter_nodes(node):
+            k = n.get('kind')
+            kids = n.get('inner') or []
+            if k in ('BinaryOperator', 'CompoundAssignOperator') and \
+                    n.get('opcode') in ('+', '-', '+=', '-=') and len(kids) == 2:
+                lhs, rhs = kids
+                if k == 'CompoundAssignOperator':
+                    if is_pointer(lhs) and is_u32(rhs):
+                        self.wrap(rhs, rhs, '(int)(')
+                    continue
+                if is_pointer(lhs) and is_u32(rhs):
+                    self.wrap(rhs, rhs, '(int)(')
+                elif n.get('opcode') == '+' and is_pointer(rhs) and is_u32(lhs):
+                    self.wrap(lhs, lhs, '(int)(')
+            elif k == 'ArraySubscriptExpr' and len(kids) == 2:
+                base, idx = kids
+                if is_pointer(base) and is_u32(idx):
+                    self.wrap(idx, idx, '(int)(')
+
+
 def ptr_depth(t):
     t = t.replace(' ', '')
     if '(*' in t or '(**' in t:
@@ -281,6 +307,21 @@ def strip_ptr(t):
 
 def line_of(f, off):
     return source(f).count('\n', 0, off) + 1
+
+
+def is_pointer(n):
+    t = type_name(n).replace(' ', '')
+    return t.endswith('*') or t.endswith('*const')
+
+
+def is_u32(n):
+    """An unsigned 32-bit operand (after stripping value-preserving casts)."""
+    m = n
+    while m.get('kind') in ('ImplicitCastExpr', 'ParenExpr') and \
+            m.get('castKind', 'LValueToRValue') in ('LValueToRValue', 'NoOp') and m.get('inner'):
+        m = m['inner'][0]
+    t = type_name(m).replace('const ', '').replace('volatile ', '').strip()
+    return t == 'unsigned int'
 
 
 PASS_THROUGH = {'ParenExpr', 'ImplicitCastExpr', 'CStyleCastExpr',

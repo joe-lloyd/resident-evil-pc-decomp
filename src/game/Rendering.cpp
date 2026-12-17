@@ -741,7 +741,7 @@ int display_texture(TextureDesc* texture, unsigned short depth, int slot, int pa
 
     // BPP scale = g_dwTexScaleFactors[(flags>>24)&3] = {4,2,1,1}
     static const int s_TexScale[4] = { 4, 2, 1, 1 };
-    int scale = s_TexScale[(texture->flags >> 24) & 3];
+    int scale = s_TexScale[(int)((texture->flags >> 24) & 3)];
 
     // VRAM-space texture position (from the tpage code, texU, texV)
     unsigned int vAdd = 0;
@@ -884,7 +884,7 @@ static int AddSpriteEx_Core(TextureDesc* texture, unsigned short depth, int slot
     if ((MAX_SPRITE_COMMANDS - 1) < g_SpriteQueueCount) return 0;
 
     static const int s_TexScale[4] = { 4, 2, 1, 1 };
-    int scale = s_TexScale[(texture->flags >> 24) & 3];
+    int scale = s_TexScale[(int)((texture->flags >> 24) & 3)];
 
     // VRAM-space texture position (from the tpage code, texU, texV)
     unsigned int vAdd = 0;
@@ -1243,7 +1243,7 @@ unsigned char* message_item_name_lookup(unsigned char itemId)
 
     unsigned char bVar2 = itemId - 1;
     unsigned char* puVar3 = (unsigned char*)names[bVar2];
-    if ((bVar2 < 0x4d) && ((bVar2 = g_ItemImageLookupTable[(unsigned int)bVar2 * 4 + 6], (bVar2 & 0x80) == 0))) {
+    if ((bVar2 < 0x4d) && ((bVar2 = g_ItemImageLookupTable[(int)((unsigned int)bVar2 * 4 + 6)], (bVar2 & 0x80) == 0))) {
         if (Flg_ck((int)ToAddr32(g_itemExaminedFlags), (unsigned int)bVar2) == 0) {
             puVar3 = (unsigned char*)unknown[bVar2];
         }
@@ -1432,25 +1432,25 @@ static void handle_message_post_action(void)
                 bVar1 = slots[0];
                 while (bVar1 != g_selectedItemId) {
                     bVar4 = bVar4 + 1;
-                    bVar1 = slots[(unsigned int)bVar4 * 2];
+                    bVar1 = slots[(int)((unsigned int)bVar4 * 2)];
                 }
                 if (g_selectedItemId < ITEM_CLIP) { // is weapon
-                    slots[(unsigned int)bVar4 * 2] = 0;
+                    slots[(int)((unsigned int)bVar4 * 2)] = 0;
                     if ((unsigned int)g_EquippedItemId - (unsigned int)bVar4 == 1) {
                         g_EquippedItemId = 0;
                     }
                     rearrange_item_slots();
                     return;
                 }
-                bVar1 = slots[(unsigned int)bVar4 * 2 + 1];
+                bVar1 = slots[(int)((unsigned int)bVar4 * 2 + 1)];
                 if (bVar1 != 0) {
-                    slots[(unsigned int)bVar4 * 2 + 1] = bVar1 - 1;
-                    if (slots[(unsigned int)bVar4 * 2 + 1] == 0) {
+                    slots[(int)((unsigned int)bVar4 * 2 + 1)] = bVar1 - 1;
+                    if (slots[(int)((unsigned int)bVar4 * 2 + 1)] == 0) {
                         if ((ITEM_OIL < g_selectedItemId) && (g_selectedItemId < ITEM_DESK_KEY)) { // is door key
                             g_main_state_flags = g_main_state_flags | MSF_MENU_MODE_KEY_DEPLETED;
                             return;
                         }
-                        slots[(unsigned int)bVar4 * 2] = 0;
+                        slots[(int)((unsigned int)bVar4 * 2)] = 0;
                         rearrange_item_slots();
                     }
                 }
@@ -1465,9 +1465,9 @@ static void handle_message_post_action(void)
             bVar1 = slots[0];
             while (bVar1 != g_selectedItemId) {
                 bVar4 = bVar4 + 1;
-                bVar1 = slots[(unsigned int)bVar4 * 2];
+                bVar1 = slots[(int)((unsigned int)bVar4 * 2)];
             }
-            slots[(unsigned int)bVar4 * 2] = 0;
+            slots[(int)((unsigned int)bVar4 * 2)] = 0;
             rearrange_item_slots();
         }
         return;

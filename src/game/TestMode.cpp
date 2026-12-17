@@ -440,7 +440,7 @@ const char* GameState_Json(void)
     // The last eight room sounds, oldest first: a door or a walk can play several in a frame.
     const unsigned int n = sp.room.plays < 8 ? sp.room.plays : 8;
     for (unsigned int i = 0; i < n; i++) {
-        const char* f = sp.room.recent[(sp.room.plays - n + i) % 8];
+        const char* f = sp.room.recent[(int)((sp.room.plays - n + i) % 8)];
         put("%s\"%s\"", i ? "," : "", f ? f : "");
     }
     // The room's other slot sounds the same way (cries, a lock, the box):
@@ -448,7 +448,7 @@ const char* GameState_Json(void)
     put("],\"slot\":%u,\"slots\":[", sp.slot.plays);
     const unsigned int m = sp.slot.plays < 8 ? sp.slot.plays : 8;
     for (unsigned int i = 0; i < m; i++) {
-        const char* f = sp.slot.recent[(sp.slot.plays - m + i) % 8];
+        const char* f = sp.slot.recent[(int)((sp.slot.plays - m + i) % 8)];
         put("%s\"%s\"", i ? "," : "", f ? f : "");
     }
     put("]}");

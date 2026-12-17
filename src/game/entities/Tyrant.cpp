@@ -121,12 +121,12 @@ namespace {
 // ---------------------------------------------------------------------------
 // Raw field access.  See the file header for why these are not Entity fields.
 // ---------------------------------------------------------------------------
-inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + o); }
-inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + o); }
-inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + o); }
-inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + o); }
-inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + o); }
-inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + o); }
+inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + (int)(o)); }
+inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + (int)(o)); }
+inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + (int)(o)); }
+inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + (int)(o)); }
+inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + (int)(o)); }
+inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + (int)(o)); }
 
 // ENTITY+0x84 is written as one DWORD at ~30 sites:
 // state | ignore_player<<8 | action_behavior<<16 | action_state<<24.
@@ -227,7 +227,7 @@ static unsigned char s_tyTrailTint = 0x70;      // DAT_008fc41c - bytes fed to
 void tyrant_trail_alloc(unsigned char count, void* /*base*/, unsigned int tint)
 {
     g_playerDisplacement = (int)count;
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)count * 0x100;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((unsigned int)count * 0x100);
     s_tyTrailTint = (unsigned char)tint;        // 0x70 -> the red-grey blur
 }
 
@@ -731,10 +731,10 @@ void tyrant_root_motion(unsigned char set, char apply)
         ScaleMatrixCols(&g_matrixScratch, &g_playerPosScratch);
     }
 
-    char* base = (char*)joints + (unsigned int)set * 0x174 + 0x554;
+    char* base = (char*)joints + (int)((unsigned int)set * 0x174) + 0x554;
     for (unsigned char n = 3; n != 0; n--)
         ApplyLVAndMulMatrix(&g_matrixScratch,
-                            reinterpret_cast<MATRIX*>(base - (unsigned int)n * 0x7c + 0xa0));
+                            reinterpret_cast<MATRIX*>(base - (int)((unsigned int)n * 0x7c) + 0xa0));
 
     g_matrixScratch.t[0] -= *(int*)(base + 0x58);
     g_matrixScratch.t[1]  = 0;
@@ -831,7 +831,7 @@ void tyrant_draw_claw_ghosts(void)
     if (g_RoomCameraDataCopy == 0) return;
 
     void* spriteSlot = (void*)((char*)&g_spriteAnimSlots[2] +
-                               (unsigned int)g_spriteAnimActive * 0x14);
+                               (int)((unsigned int)g_spriteAnimActive * 0x14));
 
     for (int i = 1; i >= 0; i--) {
         MATRIX view;
@@ -909,7 +909,7 @@ void tyrant_draw_heart(void)
     SetRotAndTransMatrix(&g_matrixScratch);
     FUN_00483250(0, 0, 0, (int)heart->unk_18, 0, 4,
                  (void*)((char*)&g_spriteAnimSlots[2] +
-                         (unsigned int)g_spriteAnimActive * 0x14));
+                         (int)((unsigned int)g_spriteAnimActive * 0x14)));
 
     ENTITY = static_cast<Entity*>((void*)g_tempVar);
 }
@@ -926,7 +926,7 @@ void tyrant_clone_entity(unsigned char count, int /*animSlotBytes*/,
                                  (unsigned int)jointIndex * 0x1c);
 
     *out = (unsigned int)(uintptr_t)ToAddr32(g_loadDataDestPointer);
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)count * 0x18c;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((unsigned int)count * 0x18c);
 
     Entity* copy = reinterpret_cast<Entity*>(Addr32Ptr(static_cast<uintptr_t>(*out)));
     MATRIX savedLocal = ENTITY->scaMatrixData.localMatrix;
@@ -2498,14 +2498,14 @@ void em_scd_behavior_rocket_death(void)
             g_svecScratch.y = L.vy;
             g_svecScratch.z = L.vz;
             SVECTOR tumble = { L.tx, L.ty, L.tz, 0 };
-            tyrant_limb_launch(joints + L.off, &g_svecScratch, &tumble, 0x0f, 3);
+            tyrant_limb_launch(joints + (int)(L.off), &g_svecScratch, &tumble, 0x0f, 3);
         }
 
         ty_ticks() = 0;
 
         // Aim the smoke trail at the live room camera (RDT light block - 4).
         const int* cam = (const int*)((char*)g_RdtPointer[1].lights +
-                                      (unsigned int)g_roomCameraId * 0x2c - 4);
+                                      (int)((unsigned int)g_roomCameraId * 0x2c) - 4);
         ENTITY->speed.x = (short)((cam[0] - ei(ENTITY, 0x34)) / 0x32);
         ENTITY->speed.y = (short)((short)cam[1] + (short)((1000 - ei(ENTITY, 0x38)) / 0x32));
         ENTITY->speed.z = (short)((cam[2] - ei(ENTITY, 0x3c)) / 0x32);
@@ -2593,7 +2593,7 @@ void em_scd_behavior_rocket_death(void)
             0x0f8, 0x1f0, 0x26c, 0x364, 0x3e0, 0x4d8, 0x554, 0x5d0, 0x64c, 0x6c8
         };
         for (unsigned int o : kTintJoints) {
-            JointApplyColorTint(reinterpret_cast<JointStruct*>(joints + o),
+            JointApplyColorTint(reinterpret_cast<JointStruct*>(joints + (int)(o)),
                                 0, 0x102810, (void*)Addr32Ptr(0x202030));
         }
     }

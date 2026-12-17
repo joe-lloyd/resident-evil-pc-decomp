@@ -370,9 +370,9 @@ void cleanup_texture_slot(int slot)
     size_t room = (sizeof(g_TexturePageTable_DAT) - off) / sizeof(DWORD);
     if ((size_t)count > room) count = (DWORD)room;
     for (DWORD i = 0; i < count; i++) {
-        if (pages[i] != 0) {
-            destroy_texture_page((int)pages[i]);
-            pages[i] = 0;
+        if (pages[(int)(i)] != 0) {
+            destroy_texture_page((int)pages[(int)(i)]);
+            pages[(int)(i)] = 0;
         }
     }
 }
@@ -1380,9 +1380,9 @@ void LoadImage(int srcData, int srcSlot, int dstSlot, short format,
         if (pageCount > room) pageCount = room;
         DWORD* handles = (DWORD*)((BYTE*)&g_TexturePageTable_DAT + destCheck * sizeof(DWORD));
         for (DWORD i = 0; i < pageCount; i++) {
-            if (handles[i] != 0) {
-                destroy_texture_page(handles[i]);
-                handles[i] = 0;
+            if (handles[(int)(i)] != 0) {
+                destroy_texture_page(handles[(int)(i)]);
+                handles[(int)(i)] = 0;
             }
         }
         VideoDriver_ClearArrayD0();
@@ -1640,7 +1640,7 @@ void LoadImage(int srcData, int srcSlot, int dstSlot, short format,
     for (DWORD i = 0; i < g_VideoDriverArray_810[destCheck]; i++) {
         *(DWORD*)pageData = 1; // set m_flag50
         int handle = create_texture_page(pageData - 0x50, 2); // pass CMarniBits base
-        pageHandles[i] = (DWORD)handle;
+        pageHandles[(int)(i)] = (DWORD)handle;
         pageData += 0x68; // next CMarniBits
     }
 
@@ -1669,7 +1669,7 @@ void SetupTextureBankData(short param_1)
     DAT_00ae9efc = (DWORD)DAT_00ae9f06 * 0x200 + (DWORD)ToAddr32(g_loadDataDestPointer);
 
     // 0x00473a6d: Advance load pointer
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (DWORD)DAT_00ae9f06 * 0x400;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((DWORD)DAT_00ae9f06 * 0x400);
 
     // 0x00473a7e: Process pending texture operations. The original calls
     // 0x00483510 here, a stub that just returns 0 - call dropped

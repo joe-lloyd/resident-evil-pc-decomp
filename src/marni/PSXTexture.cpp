@@ -359,7 +359,7 @@ int PSXTexture::Store(int* imageData, int copyData)
             entry[-6] = 0;
             DWORD offset = n << (m_BitDepth & 0x1F);
             CMarniBits_SetAddress((BYTE*)this + 0x68, imgData,
-                                  (WORD*)((BYTE*)clutDataPtr + offset * 2));
+                                  (WORD*)((BYTE*)clutDataPtr + (int)(offset * 2)));
 
             entry[0] = entry[0] + n;
             entry[-6] = 1;

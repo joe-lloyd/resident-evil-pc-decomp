@@ -292,7 +292,7 @@ void FUN_004850d0(void)
                 vertBaseIdx += 3;
                 listBaseIdx += 2;
             }
-            pkt = (unsigned int*)((char*)pkt + ((*pkt & 0xff00) >> 6) + 4);
+            pkt = (unsigned int*)((char*)pkt + (int)(((*pkt & 0xff00) >> 6)) + 4);
             seg++;
         }
         objA->Unlock();

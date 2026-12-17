@@ -964,7 +964,7 @@ doRender:
                     SetLightMatrix(&g_matrixScratch);
                     SetRotAndTransMatrix(&localMatrix);
                     FUN_00483250(0, 0, 0, pJoint->t[1], 0, 4,
-                        (BYTE*)&g_spriteAnimSlots[2] + (unsigned int)g_spriteAnimActive * 0x14);
+                        (BYTE*)&g_spriteAnimSlots[2] + (int)((unsigned int)g_spriteAnimActive * 0x14));
                 }
             }
             else if ((jointFlags & 0x74) != 0) {

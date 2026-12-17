@@ -1224,7 +1224,7 @@ static void crow_state_death(void)
         // living in the g_animFrameIdSave scratch rather than a register.
         g_animFrameIdSave = (unsigned int)ENTITY->jointCount;
         while (g_animFrameIdSave-- != 0) {
-            joint_setup_attack_effect((int)(intptr_t)ToAddr32(&joints[g_animFrameIdSave]),
+            joint_setup_attack_effect((int)(intptr_t)ToAddr32(&joints[(int)(g_animFrameIdSave)]),
                                       0x1e, 0x1e, 3);
         }
         Snd_em(0);

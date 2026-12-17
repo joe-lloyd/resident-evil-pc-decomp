@@ -155,9 +155,9 @@ static unsigned char weapon_hit_detect_knife(short range, Entity* enemy)
     g_matrixScratch = g_identityMatrixData;
 
     unsigned int pid = (unsigned int)(g_playerEntityPointer.id & 1);
-    g_matrixScratch.t[0] = (int)offsets[pid * 3];
-    g_matrixScratch.t[1] = (int)offsets[pid * 3 + 1];
-    g_matrixScratch.t[2] = (int)offsets[pid * 3 + 2];
+    g_matrixScratch.t[0] = (int)offsets[(int)(pid * 3)];
+    g_matrixScratch.t[1] = (int)offsets[(int)(pid * 3 + 1)];
+    g_matrixScratch.t[2] = (int)offsets[(int)(pid * 3 + 2)];
 
     // ApplyLVAndMul0Matrix writes a whole MATRIX, not an SVECTOR: the original
     // reserves 32 bytes (SUB ESP,0x20), fills the first 12 with the offset pair
@@ -337,7 +337,7 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     unsigned char weaponAdj = (unsigned char)(weapon_id - 1);
     g_scaled_down_dist = weaponAdj;  // set global so hit detection callbacks can read it
     unsigned int wpnRange = weapons_ranges[
-        (unsigned int)weaponAdj + (unsigned int)(g_playerEntityPointer.id & 1) * 10];
+        (int)((unsigned int)weaponAdj + (unsigned int)(g_playerEntityPointer.id & 1) * 10)];
 
     // DC ADVANCED: the PS1 promotes the Beretta (item 2) to slot 3 - the DC's
     // Beretta M92FS custom (item 4; in the USA build that slot is the unused
@@ -386,7 +386,7 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     // post-hit inputs (type/data) come from the first-run records for BOTH
     // playthroughs - only damage and hit-state differ (verified against the
     // original disassembly of 0x0043c020).
-    WeaponHitRecordFirstRun* rec = &g_weaponHitRecordsFirstRun[tableIdx];
+    WeaponHitRecordFirstRun* rec = &g_weaponHitRecordsFirstRun[(int)(tableIdx)];
     g_playerPosScratch.x = (int)rec->kx;                    // 0x00be11b0
     g_playerPosScratch.y = (int)rec->ky;
     g_playerPosScratch.z = (int)rec->kz;
@@ -405,9 +405,9 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
         // 0x8008BEFA, else the base column - so ADVANCED* reads the base
         // column, exactly as the difficulty byte does here).
         if (g_DcDifficulty == DC_DIFFICULTY_TRAINING) {
-            damage = g_dcWeaponDamageTraining[tableIdx];
+            damage = g_dcWeaponDamageTraining[(int)(tableIdx)];
         } else if (g_DcDifficulty == DC_DIFFICULTY_ADVANCED) {
-            damage = g_dcWeaponDamageAdvanced[tableIdx];
+            damage = g_dcWeaponDamageAdvanced[(int)(tableIdx)];
         } else {
             damage = rec->dmg;              // STANDARD and ADVANCED* share this column
         }
@@ -416,8 +416,8 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
         hitState = rec->hit;                                // first-playthrough hit-state @ +10
         damage = rec->dmg;                                  // first-playthrough damage @ +6
     } else {
-        hitState = g_weaponHitRecordsSecondRun[tableIdx].hit;  // second-playthrough hit-state @ +4
-        damage = g_weaponHitRecordsSecondRun[tableIdx].dmg;    // second-playthrough damage @ +0
+        hitState = g_weaponHitRecordsSecondRun[(int)(tableIdx)].hit;  // second-playthrough hit-state @ +4
+        damage = g_weaponHitRecordsSecondRun[(int)(tableIdx)].dmg;    // second-playthrough damage @ +0
     }
 
     enemy->health -= damage;
@@ -1208,9 +1208,9 @@ static void enemy_hit_reaction_zombie(Entity* enemy)
             Effect_CreateBillboard(0, 3, 0, (void*)((char*)enemy->jointsStructs + 0x44),
                                    &g_playerPosScratch, 0);
             unsigned int idx = g_weaponHitEnemyType * 10 + g_scaled_down_dist;
-            g_playerPosScratch.x = g_weaponHitRecordsFirstRun[idx].kx;
-            g_playerPosScratch.y = g_weaponHitRecordsFirstRun[idx].ky - 0x78;
-            g_playerPosScratch.z = g_weaponHitRecordsFirstRun[idx].kz;
+            g_playerPosScratch.x = g_weaponHitRecordsFirstRun[(int)(idx)].kx;
+            g_playerPosScratch.y = g_weaponHitRecordsFirstRun[(int)(idx)].ky - 0x78;
+            g_playerPosScratch.z = g_weaponHitRecordsFirstRun[(int)(idx)].kz;
             Effect_CreateBillboard(3, 0, hit_billboard_rot(enemy),
                                    &enemy->scaMatrixData.localMatrix, &g_playerPosScratch, 0);
             g_playerPosScratch.y += 0x78;
@@ -1259,9 +1259,9 @@ static void weapon_post_hit_knife(Entity* enemy)
 
     if (g_collPushDepthZHi != 1) {
         unsigned int pid = (unsigned int)(g_playerEntityPointer.id & 1);
-        g_playerPosScratch.x = (int)offset[pid * 3];
-        g_playerPosScratch.y = (int)offset[pid * 3 + 1];
-        g_playerPosScratch.z = (int)offset[pid * 3 + 2];
+        g_playerPosScratch.x = (int)offset[(int)(pid * 3)];
+        g_playerPosScratch.y = (int)offset[(int)(pid * 3 + 1)];
+        g_playerPosScratch.z = (int)offset[(int)(pid * 3 + 2)];
         Effect_CreateBillboard((unsigned char)g_collPushDepthZHi,
                                (unsigned char)g_collPushDepthZLo, 0,
                                &g_playerEntityPointer.jointsStructs[0xe].world,

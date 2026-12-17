@@ -850,8 +850,8 @@ static void menu_draw_inventory(void)
         g_TextureDesc.screenY = *(short*)Addr32Ptr(((int)ToAddr32(g_inventorySlotsPos) + (unsigned int)(unsigned char)(local_2 - 1) * 2));
         local_2 = local_2 - 2;
         g_TextureDesc.screenX = *(short*)Addr32Ptr(((int)ToAddr32(g_inventorySlotsPos) + (unsigned int)local_2 * 2));
-        g_TextureDesc.texV = g_ItemSlotIndices[uVar7] << 5;
-        pbVar2 = (unsigned char*)ITEM_SLOTS + uVar7 * 2;
+        g_TextureDesc.texV = g_ItemSlotIndices[(int)(uVar7)] << 5;
+        pbVar2 = (unsigned char*)ITEM_SLOTS + (int)(uVar7 * 2);
         if (*pbVar2 < 0x6f) {
             uVar11 = 8;
             uVar10 = 1;
@@ -866,7 +866,7 @@ static void menu_draw_inventory(void)
         display_texture(&g_TextureDesc, (unsigned short)g_invDepthLayer + 1, uVar10, uVar11);
 
         g_TextureDesc.texturePage = 0x1c;
-        pbVar2 = (unsigned char*)ITEM_SLOTS + uVar7 * 2;
+        pbVar2 = (unsigned char*)ITEM_SLOTS + (int)(uVar7 * 2);
         display_item_qty(*pbVar2, *(pbVar2 + 1), g_invDepthLayer);
     }
 
@@ -1215,7 +1215,7 @@ static void menu_update_selected_item(void)
 {
     unsigned char bVar1 = (DAT_00ae9f23 >> 1) - 4;
     if (bVar1 < g_TotalHeldItems) {
-        g_bItemMenuSelectedItemId = *(unsigned char*)(ITEM_SLOTS + (unsigned int)bVar1 * 2);
+        g_bItemMenuSelectedItemId = *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar1 * 2));
         return;
     }
     g_bItemMenuSelectedItemId = 0;
@@ -1326,11 +1326,11 @@ heal_done:
 // (0x00401bf0) - Combine effect 1: transfer ammo quantity (cursor slot wins)
 static void menu_use_ammo_combine_a(unsigned char slotA, unsigned char slotB)
 {
-    unsigned char* pbVar4 = (unsigned char*)(ITEM_SLOTS + (unsigned int)slotA * 2);
+    unsigned char* pbVar4 = (unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slotA * 2));
     unsigned char* pbVar1 = pbVar4 + 1;
-    unsigned char* pbOther = (unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotB * 2);
+    unsigned char* pbOther = (unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotB * 2));
     unsigned short uVar6 = (unsigned short)*pbOther + (*pbVar1 & 0x7f);
-    unsigned char bVar2 = g_ItemMaxQty[(unsigned int)*pbVar4 * 4];
+    unsigned char bVar2 = g_ItemMaxQty[(int)((unsigned int)*pbVar4 * 4)];
     unsigned char bVar5 = (unsigned char)uVar6;
     if (bVar2 < uVar6) {
         *pbVar1 = bVar2;
@@ -1338,17 +1338,17 @@ static void menu_use_ammo_combine_a(unsigned char slotA, unsigned char slotB)
         return;
     }
     *pbVar1 = bVar5;
-    *(unsigned char*)(ITEM_SLOTS + (unsigned int)slotB * 2) = 0;
+    *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slotB * 2)) = 0;
 }
 
 // (0x00401c60) - Combine effect 2: transfer ammo quantity (other slot wins)
 static void menu_use_ammo_combine_b(unsigned char slotA, unsigned char slotB)
 {
-    unsigned char* pbVar4 = (unsigned char*)(ITEM_SLOTS + (unsigned int)slotB * 2);
+    unsigned char* pbVar4 = (unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slotB * 2));
     unsigned char* pbVar1 = pbVar4 + 1;
-    unsigned char* pbOther = (unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotA * 2);
+    unsigned char* pbOther = (unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotA * 2));
     unsigned short uVar6 = (unsigned short)*pbOther + (*pbVar1 & 0x7f);
-    unsigned char bVar2 = g_ItemMaxQty[(unsigned int)*pbVar4 * 4];
+    unsigned char bVar2 = g_ItemMaxQty[(int)((unsigned int)*pbVar4 * 4)];
     unsigned char bVar5 = (unsigned char)uVar6;
     if (bVar2 < uVar6) {
         *pbVar1 = bVar2;
@@ -1356,23 +1356,23 @@ static void menu_use_ammo_combine_b(unsigned char slotA, unsigned char slotB)
         return;
     }
     *pbVar1 = bVar5;
-    *(unsigned char*)(ITEM_SLOTS + (unsigned int)slotA * 2) = 0;
+    *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slotA * 2)) = 0;
 }
 
 // (0x00401cd0) - Combine effect 3: merge quantities (cap 0xFA)
 static void menu_use_qty_merge(unsigned char slotA, unsigned char slotB)
 {
-    unsigned char* pbVar2 = (unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotA * 2);
-    unsigned short uVar4 = (unsigned short)*(unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotB * 2)
+    unsigned char* pbVar2 = (unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotA * 2));
+    unsigned short uVar4 = (unsigned short)*(unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotB * 2))
                            + (unsigned short)*pbVar2;
     unsigned char bVar3 = (unsigned char)uVar4;
     if (0xfa < uVar4) {
         *pbVar2 = 0xfa;
-        *(unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotB * 2) = (unsigned char)(bVar3 + 6);
+        *(unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotB * 2)) = (unsigned char)(bVar3 + 6);
         return;
     }
     *pbVar2 = bVar3;
-    *(unsigned char*)(ITEM_SLOTS + (unsigned int)slotB * 2) = 0;
+    *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slotB * 2)) = 0;
 }
 
 // (0x00401d20) - Combine effect 4: set chemical flag
@@ -1391,33 +1391,33 @@ static void menu_use_set_mode(unsigned char slotA, unsigned char slotB)
 // (0x00401d50) - Combine effect 6: ammo transfer A
 static void menu_use_ammo_transfer_a(unsigned char slotA, unsigned char slotB)
 {
-    unsigned char bVar4 = *(unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotB * 2);
-    unsigned char* pbVar1 = (unsigned char*)(ITEM_SLOTS + (unsigned int)slotA * 2);
-    unsigned char bVar5 = g_ItemMaxQty[(unsigned int)*pbVar1 * 4];
+    unsigned char bVar4 = *(unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotB * 2));
+    unsigned char* pbVar1 = (unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slotA * 2));
+    unsigned char bVar5 = g_ItemMaxQty[(int)((unsigned int)*pbVar1 * 4)];
     if (bVar5 < bVar4) {
         pbVar1[1] = bVar5;
-        *(unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotB * 2) =
-            *(unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotB * 2) - bVar5;
+        *(unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotB * 2)) =
+            *(unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotB * 2)) - bVar5;
         return;
     }
     pbVar1[1] = bVar4;
-    *(unsigned char*)(ITEM_SLOTS + (unsigned int)slotB * 2) = 0;
+    *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slotB * 2)) = 0;
 }
 
 // (0x00401da0) - Combine effect 7: ammo transfer B
 static void menu_use_ammo_transfer_b(unsigned char slotA, unsigned char slotB)
 {
-    unsigned char bVar4 = *(unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotA * 2);
-    unsigned char* pbVar1 = (unsigned char*)(ITEM_SLOTS + (unsigned int)slotB * 2);
-    unsigned char bVar5 = g_ItemMaxQty[(unsigned int)*pbVar1 * 4];
+    unsigned char bVar4 = *(unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotA * 2));
+    unsigned char* pbVar1 = (unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slotB * 2));
+    unsigned char bVar5 = g_ItemMaxQty[(int)((unsigned int)*pbVar1 * 4)];
     if (bVar5 < bVar4) {
         pbVar1[1] = bVar5;
-        *(unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotA * 2) =
-            *(unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)slotA * 2) - bVar5;
+        *(unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotA * 2)) =
+            *(unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)slotA * 2)) - bVar5;
         return;
     }
     pbVar1[1] = bVar4;
-    *(unsigned char*)(ITEM_SLOTS + (unsigned int)slotA * 2) = 0;
+    *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slotA * 2)) = 0;
 }
 
 // (0x00401df0) - Refresh item images after a combine
@@ -1428,13 +1428,13 @@ static void menu_item_combine_refresh(unsigned char slot1, unsigned char slot2,
     unsigned char refresh1 = 0;
     unsigned char refresh2 = 0;
 
-    bVar1 = *(unsigned char*)(ITEM_SLOTS + (unsigned int)slot1 * 2);
+    bVar1 = *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slot1 * 2));
     if ((bVar1 != 0) && (bVar1 != new1)) {
-        refresh1 = g_ItemImageTypeTable[g_ItemImageLookupTable[(unsigned int)bVar1 * 4 + 1]];
+        refresh1 = g_ItemImageTypeTable[g_ItemImageLookupTable[(int)((unsigned int)bVar1 * 4 + 1)]];
     }
-    bVar1 = *(unsigned char*)(ITEM_SLOTS + (unsigned int)slot2 * 2);
+    bVar1 = *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)slot2 * 2));
     if ((bVar1 != 0) && (bVar1 != new2)) {
-        refresh2 = g_ItemImageTypeTable[g_ItemImageLookupTable[(unsigned int)bVar1 * 4 + 1]];
+        refresh2 = g_ItemImageTypeTable[g_ItemImageLookupTable[(int)((unsigned int)bVar1 * 4 + 1)]];
     }
     if (((((char)DAT_00ae9f1e + 1) & 0x7f) != 0) && ((refresh2 != 0) || (refresh1 != 0))) {
         DAT_00ae9f1e = DAT_00ae9f1e | 0x7f;
@@ -1454,13 +1454,13 @@ static void menu_item_combine_refresh(unsigned char slot1, unsigned char slot2,
 static int menu_item_check_combine(void)
 {
     unsigned char bVar3 = (DAT_00ae9f23 >> 1) - 4;
-    unsigned char* pbVar7 = (unsigned char*)(ITEM_SLOTS + (unsigned int)bVar3 * 2);
+    unsigned char* pbVar7 = (unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar3 * 2));
     unsigned char bVar1 = *pbVar7;
     unsigned char bVar4 = (DAT_00ae9f25 >> 1) - 4;
-    unsigned char* pbVar5 = (unsigned char*)(ITEM_SLOTS + (unsigned int)bVar4 * 2);
+    unsigned char* pbVar5 = (unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar4 * 2));
     unsigned char bVar2 = *pbVar5;
 
-    const unsigned char* pTable = g_ItemCombinePtrs[(char)g_ItemImageLookupTable[(unsigned int)g_bItemMenuSelectedItemId * 4 + 1]];
+    const unsigned char* pTable = g_ItemCombinePtrs[(char)g_ItemImageLookupTable[(int)((unsigned int)g_bItemMenuSelectedItemId * 4 + 1)]];
     const unsigned char* pRec = pTable + 1;
     unsigned char cVar6 = *pTable;
     for (; cVar6 != 0; cVar6--) {
@@ -1478,8 +1478,8 @@ static int menu_item_check_combine(void)
             } else if ((g_roomId != ROOM_DRUG_STOREHOUSE) || (get_stage_id() != STAGE_GUARDHOUSE)) {
                 return 1;
             }
-            *(unsigned char*)(ITEM_SLOTS + (unsigned int)bVar3 * 2) = pRec[1];
-            *(unsigned char*)(ITEM_SLOTS + (unsigned int)bVar4 * 2) = pRec[2];
+            *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar3 * 2)) = pRec[1];
+            *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar4 * 2)) = pRec[2];
             if (pRec[3] != 0) {
                 g_CombineEffectFunctions[pRec[3] & 7](bVar3, bVar4);
             }
@@ -1517,20 +1517,20 @@ static void menu_item_apply_combine(void)
         play_sfx(3, 6, 0);
         DAT_00ae9f22 = 3;
         bVar5 = (DAT_00ae9f23 >> 1) - 4;
-        unsigned char* pcVar6 = (unsigned char*)((unsigned int)bVar5 * 2 + ITEM_SLOTS);
+        unsigned char* pcVar6 = (unsigned char*)((int)((unsigned int)bVar5 * 2) + ITEM_SLOTS);
         DAT_00ae9f13 = DAT_00ae9f13 | 8;
         cVar1 = *pcVar6;
         bVar4 = (DAT_00ae9f25 >> 1) - 4;
-        cVar2 = *(unsigned char*)(ITEM_SLOTS + (unsigned int)bVar4 * 2);
+        cVar2 = *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar4 * 2));
 
-        pRec = g_ItemCombinePtrs[(char)g_ItemImageLookupTable[(unsigned int)g_bItemMenuSelectedItemId * 4 + 1]] + 1;
+        pRec = g_ItemCombinePtrs[(char)g_ItemImageLookupTable[(int)((unsigned int)g_bItemMenuSelectedItemId * 4 + 1)]] + 1;
         unsigned char cVar3 = *pRec;
         while (cVar3 != cVar2) {
             pRec += 4;
             cVar3 = *pRec;
         }
         *pcVar6 = pRec[1];
-        *(unsigned char*)(ITEM_SLOTS + (unsigned int)bVar4 * 2) = pRec[2];
+        *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar4 * 2)) = pRec[2];
         menu_item_combine_refresh(bVar5, bVar4, cVar1, cVar2);
         rearrange_item_slots();
         menu_update_selected_item();
@@ -1567,12 +1567,12 @@ static int menu_item_use_item(void)
         return 0;
     }
     play_sfx(3, 6, 0);
-    unsigned char* pcVar1 = (unsigned char*)(ITEM_SLOTS + 1 + (unsigned int)bVar6 * 2);
+    unsigned char* pcVar1 = (unsigned char*)(ITEM_SLOTS + 1 + (int)((unsigned int)bVar6 * 2));
     unsigned char cVar3 = *pcVar1;
     if (cVar3 != 0) {
         *pcVar1 = cVar3 - 1;
-        if (*(unsigned char*)(ITEM_SLOTS + (unsigned int)bVar6 * 2 + 1) == 0) {
-            *(unsigned char*)(ITEM_SLOTS + (unsigned int)bVar6 * 2) = 0;
+        if (*(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar6 * 2) + 1) == 0) {
+            *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar6 * 2)) = 0;
             rearrange_item_slots();
             menu_update_selected_item();
         }
@@ -1681,7 +1681,7 @@ move_case2:
                 play_sfx(3, 4, 0);
             }
         } else if (((DAT_00ae9f23 != DAT_00ae9f25) && (bVar2 < g_TotalHeldItems)) &&
-                   (-1 < (char)g_ItemImageLookupTable[(unsigned int)g_bItemMenuSelectedItemId * 4 + 1])) {
+                   (-1 < (char)g_ItemImageLookupTable[(int)((unsigned int)g_bItemMenuSelectedItemId * 4 + 1)])) {
             unsigned char uVar1 = (unsigned char)menu_item_check_combine();
             switch (uVar1) {
             case 1:
@@ -1754,7 +1754,7 @@ move_case3:
         bVar3 = g_bItemMenuSelectedItemId;
         if (DAT_00ae9f22 != 3) {
             if (g_TotalHeldItems <= bVar2) goto move_skip_name;
-            bVar3 = *(unsigned char*)(ITEM_SLOTS + (unsigned int)bVar2 * 2);
+            bVar3 = *(unsigned char*)(ITEM_SLOTS + (int)((unsigned int)bVar2 * 2));
         }
         FUN_00454fd0(bVar3, 0, item_name_left() - g_ScreenOffsetX, 0xba - g_ScreenOffsetY);
     }
@@ -2337,9 +2337,9 @@ static void menu_load_item_model(void)
     }
     SUBMENU_STATE_ID = g_bItemMenuSelectedItemId;
     if (g_bItemMenuSelectedItemId < ITEM_INGRAM) {
-        bVar2 = g_ItemImageLookupTable[(unsigned int)g_bItemMenuSelectedItemId * 4];
+        bVar2 = g_ItemImageLookupTable[(int)((unsigned int)g_bItemMenuSelectedItemId * 4)];
         if (((short)(char)DAT_00ae9f1e & 0xff7f) ==
-            (unsigned short)(unsigned char)g_ItemImageLookupTable[(unsigned int)g_bItemMenuSelectedItemId * 4]) {
+            (unsigned short)(unsigned char)g_ItemImageLookupTable[(int)((unsigned int)g_bItemMenuSelectedItemId * 4)]) {
             SUBMENU_STATE_ID = g_bItemMenuSelectedItemId;
             return;
         }
@@ -2449,9 +2449,9 @@ static void menu_draw_health_bar(void)
                 }
             }
             uVar3 = (unsigned int)DAT_00ae9f2f;
-            DAT_00ae9f30 = DAT_004b92c8[uVar3 * 3];
-            DAT_00ae9f31 = DAT_004b92c8[uVar3 * 3 + 1];
-            DAT_00ae9f32 = DAT_004b92c8[uVar3 * 3 + 2];
+            DAT_00ae9f30 = DAT_004b92c8[(int)(uVar3 * 3)];
+            DAT_00ae9f31 = DAT_004b92c8[(int)(uVar3 * 3 + 1)];
+            DAT_00ae9f32 = DAT_004b92c8[(int)(uVar3 * 3 + 2)];
             if (((g_playerEntity.healthStatusFlags & 0x22) != 0) &&
                (uVar3 = rand(), (uVar3 & 1) != 0)) {
                 DAT_00ae9f2f = 4;
@@ -2882,7 +2882,7 @@ static int map_room_visited(unsigned int group, unsigned int room)
         int bit = reb_map_visited_bit((int)group, (int)room);
         return bit >= 0 && Flg_ck((int)ToAddr32(g_RoomFlags), bit) != 0;
     }
-    return Flg_ck((int)ToAddr32(g_RoomFlags), g_StageRoomFlagOffset[group] + room) != 0;
+    return Flg_ck((int)ToAddr32(g_RoomFlags), g_StageRoomFlagOffset[(int)(group)] + room) != 0;
 }
 
 // (0x004885c0) - Is the map area known (visited/cleared)?
@@ -2966,12 +2966,12 @@ static void map_update_layout_state(unsigned char* state)
     const unsigned char* roomCount = g_bRebMode ? g_RebMaps.stageCount : g_MapLayoutRoomCount;
     TextureDesc* spr = map_sprites();
     state[0xc] = 0;
-    state[6] = areaTable[layout * 4 + room];
+    state[6] = areaTable[(int)(layout * 4 + room)];
 
     // Right room exists: not the last room of the layout, and the next
     // room's area is known (DAT_004d31f1 = area table shifted by one)
     if (roomCount[layout] - room != 1) {
-        unsigned char nextArea = areaTable[layout * 4 + room + 1];
+        unsigned char nextArea = areaTable[(int)(layout * 4 + room + 1)];
         if ((1 << (nextArea & 0x1f) & MAP_AREA_MASK) == 0) {
             if (map_area_known(nextArea) == 0) goto no_right_room;
         }
@@ -2980,7 +2980,7 @@ static void map_update_layout_state(unsigned char* state)
 no_right_room:
     // Left room exists (DAT_004d31ef = area table shifted back by one)
     if (room != 0) {
-        unsigned char prevArea = areaTable[layout * 4 + room - 1];
+        unsigned char prevArea = areaTable[(int)(layout * 4 + room - 1)];
         if ((1 << (prevArea & 0x1f) & MAP_AREA_MASK) == 0) {
             if (map_area_known(prevArea) == 0) goto no_left_room;
         }
@@ -3020,7 +3020,7 @@ static void map_tab_load_map(unsigned char* state)
     if ((int)SUBMENU_STATE_ID - (int)uVar2 != 0x80) {
         SUBMENU_STATE_ID = (unsigned char)(uVar2 + 0x80);
         strcpy(DAT_008e1cb0, GAME_DATA_ROOT);
-        strcat(DAT_008e1cb0, g_MapTabFileNames[uVar2]);
+        strcat(DAT_008e1cb0, g_MapTabFileNames[(int)(uVar2)]);
         // Map files load to 0x00d022ac = g_TimImageBuffer__bitmap + 0x10000, not
         // the buffer base (0x0048726d / 0x00487280 push 0xd022ac for both the
         // LoadFile destination and the LoadTexturePage source). Loading at the
@@ -3398,7 +3398,7 @@ static void map_display_load_textures(unsigned char* state)
 
         // Her mode: an area is its own group, with its own rooms (RebMaps.h).
         unsigned int group = g_bRebMode ? state[6] : g_MapAreaGroups[state[6]];
-        unsigned int roomCount = g_bRebMode ? g_RebMaps.areaRooms[state[6] < 11 ? state[6] : 0] : g_MapRoomCounts[group];
+        unsigned int roomCount = g_bRebMode ? g_RebMaps.areaRooms[state[6] < 11 ? state[6] : 0] : g_MapRoomCounts[(int)(group)];
 
         // The "room-marker patch section" is simply the map TIM's own CLUT, so
         // it is always present: load + 0x14 is CLUT entry 0, load + 0x22 is
@@ -3449,7 +3449,7 @@ static void map_display_load_textures(unsigned char* state)
             if (count > (int)(fileSize - 0x220)) count = (int)(fileSize - 0x220);
             for (int i = 0; i < count; i++) {
                 unsigned char* idx = (unsigned char*)g_TimImageBuffer__bitmap + 0x10220 + i;
-                if (*(short*)((unsigned char*)g_TimImageBuffer__bitmap + (unsigned int)*idx * 2 + 0x10014) == 0) {
+                if (*(short*)((unsigned char*)g_TimImageBuffer__bitmap + (int)((unsigned int)*idx * 2) + 0x10014) == 0) {
                     *idx = 0;
                 }
             }
@@ -3485,7 +3485,7 @@ static void map_display_load_textures(unsigned char* state)
             if (count > (int)(fileSize - 0x220)) count = (int)(fileSize - 0x220);
             for (int i = 0; i < count; i++) {
                 unsigned char* idx = (unsigned char*)g_TimImageBuffer__bitmap + 0x10220 + i;
-                if (*(short*)((unsigned char*)g_TimImageBuffer__bitmap + (unsigned int)*idx * 2 + 0x10014) == 0) {
+                if (*(short*)((unsigned char*)g_TimImageBuffer__bitmap + (int)((unsigned int)*idx * 2) + 0x10014) == 0) {
                     *idx = 0;
                 }
             }
@@ -3539,22 +3539,22 @@ static void map_build_area_mask(unsigned char* state)
         // overview stages those are in.
         MAP_AREA_MASK = 0;
         for (unsigned int area = 0; area < 11; area++) {
-            for (unsigned int room = 0; room < g_RebMaps.areaRooms[area]; room++) {
+            for (unsigned int room = 0; room < g_RebMaps.areaRooms[(int)(area)]; room++) {
                 if (map_room_visited(area, room)) MAP_AREA_MASK |= 1 << area;
             }
             if (map_area_known((unsigned char)area) != 0) MAP_AREA_MASK |= 1 << area;
         }
         MAP_LAYOUT_MASK = 0;
         for (unsigned int area = 0; area < 11; area++) {
-            if ((MAP_AREA_MASK & (1 << area)) != 0) MAP_LAYOUT_MASK |= 1 << g_RebMaps.areaStage[area];
+            if ((MAP_AREA_MASK & (1 << area)) != 0) MAP_LAYOUT_MASK |= 1 << g_RebMaps.areaStage[(int)(area)];
         }
         return;
     }
     MAP_AREA_MASK = 0;
     // Areas reached through visited rooms (per area group and room range)
     for (unsigned int group = 0; group < 5; group++) {
-        for (unsigned int room = 0; room < g_MapRoomCounts[group]; room++) {
-            if (Flg_ck((int)ToAddr32(g_RoomFlags), g_StageRoomFlagOffset[group] + room) == 0) continue;
+        for (unsigned int room = 0; room < g_MapRoomCounts[(int)(group)]; room++) {
+            if (Flg_ck((int)ToAddr32(g_RoomFlags), g_StageRoomFlagOffset[(int)(group)] + room) == 0) continue;
             switch (group) {
             case 0: MAP_AREA_MASK |= 1; break;
             case 1:
@@ -3586,7 +3586,7 @@ static void map_build_area_mask(unsigned char* state)
     MAP_LAYOUT_MASK = 0;
     for (unsigned int area = 0; area < 0xb; area++) {
         if ((MAP_AREA_MASK & (1 << area)) != 0) {
-            MAP_LAYOUT_MASK |= 1 << (g_MapAreaLayouts[area] & 0x1f);
+            MAP_LAYOUT_MASK |= 1 << (g_MapAreaLayouts[(int)(area)] & 0x1f);
         }
     }
 }
@@ -4343,7 +4343,7 @@ static int menu_update_status_screen(void)
             pickup_mark_seen(state);
             play_sfx(3, 6, 0);
             for (unsigned int i = 0; i < 0x10; i++) {
-                if (g_pickupKeyItemList[i + state[7] * 0x10] == uVar3) {
+                if (g_pickupKeyItemList[(int)(i + state[7] * 0x10)] == uVar3) {
                     state[4] = (unsigned char)(i >> 3);
                     state[5] = (unsigned char)(i & 7);
                     state[6] = 0;
@@ -5452,7 +5452,7 @@ static void itembox_refresh_item(void)
 {
     unsigned char slot = (DAT_00ae9f23 >> 1) - 4;
     if (slot < g_TotalHeldItems) {
-        g_bItemMenuSelectedItemId = *((unsigned char*)g_ItemSlotsPointer + (unsigned int)slot * 2);
+        g_bItemMenuSelectedItemId = *((unsigned char*)g_ItemSlotsPointer + (int)((unsigned int)slot * 2));
         return;
     }
     g_bItemMenuSelectedItemId = 0;
@@ -5472,8 +5472,8 @@ static void itembox_draw_cursor(void)
     g_TextureDesc.texturePage = 0x1c;
     g_TextureDesc.clutX = 0;
     g_TextureDesc.clutY = 0x1e4;
-    g_TextureDesc.screenX = *(short*)(g_inventorySlotsPos + (unsigned int)DAT_00ae9f23 * 2);
-    g_TextureDesc.screenY = *(short*)(g_inventorySlotsPos + (unsigned int)DAT_00ae9f23 * 2 + 2);
+    g_TextureDesc.screenX = *(short*)(g_inventorySlotsPos + (int)((unsigned int)DAT_00ae9f23 * 2));
+    g_TextureDesc.screenY = *(short*)(g_inventorySlotsPos + (int)((unsigned int)DAT_00ae9f23 * 2) + 2);
     if ((DAT_00ae9f23 & 0xf8) != 0) {
         g_TextureDesc.width = 0x28;
         g_TextureDesc.texU = 0x80;
@@ -5495,7 +5495,7 @@ static void itembox_draw_cursor(void)
     g_TextureDesc.texV = 0x50;
     g_TextureDesc.height = 0x10;
     if (g_MainMenuState == 3) {
-        g_TextureDesc.screenX = *(short*)(g_inventorySlotsPos + (unsigned int)(DAT_00ae9f23 | 2) * 2);
+        g_TextureDesc.screenX = *(short*)(g_inventorySlotsPos + (int)((unsigned int)(DAT_00ae9f23 | 2) * 2));
     }
     draw_texture(&g_TextureDesc, 0x19);
     g_TextureDesc.texV = 0x98;
@@ -5583,11 +5583,11 @@ static int menu_itembox_interaction(void)
                     g_EquippedItemId = 0;
                 }
                 unsigned int boxIdx = (unsigned int)DAT_00ae9f24;
-                unsigned char boxItem = g_itemboxSlots[boxIdx].Id;
-                unsigned char boxQty = g_itemboxSlots[boxIdx].qty;
-                unsigned char* playerSlot = (unsigned char*)g_ItemSlotsPointer + playerIdx * 2;
-                g_itemboxSlots[boxIdx].Id = playerSlot[0];
-                g_itemboxSlots[boxIdx].qty = playerSlot[1];
+                unsigned char boxItem = g_itemboxSlots[(int)(boxIdx)].Id;
+                unsigned char boxQty = g_itemboxSlots[(int)(boxIdx)].qty;
+                unsigned char* playerSlot = (unsigned char*)g_ItemSlotsPointer + (int)(playerIdx * 2);
+                g_itemboxSlots[(int)(boxIdx)].Id = playerSlot[0];
+                g_itemboxSlots[(int)(boxIdx)].qty = playerSlot[1];
                 playerSlot[0] = boxItem;
                 playerSlot[1] = boxQty;
                 if (g_TotalHeldItems <= slot) {
@@ -5597,18 +5597,18 @@ static int menu_itembox_interaction(void)
                             freeIdx++;
                         } while ((g_ItemSlotsBitmask & (1u << (freeIdx & 0x1f))) != 0);
                     }
-                    g_ItemSlotIndices[playerIdx] = freeIdx;
+                    g_ItemSlotIndices[(int)(playerIdx)] = freeIdx;
                     g_ItemSlotsBitmask |= 1u << (freeIdx & 0x1f);
                 }
                 if ((boxItem != 0) && (boxItem < 0x6f)) {
-                    LoadItemImage((int)g_ItemImageLookupTable[(unsigned int)boxItem * 4] - 1,
-                                  (int)g_ItemSlotIndices[playerIdx], (int)ToAddr32(g_TimImageBuffer__bitmap));
+                    LoadItemImage((int)g_ItemImageLookupTable[(int)((unsigned int)boxItem * 4)] - 1,
+                                  (int)g_ItemSlotIndices[(int)(playerIdx)], (int)ToAddr32(g_TimImageBuffer__bitmap));
                 }
                 rearrange_item_slots();
                 itembox_refresh_item();
                 unsigned char newBoxItem = g_itemboxSlots[DAT_00ae9f24].Id;
                 if ((newBoxItem != 0) && (newBoxItem < 0x6f)) {
-                    itembox_draw_slot_icon((int)g_ItemImageLookupTable[(unsigned int)newBoxItem * 4] - 1,
+                    itembox_draw_slot_icon((int)g_ItemImageLookupTable[(int)((unsigned int)newBoxItem * 4)] - 1,
                                            DAT_00ae9f24 & 7);
                 }
             }
@@ -5637,7 +5637,7 @@ static int menu_itembox_interaction(void)
             }
             unsigned char itemId = g_itemboxSlots[next].Id;
             if ((itemId != 0) && (itemId < 0x6f)) {
-                itembox_draw_slot_icon((int)g_ItemImageLookupTable[(unsigned int)itemId * 4] - 1,
+                itembox_draw_slot_icon((int)g_ItemImageLookupTable[(int)((unsigned int)itemId * 4)] - 1,
                                        next & 7);
             }
         } else {
@@ -5651,7 +5651,7 @@ static int menu_itembox_interaction(void)
             }
             unsigned char itemId = g_itemboxSlots[DAT_00ae9f24].Id;
             if ((itemId != 0) && (itemId < 0x6f)) {
-                itembox_draw_slot_icon((int)g_ItemImageLookupTable[(unsigned int)itemId * 4] - 1,
+                itembox_draw_slot_icon((int)g_ItemImageLookupTable[(int)((unsigned int)itemId * 4)] - 1,
                                        DAT_00ae9f24 & 7);
             }
         }
@@ -5771,7 +5771,7 @@ static void loadMenuAssets(void)
 
     LoadFile(GAME_DATA_ROOT "data\\item_all.pix", g_TimImageBuffer__bitmap, 0x20);
     if ((g_itemboxSlots[0].Id != 0) && (g_itemboxSlots[0].Id < 0x6f)) {
-        itembox_draw_slot_icon((int)g_ItemImageLookupTable[(unsigned int)g_itemboxSlots[0].Id * 4] - 1, 0);
+        itembox_draw_slot_icon((int)g_ItemImageLookupTable[(int)((unsigned int)g_itemboxSlots[0].Id * 4)] - 1, 0);
     }
     DAT_00ae9f24 = 0;
     SUBMENU_STATE_ID = 0;
@@ -6199,7 +6199,7 @@ static int FUN_0044ef60(short angle, int axisMask)
 // examined yet.
 static int FUN_0044ed40(void)
 {
-    unsigned char flagIndex = g_ItemImageLookupTable[(unsigned int)g_bItemMenuSelectedItemId * 4 + 2];
+    unsigned char flagIndex = g_ItemImageLookupTable[(int)((unsigned int)g_bItemMenuSelectedItemId * 4 + 2)];
     if ((flagIndex & 0x80) == 0) {
         if (ITEM_NON_INFINITE_MAX < g_bItemMenuSelectedItemId) {
             return 0;
@@ -6208,12 +6208,12 @@ static int FUN_0044ed40(void)
         if ((exType & 0xf0) == 0) {
             g_bItemViewerActionIndex = 2;
             Flg_on((int)ToAddr32(g_itemExaminedFlags), (unsigned int)flagIndex);
-            set_message_display(g_ItemHealTable[(unsigned int)flagIndex + 0x51], 0);
+            set_message_display(g_ItemHealTable[(int)((unsigned int)flagIndex + 0x51)], 0);
             return 1;
         }
         unsigned char tries = exType >> 4;
         int bVar3;
-        g_CurrentMenuFramesDataPtr = (unsigned short*)(g_ItemExamineCombos + (unsigned int)(exType & 0xf) * 0xc);
+        g_CurrentMenuFramesDataPtr = (unsigned short*)(g_ItemExamineCombos + (int)((unsigned int)(exType & 0xf) * 0xc));
         do {
             bVar3 = FUN_0044ef60(DAT_00ae9f64, 1);
             bVar3 |= FUN_0044ef60(DAT_00ae9f66, 2);
@@ -6235,7 +6235,7 @@ static int FUN_0044ed40(void)
             }
             g_bItemViewerActionIndex = 2;
             Flg_on((int)ToAddr32(g_itemExaminedFlags), (unsigned int)flagIndex);
-            set_message_display(g_ItemHealTable[(unsigned int)flagIndex + 0x51], 0);
+            set_message_display(g_ItemHealTable[(int)((unsigned int)flagIndex + 0x51)], 0);
             return 1;
         }
     } else {
@@ -6483,7 +6483,7 @@ static void FUN_0044e820(void)
     DAT_00ae9f56 = (DAT_00ae9f56 + (short)step * -2) & 0xfff;
     if (0x300 < DAT_00ae9f5e) {
         g_bItemViewerActionIndex = 2;
-        set_message_display(g_ItemHealTable[(unsigned int)g_ItemImageLookupTable[(unsigned int)g_bItemMenuSelectedItemId * 4 + 2] + 0x51], 0);
+        set_message_display(g_ItemHealTable[(int)((unsigned int)g_ItemImageLookupTable[(int)((unsigned int)g_bItemMenuSelectedItemId * 4 + 2)] + 0x51)], 0);
         return;
     }
     FUN_00454fd0(0xf00 | g_bItemMenuSelectedItemId, 0, item_name_left() - g_ScreenOffsetX, 0xba - g_ScreenOffsetY);
@@ -6540,8 +6540,8 @@ static void FUN_0044e920(void)
     LoadFile((char*)g_MedalPixPath, g_TimImageBuffer__bitmap, 0x20);
     LoadItemImage((int)g_bItemMenuSelectedItemId, (int)g_ItemSlotIndices[slot], (int)ToAddr32(g_TimImageBuffer__bitmap));
     g_bItemMenuSelectedItemId = g_bItemMenuSelectedItemId + 0x24;     // ITEM_WOLF_MEDAL / ITEM_EAGLE_MEDAL
-    ITEM_SLOTS[(unsigned int)slot * 2] = g_bItemMenuSelectedItemId;
-    ITEM_SLOTS[(unsigned int)slot * 2 + 1] = 1;
+    ITEM_SLOTS[(int)((unsigned int)slot * 2)] = g_bItemMenuSelectedItemId;
+    ITEM_SLOTS[(int)((unsigned int)slot * 2 + 1)] = 1;
     menu_load_item_model();
     DAT_00ae9f49 = 0;
 }
@@ -7043,7 +7043,7 @@ static void ItemStpPage_KnockOutStpTexels(void)
     DWORD clutCount = tex->m_NumCLUTs ? tex->m_NumCLUTs : 1;
     if (clutCount > 8) clutCount = 8;
     for (DWORD n = 0; n < clutCount; n++) {
-        const WORD* pal = clut + n * entries;
+        const WORD* pal = clut + (int)(n * entries);
         for (int i = 0; i < entries; i++) {
             if (pal[i] & 0x8000) stp[i] = true;
         }

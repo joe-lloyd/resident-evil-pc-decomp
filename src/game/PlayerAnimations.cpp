@@ -1057,7 +1057,7 @@ void player_anim_dispatch_4b1a90(void) {      // 0x0045c460 - dispatch via DAT_0
     extern void* DAT_004c10b0[];
     unsigned int idx = g_playerEntity.action_state;
     if (idx >= 4) return;
-    void (*func)(void) = (void(*)(void))DAT_004c10b0[idx];
+    void (*func)(void) = (void(*)(void))DAT_004c10b0[(int)(idx)];
     if (func) func();
 }
 
@@ -1230,7 +1230,7 @@ unsigned int Joint_move(char reverse, unsigned int animHeader, unsigned int anim
     unsigned short* frameEntry = (unsigned short*)Addr32Ptr(((animSlot[1] & 0xFFFFFFFC) +
         (unsigned int)ENTITY->animation_frame_id * 4 + animBase));
     if (reverse != 0) {
-        frameEntry = frameEntry + ((unsigned int)*animSlot + (unsigned int)ENTITY->animation_frame_id * (unsigned int)-2) * 2 + (unsigned int)-2;
+        frameEntry = frameEntry + (int)(((unsigned int)*animSlot + (unsigned int)ENTITY->animation_frame_id * (unsigned int)-2) * 2) + (int)((unsigned int)-2);
     }
 
     // Calculate base of animation vertex data for this frame
@@ -1381,7 +1381,7 @@ unsigned char Effect_CreateBillboard(
 
         // Set up texture pointers from sprite info table
         unsigned int typeIdx = (unsigned int)type;
-        DWORD* spriteInfoBase = (DWORD*)Addr32Ptr(g_effectSpriteInfo[typeIdx]);
+        DWORD* spriteInfoBase = (DWORD*)Addr32Ptr(g_effectSpriteInfo[(int)(typeIdx)]);
 
         // g_effectSpriteInfo is populated per-room by load_effect_sprite_data from
         // the RDT's effect-animation index table, so only the effect types the
@@ -1429,10 +1429,10 @@ unsigned char Effect_CreateBillboard(
         // Look up animation data (only on first iteration)
         if (needAnimLookup) {
             needAnimLookup = false;
-            unsigned char* animBase = (unsigned char*)Addr32Ptr(g_effectAnimData[typeIdx]);
+            unsigned char* animBase = (unsigned char*)Addr32Ptr(g_effectAnimData[(int)(typeIdx)]);
             unsigned char depthIdx = depthGroup & 0x07;
             unsigned int tableIndex = (unsigned int)animBase[depthIdx];
-            frameArrayPtr = (unsigned int*)(animBase + tableIndex * 4);
+            frameArrayPtr = (unsigned int*)(animBase + (int)(tableIndex * 4));
             frameCount = *frameArrayPtr;
         }
 
@@ -1442,7 +1442,7 @@ unsigned char Effect_CreateBillboard(
             unsigned int remaining = frameCount - 1;
             do {
                 unsigned int entryCount = *pFrame;
-                pFrame = pFrame + entryCount * 6 + 1;
+                pFrame = pFrame + (int)(entryCount * 6) + 1;
                 remaining--;
             } while (remaining != 0);
         }
@@ -1579,13 +1579,13 @@ void EntityUpdateWeaponJoint(int weaponIdx)
     // Compose through 3 weapon chain joints
     unsigned int idx = (unsigned int)weaponIdx;
     for (int i = 3; i > 0; i--) {
-        ApplyLVAndMulMatrix(&g_matrixScratch, &joints[idx * 3 + (6 - i)].transform);
+        ApplyLVAndMulMatrix(&g_matrixScratch, &joints[(int)(idx * 3 + (6 - i))].transform);
     }
 
     // Extract translation offset from last weapon joint's world matrix
     g_matrixScratch.t[1] = 0;
-    g_matrixScratch.t[0] -= joints[idx * 3 + 5].world.t[0];
-    g_matrixScratch.t[2] -= joints[idx * 3 + 5].world.t[2];
+    g_matrixScratch.t[0] -= joints[(int)(idx * 3 + 5)].world.t[0];
+    g_matrixScratch.t[2] -= joints[(int)(idx * 3 + 5)].world.t[2];
 
     // Adjust entity translation
     ENTITY->scaMatrixData.localMatrix.t[0] -= g_matrixScratch.t[0];
@@ -1994,7 +1994,7 @@ static void player_update_detached_joint(void)   // 0x00429d50
 
     const int* slot = (const int*)Addr32Ptr(clip->anim_slot_ptr);
     FUN_00483250(slot[4], slot[0], slot[2], (int)ToAddr32(clip->anim_object), slot[5], 4,
-                 (char*)&g_spriteAnimSlots[2] + (unsigned int)g_spriteAnimActive * 0x14);
+                 (char*)&g_spriteAnimSlots[2] + (int)((unsigned int)g_spriteAnimActive * 0x14));
 }
 
 // ----------------------------------------------------------------------------
@@ -2062,7 +2062,7 @@ static void player_state_init(void) // 0x00494eb0
 // ----------------------------------------------------------------------------
 static void player_dispatch_anim_fn(unsigned int index)
 {
-    if (index >= 52 || g_playerAnimFunctions[index] == NULL) {
+    if (index >= 52 || g_playerAnimFunctions[(int)(index)] == NULL) {
         static int lastReported = -1;
         if ((int)index != lastReported) {
             lastReported = (int)index;
@@ -2071,7 +2071,7 @@ static void player_dispatch_anim_fn(unsigned int index)
         }
         return;
     }
-    ((void(*)(void))g_playerAnimFunctions[index])();
+    ((void(*)(void))g_playerAnimFunctions[(int)(index)])();
 }
 
 static void player_state_anim_window0(void) // 0x00495290
@@ -2653,17 +2653,17 @@ static void player_ctrl_behavior_walk(void)
     unsigned int t = (unsigned int)(g_playerEntity.id & 1) * 4;
 
     g_playerEntity.move_speed_current = 0x5d;
-    if ((unsigned char)(frame - kWalkSpeedTable[t]) < 7) {
-        g_playerEntity.move_speed_current = (unsigned short)(0x5d - kWalkSpeedTable[t + 2]);
+    if ((unsigned char)(frame - kWalkSpeedTable[(int)(t)]) < 7) {
+        g_playerEntity.move_speed_current = (unsigned short)(0x5d - kWalkSpeedTable[(int)(t + 2)]);
     }
     if ((unsigned char)(frame - 7) < 7) {
-        g_playerEntity.move_speed_current -= kWalkSpeedTable[t + 2];
+        g_playerEntity.move_speed_current -= kWalkSpeedTable[(int)(t + 2)];
     }
-    if ((unsigned char)(frame - kWalkSpeedTable[t + 1]) < 3) {
-        g_playerEntity.move_speed_current -= kWalkSpeedTable[t + 3];
+    if ((unsigned char)(frame - kWalkSpeedTable[(int)(t + 1)]) < 3) {
+        g_playerEntity.move_speed_current -= kWalkSpeedTable[(int)(t + 3)];
     }
     if ((unsigned char)(frame - 9) < 3) {
-        g_playerEntity.move_speed_current -= kWalkSpeedTable[t + 3];
+        g_playerEntity.move_speed_current -= kWalkSpeedTable[(int)(t + 3)];
     }
 
     // msf2 bit 0 halves the speed and advances the animation only every other
@@ -3924,10 +3924,10 @@ static unsigned int weapon_special_frame_update(int step, int mode)
     unsigned int frame = (unsigned int)g_playerEntity.animation_frame_id;
 
     if (frame < g_weaponSpecialFrameWindows[step + iVar1]
-        || g_weaponSpecialFrameWindows[iVar1 + uVar3] <= frame) {
+        || g_weaponSpecialFrameWindows[(int)(iVar1 + uVar3)] <= frame) {
         if (mode == 0) {
             g_playerEntity.animation_frame_id =
-                (unsigned char)(g_weaponSpecialFrameWindows[iVar1 + uVar3] - 1);
+                (unsigned char)(g_weaponSpecialFrameWindows[(int)(iVar1 + uVar3)] - 1);
         } else if (mode == 1) {
             g_playerEntity.animation_frame_id =
                 (unsigned char)g_weaponSpecialFrameWindows[step + iVar1];
@@ -4224,7 +4224,7 @@ static void weapon_lockon_effect(void)
     unsigned char isShotgun = (g_playerEntity.equippedWeaponId == 3) ? 1 : 0;
 
     // Camera record for the current camera, 8 dwords at RDT+0x9C
-    int* cam = (int*)((char*)g_RdtPointer + (unsigned int)g_roomCameraId * 0x2c + 0x9c);
+    int* cam = (int*)((char*)g_RdtPointer + (int)((unsigned int)g_roomCameraId * 0x2c) + 0x9c);
     int v[8];
     for (int i = 0; i < 8; i++) v[i] = cam[i];
 
@@ -5179,7 +5179,7 @@ static void fire_reset_joint15_recoil(void)
 static void fire_consume_ammo_stack(void)
 {
     unsigned char weaponId = g_playerEntity.equippedWeaponId;
-    unsigned char maxQty = g_ItemMaxQty[(unsigned int)weapon_ammo_item_id(weaponId) * 4];
+    unsigned char maxQty = g_ItemMaxQty[(int)((unsigned int)weapon_ammo_item_id(weaponId) * 4)];
     unsigned char bestSlot = 0;
     unsigned char bestQty = 0;
     unsigned char slots = (unsigned char)((4 - ((g_playerEntity.id & 3) != 1)) * 2);
@@ -6015,8 +6015,8 @@ static void player_scd_behavior_01(void)
         if (g_playerEntity.attackAnim < 0x3e) {
             if (g_playerEntity.attackAnim < 0x10) {
                 unsigned int idx = g_playerEntity.attackAnim;
-                g_playerEntity.attackAnim   = g_ScdAnimRemap[idx * 2 + 1];
-                g_playerEntity.action_state = g_ScdAnimRemap[idx * 2] + 1;
+                g_playerEntity.attackAnim   = g_ScdAnimRemap[(int)(idx * 2 + 1)];
+                g_playerEntity.action_state = g_ScdAnimRemap[(int)(idx * 2)] + 1;
             } else {
                 g_playerEntity.action_state = 3;
             }
@@ -6905,7 +6905,7 @@ int display_msg_room_action(unsigned char* entry)
 int include_key(unsigned char* entry)
 {
     if (g_EquippedItemId != 0 &&
-        ((unsigned char*)g_ItemSlotsPointer)[-2 + (unsigned int)g_EquippedItemId * 2] ==
+        ((unsigned char*)g_ItemSlotsPointer)[(int)(-2 + (unsigned int)g_EquippedItemId * 2)] ==
             *(unsigned char*)(*(Ptr32<unsigned char>*)(entry + 8) + 8)) {
         return 0;
     }
@@ -6992,20 +6992,20 @@ int flag_bank_set(unsigned char* entry)
 {
     unsigned int* pFlags;
     switch (*(unsigned short*)(entry + 2)) {
-    case 0:  pFlags = (unsigned int*)&g_ScenarioFlags[(*(unsigned short*)(entry + 4) >> 3) & ~3u]; break;
-    case 1:  pFlags = (unsigned int*)&g_ScenarioFlags2[(*(unsigned short*)(entry + 4) >> 3) & ~3u]; break;
-    case 2:  pFlags = (unsigned int*)&g_LocksFlags[(*(unsigned short*)(entry + 4) >> 3) & ~3u]; break;
-    case 3:  pFlags = (unsigned int*)&g_EnemiesFlags[(*(unsigned short*)(entry + 4) >> 3) & ~3u]; break;
-    case 4:  pFlags = (unsigned int*)((char*)g_SysFlags + ((*(unsigned short*)(entry + 4) >> 3) & ~3u)); break;
+    case 0:  pFlags = (unsigned int*)&g_ScenarioFlags[(int)((*(unsigned short*)(entry + 4) >> 3) & ~3u)]; break;
+    case 1:  pFlags = (unsigned int*)&g_ScenarioFlags2[(int)((*(unsigned short*)(entry + 4) >> 3) & ~3u)]; break;
+    case 2:  pFlags = (unsigned int*)&g_LocksFlags[(int)((*(unsigned short*)(entry + 4) >> 3) & ~3u)]; break;
+    case 3:  pFlags = (unsigned int*)&g_EnemiesFlags[(int)((*(unsigned short*)(entry + 4) >> 3) & ~3u)]; break;
+    case 4:  pFlags = (unsigned int*)((char*)g_SysFlags + (int)(((*(unsigned short*)(entry + 4) >> 3) & ~3u))); break;
     // Banks 5 and 6 do NOT add the byte offset here - the original's arms are a
     // bare `mov edx, 0xbe41c0` / `mov edx, 0xbebcc0` (0x0041b8e4 / 0x0041b8eb),
     // so this room action can only reach each bank's FIRST dword. cmd_bit_op has
     // no such limit, which is how scripts reach msf2 (selector 0x20+).
     case 5:  pFlags = (unsigned int*)g_MainStateFlagBank; break;   // first dword only
     case 6:  pFlags = (unsigned int*)&g_message_flags; break;
-    case 7:  pFlags = (unsigned int*)&g_roomItemsFlags[(*(unsigned short*)(entry + 4) >> 3) & ~3u]; break;
-    case 8:  pFlags = (unsigned int*)&g_RoomFlags[(*(unsigned short*)(entry + 4) >> 3) & ~3u]; break;
-    default: pFlags = (unsigned int*)((char*)g_itemUseFlags + ((*(unsigned short*)(entry + 4) >> 3) & ~3u)); break;
+    case 7:  pFlags = (unsigned int*)&g_roomItemsFlags[(int)((*(unsigned short*)(entry + 4) >> 3) & ~3u)]; break;
+    case 8:  pFlags = (unsigned int*)&g_RoomFlags[(int)((*(unsigned short*)(entry + 4) >> 3) & ~3u)]; break;
+    default: pFlags = (unsigned int*)((char*)g_itemUseFlags + (int)(((*(unsigned short*)(entry + 4) >> 3) & ~3u))); break;
     }
 
     unsigned char bit = (unsigned char)*(unsigned short*)(entry + 4);
@@ -7146,7 +7146,7 @@ int check_desk(unsigned char* entry)
         // The flag index and item-model slot index live in the +6/+4
         // fields of the event-table entry at index eventIdx
         // (ITEMS_FLAGS = g_RoomActionTable+6).
-        unsigned short itemFlagIdx = *(unsigned short*)((unsigned char*)g_RoomActionTable + 6 + (unsigned int)eventIdx * 0xc);
+        unsigned short itemFlagIdx = *(unsigned short*)((unsigned char*)g_RoomActionTable + 6 + (int)((unsigned int)eventIdx * 0xc));
         if (Flg_ck((int)ToAddr32(g_roomItemsFlags), itemFlagIdx) != 0) {
             if ((g_playerEntity.id & 3) == 3) {
                 set_message_display(0xd7, 0xff);
@@ -7163,7 +7163,7 @@ int check_desk(unsigned char* entry)
             }
             // Desk already unlocked: swing the lid open and cut to its camera.
             g_pRoomActionEntry = entry;
-            unsigned short modelSlot = *(unsigned short*)((unsigned char*)g_RoomActionTable + 4 + (unsigned int)eventIdx * 0xc);
+            unsigned short modelSlot = *(unsigned short*)((unsigned char*)g_RoomActionTable + 4 + (int)((unsigned int)eventIdx * 0xc));
             ((unsigned char*)g_item_model_table[modelSlot])[0] |= 1;
             play_sfx(2, 0x24, 0);
             g_cutId = g_roomCameraId;

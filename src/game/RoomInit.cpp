@@ -569,7 +569,7 @@ void room_set(void)
     g_loadDataDestPointer = g_RdtPointer->vab_sound_file;
     if (g_RdtPointer->omodel_slot_count != 0) {
         do {
-            g_omodel_table[i] = g_loadDataDestPointer;
+            g_omodel_table[(int)(i)] = g_loadDataDestPointer;
             *(unsigned char*)g_loadDataDestPointer = 0;
             g_loadDataDestPointer = (char*)g_loadDataDestPointer + 0xa4;
             i++;
@@ -580,7 +580,7 @@ void room_set(void)
     i = 0;
     if (g_RdtPointer->item_count != 0) {
         do {
-            g_item_model_table[i] = g_loadDataDestPointer;
+            g_item_model_table[(int)(i)] = g_loadDataDestPointer;
             *(unsigned char*)g_loadDataDestPointer = 0;
             g_loadDataDestPointer = (char*)g_loadDataDestPointer + 0xa4;
             i++;

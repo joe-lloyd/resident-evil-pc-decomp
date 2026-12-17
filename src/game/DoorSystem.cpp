@@ -387,13 +387,13 @@ static void DoorLoadData(void)
 {
     unsigned int type = DOOR_BYTEVAR2;
     if (type >= 0x22) type = 0;         // guard: the original indexes without a bound
-    LoadFile(g_doorFileNameTable[type], g_doorFileData, 0x20);
+    LoadFile(g_doorFileNameTable[(int)(type)], g_doorFileData, 0x20);
 
     // TMD header / TIM pointers come from the file header (dword1/dword2) -
     // they differ per door file.
     unsigned int* hdr = (unsigned int*)g_doorFileData;
-    g_doorTmdHeader = g_doorFileData + hdr[1];
-    g_doorTimPtr    = g_doorFileData + hdr[2];
+    g_doorTmdHeader = g_doorFileData + (int)(hdr[1]);
+    g_doorTimPtr    = g_doorFileData + (int)(hdr[2]);
 
     g_TextureBankID = 0x15;             // original writes word 0x1f15; bank 0x15 is the meaningful byte
     DoorRequestTexture((void*)g_doorTimPtr);
@@ -443,7 +443,7 @@ static void DoorAsyncCreateTmd(void)
         DWORD entries = count * 2;
         if (entries > 32) entries = 32;
         for (DWORD k = 0; k < entries; k++) {
-            *(DWORD*)((BYTE*)slot + 0x550 + k * 0x84) |= 2;
+            *(DWORD*)((BYTE*)slot + 0x550 + (int)(k * 0x84)) |= 2;
         }
     }
 

@@ -116,12 +116,12 @@ namespace {
 // ---------------------------------------------------------------------------
 // Raw field access.  See the file header for why these are not Entity fields.
 // ---------------------------------------------------------------------------
-static inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + o); }
-static inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + o); }
-static inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + o); }
-static inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + o); }
-static inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + o); }
-static inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + o); }
+static inline signed char&    eb (void* e, unsigned o) { return *reinterpret_cast<signed char*>((char*)e + (int)(o)); }
+static inline unsigned char&  eub(void* e, unsigned o) { return *reinterpret_cast<unsigned char*>((char*)e + (int)(o)); }
+static inline short&          ew (void* e, unsigned o) { return *reinterpret_cast<short*>((char*)e + (int)(o)); }
+static inline unsigned short& euw(void* e, unsigned o) { return *reinterpret_cast<unsigned short*>((char*)e + (int)(o)); }
+static inline int&            ei (void* e, unsigned o) { return *reinterpret_cast<int*>((char*)e + (int)(o)); }
+static inline unsigned int&   eu (void* e, unsigned o) { return *reinterpret_cast<unsigned int*>((char*)e + (int)(o)); }
 
 // Entity+0x84 is written as one DWORD in a dozen places
 // (state | ignore<<8 | action_behavior<<16 | action_state<<24).
@@ -215,8 +215,8 @@ static unsigned int plant42_joint_move(char reverse, unsigned int animHeader,
         (unsigned int)ENTITY->animation_frame_id * 4 + animBase));
     if (reverse != 0) {
         frameEntry = frameEntry +
-            ((unsigned int)*animSlot + (unsigned int)ENTITY->animation_frame_id * (unsigned int)-2) * 2 +
-            (unsigned int)-2;
+            (int)(((unsigned int)*animSlot + (unsigned int)ENTITY->animation_frame_id * (unsigned int)-2) * 2) +
+            (int)((unsigned int)-2);
     }
 
     short headerStride = *(short*)Addr32Ptr((animHeader + 2));
@@ -2136,7 +2136,7 @@ static void plant42_render_copies(void)
     if (!plant42_pool_pointer((const void*)Addr32Ptr((uintptr_t)body->unk_18), 0xB4) ||
         !plant42_pool_pointer((const void*)Addr32Ptr((uintptr_t)roots->unk_18), 0xB4)) return;
 
-    void* spriteSlot = (void*)((char*)&g_spriteAnimSlots[2] + (unsigned int)g_spriteAnimActive * 0x14);
+    void* spriteSlot = (void*)((char*)&g_spriteAnimSlots[2] + (int)((unsigned int)g_spriteAnimActive * 0x14));
 
     // ---- flower body ----
     ENTITY = body;
@@ -2205,7 +2205,7 @@ static void plant42_clone_entity(unsigned char count, int animSlotBytes,
                                  (unsigned int)jointIndex * 0x1c);
 
     *out = (unsigned int)(uintptr_t)ToAddr32(g_loadDataDestPointer);
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)count * 0x18c;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((unsigned int)count * 0x18c);
 
     Entity* copy = reinterpret_cast<Entity*>(Addr32Ptr(static_cast<uintptr_t>(*out)));
     MATRIX savedLocal = ENTITY->scaMatrixData.localMatrix;

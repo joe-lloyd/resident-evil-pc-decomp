@@ -556,9 +556,9 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
         // Each embedded CDirect3DObject is at stride 0x4C from base
         BYTE* embeddedBase = (BYTE*)this;
         for (DWORD i = 0; i < objCount; i++) {
-            void* elemPtr = embeddedBase + (i * 0x4C);
+            void* elemPtr = embeddedBase + (int)((i * 0x4C));
             int handle = createObj(d3dContext, elemPtr, param3);
-            handles[i] = handle;
+            handles[(int)(i)] = handle;
             if (handle == 0) {
                 // Original: printf(&DAT_004b4664, "MarniSystem Direct3DTMD::Create")
                 m_initialized = 0;
@@ -585,7 +585,7 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
             // puVar4[-0x17] = offset 0x5C - 0x5C = 0x00 of this entry: set primitive type = 4
             puVar4[-0x17] = 4;
             // puVar4[-2] = offset 0x5C - 0x08 = 0x54: store object handle
-            puVar4[-2] = handles[i];
+            puVar4[-2] = handles[(int)(i)];
             // puVar4[0..2] = scale factors at 0x5C-0x64: set to 1.0f (0x3f800000)
             puVar4[0] = 0x3f800000;  // scaleX = 1.0f
             puVar4[1] = 0x3f800000;  // scaleY = 1.0f
@@ -611,7 +611,7 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
                 DWORD j;
                 for (j = 0; j < texCount; j++) {
                     // Texture entries at matCtx + 0x5C, stride 0x68 (26 DWORDs = 0x1A * 4)
-                    DWORD* texEntry = (DWORD*)(matCtx + 0x5C + j * 0x68);
+                    DWORD* texEntry = (DWORD*)(matCtx + 0x5C + (int)(j * 0x68));
                     // Compare material fields: piVar5[-2], piVar5[-1], piVar5[-4], piVar5[-3]
                     // against texEntry fields
                     if (texEntry[0]  == piVar5[-2] &&
@@ -619,7 +619,7 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
                         texEntry[-2] == piVar5[-4] &&
                         texEntry[-1] == piVar5[-3]) {
                         // Texture ID lookup table at matCtx + 0x34C + j*4
-                        puVar4[-1] = *(DWORD*)(matCtx + 0x34C + j * 4);
+                        puVar4[-1] = *(DWORD*)(matCtx + 0x34C + (int)(j * 4));
                         break;
                     }
                 }
@@ -740,8 +740,8 @@ int CMarniDirect3DTMD::Destroy(void* d3dContext)
 
     if (objCount != 0) {
         for (DWORD i = 0; i < objCount; i++) {
-            deleteObj(d3dContext, handles[i]);
-            handles[i] = 0;
+            deleteObj(d3dContext, handles[(int)(i)]);
+            handles[(int)(i)] = 0;
         }
     }
 

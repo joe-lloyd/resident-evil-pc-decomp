@@ -399,7 +399,7 @@ void zombie_init(void)
 
         if ((g_main_state_flags2 & MSF2_ATTRACT_DEMO) == 0) {
             randVal = rand();
-            health_base = zombie_health_tbl[randVal & 0xF];
+            health_base = zombie_health_tbl[(int)(randVal & 0xF)];
             randVal = rand();
             health_variance = (unsigned short)(randVal % 22);
         } else {
@@ -1179,8 +1179,8 @@ void zombie_damaged(void)
 
         // 0x00433f00: Determine damage behavior from table
         ENTITY->action_behavior = zombie_damage_action_tbl[
-            (ENTITY->hit_state & 7)
-            + (unsigned)(ENTITY->behavior_flags & ZOMBIE_FLAG_LAYING_DOWN) * 3];
+            (int)((ENTITY->hit_state & 7)
+            + (unsigned)(ENTITY->behavior_flags & ZOMBIE_FLAG_LAYING_DOWN) * 3)];
 
         // 0x00433f30: Adjust behavior based on hit direction
         if ((ENTITY->hit_state - 1) & 0x02) {

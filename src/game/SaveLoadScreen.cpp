@@ -672,7 +672,7 @@ unsigned int Flg_ck(int baseAddr, unsigned int bitIndex)
     // Original: *(uint*)(((bitIndex & 0xffffffe7) >> 3) + baseAddr) & (0x80000000 >> (bitIndex & 0x1f))
     unsigned int wordIndex = (bitIndex & 0xFFFFFFE7) >> 3;
     unsigned int bitMask = 0x80000000 >> (bitIndex & 0x1F);
-    unsigned int* flagWord = (unsigned int*)((unsigned char*)Addr32Ptr(baseAddr) + wordIndex);
+    unsigned int* flagWord = (unsigned int*)((unsigned char*)Addr32Ptr(baseAddr) + (int)(wordIndex));
     return *flagWord & bitMask;
 }
 

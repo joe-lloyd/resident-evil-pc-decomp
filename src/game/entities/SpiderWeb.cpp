@@ -79,7 +79,7 @@ const int          SPIDERWEB_JOINTS = 6;
 // loop in render_entity (0x0048c350), which gates on `flags & 1`.
 static inline unsigned char& joint_flags(int index)
 {
-    return *((unsigned char*)ENTITY->jointsStructs + (unsigned int)index * JOINT_STRIDE);
+    return *((unsigned char*)ENTITY->jointsStructs + (int)((unsigned int)index * JOINT_STRIDE));
 }
 
 // Entity+0x84 is written as one DWORD (state | ignore<<8 | behavior<<16 |
@@ -179,7 +179,7 @@ void spiderweb_damaged(void)
         // strands vanish from the top. Joint 0 is never cleared here - only
         // spiderweb_destroy takes it.
         for (int v = burnt - 1; v >= 0; v--) {
-            *((unsigned char*)joints + JOINT5_FLAGS - (unsigned int)v * JOINT_STRIDE) = 0;
+            *((unsigned char*)joints + (int)(JOINT5_FLAGS) - (int)((unsigned int)v * JOINT_STRIDE)) = 0;
         }
     }
 
