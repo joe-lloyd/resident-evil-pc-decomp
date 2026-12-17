@@ -159,6 +159,7 @@ set(RE1_SDL_BACKEND_SOURCES
     src/platform/linux/config.cpp
     src/platform/linux/crash.cpp
     src/platform/linux/stubs.cpp
+    src/platform/linux/test_link.cpp
     src/marni/MarniDX_GL.cpp
     src/marni/MarniGLFuncs.cpp
 )

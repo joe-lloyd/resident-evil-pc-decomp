@@ -22,6 +22,7 @@
 
 #include "Globals.h"
 #include "game/Feedback.h"
+#include "game/TestMode.h"
 #include "platform/guest_context.h"
 #include "platform/platform.h"
 #include "system/AssetPath.h"
@@ -73,6 +74,14 @@ static SDL_Window* s_window = NULL;
 static int s_loopResult = 1;
 static BOOL s_graphicsReady = FALSE;
 
+static int  s_testPort = 0;
+static BOOL s_testModeOk = FALSE;
+
+static void GameStartTestMode(void)
+{
+    s_testModeOk = TestMode_Start(s_testPort) ? TRUE : FALSE;
+}
+
 static void GameLoadConfig(void)
 {
     ConfigFile_EnsureExists();
@@ -123,10 +132,6 @@ int main(int argc, char** argv)
     }
 
     crashlog_install();
-    if (!plat_single_instance_check()) {
-        fprintf(stderr, "[RE1] RESIDENT EVIL is already running.\n");
-        return 3;
-    }
     if (!GuestStackInit()) {
         fprintf(stderr, "[RE1] cannot allocate the game stack\n");
         return 1;
@@ -140,9 +145,21 @@ int main(int argc, char** argv)
     struct PressEvent { int scancode; int frame; int hold; };
     PressEvent presses[16];
     int pressCount = 0;
+    // --test-port <n>: test mode (src/game/TestMode.cpp), as on Windows.
+    int testPort = 0;
 
     for (int i = 1; i < argc; ++i) {
-        if (strcmp(argv[i], "--feedback") == 0) {
+        if (strcmp(argv[i], "--test-port") == 0 && i + 1 < argc) {
+            testPort = atoi(argv[++i]);
+        } else if (strcmp(argv[i], "--god") == 0) {
+            DevCheat_SetGod(1);   // playtesting, as on Windows (TestMode.h)
+        } else if (strcmp(argv[i], "--boot") == 0 && i + 1 < argc) {
+            // chris | jill | rebecca [:stage:room]: skip straight to gameplay.
+            if (!DevBoot_Configure(argv[++i])) {
+                fprintf(stderr, "[RE1] --boot expects chris, jill or rebecca, optionally :stage:room\n");
+                return 64;
+            }
+        } else if (strcmp(argv[i], "--feedback") == 0) {
             Feedback_Enable();
         } else if (strcmp(argv[i], "--mode") == 0 && i + 1 < argc) {
             Config_OverrideGameMode(argv[++i]);
@@ -157,6 +174,20 @@ int main(int argc, char** argv)
                 presses[pressCount].hold = atoi(argv[++i]);
             }
             ++pressCount;
+        }
+    }
+
+    // Test runs may run side by side, so they skip the single-instance check.
+    if (testPort == 0 && !plat_single_instance_check()) {
+        fprintf(stderr, "[RE1] RESIDENT EVIL is already running.\n");
+        return 3;
+    }
+    if (testPort != 0) {
+        s_testPort = testPort;
+        GuestCall(GameStartTestMode);
+        if (!s_testModeOk) {
+            fprintf(stderr, "[RE1] test mode could not open port %d\n", testPort);
+            return 1;
         }
     }
 

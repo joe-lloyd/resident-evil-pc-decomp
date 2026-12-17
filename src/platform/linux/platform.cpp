@@ -103,12 +103,29 @@ void plat_key_event(int scancode, BOOL down)
     }
 }
 
+// Test-mode injection (see platform.h), indexed by virtual-key code. While
+// exclusive, the keyboard is ignored and only injected keys count.
+static BOOL          s_injectExclusive = FALSE;
+static unsigned char s_injected[256];
+
+void plat_key_inject_exclusive(BOOL on)
+{
+    s_injectExclusive = on;
+    memset(s_injected, 0, sizeof(s_injected));
+}
+
+void plat_key_inject(int vk, BOOL down)
+{
+    s_injected[vk & 0xFF] = down ? 1 : 0;
+}
+
 int plat_key_state(int vk)
 {
     if (vk < 0 || vk > 255) return 0;
 
     SDL_Scancode sc = VkToScancode(vk);
     int down = (sc != SDL_SCANCODE_UNKNOWN) ? s_keyDown[sc] : 0;
+    if (s_injectExclusive) down = s_injected[vk];
     if (s_textActive) return 0;
     if (s_textSuppressed[vk]) {
         if (!down) s_textSuppressed[vk] = 0;
