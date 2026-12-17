@@ -91,4 +91,6 @@ target_include_directories(re1_tests PRIVATE
     src tests/macos ${RE1_MACOS_DEPS}/include src/third_party/khronos)
 target_compile_options(re1_tests PRIVATE -fno-strict-aliasing -fwrapv)
 target_link_libraries(re1_tests PRIVATE ${RE1_MACOS_LIBS})
-set_target_properties(re1_tests PROPERTIES BUILD_RPATH "${RE1_MACOS_DEPS}/lib")
+# Found beside the app in a kit (tools/macos/make_kit.sh) or in the build tree.
+set_target_properties(re1_tests PROPERTIES BUILD_WITH_INSTALL_RPATH TRUE
+    INSTALL_RPATH "@executable_path/ResidentEvil.app/Contents/Frameworks;${RE1_MACOS_DEPS}/lib")
