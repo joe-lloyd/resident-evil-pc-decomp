@@ -133,8 +133,22 @@ static void capture_before_present(void)
 
 int CharSelect_State(int* front);   // CharacterSelectionScreen.cpp
 
+// A new client starts clean: nothing held from the last one, and a state line
+// straight away even if the game is idle. Checked before each command as well
+// as after each poll, because a client's first lines can arrive in the same
+// poll that accepts it - resetting after them would drop what they asked for.
+static void note_client(void)
+{
+    if (plat_test_link_client_id() != s_clientSeen) {
+        s_clientSeen = plat_test_link_client_id();
+        memset(s_heldUntil, 0, sizeof(s_heldUntil));
+        s_forceState = 1;
+    }
+}
+
 static void on_command(const char* line)
 {
+    note_client();
     char cmd[32] = "";
     char rest[400] = "";
     sscanf(line, "%31s %399[^\n]", cmd, rest);
@@ -452,14 +466,7 @@ void TestMode_Tick(int gameFrame)
     const bool editing = Feedback_IsOpen() != 0;
     if (gameFrame && !editing) s_frame++;
     plat_test_link_poll(on_command);
-
-    // A new client starts clean: nothing held from the last one, and a state
-    // line straight away even if the game is idle.
-    if (plat_test_link_client_id() != s_clientSeen) {
-        s_clientSeen = plat_test_link_client_id();
-        memset(s_heldUntil, 0, sizeof(s_heldUntil));
-        s_forceState = 1;
-    }
+    note_client();
 
     DWORD now = plat_time_ms();
     for (int vk = 0; !editing && vk < 256; vk++) {

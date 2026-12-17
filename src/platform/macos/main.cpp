@@ -103,14 +103,19 @@ static void GameStart(void)
     s_graphicsReady = IsGraphicsSystemReadyForOperation() ? TRUE : FALSE;
 }
 
+// Test mode is serviced after every movie frame and every game frame, exactly
+// where src/platform/win32/main.cpp calls it: TestMode_Tick is the only place
+// the test link is polled and injected keys are applied.
 static void GameFrame(void)
 {
     s_loopResult = main_loop();
+    TestMode_Tick(1);
 }
 
 static void GameVideoFrame(void)
 {
     UpdateVideoPlayback();
+    TestMode_Tick(0);
 }
 
 static void GameShutdown(void)
@@ -306,8 +311,12 @@ int main(int argc, char** argv)
         }
 
         if (!running || g_bQuitFlag) break;
-        // A capture run must keep advancing even when another window has focus.
-        if (!g_bWindowFocused && capturePath == NULL) { SDL_Delay(1); continue; }
+        // Losing focus pauses the game, as in the original. Test mode and
+        // capture runs keep advancing so they work in the background.
+        if (!g_bWindowFocused && capturePath == NULL && !TestMode_Active()) {
+            SDL_Delay(1);
+            continue;
+        }
 
         DWORD now = plat_time_ms();
 

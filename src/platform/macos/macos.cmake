@@ -86,7 +86,9 @@ add_executable(re1_tests
     tests/macos/test_scheduler.cpp
     tests/macos/test_save.cpp
     tests/macos/test_rdt.cpp
-    tests/macos/test_test_link.cpp)
+    tests/macos/test_test_link.cpp
+    tests/macos/test_testmode.cpp
+    tests/macos/test_marni3d.cpp)
 target_include_directories(re1_tests PRIVATE
     src tests/macos ${RE1_MACOS_DEPS}/include src/third_party/khronos)
 target_compile_options(re1_tests PRIVATE -fno-strict-aliasing -fwrapv)
