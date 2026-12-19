@@ -98,7 +98,7 @@ def build():
     room.ground("earth")  # clay
     room.camera((1.15, 4.78, 1.5), (7.5, 5.6, 0.2), 195, "from the cellar hole: the south leg, bars of light across the clay, the pipes")
     room.camera((7.85, 4.78, 1.5), (1.5, 5.4, 0.3), 195, "from the corner: back west along the south leg to the cellar's glow")
-    room.camera((7.2, 5.7, 1.5), (7.25, 1.6, 0.5), 200, "from the corner, back against the south wall: up the north leg to the ladder and the hatch")
+    room.camera((6.75, 4.3, 1.45), (7.3, 1.4, 1.55), 200, "from the foot of the north leg: up it to the ladder and the hatch")
 
     brick = courses("Sleeper brick", (0.16, 0.075, 0.05), (0.1, 0.05, 0.035), (0.07, 0.065, 0.06), (0.23, 0.075))
     clay = reb.mat_surface("Clay floor", [(0.0, (0.06, 0.045, 0.03)), (0.6, (0.11, 0.08, 0.05)), (1.0, (0.14, 0.1, 0.06))], scale=4, bump=0.7)

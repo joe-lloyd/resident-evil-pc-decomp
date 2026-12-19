@@ -140,8 +140,6 @@ def build():
              "from the east: the mouth under the slab, the pit, the ranger"]
     for (eye, look), note in zip(CAMS, notes):
         room.camera(eye, look, 200, note)
-    room.camera((14.5, 7.5, 2.6), (3.65, 11.85, 0.3), 230, "from the east, looking south-west into the den")
-    room.camera((6.5, 12.5, 2.4), (13.25, 5.45, 0.3), 170, "from the south-west, looking north-east")
 
     soil = reb.mat_surface("Den soil", [(0.0, (0.03, 0.02, 0.012)), (0.45, (0.07, 0.05, 0.03)), (0.7, (0.1, 0.075, 0.045)), (0.88, (0.06, 0.065, 0.03)), (1.0, (0.13, 0.1, 0.065))], scale=2.5, detail=12, bump=0.7)
     churned = reb.mat_surface("Churned soil", [(0.0, (0.015, 0.01, 0.006)), (1.0, (0.06, 0.04, 0.025))], scale=6, rough=0.8, bump=0.8)

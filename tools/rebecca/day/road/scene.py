@@ -131,7 +131,6 @@ def build():
     room.camera(CAMS[2], (6.5, 8.2, 0.2), 205, "from the north verge by the sign: the latch post, the chain, the clipboard")
     room.camera(CAMS[3], (8.0, 4.6, 0.6), 200, "from the south verge east of the gate: the sign with its crows, the latch post")
     room.camera(CAMS[4], (7.6, 4.6, 0.6), 200, "from the south verge by the hinge post: along the gate to its chain on the latch post, the road on west through the bars")
-    room.camera((5.8, 5.5, 2.4), (16.45, 3.25, 0.3), 230, "low from the west, looking east: the floor no other view showed")
 
     gravel = reb.mat_surface("Road gravel", [(0.0, (0.1, 0.085, 0.065)), (0.45, (0.2, 0.18, 0.15)), (0.75, (0.27, 0.24, 0.2)), (1.0, (0.17, 0.13, 0.09))], scale=14, bump=1.0)
     gravel = kit.dirtied(gravel, 0.6, scale=0.5)

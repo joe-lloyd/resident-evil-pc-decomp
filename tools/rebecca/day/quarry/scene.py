@@ -180,7 +180,6 @@ def build():
     room.camera((8.4, 8.4, 3.7), (3.0, 14.2, 0.6), 200, "from the floor north-east of the hut: its door and its signs, the way in, the derrick")
     room.camera((11.2, 11.2, 3.4), (17.8, 5.0, 0.8), 200, "from by the body: the crusher, the rails out east to the mine")
     room.camera((1.6, 5.4, 4.0), (11.5, 12.5, 0.2), 200, "from the north-west by the derrick's foot: the floor, the kill, the truck")
-    room.camera((12.5, 1.5, 2.4), (8.25, 3.15, 0.3), 170, "low by the north face, looking west along it")
 
     granite_floor = reb.mat_surface("Quarry floor", [(0.0, (0.07, 0.065, 0.055)), (0.45, (0.13, 0.12, 0.1)), (0.8, (0.19, 0.17, 0.14)), (1.0, (0.12, 0.1, 0.08))], scale=1.2, bump=0.5)
     block_m = kit.dirtied(reb.mat_surface("Cut granite", [(0.0, (0.06, 0.06, 0.06)), (0.35, (0.16, 0.15, 0.15)), (0.6, (0.24, 0.21, 0.2)), (1.0, (0.3, 0.24, 0.22))], scale=4, rough=0.75, bump=0.5), 0.7, scale=1.5)
