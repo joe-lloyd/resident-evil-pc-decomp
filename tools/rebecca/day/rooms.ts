@@ -252,6 +252,10 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   // past the north-west corner. Left to the fit, the view inside the cab
   // takes it, and sees her there only through the glass.
   'tower-top': [[], [], [], { x0: 7000, x1: 15810, z0: 4590, z1: 6290 }, [], []],
+  // On the summit east of the mast's foot, the view from the ridge's south
+  // end shows her. With the new low views the fit gave that floor to the
+  // view from the trail in, which loses her there.
+  mast: [[], [], [], { x0: 15500, x1: 17700, z0: 11000, z1: 13000, fixed: true }],
   // The north leg, up to the ladder, belongs to the view up it from the corner.
   crawl: [[], [], { x0: 10880, x1: 13600, z0: 1700, z1: 7480, fixed: true }],
 };

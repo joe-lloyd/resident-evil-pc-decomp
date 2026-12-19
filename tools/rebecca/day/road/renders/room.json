@@ -64,6 +64,19 @@
     7820
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    9860,
+    -4080,
+    9350
+   ],
+   "to": [
+    27965,
+    -510,
+    5525
+   ],
+   "fov": 230
   }
  ],
  "walls": [
@@ -105,7 +118,7 @@
    "z0": 7070,
    "x1": 18855,
    "z1": 7380,
-   "name": "Probe: Sign post.001"
+   "name": "Probe: Forest sign"
   },
   {
    "shape": "box",
@@ -375,6 +388,7 @@
   "from beyond the gate in the west: the gate's back, the torn notice, the road east",
   "from the north verge by the sign: the latch post, the chain, the clipboard",
   "from the south verge east of the gate: the sign with its crows, the latch post",
-  "from the south verge by the hinge post: along the gate to its chain on the latch post, the road on west through the bars"
+  "from the south verge by the hinge post: along the gate to its chain on the latch post, the road on west through the bars",
+  "low from the west, looking east: the floor no other view showed"
  ]
 }

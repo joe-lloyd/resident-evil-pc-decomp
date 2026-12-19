@@ -38,6 +38,32 @@
     6800
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    24650,
+    -4420,
+    12750
+   ],
+   "to": [
+    6205,
+    -510,
+    20145
+   ],
+   "fov": 230
+  },
+  {
+   "from": [
+    11050,
+    -4080,
+    21250
+   ],
+   "to": [
+    22525,
+    -510,
+    9265
+   ],
+   "fov": 170
   }
  ],
  "walls": [
@@ -388,6 +414,8 @@
  "notes": [
   "from the way down: the clearing, the tor, the ranger at the cave mouth",
   "from beside the west block: the drag in from the woods, the windfall and the jacket, the way back up",
-  "from the east: the mouth under the slab, the pit, the ranger"
+  "from the east: the mouth under the slab, the pit, the ranger",
+  "from the east, looking south-west into the den",
+  "from the south-west, looking north-east"
  ]
 }
