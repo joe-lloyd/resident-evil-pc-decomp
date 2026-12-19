@@ -126,8 +126,10 @@ bash tools/macos/install_app.sh --update build/macos-arm64/ResidentEvil.app ~/Ga
 bash tools/macos/install_app.sh --update <build.ts output>/REB ~/Games/RE1
 ```
 
-`--update` stops while the game is running. It moves the old app or `REB/`
-out of the game folder into `~/Games/RE1 replaced/<date-time>/`, renamed
+`--update` stops while the game is running. It copies the new app or `REB/`
+into the game folder under a hidden name and checks an app's signature there;
+a new app that fails the check replaces nothing. Only then does it move the
+old app or `REB/` out of the game folder into `~/Games/RE1 replaced/<date-time>/`, renamed
 `ResidentEvil.app.old` or `REB.old` so it cannot be opened by mistake, and
 deletes nothing. `USA/`, `SAVE/` and `config.ini` stay as they are. `--mode REB` forces the mode for a test run. The Linux
 test hooks also work here:

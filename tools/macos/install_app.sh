@@ -15,8 +15,9 @@
 #
 # --update puts a newer build in place of the game folder's: a new
 # ResidentEvil.app for an engine change, or a new REB/ for a change to
-# Rebecca's Day. It stops while the game is running. The old one is moved out
-# of the game folder first, into "<game folder> replaced/<date-time>/", and
+# Rebecca's Day. It stops while the game is running. The new one is copied in
+# under a hidden name and an app's signature checked first; then the old one
+# is moved out of the game folder, into "<game folder> replaced/<date-time>/", and
 # renamed ResidentEvil.app.old or REB.old so it cannot be opened by mistake.
 # Nothing is deleted: empty that folder by hand once the new build plays.
 # USA/, SAVE/ and config.ini are not touched.
@@ -74,6 +75,15 @@ update() {
         echo "The game in $dest is running: quit it first." >&2
         exit 1
     fi
+    # The new copy goes in beside the old one first, and is checked there:
+    # the old one moves aside only once there is a good one to take its place.
+    local staged="$dest/.$name.new"
+    [ -e "$staged" ] && { echo "$staged is in the way (a failed update?): move it out first" >&2; exit 1; }
+    ditto "$new" "$staged"
+    if [ "$name" = "ResidentEvil.app" ] && ! codesign --verify --deep --strict "$staged" 2> /dev/null; then
+        echo "The new app does not pass its signature check: nothing replaced. The copy is at $staged." >&2
+        exit 1
+    fi
     if [ -e "$dest/$name" ]; then
         keep="$dest replaced/$(date +%Y%m%d-%H%M%S)"
         [ -e "$keep/$name.old" ] && { echo "$keep/$name.old already exists" >&2; exit 1; }
@@ -81,10 +91,7 @@ update() {
         mv "$dest/$name" "$keep/$name.old"
         echo "Moved the old $name to $keep/$name.old"
     fi
-    ditto "$new" "$dest/$name"
-    if [ "$name" = "ResidentEvil.app" ]; then
-        codesign --verify --deep --strict "$dest/$name"
-    fi
+    mv "$staged" "$dest/$name"
     echo "Installed $dest/$name"
 }
 
