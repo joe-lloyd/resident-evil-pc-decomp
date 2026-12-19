@@ -89,7 +89,7 @@ scd {
 }
 dir_set(0, 0, 3072, 0, 6970, 0, 11475);  // her, in from tower-stairs
 cutnext(1);
-dir_set(0, 0, 482, 0, 12300, 0, 7800);  // her
+dir_set(0, 0, 430, 0, 11500, 0, 8300);  // her
 message(140, 0, 0);  // her
 wait_voice();
 message(141, 0, 0);  // Dana

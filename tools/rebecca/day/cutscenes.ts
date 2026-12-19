@@ -410,7 +410,7 @@ export const CUTSCENES: readonly Cutscene[] = [
     after: "The radio. Only static now.\nDana's going down the old trail to the valley.",
     beats: [
       cut(1),
-      place('her', { x: 12300, z: 7800, angle: 482 }),
+      place('her', { x: 11500, z: 8300, angle: 430 }),
       say("The radio's live. Someone's calling."),
       line('dana', '"...lookout, come in. Is anyone up there?"'),
       say('"Dana? It\'s Rebecca. I\'m in the tower."'),
