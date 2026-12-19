@@ -113,6 +113,13 @@ These numbers are measured from the keyframes, not guessed from names.
   Rebecca's NPC model, the first choice, also had sitting (61, 62) and a
   second fall (59). Jill's was chosen for a build unlike Rebecca's own.
 
+- **The dog's grab** is animation 59 in both models (`withGrab` in
+  `npc/people.ts`): the victim's side of the Cerberus's maul, copied from the
+  dog's model (`EM1002.EMD`'s first section and its `second` list, the bank
+  the engine hands the player as `emdScratchPtr`). Dana's list is padded to 59
+  with her idle so the index is the same in both. A dog sent at a person
+  (Cerberus behaviour 13) plays it on them.
+
 ## How they reach the game
 
 `npc/people.ts` names the two people. `build.ts` writes their models into the

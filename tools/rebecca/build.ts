@@ -26,7 +26,7 @@ import { filePages } from './files/pages.ts';
 import { buildWalk, walkFileName } from './walks.ts';
 import { readPng } from '../harness/image.ts';
 import { dayRooms, dayStart, walks } from './day/rooms.ts';
-import { people, personModel } from './npc/people.ts';
+import { people, personModel, withGrab } from './npc/people.ts';
 import { CAMP_STAGES, zombieModel, zombies } from './npc/zombies.ts';
 import { saveRoomFiles } from './saveroom/patch.ts';
 import { buildIconSheet, globalsCpp, iconRows } from './items/sheet.ts';
@@ -175,11 +175,13 @@ export function build(baseDir: string, outDir: string, raeCli: string): string[]
     c.channels.filter((ch) => !ch.loop && (!ch.sketch || !existsSync(path.join(renders, `${ch.sketch}.wav`)))).map((ch) => `${c.id} (${ch.what})`));
   if (unrendered.length) console.warn(`music: no render yet, so silent: ${unrendered.join(', ')}`);
 
-  // The people of her day: the player's own character models with our skins (npc/people.ts).
+  // The people of her day: the player's own character models with our skins
+  // and the dog's grab (npc/people.ts).
   const enemyDir = findFile(baseDir, 'enemy');
   mkdirSync(path.join(reb, 'enemy'), { recursive: true });
+  const dog = readFileSync(findFile(enemyDir, 'EM1002.EMD'));
   for (const person of people) {
-    writeFileSync(path.join(reb, 'enemy', person.model), personModel(readFileSync(findFile(enemyDir, person.model)), person));
+    writeFileSync(path.join(reb, 'enemy', person.model), withGrab(personModel(readFileSync(findFile(enemyDir, person.model)), person), dog));
     written.push(`enemy/${person.model}`);
   }
   // The logging camp's dead, in its stages' own folder, which her mode looks

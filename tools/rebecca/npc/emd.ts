@@ -162,6 +162,57 @@ export function readAnimations(edd: Uint8Array): Frame[][] {
   });
 }
 
+/**
+ * The model with one more animation at `at`: animation `anim` of another
+ * model's skeleton and keyframes (a monster's first section and its `second`
+ * list, the victim's side of its grab), its keyframes appended to this
+ * model's. Entries short of `at` repeat animation 0, so `at` is the same in
+ * models with lists of different lengths. Both skeletons must have the same
+ * joints and keyframe size.
+ */
+export function withAnimation(emd: Emd, from: { readonly emr: Uint8Array; readonly edd: Uint8Array }, anim: number, at: number): Emd {
+  const emr = section(emd, 'emr');
+  const edd = section(emd, 'edd');
+  const mine = readSkeleton(emr);
+  const theirs = readSkeleton(from.emr);
+  if (mine.offsets.length !== theirs.offsets.length || mine.keyframeSize !== theirs.keyframeSize) {
+    throw new Error(`a ${theirs.offsets.length}-joint animation into a ${mine.offsets.length}-joint model`);
+  }
+  const frames = readAnimations(from.edd)[anim];
+  if (!frames) throw new Error(`no animation ${anim} to take`);
+  const count = readAnimations(edd).length;
+  if (at < count) throw new Error(`animation ${at} is taken: the model has ${count}`);
+  // Their keyframes this animation shows, in order, after ours.
+  const used = [...new Set(frames.map((f) => f.keyframe))];
+  const size = mine.keyframeSize;
+  const kept = emr.subarray(0, mine.keyframeAt + mine.keyframes * size);
+  const newEmr = new Uint8Array(kept.length + used.length * size);
+  newEmr.set(kept);
+  used.forEach((k, i) => newEmr.set(from.emr.subarray(theirs.keyframeAt + k * size, theirs.keyframeAt + (k + 1) * size), kept.length + i * size));
+  // The list: `at + 1` entries, then the old frame lists, then the new one.
+  const v = view(edd);
+  const firstList = Math.min(...Array.from({ length: count }, (_, a) => v.getUint16(a * 4 + 2, true)));
+  const grow = (at + 1) * 4 - firstList;
+  const lists = edd.subarray(firstList);
+  const out = new Uint8Array(((at + 1) * 4 + lists.length + frames.length * 4 + 3) & ~3);
+  const o = view(out);
+  for (let a = 0; a <= at; a++) {
+    const src = a < count ? a : 0;
+    o.setUint16(a * 4, v.getUint16(src * 4, true), true);
+    o.setUint16(a * 4 + 2, v.getUint16(src * 4 + 2, true) + grow, true);
+  }
+  out.set(lists, (at + 1) * 4);
+  const listAt = (at + 1) * 4 + lists.length;
+  o.setUint16(at * 4, frames.length, true);
+  o.setUint16(at * 4 + 2, listAt, true);
+  frames.forEach((f, i) => {
+    o.setUint16(listAt + i * 4, mine.keyframes + used.indexOf(f.keyframe), true);
+    o.setUint16(listAt + i * 4 + 2, f.flags, true);
+  });
+  if (listAt + frames.length * 4 > 0xffff) throw new Error('the animation list is past what a u16 offset reaches');
+  return withSection(withSection(emd, 'emr', newEmr), 'edd', out);
+}
+
 export interface Keyframe {
   /** Where the root joint sits, in game units. */
   readonly root: Vec3;

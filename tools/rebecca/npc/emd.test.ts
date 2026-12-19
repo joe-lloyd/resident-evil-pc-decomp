@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { pose, readAnimations, readEmd, readKeyframe, readMesh, readSkeleton, readTexture, restKeyframe, section, textureImage, withSection, writeEmd, writeTexture } from './emd.ts';
+import { pose, readAnimations, readEmd, readKeyframe, readMesh, readSkeleton, readTexture, restKeyframe, section, textureImage, withAnimation, withSection, writeEmd, writeTexture } from './emd.ts';
 import { fitSkin } from './skin.ts';
 
 const enemy = path.join(process.env.RE1_BASE ?? '/tmp/re1-pc', 'enemy');
@@ -121,4 +121,20 @@ test("each person's model: our skin, their idle swapped into animation 0, and no
     }
     assert.notDeepEqual(readTexture(section(after!, 'tim')).pixels, readTexture(section(before!, 'tim')).pixels, `${person.slug}: the texture is ours`);
   }
+});
+
+test("the dog's grab, copied into a person, plays the dog's keyframes and leaves every other animation as it was", { skip: find('em1021.emd') && find('em1002.emd') ? false : `needs enemy/EM1021.EMD and EM1002.EMD in ${enemy}` }, () => {
+  const person = readEmd(read('em1021.emd'));
+  const dog = readEmd(read('em1002.emd'));
+  const from = { emr: dog.parts[0]!.bytes, edd: section(dog, 'second') };
+  const out = readEmd(writeEmd(withAnimation(person, from, 2, 59)));
+  const keys = (emd: typeof person, anim: number) => {
+    const emr = section(emd, 'emr');
+    const sk = readSkeleton(emr);
+    return readAnimations(section(emd, 'edd'))[anim]!.map((f) => [readKeyframe(emr, sk, f.keyframe), f.flags]);
+  };
+  const theirs = readSkeleton(from.emr);
+  assert.deepEqual(keys(out, 59), readAnimations(from.edd)[2]!.map((f) => [readKeyframe(from.emr, theirs, f.keyframe), f.flags]));
+  for (let a = 0; a < 49; a++) assert.deepEqual(keys(out, a), keys(person, a), `animation ${a}`);
+  assert.deepEqual(keys(out, 55), keys(person, 0), 'a padding entry repeats animation 0');
 });

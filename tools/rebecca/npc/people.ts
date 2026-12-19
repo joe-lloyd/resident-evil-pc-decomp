@@ -3,7 +3,7 @@
 // the REB overlay under the names LoadEntityEMD loads for the entity ids her
 // rooms place them as; nothing in her day uses those characters otherwise
 // (docs/REBECCA_NPC.md).
-import { moveVertices, readEmd, readTexture, section, withSection, writeEmd, writeTexture, type Vec3 } from './emd.ts';
+import { moveVertices, readEmd, readTexture, section, withAnimation, withSection, writeEmd, writeTexture, type Vec3 } from './emd.ts';
 import { ownIsland, type Island } from './island.ts';
 import { paint, surfaceMap, type Rgb, type Texel } from './paint.ts';
 import { fitSkin } from './skin.ts';
@@ -69,4 +69,20 @@ export function personModel(file: Uint8Array, person: Person): Uint8Array {
   const skin = fitSkin(readTexture(tim), paint(surfaceMap(writeEmd(moved)), person.skin));
   const skinned = withSection(moved, 'tim', writeTexture(tim, skin));
   return writeEmd(withSection(skinned, 'edd', idleFirst(section(emd, 'edd'), person.idle)));
+}
+
+/**
+ * Where each person's model has the dog's grab: the victim's side of the
+ * Cerberus's maul, which a dog sent at a person plays on them
+ * (src/game/entities/Cerberus.cpp, CB_PERSON_GRABBED). Past every person's own
+ * animations: Hal's model has 59.
+ */
+export const GRABBED = 59;
+/** The dog's animation of its grab in its first section's list, the 145 frames its maul (its own animation 8) plays against. */
+const DOG_GRAB = 2;
+
+/** A person's model with the dog's grab added as animation GRABBED, from the Cerberus model `dog` (enemy/EM1002.EMD). */
+export function withGrab(model: Uint8Array, dog: Uint8Array): Uint8Array {
+  const d = readEmd(dog);
+  return writeEmd(withAnimation(readEmd(model), { emr: d.parts[0]!.bytes, edd: section(d, 'second') }, DOG_GRAB, GRABBED));
 }
