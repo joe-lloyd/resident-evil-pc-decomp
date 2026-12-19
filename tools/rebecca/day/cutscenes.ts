@@ -5,7 +5,7 @@
 // Positions are game units: a scene's metres times 1700 (blender/reb.py), its
 // x and y becoming x and z. Cameras are numbered as the scene's room.camera
 // calls are.
-import { anim, cut, face, fade, give, gone, line, loose, pack, place, say, scd, shake, wait, walk, run, type Cutscene } from './cutscene.ts';
+import { anim, attack, cut, face, fade, give, gone, line, loose, pack, place, say, scd, shake, wait, walk, run, type Cutscene } from './cutscene.ts';
 import { EVENT_FLAGS } from './events.ts';
 import { LEAVE_GEAR } from './gear.ts';
 
@@ -407,7 +407,7 @@ export const CUTSCENES: readonly Cutscene[] = [
     room: 'tower-top',
     trigger: { on: 'enter', from: 'tower-stairs', check: "The radio set's dead" },
     requires: [{ bank: 'FG_COMMON', flag: EVENT_FLAGS.get('line-on')!, set: true }],
-    after: "The radio. Only static now.\nDana's going down the old trail to the valley.",
+    after: "The radio. Only static now.\nDana's gone down to the estate's kennels.",
     beats: [
       cut(1),
       place('her', { x: 11500, z: 8300, angle: 430 }),
@@ -419,48 +419,22 @@ export const CUTSCENES: readonly Cutscene[] = [
       line('dana', '"I\'m back at the station. The camp\'s gone."'),
       line('dana', '"Nobody left. I\'m sorry."'),
       line('dana', '"The dogs came from the estate in the valley."'),
-      line('dana', '"Its kennels. That\'s where they got out."'),
-      line('dana', '"I\'m taking the old trail down. I\'ll find you."'),
-      say('"Dana, wait. Dana?"'),
+      line('dana', '"Its kennels, by the back wall."'),
+      line('dana', '"I\'m taking the old trail down there."'),
+      say('"Dana, wait. I\'m on my way down too."'),
+      line('dana', '"Then meet me at the kennels. Be careful."'),
       wait(20),
       say('Static.'),
     ],
   },
   {
-    // The valley path (day/valley-path/scene.py), down the pylon's ladder.
-    // Dana comes in on the old trail from the west and goes on south toward
-    // the creek and the estate. Camera 2 looks up the path from the
-    // south-west, 0 down it from the north-west.
-    id: 'cut-partner-valley',
-    room: 'valley-path',
-    trigger: { on: 'enter', from: 'pylon' },
-    cast: [{ who: 'dana', at: { x: 5600, z: 15300, angle: 0 } }],
-    beats: [
-      cut(2),
-      say('Footsteps on the old trail.'),
-      walk('dana', { x: 13000, z: 13500 }),
-      walk('her', { x: 15500, z: 11000 }),
-      cut(0),
-      line('dana', '"Rebecca! You got down."'),
-      say('"Dana! You came all this way?"'),
-      line('dana', '"The old trail. I ran most of it."'),
-      line('dana', '"The dogs came from the estate past the creek."'),
-      line('dana', '"Its kennels are by the back wall."'),
-      say('"I saw a big house from the tower."'),
-      line('dana', '"That\'s the one. I\'m going round the wall."'),
-      say('"We should stick together."'),
-      line('dana', '"Then catch up. Meet me at the kennels."'),
-      walk('dana', { x: 17000, z: 25000 }),
-      gone('dana'),
-      say("She won't wait. I'd better hurry."),
-    ],
-  },
-  {
     // The kennels (day/kennels/scene.py), through the back gate. Dana stands
     // before the third run, the handler's. The pack is held out of sight
-    // until she has spoken, stood round her in the dark, and let go on
-    // Rebecca at the end. Camera 0 looks over Rebecca's shoulder from the
-    // gate; 1, from the south-east, has the yard, Dana and the pack.
+    // until she has spoken, then stood round the hut's corner, just off the
+    // right of camera 0, and sent at her (the dog's behaviour 13, which runs
+    // at the nearest person and bites at them). She drops and falls as they
+    // reach her; they stay on her until the end lets them go on Rebecca.
+    // Camera 0 looks over Rebecca's shoulder from the gate.
     id: 'cut-partner-death',
     room: 'kennels',
     trigger: { on: 'enter', from: 'estate-wall' },
@@ -477,16 +451,17 @@ export const CUTSCENES: readonly Cutscene[] = [
       line('dana', '"Out hunting. We should go before they..."'),
       wait(20),
       say('Growling. Behind the hut.'),
-      face('dana', { x: 24000, z: 9700 }),
+      face('dana', { x: 21500, z: 13800 }),
       line('dana', '"Rebecca, run! Back to the gate!"'),
-      fade('black'),
-      pack({ x: 14700, z: 17300, angle: 900 }, { x: 12800, z: 17600, angle: 800 }, { x: 15200, z: 15400, angle: 900 }),
+      pack({ x: 21500, z: 13800, angle: 2236 }, { x: 22500, z: 14600, angle: 2200 }, { x: 21200, z: 15400, angle: 2100 }),
+      attack(),
+      wait(25),
+      anim('dana', 9),
       anim('dana', 4),
+      wait(45),
       say('"DANA!"'),
-      cut(1),
-      fade('clear'),
-      wait(30),
-      say("They took her. And now they've seen me."),
+      wait(15),
+      say("She's gone. And now they've seen me."),
       loose(),
     ],
   },

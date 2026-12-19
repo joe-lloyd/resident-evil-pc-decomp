@@ -114,8 +114,10 @@ message(149, 0, 0);  // Dana
 wait_voice();
 message(150, 0, 0);  // her
 wait_voice();
+message(151, 0, 0);  // Dana
+wait_voice();
 sleep(20);
-message(151, 0, 0);  // her
+message(152, 0, 0);  // her
 wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();

@@ -4,14 +4,3 @@
 3: \nARKLAY TRAIL, west. LOWER\nSTATION, east. CREEK,\nsouth.\p{0}\nSomething's clawed the\npost.
 4: \nPaw prints. A lot of them.\nBig dogs, running south.
 5: \nThe pylon's ladder.\nThere's blood at the foot\nof it,\p{0}\ndripping from somewhere up\nabove.
-6: \nFootsteps on the old\ntrail.
-7: \n\oRebecca! You got down."
-8: \n\oDana! You came all this\nway?"
-9: \n\oThe old trail. I ran most\nof it."
-10: \n\oThe dogs came from the\nestate past the creek."
-11: \n\oIts kennels are by the\nback wall."
-12: \n\oI saw a big house from\nthe tower."
-13: \n\oThat's the one. I'm going\nround the wall."
-14: \n\oWe should stick\ntogether."
-15: \n\oThen catch up. Meet me at\nthe kennels."
-16: \nShe won't wait. I'd better\nhurry.

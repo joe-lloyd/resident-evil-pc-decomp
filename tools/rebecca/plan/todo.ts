@@ -101,7 +101,7 @@ const STATUS: Record<string, Status> = {
   ),
   // Played in the game by tests/cutscenes.ts (day/cutscenes.ts). cut-sleep is both the sleep and Chris.
   ...Object.fromEntries(
-    ['cut-opening', 'cut-phone', 'cut-partner', 'cut-den', 'cut-gondola', 'cut-tower', 'cut-hal', 'cut-mine-collapse', 'cut-pylon', 'cut-kevin', 'cut-sleep', 'cut-chris', 'cut-dog', 'cut-mine-chase', 'cut-credits', 'cut-leave-gear', 'cut-partner-camp', 'cut-partner-radio', 'cut-partner-valley', 'cut-partner-death'].map((s): [string, Status] => [s, 'done']),
+    ['cut-opening', 'cut-phone', 'cut-partner', 'cut-den', 'cut-gondola', 'cut-tower', 'cut-hal', 'cut-mine-collapse', 'cut-pylon', 'cut-kevin', 'cut-sleep', 'cut-chris', 'cut-dog', 'cut-mine-chase', 'cut-credits', 'cut-leave-gear', 'cut-partner-camp', 'cut-partner-radio', 'cut-partner-death'].map((s): [string, Status] => [s, 'done']),
   ),
   'look-trapdoor-sample': 'done',
   'look-filter-sample': 'done',
@@ -282,9 +282,8 @@ export const CUTSCENES: readonly [string, string][] = [
   ['cut-credits', 'Her credits'],
   ['cut-leave-gear', 'At the narrow crawl turn, leave the pack and keep the pistol'],
   ['cut-partner-camp', 'The camp gate: the partner goes in to look for survivors, and sends Rebecca on'],
-  ['cut-partner-radio', "The lookout's radio, once the line is live: the partner, and where the dogs came from"],
-  ['cut-partner-valley', 'The valley path: the partner comes down the old trail, and goes on to the kennels'],
-  ['cut-partner-death', "The kennels: the pack comes back and takes the partner, then turns on Rebecca"],
+  ['cut-partner-radio', "The lookout's radio, once the line is live: where the dogs came from, and meet her at the kennels"],
+  ['cut-partner-death', "The kennels: the pack comes round the hut and takes the partner, then turns on Rebecca"],
 ];
 
 export function sections(plan: Plan, facts: Facts): Section[] {
