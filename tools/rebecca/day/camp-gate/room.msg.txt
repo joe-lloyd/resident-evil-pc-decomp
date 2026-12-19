@@ -6,4 +6,12 @@
 5: \nThe camp truck, shoved out\nof the gate.\p{0}\nBloody hands all over the\ninside of the door.\nSomeone wanted out.
 6: \nThe barricade: logs off\nthe deck, sandbags,\nspikes.\p{0}\nPulled down, or pushed.
 7: \nLogs off the cold deck.\nThey rolled them across\nthe gate.
-8: \nA site plan of the logging\ncamp, off the notice\nboard.
+8: \n\oRebecca. You found the\ncamp too."
+9: \n\oDana. Is anyone alive in\nthere?"
+10: \n\oI heard someone shouting\nfrom the huts."
+11: \n\oI'm going in. You find a\nway off this mountain."
+12: \n\oThen I'm coming with\nyou."
+13: \n\oNo. Somebody has to get\nhelp."
+14: \n\oThe station has a radio.\nI'll call when I can."
+15: \nShe's gone through the\ngap, into the camp.
+16: \nA site plan of the logging\ncamp, off the notice\nboard.

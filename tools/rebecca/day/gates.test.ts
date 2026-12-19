@@ -123,7 +123,8 @@ for (const way of yardWays) {
     assert.match(message('yard', said)!, way.says);
     const bit = Number(/set\(FG_ROOM, (\d+), 0\);/.exec(open)![1]);
     const main = procedure(yard, 'main');
-    const scene = main.indexOf(`set(FG_COMMON, ${dog}, 0);\n    evt_exec(`);
+    // The scene's start: its flag, the bars up (cutscene.ts), then its event.
+    const scene = main.search(new RegExp(`set\\(FG_COMMON, ${dog}, 0\\);\\n(?:    set\\(FG_STATUS, 15, 0\\);\\n)?    evt_exec\\(`));
     const rearm = main.indexOf(`if (ck(FG_COMMON, ${dog}, 0) && ck(FG_ROOM, ${bit}, 1)) {\n    set(FG_ROOM, ${bit}, 0);\n    ${door}\n}`);
     assert.ok(scene >= 0 && rearm > scene, 'main writes the door after starting the scene, in the same pass');
   });

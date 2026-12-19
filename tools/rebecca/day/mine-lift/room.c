@@ -33,6 +33,7 @@ if (ck(FG_COMMON, 136, 1) && ck(FG_ROOM, 12, 0)) {
 }
 if (ck(FG_COMMON, 127, 1) && ck(FG_STATUS, 15, 1) && ck(FG_COMMON, 118, 0) && ck(FG_COMMON, 119, 0)) {
     set(FG_COMMON, 127, 0);
+    set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 0);
 }
 return;

@@ -90,6 +90,8 @@ A scene runs once. Its FG_COMMON flag is set as it starts.
 | `gone(person)` | Take a person out of the room. |
 | `give(step, full)` | Offer a key item by its plan step. With a free slot she receives it on the pickup screen. With a full bag she says `full`, which should tell the player where to collect it later. The pickup remains in the room. |
 | `scd(...lines)` | Raw script lines, run as the scene reaches them. The crawl's gear loss uses this. |
+| `pack(...spots)` | In a scene that `holds` the room's enemies: stand them, in their slots' order, still held. |
+| `loose()` | Let the held enemies go, with behaviour 12, the stalk. |
 
 Positions are game units: a scene's metres times 1700, its x and y becoming x
 and z. An angle of 0 faces +X, 1024 faces -Z, 2048 faces -X and 3072 faces +Z.
@@ -117,9 +119,19 @@ two people at most.
   save room has no record of its floor, so its walks are not checked.
 - In a room with an `enter`
   or `zone` scene, the room's enemies come only once the scene has run, on her
-  next visit. A `check` or `step` scene keeps the room's enemies. They keep
-  moving during its lines, because a scene's line doesn't pause the game. Keep
-  such a scene short, or put it in a room with no enemies near.
+  next visit. A scene whose `requires` are not met cannot run on this visit, so
+  it does not keep them out: the tower top's crows are there until the
+  breakers make the radio scene possible. A `check` or `step` scene keeps the
+  room's enemies. They keep moving during its lines, because a scene's line
+  doesn't pause the game. Keep such a scene short, or put it in a room with no
+  enemies near.
+- A scene with `holds: true` keeps the room's enemies for itself instead. Until
+  it has run, `scripts.ts` sets them in init with behaviour 0x80 and far out of
+  sight. Its beats stand them with `pack` and let them go with `loose`. On
+  later visits they are set as usual. The kennels' pack is held this way
+  for `cut-partner-death`.
+- A scene's people wait for its `requires` too: Dana is not at the camp gate
+  until she has given up the keys in the hollow.
 - Only a room's init procedure can set an enemy. The room loads the models
   of the enemies its init sets and of no others (`room_set` in
   `src/game/RoomInit.cpp`), so an `enemy()` in a scene or a main procedure
@@ -201,6 +213,21 @@ not its start flag 121, so they cannot interrupt Chris.
   turn and walks to the hatch. Item 0x02 and its loaded count are untouched;
   all other weapons, spare ammo and healing leave her six inventory slots.
   Key items stay. The floor and door checks validate the short walk.
+
+## Dana's end
+
+Joe chose that the pack takes her at the kennels (2026-12-19). Her four scenes
+take FG_COMMON 109-112, the run the kit rooms' first thoughts once had.
+
+| Flag | Scene | Room | Trigger |
+| --- | --- | --- | --- |
+| 109 | `cut-partner-camp` | camp-gate | in, once `cut-den` has run (117). She is stood on the turning space, since she may come out of the camp. Dana goes in to look for survivors. |
+| 110 | `cut-partner-radio` | tower-top | up from the stairs once the breakers are closed (`line-on`, 132). The radio's check says it is dead before, and gives the reminder after. |
+| 111 | `cut-partner-valley` | valley-path | down the pylon. Dana comes in on the old trail and goes on to the kennels. The valley's dog comes on her next visit. |
+| 112 | `cut-partner-death` | kennels | in through the back gate. Holds the pack; Dana falls in the dark and is left lying, and the pack is let go on Rebecca. |
+
+Her theme (`music-partner`) is not played by these scenes: a scene cannot
+change the music yet.
 
 The gallery keeps its floor scare and Hal. It no longer removes anything.
 Kevin's redundant Beretta pickup is a green herb; the crash still has a clip.

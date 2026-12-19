@@ -105,6 +105,7 @@ return;
 // CUTSCENES MAIN (day/scripts.ts writes these)
 if (ck(FG_COMMON, 126, 1) && ck(FG_STATUS, 15, 1) && ck(FG_ITEM, 242, 1)) {
     set(FG_COMMON, 126, 0);
+    set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 0);
 }
 // END CUTSCENES MAIN

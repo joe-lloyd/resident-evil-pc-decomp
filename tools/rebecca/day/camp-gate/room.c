@@ -14,14 +14,130 @@ aot_set(6, 8160, 7310, 5270, 4080, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
 aot_set(7, 21930, 10710, 4080, 3060, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
 aot_set(8, 13770, 6205, 2720, 2125, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);
 aot_set(9, 1190, 6970, 6970, 2380, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
+// cut-partner-camp (day/cutscenes.ts): its people, and what starts it. FG_COMMON 109 once it has run.
+if (ck(FG_COMMON, 109, 1)) {
+    if (ck(FG_COMMON, 117, 0)) {
+        enemy(33, 0, 255, 1, 2, 0, 0, 2304, 0, 0, 17170, 0, 9860, 6, 0, 0, 0);  // Dana
+    }
+}
 if (ck(FG_ITEM, 249, 0)) {
-    set(FG_ROOM, 12, 0);
+    set(FG_ROOM, 14, 0);
 }
 return;
 
 // main procedure 0
-if (ck(FG_ROOM, 12, 0) && ck(FG_ITEM, 249, 1)) {
-    set(FG_ROOM, 12, 1);
-    message(136, 255, 0);
+if (ck(FG_COMMON, 109, 1) && ck(FG_COMMON, 117, 0) && ck(FG_ROOM, 13, 1)) {
+    if (ck(FG_ROOM, 12, 0)) {
+        eml_state(0, 6, 2, 9, 0);
+        set(FG_ROOM, 13, 0);
+    }
+    set(FG_ROOM, 12, 0);
+}
+if (ck(FG_COMMON, 109, 1) && ck(FG_STATUS, 15, 1) && ck(FG_COMMON, 117, 0) && ck(FG_ROOM, 13, 0)) {
+    set(FG_COMMON, 109, 0);
+    set(FG_STATUS, 15, 0);
+    evt_exec(0, 9, 0);
+}
+if (ck(FG_ROOM, 14, 0) && ck(FG_ITEM, 249, 1)) {
+    set(FG_ROOM, 14, 1);
+    message(144, 255, 0);
+}
+return;
+
+// event procedure 0
+// cut-partner-camp (day/cutscenes.ts)
+scd {
+    set(FG_COMMON, 109, 0);
+    set(FG_STATUS, 15, 0);
+    set(FG_6, 23, 1);
+    return;
+}
+dir_set(0, 0, 256, 0, 12000, 0, 12000);  // her
+cutnext(0);
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(34, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(136, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(137, 0, 0);  // her
+wait_voice();
+cutnext(1);
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(33, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(138, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(37, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(139, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(140, 0, 0);  // her
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(35, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(141, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(34, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(142, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+// Dana walks to (17170, 5500).
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_pose(2, 17170, 5500, 62);
+anim_end();
+do {
+    yield();
+} while (ck(FG_ROOM, 62, 1));
+pos_set(6, 0, 0, 0, -30000, 0, -30000);  // Dana leaves
+message(143, 0, 0);  // her
+wait_voice();
+set_entity(ENT_PLAYER, 0);
+anim_begin();
+    anim_idle();
+anim_end_release();
+scd {
+    set(FG_STATUS, 15, 1);
+    cut_auto(0);
+    set(FG_6, 23, 0);
+    return;
 }
 return;

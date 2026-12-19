@@ -202,6 +202,8 @@ export function beatText(beat: Beat): string {
     case 'gone': return `${beat.who} leaves`;
     case 'give': return `Give ${KEY_ITEMS.find((i) => i.step === beat.item)?.name ?? beat.item}`;
     case 'scd': return beat.lines.join('\n');
+    case 'pack': return `The held enemies stand at ${JSON.stringify(beat.at)}`;
+    case 'loose': return 'The held enemies are let go';
     default: { const never: never = beat; return never; }
   }
 }

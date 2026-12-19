@@ -14,22 +14,40 @@ aot_set(4, 8840, 5780, 1955, 2380, SCE_MESSAGE, 129, 130, 0, 255, 0, 0, 0);
 if (ck(FG_ITEM, 234, 0)) {
     item_aot_set(5, 10795, 5780, 1445, 2040, 105, 1, 2, 255, 0, 0, 0, 0, 0, 0, 0, 0, 234, 129, 0, 0);
 }
-aot_set(6, 12240, 6290, 2040, 1530, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
 aot_set(7, 11900, 12920, 1870, 1700, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
 aot_set(8, 12410, 7480, 510, 3230, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
 aot_set(9, 14110, 11050, 2210, 3400, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);
 aot_set(10, 14280, 4080, 2040, 4420, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
 if (ck(FG_COMMON, 124, 0)) {
-    enemy(5, 0, 218, 1, 2, 0, 0, 2387, 0, 0, 14810, 0, 6990, 0, 0, 0, 0);  // a crow
-    enemy(5, 0, 219, 1, 2, 0, 0, 1887, 0, 0, 14810, 0, 13450, 1, 0, 0, 0);  // a crow
+    if (ck(FG_COMMON, 110, 0)) {
+        enemy(5, 0, 218, 1, 2, 0, 0, 2387, 0, 0, 14810, 0, 6990, 0, 0, 0, 0);  // a crow
+        enemy(5, 0, 219, 1, 2, 0, 0, 1887, 0, 0, 14810, 0, 13450, 1, 0, 0, 0);  // a crow
+    } else {
+        if (ck(FG_COMMON, 132, 1)) {
+            enemy(5, 0, 218, 1, 2, 0, 0, 2387, 0, 0, 14810, 0, 6990, 0, 0, 0, 0);  // a crow
+            enemy(5, 0, 219, 1, 2, 0, 0, 1887, 0, 0, 14810, 0, 13450, 1, 0, 0, 0);  // a crow
+        }
+    }
 }
 // cut-tower (day/cutscenes.ts): its people, and what starts it. FG_COMMON 124 once it has run.
+// cut-partner-radio (day/cutscenes.ts): its people, and what starts it. FG_COMMON 110 once it has run.
+if (ck(FG_COMMON, 110, 1)) {
+    aot_set(6, 12240, 6290, 2040, 1530, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
+} else {
+    aot_set(6, 12240, 6290, 2040, 1530, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
+}
 return;
 
 // main procedure 0
 if (ck(FG_COMMON, 124, 1) && ck(FG_STATUS, 15, 1)) {
     set(FG_COMMON, 124, 0);
+    set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 0);
+}
+if (ck(FG_COMMON, 110, 1) && ck(FG_STATUS, 15, 1) && ck(FG_COMMON, 132, 0)) {
+    set(FG_COMMON, 110, 0);
+    set(FG_STATUS, 15, 0);
+    evt_exec(0, 9, 1);
 }
 return;
 
@@ -49,6 +67,55 @@ wait_voice();
 message(137, 0, 0);  // her
 wait_voice();
 message(138, 0, 0);  // her
+wait_voice();
+set_entity(ENT_PLAYER, 0);
+anim_begin();
+    anim_idle();
+anim_end_release();
+scd {
+    set(FG_STATUS, 15, 1);
+    cut_auto(0);
+    set(FG_6, 23, 0);
+    return;
+}
+return;
+
+// event procedure 1
+// cut-partner-radio (day/cutscenes.ts)
+scd {
+    set(FG_COMMON, 110, 0);
+    aot_set(6, 12240, 6290, 2040, 1530, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
+    set(FG_STATUS, 15, 0);
+    set(FG_6, 23, 1);
+    return;
+}
+dir_set(0, 0, 3072, 0, 6970, 0, 11475);  // her, in from tower-stairs
+cutnext(1);
+dir_set(0, 0, 430, 0, 11500, 0, 8300);  // her
+message(140, 0, 0);  // her
+wait_voice();
+message(141, 0, 0);  // Dana
+wait_voice();
+message(142, 0, 0);  // her
+wait_voice();
+message(143, 0, 0);  // Dana
+wait_voice();
+message(144, 0, 0);  // her
+wait_voice();
+message(145, 0, 0);  // Dana
+wait_voice();
+message(146, 0, 0);  // Dana
+wait_voice();
+message(147, 0, 0);  // Dana
+wait_voice();
+message(148, 0, 0);  // Dana
+wait_voice();
+message(149, 0, 0);  // Dana
+wait_voice();
+message(150, 0, 0);  // her
+wait_voice();
+sleep(20);
+message(151, 0, 0);  // her
 wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();

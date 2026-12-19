@@ -22,7 +22,7 @@ import { EVENT_FLAGS, EVENTS, eventsIn, giveModels, GIVE_FLAGS, itemModelSlots, 
 import { day } from '../plan/day.ts';
 import { CUES } from '../plan/music.ts';
 import { musicSwitches, musicTable, type StateWrite } from '../music/table.ts';
-import { compileScene, type Compiled } from './cutscene.ts';
+import { compileScene, type Compiled, type Cutscene } from './cutscene.ts';
 import { CUT_FLAGS, scenesIn } from './cutscenes.ts';
 import { walkableBy, type RoomJson } from './walkable.ts';
 
@@ -417,6 +417,56 @@ function doorAnim(from: string, to: string, walk: boolean): string {
 }
 
 /** The door record's key operand: the plan's key item, or UNLOCKED. */
+/** Where a held enemy stands until its scene stands it somewhere: far off every camera. */
+const HELD_AWAY = -30000;
+
+/** An enemy() line as a scene holds it: behaviour 0x80, the script's, and out of sight. */
+export function heldFoe(line: string): string {
+  const m = /^(\s*)enemy\(([^)]*)\);(.*)$/.exec(line);
+  if (!m) return line;
+  const a = m[2]!.split(',').map((v) => v.trim());
+  if (a.length !== 17) throw new Error(`an enemy() with ${a.length} operands: ${line}`);
+  a[1] = '128';
+  a[10] = String(HELD_AWAY);
+  a[12] = String(HELD_AWAY);
+  return `${m[1]}enemy(${a.join(', ')});${m[3]} (held for its scene)`;
+}
+
+/**
+ * A room's enemy() lines with its scenes: kept out by each scene that
+ * greets her (`calm`) on a visit it can run, and held for one that holds
+ * them. A scene can run while its flag is clear and every flag it needs is
+ * as it needs it; the script has no "or", so each way it cannot is its own
+ * branch.
+ */
+export function withScenes(slug: string, calm: readonly Cutscene[], holding: Cutscene | undefined, foes: readonly string[]): string[] {
+  if (!foes.length) return [];
+  const indent = (ls: readonly string[]) => ls.map((l) => `    ${l}`);
+  const test = (r: NonNullable<Cutscene['requires']>[number], met: boolean) => `ck(${r.bank}, ${r.flag}, ${r.set === met ? 0 : 1})`;
+  const flagOf = (sc: Cutscene) => {
+    const f = CUT_FLAGS.get(sc.id);
+    if (f === undefined) throw new Error(`${slug}: ${sc.id} has no flag`);
+    return f;
+  };
+  let out = [...foes];
+  if (holding) {
+    const needs = (holding.requires ?? []).map((r) => test(r, true));
+    const held = foes.map(heldFoe);
+    const pending = needs.length ? [`if (${needs.join(' && ')}) {`, ...indent(held), '} else {', ...indent(foes), '}'] : held;
+    out = [`// ${holding.id} (day/cutscenes.ts) holds them until it has run (FG_COMMON ${flagOf(holding)}).`, `if (ck(FG_COMMON, ${flagOf(holding)}, 1)) {`, ...indent(pending), '} else {', ...indent(foes), '}'];
+  }
+  if (calm.every((sc) => !sc.requires?.length)) {
+    return calm.length ? [`if (${calm.map((sc) => `ck(FG_COMMON, ${flagOf(sc)}, 0)`).join(' && ')}) {`, ...indent(out), '}'] : out;
+  }
+  for (const sc of [...calm].reverse()) {
+    // Present once it has run; else while any flag it needs is not yet as it needs it.
+    let unmet: string[] = [];
+    for (const r of [...(sc.requires ?? [])].reverse()) unmet = [`if (${test(r, false)}) {`, ...indent(out), ...(unmet.length ? ['} else {', ...indent(unmet)] : []), '}'];
+    out = [`if (ck(FG_COMMON, ${flagOf(sc)}, 0)) {`, ...indent(out), ...(unmet.length ? ['} else {', ...indent(unmet)] : []), '}'];
+  }
+  return out;
+}
+
 const doorKey = (from: string, to: string) => {
   const lock = lockFor(from, to);
   return lock ? String(lock.item) : 'UNLOCKED';
@@ -424,12 +474,12 @@ const doorKey = (from: string, to: string) => {
 
 /**
  * Common flags for "she has been here", one per kit room with a first
- * thought; the built rooms use 200-206 and the trail 159. 207-255 hold 49,
- * and there are 51 kit rooms, so the rest come from 109-114, a run no shipped
- * room script and no engine flag uses (the events have 130-158,
- * day/events.ts; the cutscenes 115-129, day/cutscenes.ts).
+ * thought; the built rooms use 200-206 and the trail 159. 207-255 hold 49.
+ * No kit room has a first thought now; the run 109-114 they once shared went
+ * to the cutscenes (day/cutscenes.ts), and the events have 130-158
+ * (day/events.ts).
  */
-export const ENTRY_FLAGS = [...Array.from({ length: 49 }, (_, i) => 207 + i), ...Array.from({ length: 6 }, (_, i) => 109 + i)];
+export const ENTRY_FLAGS = Array.from({ length: 49 }, (_, i) => 207 + i);
 /**
  * How a door fires: a walk on touch; a door that opens on the action button
  * while she stands in its zone (0x40). Without 0x40 the engine tests the
@@ -788,8 +838,12 @@ function main(): void {
       msgs.push(c.text);
     }
     // A scene she walks into or that greets her has nobody to fight in it:
-    // the room's enemies come once it has run.
-    const calm = scenes.filter((sc) => sc.trigger.on === 'enter' || sc.trigger.on === 'zone').map((sc) => `ck(FG_COMMON, ${CUT_FLAGS.get(sc.id)}, 0)`);
+    // the room's enemies come once it has run, or while what it needs has not
+    // happened, so it cannot run on this visit. A scene that holds them has
+    // them from the start, held for it.
+    const calm = scenes.filter((sc) => !sc.holds && (sc.trigger.on === 'enter' || sc.trigger.on === 'zone'));
+    const holding = scenes.filter((sc) => sc.holds);
+    if (holding.length > 1) throw new Error(`${slug}: one scene can hold the room's enemies`);
     // The kill flags and slots of each enemy group, in foeLines' order, for
     // the events that take a group away (the bell, the pack).
     const groupFlags = (FOES[slug] ?? []).map(([, count]) => count);
@@ -804,7 +858,7 @@ function main(): void {
       return out;
     };
     const foes = foeLines(slug, floor, killFlags, 0, foeWhen);
-    lines.push(...(calm.length && foes.length ? [`if (${calm.join(' && ')}) {`, ...foes.map((l) => `    ${l}`), '}'] : foes));
+    lines.push(...withScenes(slug, calm, holding[0], foes));
     // The events (day/events.ts): their zones now, their working in main.
     const main: string[] = [];
     // FG_ROOM bits: an action pressed, or an item used and its line still to

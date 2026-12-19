@@ -26,10 +26,19 @@ aot_set(8, 11050, 5950, 1020, 12240, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
 aot_set(9, 20230, 7820, 2380, 3570, SCE_MESSAGE, 129, 136, 0, 255, 0, 0, 0);
 aot_set(10, 18700, 17510, 4080, 2380, SCE_MESSAGE, 129, 137, 0, 255, 0, 0, 0);
 aot_set(11, 12580, 8840, 4080, 5610, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
-if (ck(FG_COMMON, 146, 1)) {
-    enemy(2, 1, 242, 1, 2, 0, 0, 3155, 0, 0, 16000, 0, 13620, 0, 0, 0, 0);  // a cerberus
-    enemy(2, 1, 243, 1, 2, 0, 0, 3786, 0, 0, 6480, 0, 16000, 1, 0, 0, 0);  // a cerberus
-    enemy(2, 1, 244, 1, 2, 0, 0, 1510, 0, 0, 21100, 0, 10220, 2, 0, 0, 0);  // a cerberus
+// cut-partner-death (day/cutscenes.ts) holds them until it has run (FG_COMMON 112).
+if (ck(FG_COMMON, 112, 1)) {
+    if (ck(FG_COMMON, 146, 1)) {
+        enemy(2, 128, 242, 1, 2, 0, 0, 3155, 0, 0, -30000, 0, -30000, 0, 0, 0, 0);  // a cerberus (held for its scene)
+        enemy(2, 128, 243, 1, 2, 0, 0, 3786, 0, 0, -30000, 0, -30000, 1, 0, 0, 0);  // a cerberus (held for its scene)
+        enemy(2, 128, 244, 1, 2, 0, 0, 1510, 0, 0, -30000, 0, -30000, 2, 0, 0, 0);  // a cerberus (held for its scene)
+    }
+} else {
+    if (ck(FG_COMMON, 146, 1)) {
+        enemy(2, 1, 242, 1, 2, 0, 0, 3155, 0, 0, 16000, 0, 13620, 0, 0, 0, 0);  // a cerberus
+        enemy(2, 1, 243, 1, 2, 0, 0, 3786, 0, 0, 6480, 0, 16000, 1, 0, 0, 0);  // a cerberus
+        enemy(2, 1, 244, 1, 2, 0, 0, 1510, 0, 0, 21100, 0, 10220, 2, 0, 0, 0);  // a cerberus
+    }
 }
 // pen-pack (day/events.ts), FG_COMMON 146 once it has happened.
 if (ck(FG_COMMON, 146, 1)) {
@@ -37,6 +46,12 @@ if (ck(FG_COMMON, 146, 1)) {
     aot_set(13, 10880, 18700, 2380, 2550, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
 } else {
     aot_set(13, 10880, 18700, 2380, 2550, SCE_MESSAGE, 129, 140, 0, 255, 0, 0, 0);
+}
+// cut-partner-death (day/cutscenes.ts): its people, and what starts it. FG_COMMON 112 once it has run.
+if (ck(FG_COMMON, 112, 1)) {
+    enemy(33, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 13600, 0, 16150, 6, 0, 0, 0);  // Dana
+} else {
+    enemy(33, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 13600, 0, 16150, 6, 4, 29, 0);  // Dana
 }
 return;
 
@@ -93,5 +108,148 @@ if (ck(FG_LOCK, 50, 1)) {
         door_aot_set(2, 19380, 20910, 2720, 1615, 1, 14, 20, 64, 178, ROOM_11D, 7820, 0, 3400, 3072, 53, 193);
         message(131, 255, 0);
     }
+}
+if (ck(FG_COMMON, 112, 1) && ck(FG_ROOM, 16, 1)) {
+    if (ck(FG_ROOM, 15, 0)) {
+        eml_state(0, 6, 2, 9, 0);
+        set(FG_ROOM, 16, 0);
+    }
+    set(FG_ROOM, 15, 0);
+}
+if (ck(FG_COMMON, 112, 1) && ck(FG_STATUS, 15, 1) && ck(FG_ROOM, 16, 0)) {
+    set(FG_COMMON, 112, 0);
+    set(FG_STATUS, 15, 0);
+    evt_exec(0, 9, 0);
+}
+return;
+
+// event procedure 0
+// cut-partner-death (day/cutscenes.ts)
+scd {
+    set(FG_COMMON, 112, 0);
+    set(FG_STATUS, 15, 0);
+    set(FG_6, 23, 1);
+    return;
+}
+dir_set(0, 0, 3072, 0, 17000, 0, 5780);  // her, in from estate-wall
+cutnext(0);
+message(142, 0, 0);  // her
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_pose(6, 17000, 5780, 62);
+anim_end();
+do {
+    yield();
+} while (ck(FG_ROOM, 62, 1));
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(34, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(143, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(33, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(144, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(37, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(145, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(146, 0, 0);  // her
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(35, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(147, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+sleep(20);
+message(148, 0, 0);  // her
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_pose(6, 24000, 9700, 62);
+anim_end();
+do {
+    yield();
+} while (ck(FG_ROOM, 62, 1));
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(34, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(149, 0, 0);  // Dana
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+timer_setup(2, 0, 1, 7, 0);
+sleep(120);
+timer_setup(2, 0, 0, 7, 0);
+pos_set(0, 0, 900, 0, 14700, 0, 17300);  // a held enemy
+pos_set(1, 0, 800, 0, 12800, 0, 17600);  // a held enemy
+pos_set(2, 0, 900, 0, 15200, 0, 15400);  // a held enemy
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(4, 62, 0);
+anim_end();
+do {
+    yield();
+} while (ck(FG_ROOM, 62, 1));
+message(150, 0, 0);  // her
+wait_voice();
+cutnext(1);
+timer_setup(2, 0, 255, 7, 0);
+sleep(150);
+timer_setup(2, 0, 0, 7, 0);
+sleep(30);
+message(151, 0, 0);  // her
+wait_voice();
+scd {
+    eml_state(0, 0, 0, 12, 0);
+    eml_state(0, 1, 0, 12, 0);
+    eml_state(0, 2, 0, 12, 0);
+    return;
+}
+set_entity(ENT_PLAYER, 0);
+anim_begin();
+    anim_idle();
+anim_end_release();
+scd {
+    set(FG_STATUS, 15, 1);
+    cut_auto(0);
+    set(FG_6, 23, 0);
+    return;
 }
 return;

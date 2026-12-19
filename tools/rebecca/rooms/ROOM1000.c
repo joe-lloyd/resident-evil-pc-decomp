@@ -33,10 +33,12 @@ if (ck(FG_COMMON, 121, 1) && ck(FG_ROOM, 13, 1)) {
 }
 if (ck(FG_COMMON, 121, 1) && ck(FG_STATUS, 15, 1) && ck(FG_ROOM, 13, 0)) {
     set(FG_COMMON, 121, 0);
+    set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 0);
 }
 if (ck(FG_COMMON, 128, 1) && ck(FG_STATUS, 15, 1) && ck(FG_COMMON, 36, 0)) {
     set(FG_COMMON, 128, 0);
+    set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 1);
 }
 // END CUTSCENES MAIN

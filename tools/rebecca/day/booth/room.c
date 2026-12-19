@@ -83,6 +83,7 @@ if (ck(FG_COMMON, 141, 1)) {
 }
 if (ck(FG_COMMON, 115, 1) && ck(FG_STATUS, 15, 1) && ck(FG_COMMON, 119, 1)) {
     set(FG_COMMON, 115, 0);
+    set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 0);
 }
 return;
