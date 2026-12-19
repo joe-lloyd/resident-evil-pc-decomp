@@ -227,6 +227,8 @@ def build():
     room.camera((15.4, 11.9, 4.0), (20.5, 6.4, -2.0), 200, "across to the east brink: his glove, the ledge below with him on it, the valley beyond")
     room.camera((8.9, 21.2, 3.0), (8.8, 13.0, 0.4), 200, "from the ridge's south end: the knife-edge walk to the mast, cairns, crows either side")
     room.camera((1.8, 17.8, 4.6), (9.4, 15.8, -1.8), 200, "from over the west drop: the ridge in profile, the crows on the wind, the valley east")
+    room.camera((19.5, -0.5, 2.4), (8.25, 3.35, 0.3), 230, "low past the north-east corner, looking west across the summit")
+    room.camera((2.5, 17.5, 2.4), (14.85, 12.55, 0.3), 230, "low past the south-west corner, looking east")
 
     gravel = kit.dirtied(mat("gravel"), 0.5, scale=0.5)
     rock = kit.dirtied(reb.mat_surface("Summit granite", [(0.0, (0.07, 0.07, 0.065)), (0.45, (0.17, 0.165, 0.15)), (0.7, (0.22, 0.2, 0.18)), (1.0, (0.13, 0.12, 0.11))], scale=1.2, bump=0.8), 0.6, scale=0.35)

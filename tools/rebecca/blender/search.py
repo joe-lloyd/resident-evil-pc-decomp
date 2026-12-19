@@ -10,6 +10,7 @@ RE1_SEARCH names a JSON file that day/camera-search.ts writes:
   aims     [[x, z], ...]  points a view may look at: the targets' clusters
   bounds   the room's floor, game units
   picks    how many views to choose
+  heights  eye heights to try, metres (optional: a room under a low ceiling)
 RE1_SEARCH_OUT is written with the views chosen, one after another: each is
 the view that shows her well on the most targets the views before it left.
 
@@ -144,10 +145,10 @@ def clear_eye(trees, eye):
     return backs < 4
 
 
-def eyes(trees, bounds):
+def eyes(trees, bounds, heights):
     x0, z0, x1, z1 = (bounds[k] / U for k in ("x0", "z0", "x1", "z1"))
     out = []
-    for h in EYE_HEIGHTS:
+    for h in heights:
         for x in np.arange(x0 - EYE_REACH, x1 + EYE_REACH + 1e-6, EYE_STEP):
             for y in np.arange(z0 - EYE_REACH, z1 + EYE_REACH + 1e-6, EYE_STEP):
                 e = Vector((float(x), float(y), h))
@@ -165,12 +166,12 @@ def best_views(trees, views, targets, keep):
     return scored[:keep]
 
 
-def jitter(trees, view):
+def jitter(trees, view, lowest):
     e, a = view["blender"], view["look_m"]
     for dx in (-0.5, 0, 0.5):
         for dy in (-0.5, 0, 0.5):
             for dz in (-0.4, 0, 0.4):
-                eye = Vector((e.x + dx, e.y + dy, max(LOWEST_EYE, e.z + dz)))
+                eye = Vector((e.x + dx, e.y + dy, max(lowest, e.z + dz)))
                 if not clear_eye(trees, eye):
                     continue
                 for ax in (-1.0, 0, 1.0):
@@ -203,12 +204,14 @@ def search(job):
     targets = np.array(job["targets"], dtype=np.float64)
     b = job["bounds"]
     area = (b["x0"] / U - EYE_REACH - 1, b["z0"] / U - EYE_REACH - 1, b["x1"] / U + EYE_REACH + 1, b["z1"] / U + EYE_REACH + 1)
-    solid, _owners = reb._probe_tree(area, over=max(EYE_HEIGHTS) + 2.0)
+    heights = tuple(job.get("heights") or EYE_HEIGHTS)
+    lowest = min(LOWEST_EYE, min(heights) - 0.2)
+    solid, _owners = reb._probe_tree(area, over=max(heights) + 2.0)
     if solid is None:
         raise RuntimeError("no solid surface in the room")
-    cards, _owners = reb._probe_tree(area, over=max(EYE_HEIGHTS) + 2.0, cards=True)
+    cards, _owners = reb._probe_tree(area, over=max(heights) + 2.0, cards=True)
     trees = (solid, cards) if cards is not None else (solid,)
-    candidates = eyes(trees, b)
+    candidates = eyes(trees, b, heights)
     print(f"[search] {len(candidates)} clear eyes, {len(targets)} targets", flush=True)
     aims = [(x / U, z / U, AIM_Z) for x, z in job["aims"]]
     dx, dy = shift()
@@ -220,7 +223,7 @@ def search(job):
             break
         coarse = [v for e in candidates for a in aims if (v := make_view(e, a, FOV)) is not None]
         top = best_views(trees, coarse, rest, REFINE_TOP)
-        fine = [v for _n, t, _w in top for v in jitter(trees, t)] + [t for _n, t, _w in top]
+        fine = [v for _n, t, _w in top for v in jitter(trees, t, lowest)] + [t for _n, t, _w in top]
         ranked = best_views(trees, fine, rest, 40)
         if not ranked or ranked[0][0] == 0:
             break

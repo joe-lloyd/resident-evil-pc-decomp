@@ -4,7 +4,10 @@
 // solid surface. It prints each view it chose as a line for the scene, with
 // how much of that floor it shows, and a few others nearly as good.
 //
-//   node tools/rebecca/day/camera-search.ts [--picks <n>] <slug>
+//   node tools/rebecca/day/camera-search.ts [--picks <n>] [--heights <m,m,...>] <slug>
+//
+// --heights gives the eye heights to try, in metres, for a room under a low
+// ceiling (the crawl's boards are 1.9 m up); the default is RE1's 2.6-5.4 m.
 //
 // A view is only a suggestion: add it to scene.py after the room's cameras
 // (the hints and covers in rooms.ts name cameras by index), render it with
@@ -96,7 +99,7 @@ function patches(group: readonly Spot[], k: number): Spot[][] {
   return parts.filter((p) => p.length);
 }
 
-function job(slug: string, picks: number) {
+function job(slug: string, picks: number, heights: readonly number[] | undefined) {
   const seen = seenFloor(slug, undefined, STEP);
   const unseen = seen.spots.filter((s) => s.shown === 'unseen');
   const groups = clusters(unseen).filter((g) => g.length >= MIN_CLUSTER);
@@ -107,14 +110,15 @@ function job(slug: string, picks: number) {
     aims: [...parts.map(middle), ...groups.slice(0, 3).map(middle)],
     bounds: json.bounds,
     picks,
+    ...(heights ? { heights } : {}),
   };
 }
 
-function runSearch(slug: string, picks: number): Found {
+function runSearch(slug: string, picks: number, heights: readonly number[] | undefined): Found {
   const work = `${root}\\${slug}-search`;
   const local = mkdtempSync(path.join(tmpdir(), `reb-search-${slug}-`));
   try {
-    const spec = job(slug, picks);
+    const spec = job(slug, picks, heights);
     if (!spec.targets.length) return { targets: 0, unshown: 0, picks: [] };
     writeFileSync(path.join(local, 'job.json'), JSON.stringify(spec));
     ssh(`powershell -NoProfile -Command "New-Item -ItemType Directory -Force '${work}\\out' | Out-Null"`);
@@ -142,11 +146,17 @@ const line = (v: View) =>
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  const at = args.indexOf('--picks');
-  const picks = at >= 0 ? Number(args[at + 1]) : 3;
-  const slug = args.find((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1));
-  if (!slug || !Number.isInteger(picks) || picks < 1) throw new Error('usage: camera-search.ts [--picks <n>] <slug>');
-  const found = runSearch(slug, picks);
+  const option = (name: string) => {
+    const i = args.indexOf(name);
+    return i >= 0 ? { value: args[i + 1], at: i + 1 } : undefined;
+  };
+  const p = option('--picks');
+  const h = option('--heights');
+  const picks = p ? Number(p.value) : 3;
+  const heights = h?.value?.split(',').map(Number);
+  const slug = args.find((a, i) => !a.startsWith('--') && i !== p?.at && i !== h?.at);
+  if (!slug || !Number.isInteger(picks) || picks < 1 || heights?.some((m) => !(m > 0))) throw new Error('usage: camera-search.ts [--picks <n>] [--heights <m,m,...>] <slug>');
+  const found = runSearch(slug, picks, heights);
   console.log(`${slug}: ${found.targets} spots no camera shows her on, ${found.unshown} left after these views`);
   for (const [i, p] of found.picks.entries()) {
     console.log(`view ${i + 1}: ${line(p)}`);

@@ -331,6 +331,8 @@ def build():
     ]
     for eye, look, note in cams:
         room.camera(eye, look, 200, note)
+    room.camera((2.0, 9.0, 3.8), (10.15, 16.95, 0.3), 230, "from the west, looking south-east across the yard")
+    room.camera((10.5, 14.5, 3.4), (3.75, 12.15, 0.3), 200, "from the south, looking west")
 
     # ---- Materials.
     yard = kit.dirtied(reb.mat_surface("Yard earth", [(0.0, (0.03, 0.022, 0.014)), (0.3, (0.06, 0.045, 0.03)), (0.55, (0.1, 0.078, 0.052)),

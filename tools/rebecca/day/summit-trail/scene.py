@@ -159,6 +159,8 @@ def build():
     room.camera((18.7, 1.0, 3.5), (9.0, 11.5, 0.2), 200, "from the north-east: the head house and its headframe, the cairns, the deer")
     room.camera((1.0, 14.8, 3.3), (12.0, 4.0, 0.4), 195, "from the south-west: the instrument screen, the blood north, the mast far off")
     room.camera((12.0, 0.7, 3.6), (7.0, 11.0, 0.0), 200, "from the trail's north end: the hut's door, the screen, the head house far end")
+    room.camera((11.5, -1.5, 4.2), (6.05, 0.75, 0.3), 200, "high past the north edge, looking west along it")
+    room.camera((16.5, 0.5, 2.4), (17.25, 10.95, 0.3), 230, "from the north-east, looking south down the east side")
 
     rock = kit.dirtied(reb.mat_surface("Summit granite", [(0.0, (0.07, 0.07, 0.065)), (0.45, (0.17, 0.165, 0.15)), (0.7, (0.22, 0.2, 0.18)), (1.0, (0.13, 0.12, 0.11))], scale=1.2, bump=0.8), 0.6, scale=0.35)
     lichen = reb.mat_surface("Lichen", [(0.0, (0.1, 0.11, 0.07)), (1.0, (0.17, 0.18, 0.1))], scale=20, bump=0.2)

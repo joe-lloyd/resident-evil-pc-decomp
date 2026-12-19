@@ -392,6 +392,7 @@ def build():
     room.camera((13.6, 7.6, 2.9), (2.0, 7.6, 0.8), 200, "from by the back door: down the mill to the big doors and the yard")
     room.camera((19.7, 12.9, 3.6), (14.6, 9.0, 0.2), 200, "from past the pond gate, back along the walk: the race, the tailer turning in it, the wheel, the back door")
     room.camera((15.9, 6.0, 3.6), (18.6, 10.6, 0.0), 200, "from over the race by the wheel: the tailer below, the plank walk, the pond gate")
+    room.camera((10.0, 3.6, 3.0), (11.85, 9.15, 0.3), 230, "from the north wall, looking south down the mill floor")
 
     walls_m = kit.boards("Mill boards", (0.2, 0.15, 0.1), width=0.22, grime=0.8)
     sawdust = reb.mat_surface("Sawdust", [(0.0, (0.22, 0.15, 0.08)), (0.5, (0.36, 0.26, 0.15)), (0.8, (0.42, 0.32, 0.19)), (1.0, (0.28, 0.2, 0.11))], scale=3.5, bump=0.5)

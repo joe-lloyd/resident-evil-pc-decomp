@@ -110,6 +110,8 @@ def build():
     room.camera((17.8, 3.2, 3.7), (9.0, 10.0, 0.9), 200, "from the north-east corner: the drips going on east, the windsock, the bench and the valley")
     room.camera((10.6, 11.7, 3.0), (9.4, 3.6, 1.1), 200, "from the fence below the cottage: its front, the open door, the hand on the frame")
     room.camera((2.0, 4.6, 3.8), (14.5, 9.0, 0.2), 200, "from beside the woodpile: the length of the path east toward the quarry")
+    room.camera((18.5, -0.5, 2.4), (14.55, 3.75, 0.3), 170, "past the north-east end, looking back south-west")
+    room.camera((-0.5, -1.0, 2.4), (1.75, 4.55, 0.3), 230, "past the north-west end, looking down the west side")
 
     planks = kit.boards("Cottage boards", (0.2, 0.15, 0.1), width=0.2, grime=0.75)
     trim = reb.mat_wood("Trim", (0.12, 0.08, 0.05))
