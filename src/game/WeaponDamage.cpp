@@ -155,9 +155,9 @@ static unsigned char weapon_hit_detect_knife(short range, Entity* enemy)
     g_matrixScratch = g_identityMatrixData;
 
     unsigned int pid = (unsigned int)(g_playerEntityPointer.id & 1);
-    g_matrixScratch.t[0] = (int)offsets[pid * 3];
-    g_matrixScratch.t[1] = (int)offsets[pid * 3 + 1];
-    g_matrixScratch.t[2] = (int)offsets[pid * 3 + 2];
+    g_matrixScratch.t[0] = (int)offsets[(int)(pid * 3)];
+    g_matrixScratch.t[1] = (int)offsets[(int)(pid * 3 + 1)];
+    g_matrixScratch.t[2] = (int)offsets[(int)(pid * 3 + 2)];
 
     // ApplyLVAndMul0Matrix writes a whole MATRIX, not an SVECTOR: the original
     // reserves 32 bytes (SUB ESP,0x20), fills the first 12 with the offset pair
@@ -175,7 +175,7 @@ static unsigned char weapon_hit_detect_knife(short range, Entity* enemy)
     int dist_x = *(int*)&enemy->scaMatrixData.localMatrix.t[0] - knifeMtx.t[0];
     int dist_z = *(int*)&enemy->scaMatrixData.localMatrix.t[2] - knifeMtx.t[2];
 
-    unsigned int effectiveRange = (unsigned int)*(short*)(*(int*)((char*)enemy + 4) + 10) + range;
+    unsigned int effectiveRange = (unsigned int)*(short*)Addr32Ptr((*(int*)((char*)enemy + 4) + 10)) + range;
     unsigned char enemyId = *(unsigned char*)((char*)enemy + 1);
 
     // Zombies — skip if player aiming down
@@ -217,7 +217,7 @@ static unsigned char weapon_hit_detect_knife(short range, Entity* enemy)
 // ============================================================================
 static unsigned char weapon_hit_detect_gun(short range, Entity* enemy)
 {
-    short enemyRadius = *(short*)(*(int*)((char*)enemy + 4) + 10);
+    short enemyRadius = *(short*)Addr32Ptr((*(int*)((char*)enemy + 4) + 10));
     unsigned char enemyId = *(unsigned char*)((char*)enemy + 1);
 
     // Zombies — skip if aiming down and NOT shotgun (weapon index 2)
@@ -290,7 +290,7 @@ static unsigned char weapon_hit_detect_projectile(short range, Entity* enemy)
 
     // `XOR EDI,EDI; MOV DI, word [EAX+0xa]` - the radius is ZERO-extended.
     unsigned int effectiveRange =
-        (unsigned int)*(unsigned short*)(*(int*)((char*)enemy + 4) + 10) + range;
+        (unsigned int)*(unsigned short*)Addr32Ptr((*(int*)((char*)enemy + 4) + 10)) + range;
 
     if (*(unsigned char*)((char*)enemy + 1) == ENEMY_BLACK_TIGER)
         effectiveRange -= 1000;
@@ -337,7 +337,7 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     unsigned char weaponAdj = (unsigned char)(weapon_id - 1);
     g_scaled_down_dist = weaponAdj;  // set global so hit detection callbacks can read it
     unsigned int wpnRange = weapons_ranges[
-        (unsigned int)weaponAdj + (unsigned int)(g_playerEntityPointer.id & 1) * 10];
+        (int)((unsigned int)weaponAdj + (unsigned int)(g_playerEntityPointer.id & 1) * 10)];
 
     // DC ADVANCED: the PS1 promotes the Beretta (item 2) to slot 3 - the DC's
     // Beretta M92FS custom (item 4; in the USA build that slot is the unused
@@ -386,7 +386,7 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
     // post-hit inputs (type/data) come from the first-run records for BOTH
     // playthroughs - only damage and hit-state differ (verified against the
     // original disassembly of 0x0043c020).
-    WeaponHitRecordFirstRun* rec = &g_weaponHitRecordsFirstRun[tableIdx];
+    WeaponHitRecordFirstRun* rec = &g_weaponHitRecordsFirstRun[(int)(tableIdx)];
     g_playerPosScratch.x = (int)rec->kx;                    // 0x00be11b0
     g_playerPosScratch.y = (int)rec->ky;
     g_playerPosScratch.z = (int)rec->kz;
@@ -405,19 +405,19 @@ unsigned char apply_weapon_damage(unsigned int weapon_id)
         // 0x8008BEFA, else the base column - so ADVANCED* reads the base
         // column, exactly as the difficulty byte does here).
         if (g_DcDifficulty == DC_DIFFICULTY_TRAINING) {
-            damage = g_dcWeaponDamageTraining[tableIdx];
+            damage = g_dcWeaponDamageTraining[(int)(tableIdx)];
         } else if (g_DcDifficulty == DC_DIFFICULTY_ADVANCED) {
-            damage = g_dcWeaponDamageAdvanced[tableIdx];
+            damage = g_dcWeaponDamageAdvanced[(int)(tableIdx)];
         } else {
             damage = rec->dmg;              // STANDARD and ADVANCED* share this column
         }
         hitState = rec->hit;
-    } else if (Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) {
+    } else if (Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH) == 0) {
         hitState = rec->hit;                                // first-playthrough hit-state @ +10
         damage = rec->dmg;                                  // first-playthrough damage @ +6
     } else {
-        hitState = g_weaponHitRecordsSecondRun[tableIdx].hit;  // second-playthrough hit-state @ +4
-        damage = g_weaponHitRecordsSecondRun[tableIdx].dmg;    // second-playthrough damage @ +0
+        hitState = g_weaponHitRecordsSecondRun[(int)(tableIdx)].hit;  // second-playthrough hit-state @ +4
+        damage = g_weaponHitRecordsSecondRun[(int)(tableIdx)].dmg;    // second-playthrough damage @ +0
     }
 
     enemy->health -= damage;
@@ -1198,8 +1198,8 @@ static void enemy_hit_reaction_zombie(Entity* enemy)
             // outside the zombie entirely - the wrong head-explosion effects.
             Entity* savedEntity = ENTITY;
             ENTITY = enemy;
-            Flg_on((int)g_EnemiesFlags, enemy->death_event_id);
-            joint_setup_attack_effect((int)((char*)enemy->jointsStructs + 0xf8), 30, 2, 3);
+            Flg_on((int)ToAddr32(g_EnemiesFlags), enemy->death_event_id);
+            joint_setup_attack_effect((int)ToAddr32(((char*)enemy->jointsStructs + 0xf8)), 30, 2, 3);
             Snd_em(6);                 // head-explosion sound
             ENTITY = savedEntity;
             g_playerPosScratch.x = 100;
@@ -1208,9 +1208,9 @@ static void enemy_hit_reaction_zombie(Entity* enemy)
             Effect_CreateBillboard(0, 3, 0, (void*)((char*)enemy->jointsStructs + 0x44),
                                    &g_playerPosScratch, 0);
             unsigned int idx = g_weaponHitEnemyType * 10 + g_scaled_down_dist;
-            g_playerPosScratch.x = g_weaponHitRecordsFirstRun[idx].kx;
-            g_playerPosScratch.y = g_weaponHitRecordsFirstRun[idx].ky - 0x78;
-            g_playerPosScratch.z = g_weaponHitRecordsFirstRun[idx].kz;
+            g_playerPosScratch.x = g_weaponHitRecordsFirstRun[(int)(idx)].kx;
+            g_playerPosScratch.y = g_weaponHitRecordsFirstRun[(int)(idx)].ky - 0x78;
+            g_playerPosScratch.z = g_weaponHitRecordsFirstRun[(int)(idx)].kz;
             Effect_CreateBillboard(3, 0, hit_billboard_rot(enemy),
                                    &enemy->scaMatrixData.localMatrix, &g_playerPosScratch, 0);
             g_playerPosScratch.y += 0x78;
@@ -1254,14 +1254,14 @@ static void weapon_post_hit_knife(Entity* enemy)
 {
     short offset[6] = { 153, 0, 0, -380, 0, 0 };   // per-character blood offset
 
-    Play3DSnd(1, 1, 0, (int)&g_playerEntity.scaMatrixData.localMatrix.t);
+    Play3DSnd(1, 1, 0, (int)ToAddr32(&g_playerEntity.scaMatrixData.localMatrix.t));
     enemy_hit_reaction_dispatch(enemy);
 
     if (g_collPushDepthZHi != 1) {
         unsigned int pid = (unsigned int)(g_playerEntityPointer.id & 1);
-        g_playerPosScratch.x = (int)offset[pid * 3];
-        g_playerPosScratch.y = (int)offset[pid * 3 + 1];
-        g_playerPosScratch.z = (int)offset[pid * 3 + 2];
+        g_playerPosScratch.x = (int)offset[(int)(pid * 3)];
+        g_playerPosScratch.y = (int)offset[(int)(pid * 3 + 1)];
+        g_playerPosScratch.z = (int)offset[(int)(pid * 3 + 2)];
         Effect_CreateBillboard((unsigned char)g_collPushDepthZHi,
                                (unsigned char)g_collPushDepthZLo, 0,
                                &g_playerEntityPointer.jointsStructs[0xe].world,
@@ -1337,9 +1337,9 @@ static void weapon_post_hit_blood(Entity* enemy)
             // Red tint over every joint
             ENTITY = enemy;
             for (int i = enemy->jointCount; i != 0; i--) {
-                JointApplyColorTint(joints + (i - 1), 0x202020, 0x101010, (void*)0x303030);
+                JointApplyColorTint(joints + (i - 1), 0x202020, 0x101010, (void*)Addr32Ptr(0x303030));
                 if (g_weaponHitEnemyType == ENEMY_ZOMBIE) {
-                    JointApplyColorTint(joints + (i - 1), 0x202020, 0x101010, (void*)0x0a0a0a);
+                    JointApplyColorTint(joints + (i - 1), 0x202020, 0x101010, (void*)Addr32Ptr(0x0a0a0a));
                 }
             }
             ENTITY = enemy;
@@ -1384,14 +1384,14 @@ static void weapon_post_hit_blood2(Entity* enemy)
                     ENTITY = enemy;
                     for (int i = 5; i >= 0; i--) {
                         joint_setup_attack_effect(
-                            (int)((char*)joints + g_enemyHitJointLists[g_weaponHitEnemyType][i] * 0x7c),
+                            (int)ToAddr32(((char*)joints + g_enemyHitJointLists[g_weaponHitEnemyType][i] * 0x7c)),
                             0x1e, 2, 3);
                     }
                 } else {
                     // spurts on the top 5 joints
                     ENTITY = enemy;
                     for (int i = enemy->jointCount - 1; (int)(enemy->jointCount - 5) <= i; i--) {
-                        joint_setup_attack_effect((int)((char*)joints + i * 0x7c), 0x1e, 2, 3);
+                        joint_setup_attack_effect((int)ToAddr32(((char*)joints + i * 0x7c)), 0x1e, 2, 3);
                     }
                 }
             }
@@ -1432,9 +1432,9 @@ static void weapon_post_hit_sparks(Entity* enemy)
             }
             ENTITY = enemy;
             for (int i = enemy->jointCount; i != 0; i--) {
-                JointApplyColorTint(joints + (i - 1), 0x4040, 0x1010, (void*)0x3030);
+                JointApplyColorTint(joints + (i - 1), 0x4040, 0x1010, (void*)Addr32Ptr(0x3030));
                 if (g_weaponHitEnemyType == ENEMY_ZOMBIE) {
-                    JointApplyColorTint(joints + (i - 1), 0x2020, 0x1010, (void*)0x0a0a);
+                    JointApplyColorTint(joints + (i - 1), 0x2020, 0x1010, (void*)Addr32Ptr(0x0a0a));
                 }
             }
             ENTITY = enemy;
@@ -1493,9 +1493,9 @@ static void weapon_post_hit_blood3(Entity* enemy)
             }
             ENTITY = enemy;
             for (int i = enemy->jointCount; i != 0; i--) {
-                JointApplyColorTint(joints + (i - 1), 0x202020, 0x101010, (void*)0x303030);
+                JointApplyColorTint(joints + (i - 1), 0x202020, 0x101010, (void*)Addr32Ptr(0x303030));
                 if (g_weaponHitEnemyType == ENEMY_ZOMBIE) {
-                    JointApplyColorTint(joints + (i - 1), 0x202020, 0x101010, (void*)0x0a0a0a);
+                    JointApplyColorTint(joints + (i - 1), 0x202020, 0x101010, (void*)Addr32Ptr(0x0a0a0a));
                 }
             }
             ENTITY = enemy;

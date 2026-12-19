@@ -35,7 +35,7 @@ extern void (*g_MarniBeforePresent)(void);
 class CMarniDirect3D {
 public:
     // VTable pointer at offset 0x00
-    void** vtable;
+    Ptr32<void*> vtable;
 
     // Known-access fields (must keep exact offsets and names)
     // ---
@@ -76,7 +76,7 @@ public:
     // Single D3D11-backend owner (populated during construction and destroyed
     // alongside this object). Game code never dereferences this pointer
     // directly — it's for the MarniSystem.cpp vtable + wrapper functions.
-    MarniDX* m_pDX;
+    Ptr32<MarniDX> m_pDX;
 
     // Font texture (created during ProcessTextureImage / bank 0x1E).
     // Dimensions cached here so PrintText.cpp / Rendering.cpp can look them

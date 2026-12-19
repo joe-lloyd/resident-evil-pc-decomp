@@ -48,9 +48,9 @@ void ResolveAnimPointers(unsigned char* data)
     pbVar2 = basePtr;
     if (iVar1 > 0) {
         do {
-            *(unsigned char**)pbVar2 = basePtr + *(int*)pbVar2;
-            *(unsigned char**)(pbVar2 + 8) = basePtr + *(int*)(pbVar2 + 8);
-            *(unsigned char**)(pbVar2 + 0x10) = basePtr + *(int*)(pbVar2 + 0x10);
+            *(Ptr32<unsigned char>*)pbVar2 = basePtr + *(int*)pbVar2;
+            *(Ptr32<unsigned char>*)(pbVar2 + 8) = basePtr + *(int*)(pbVar2 + 8);
+            *(Ptr32<unsigned char>*)(pbVar2 + 0x10) = basePtr + *(int*)(pbVar2 + 0x10);
             iVar1--;
             pbVar2 += 0x1c;
         } while (iVar1 != 0);
@@ -63,7 +63,7 @@ void ResolveAnimPointers(unsigned char* data)
 // ============================================================================
 void SetAnimSlot(AnimSlot* slots, int slotPtr, int index)
 {
-    *(int*)(slotPtr + 8) = (int)&slots[index];
+    *(int*)Addr32Ptr((slotPtr + 8)) = (int)ToAddr32(&slots[index]);
     g_animSlotIndex = index;
 }
 
@@ -89,7 +89,7 @@ unsigned int FindMinClutDepth(AnimSlot* slot)
                     }
                 }
                 iVar2--;
-                puVar5 = puVar5 + ((*puVar5 >> 8) & 0xff) + 1;
+                puVar5 = puVar5 + (int)(((*puVar5 >> 8) & 0xff)) + 1;
             } while (iVar2 != 0);
         }
         slot++;
@@ -163,7 +163,7 @@ void SetupTextureBank(DWORD** param_1, int param_2)
 
     int matCount = *(int*)(dstTex + 0x340);
     if (matCount != 0) {
-        void** vtable = *(void***)g_pMarniDirect3D;
+        void** vtable = *(Ptr32<void*>*)g_pMarniDirect3D;
         typedef DWORD (*CreateTextureFn)(void*, void*, int, int);
         CreateTextureFn createTex = (CreateTextureFn)vtable[6];
 
@@ -186,15 +186,15 @@ void SetupTextureBank(DWORD** param_1, int param_2)
 unsigned int CheckTmdTransparency(int param_1)
 {
     unsigned int count = 0;
-    unsigned int* objData = *(unsigned int**)(param_1 + 0x10);
-    unsigned int objCount = *(unsigned int*)(param_1 + 0x14);
+    unsigned int* objData = *(Ptr32<unsigned int>*)Addr32Ptr((param_1 + 0x10));
+    unsigned int objCount = *(unsigned int*)Addr32Ptr((param_1 + 0x14));
 
     for (unsigned int i = 0; i < objCount; i++) {
         if ((*objData & 0x2000000) != 0) {
             return 1;
         }
         count++;
-        objData = objData + ((*objData >> 8) & 0xFF) + 1;
+        objData = objData + (int)(((*objData >> 8) & 0xFF)) + 1;
     }
     return 0;
 }
@@ -214,8 +214,8 @@ static const int g_TmdBlendModeTable[4] = { 0x80, 0x00, 0x80, 0xD0 };
 // ============================================================================
 int GetTmdBlendMode(int param_1)
 {
-    unsigned int* objData = *(unsigned int**)(param_1 + 0x10);
-    unsigned int objCount = *(unsigned int*)(param_1 + 0x14);
+    unsigned int* objData = *(Ptr32<unsigned int>*)Addr32Ptr((param_1 + 0x10));
+    unsigned int objCount = *(unsigned int*)Addr32Ptr((param_1 + 0x14));
 
     for (unsigned int i = 0; i < objCount; i++) {
         if ((*objData & 0x2000000) != 0) {
@@ -231,9 +231,9 @@ int GetTmdBlendMode(int param_1)
             // is the table at 0x004d2c00, not &DAT_004d2be0 (0x20 bytes
             // earlier); with both errors the abr-0 case happened to read
             // DAT_004d2be0 (-1, "non-zero") and only looked right.
-            return g_TmdBlendModeTable[(objData[2] & 0x600000) >> 0x15];
+            return g_TmdBlendModeTable[(int)((objData[2] & 0x600000) >> 0x15)];
         }
-        objData = objData + ((*objData >> 8) & 0xFF) + 1;
+        objData = objData + (int)(((*objData >> 8) & 0xFF)) + 1;
     }
     return 0;
 }
@@ -248,19 +248,19 @@ unsigned int FixClutVertexData(BYTE* texPtr)
     unsigned int matCount = *(unsigned int*)(texPtr + 0x340);
 
     for (unsigned int i = 0; i < matCount; i++) {
-        BYTE* matEntry = texPtr + i * 0x68;
+        BYTE* matEntry = texPtr + (int)(i * 0x68);
         if (*(char*)(matEntry + 0x2A) == 8) {
             // FUN_00483eb0: vtable[4] = CMarniBits::Lock, vtable[5] = CMarniBits::Unlock
             // Original passes matEntry as this (ECX) for __thiscall. The decomp
             // vtable wrappers are __cdecl with self as the first argument.
-            int* vtable = *(int**)matEntry;
+            void** vtable = *(Ptr32<void*>*)matEntry;   // native table behind the 4-byte vtable slot
             void* outData = NULL;    // receives m_pPixelData (offset 0x04)
             DWORD clutPtr = 0;       // receives m_pPalette  (offset 0x08)
             typedef int (*LockFn)(void* self, void** outData, DWORD* outPitch);
             typedef int (*UnlockFn)(void* self);
             int result = ((LockFn)vtable[4])(matEntry, &outData, &clutPtr);
             if (result != 0) {
-                short* ptr = (short*)(ULONG_PTR)clutPtr;
+                short* ptr = (short*)Addr32Ptr((ULONG_PTR)clutPtr);
                 for (int j = 0; j < 256; j++) {
                     if (*ptr == (short)0x8000) {
                         *ptr = (short)0x8001;
@@ -291,19 +291,19 @@ unsigned int CheckTextureRecreation(BYTE* texPtr)
     unsigned int found = 0;
 
     for (unsigned int i = 0; i < matCount; i++) {
-        BYTE* matEntry = texPtr + i * 0x68;
+        BYTE* matEntry = texPtr + (int)(i * 0x68);
         if (*(char*)(matEntry + 0x2A) == 8) {
             // FUN_00483f40: vtable[4] = CMarniBits::Lock, vtable[5] = CMarniBits::Unlock
             // Original passes matEntry as this (ECX) for __thiscall. The decomp
             // vtable wrappers are __cdecl with self as the first argument.
-            int* vtable = *(int**)matEntry;
+            void** vtable = *(Ptr32<void*>*)matEntry;   // native table behind the 4-byte vtable slot
             void* outData = NULL;    // receives m_pPixelData (offset 0x04)
             DWORD clutPtr = 0;       // receives m_pPalette  (offset 0x08)
             typedef int (*LockFn)(void* self, void** outData, DWORD* outPitch);
             typedef int (*UnlockFn)(void* self);
             int result = ((LockFn)vtable[4])(matEntry, &outData, &clutPtr);
             if (result != 0) {
-                short* ptr = (short*)(ULONG_PTR)clutPtr;
+                short* ptr = (short*)Addr32Ptr((ULONG_PTR)clutPtr);
                 for (int j = 0; j < 256; j++) {
                     if (*ptr == 0) {
                         found = 1;
@@ -338,7 +338,7 @@ BYTE* CreateTmdObjectInternal(int depth, int tmdDataPtr, int animObjPtr)
     // animation object's own +8 field, which a fresh object has not written
     // yet - the original indexes the table with it unmasked (ASan caught a
     // read 4 bytes before g_tmdObjectSlotAnimPtrs), so range-check it.
-    int slotIndex = *(int*)(animObjPtr + 8);
+    int slotIndex = *(int*)Addr32Ptr((animObjPtr + 8));
     if (slotIndex >= 0 && slotIndex < 251 &&
         g_objectDeletePtr && g_objectDeletePtr[slotIndex] == animObjPtr) {
         return (BYTE*)&g_tmdObjectBuffer[slotIndex * 0x1594];
@@ -366,7 +366,7 @@ slotFound:
 
     // Save the original header fields and patch the header for
     // PSXObject::Store (magic 0x41, absolute-pointer mode, 1 object)
-    DWORD* hdrPtr = (DWORD*)(tmdDataPtr - 0xC);
+    DWORD* hdrPtr = (DWORD*)Addr32Ptr((tmdDataPtr - 0xC));
     DWORD saved0 = hdrPtr[0];
     DWORD saved1 = hdrPtr[1];
     DWORD saved2 = hdrPtr[2];
@@ -411,16 +411,16 @@ slotFound:
                     for (DWORD o = 0; o < objCount; o++) {
                         if (objEntry[0] == (DWORD)matPtr[0] && objEntry[1] == (DWORD)matPtr[1]) {
                             // --- Material match found ---
-                            *(DWORD*)(animObjPtr + 0x14) = 0;
+                            *(DWORD*)Addr32Ptr((animObjPtr + 0x14)) = 0;
 
                             // Transparency / blend mode
                             if (CheckTmdTransparency(tmdDataPtr) != 0 && DAT_004d2bdc == 0) {
                                 if (GetTmdBlendMode(tmdDataPtr) == 0) {
-                                    *(DWORD*)(animObjPtr + 0x14) = 0;
+                                    *(DWORD*)Addr32Ptr((animObjPtr + 0x14)) = 0;
                                 } else {
-                                    *(DWORD*)(animObjPtr + 0x14) = 0x3F000000; // 0.5f
+                                    *(DWORD*)Addr32Ptr((animObjPtr + 0x14)) = 0x3F000000; // 0.5f
                                     if (DAT_004d2be0 >= 0 && DAT_004d2be0 < 0x100 && DAT_004d2be0 == 0x30) {
-                                        *(DWORD*)(animObjPtr + 0x14) = 0x3E4CCCCD; // 0.2f
+                                        *(DWORD*)Addr32Ptr((animObjPtr + 0x14)) = 0x3E4CCCCD; // 0.2f
                                     }
                                 }
                                 hasTransparency = true;
@@ -433,7 +433,7 @@ slotFound:
                                         FixClutVertexData(pagePtr);
 
                                         // Create D3D texture handles for each material
-                                        void** vtable = *(void***)g_pMarniDirect3D;
+                                        void** vtable = *(Ptr32<void*>*)g_pMarniDirect3D;
                                         typedef DWORD (*CreateTextureFn)(void*, BYTE*, int, int);
                                         CreateTextureFn createTex = (CreateTextureFn)vtable[6];
 
@@ -456,7 +456,7 @@ slotFound:
                         doCreate:
                             // CMarniDirect3DTMD::Create (0x00415650)
                             // (ECX = objSlot; args: d3d, pagePtr, 1)
-                            if (((CMarniDirect3DTMD*)objSlot)->Create(g_pMarniDirect3D, pagePtr, (void*)1) == 0) {
+                            if (((CMarniDirect3DTMD*)objSlot)->Create(g_pMarniDirect3D, pagePtr, (void*)Addr32Ptr(1)) == 0) {
                                 return NULL;
                             }
 
@@ -481,7 +481,7 @@ slotFound:
                                         // = 0.5f). (float)0x3F000000 converts the DWORD
                                         // VALUE (1056964608.0f), which trips the draw's
                                         // a>0 && a<=1 guard and leaves the water opaque.
-                                        *alpha = *(float*)(animObjPtr + 0x14);
+                                        *alpha = *(float*)Addr32Ptr((animObjPtr + 0x14));
                                         flags += 0x21;
                                         alpha += 0x21;
                                     }
@@ -493,7 +493,7 @@ slotFound:
                             if (freeSlot == g_objectDeleteFlag) {
                                 g_objectDeleteFlag++;
                             }
-                            *(int*)(animObjPtr + 8) = freeSlot;
+                            *(int*)Addr32Ptr((animObjPtr + 8)) = freeSlot;
                             return objSlot;
                         }
                         objEntry += 0x13;   // 0x4C / 4
@@ -514,11 +514,11 @@ slotFound:
 // ============================================================================
 void AsyncCreateTmdCallback(void)
 {
-    g_asyncTmdResult = (DWORD)CreateTmdObjectInternal(
+    g_asyncTmdResult = (DWORD)ToAddr32(CreateTmdObjectInternal(
         (int)g_asyncTmdDepth,
         (int)g_asyncTmdDataPtr,
         (int)g_asyncTmdObjectPtr
-    );
+    ));
 }
 
 // ============================================================================
@@ -561,17 +561,17 @@ void ComplexTmdObjectSetup(int* param_1)
     }
 
     // Get TMD data from the animation object
-    int* tmdData = (int*)*param_1;
+    int* tmdData = (int*)Addr32Ptr(*param_1);
     int vertexBase = *tmdData;                                // [ESI+0x00] vertex data base
-    unsigned int* objTable = (unsigned int*)tmdData[4];       // [ESI+0x10] object table
+    unsigned int* objTable = (unsigned int*)Addr32Ptr(tmdData[4]);       // [ESI+0x10] object table
     int objCount = tmdData[5];                                // [ESI+0x14] object count
 
     // Resolve texture bank
     unsigned int bankID = (objTable[2] & 0x1F0000) >> 16;
-    if (g_textureBankRedirect[bankID] != 0) {
-        bankID = g_textureBankRedirect[bankID];
+    if (g_textureBankRedirect[(int)(bankID)] != 0) {
+        bankID = g_textureBankRedirect[(int)(bankID)];
     }
-    BYTE* texBank = &g_psxTextureArray[bankID * 0x1b60];
+    BYTE* texBank = &g_psxTextureArray[(int)(bankID * 0x1b60)];
 
     // Setup texture bank
     DWORD* texBankPtr = (DWORD*)texBank;
@@ -603,7 +603,7 @@ void ComplexTmdObjectSetup(int* param_1)
             // Textured triangle primitive - process for D3D rendering
 
             // Release existing D3D handle
-            void** d3dVtable = *(void***)g_pMarniDirect3D;
+            void** d3dVtable = *(Ptr32<void*>*)g_pMarniDirect3D;
             typedef void (*DeleteHandleFn)(void*, DWORD);
             DeleteHandleFn deleteHandle = (DeleteHandleFn)d3dVtable[9];
             deleteHandle(g_pMarniDirect3D, *d3dHandle);
@@ -613,7 +613,7 @@ void ComplexTmdObjectSetup(int* param_1)
             // the CMarniViewport2 entry (this = the entry at *ptrArray, ECX in
             // the original, e.g. 0x00486aba) — the vtable methods read the
             // entry's buffers/flags, so self MUST be ptrArray, not funcPtrs.
-            void** funcPtrs = (void**)*ptrArray;
+            void** funcPtrs = (void**)Addr32Ptr(*ptrArray);
 
             // Call Release/reset [vtable[0]] (0x00486aba: ecx = entry)
             typedef void (__stdcall *ReleaseFn)(void*);
@@ -665,7 +665,7 @@ void ComplexTmdObjectSetup(int* param_1)
             for (int v = 0; v < 3; v++) {
                 // Get vertex position from TMD vertex data
                 unsigned int vertIdx = idxData[v] >> 16;
-                short* pos = (short*)(vertexBase + vertIdx * 8);
+                short* pos = (short*)Addr32Ptr((vertexBase + vertIdx * 8));
 
                 float x = (float)(int)pos[0];
                 float y = -(float)(int)pos[1];
@@ -776,7 +776,7 @@ void ComplexTmdObjectSetup(int* param_1)
 
         // Advance to next TMD object (variable-size entries)
         unsigned int advance = ((flags & 0xFF00) >> 6) + 4;
-        objTable = (unsigned int*)((BYTE*)objTable + advance);
+        objTable = (unsigned int*)((BYTE*)objTable + (int)(advance));
     }
 
     g_objectListCleanupCount = outCount;
@@ -791,9 +791,9 @@ void ComplexTmdObjectSetup(int* param_1)
 // ============================================================================
 unsigned int* CreateAnimObject(int slotPtr, unsigned int* param2)
 {
-    *(unsigned int**)(slotPtr + 0xc) = param2;
-    AnimSlot* slot = *(AnimSlot**)(slotPtr + 8);
-    *param2 = (unsigned int)slot;
+    *(Ptr32<unsigned int>*)Addr32Ptr((slotPtr + 0xc)) = param2;
+    AnimSlot* slot = *(Ptr32<AnimSlot>*)Addr32Ptr((slotPtr + 8));
+    *param2 = (unsigned int)ToAddr32(slot);
     unsigned int uVar1 = FindMinClutDepth(slot);
     param2[1] = uVar1;
     param2[2] = 0xFFFFFFFF;
@@ -809,7 +809,7 @@ unsigned int* CreateAnimObject(int slotPtr, unsigned int* param2)
     }
 
     param2[8] = 0;
-    unsigned int uVar2 = AsyncCreateTmdObject(param2[1], *param2, (unsigned int)param2);
+    unsigned int uVar2 = AsyncCreateTmdObject(param2[1], *param2, (unsigned int)ToAddr32(param2));
     param2[8] = uVar2;
     return param2 + 0x2d;
 }
@@ -834,7 +834,7 @@ unsigned int ProcessTmdTextures(char param1, unsigned int* param2, int param3, i
     unsigned int* cursor = param2 + 3;
 
     while (iVar3 != 0) {
-        unsigned int* puVar2 = (unsigned int*)cursor[4];
+        unsigned int* puVar2 = (unsigned int*)Addr32Ptr(cursor[4]);
         for (int iVar4 = cursor[5]; iVar4 != 0; iVar4--) {
             if ((*puVar2 & 0x4000000) != 0) {
                 if (param1 == 0) {
@@ -848,7 +848,7 @@ unsigned int ProcessTmdTextures(char param1, unsigned int* param2, int param3, i
                     }
                 }
             }
-            puVar2 = puVar2 + ((*puVar2 >> 8) & 0xff) + 1;
+            puVar2 = puVar2 + (int)(((*puVar2 >> 8) & 0xff)) + 1;
         }
         cursor += 7;
         iVar3--;
@@ -890,7 +890,7 @@ unsigned char QueueTextureForProcessing(char param1, unsigned char param2)
     // and entry[3] is the RED tint accumulator - `param1 - 10` is negative for
     // param1 < 10, so its high byte seeded entry[3] to 0xFF (-1) and knocked the
     // whole death/fade colour ramp one step out.
-    unsigned char* e = g_textureQueueData + idx * 10;
+    unsigned char* e = g_textureQueueData + (int)(idx * 10);
     e[0] = param2;
     e[2] = (unsigned char)(param1 - 10);
     DAT_00ae9f04++;
@@ -915,16 +915,16 @@ void ParseTmdTextureHeader(void* data, TmdTextureHeader* header)
     header->field_14 = *src++;
     header->field_16 = *src++;
 
-    header->ptr_10 = (int)((BYTE*)data + 0x10);
+    header->ptr_10 = (int)ToAddr32(((BYTE*)data + 0x10));
 
     DWORD offset = d[1] & 0xFFFFFFFC;
-    src = (short*)((BYTE*)data + offset + 8);
+    src = (short*)((BYTE*)data + (int)(offset) + 8);
     header->field_04 = *src++;
     header->field_06 = *src++;
     header->field_08 = *src++;
     header->field_0A = *src++;
 
-    header->dataPtr = (int)((BYTE*)data + offset + 0x10);
+    header->dataPtr = (int)ToAddr32(((BYTE*)data + (int)(offset) + 0x10));
 }
 
 // ============================================================================
@@ -934,7 +934,7 @@ void ParseTmdTextureHeader(void* data, TmdTextureHeader* header)
 // ============================================================================
 void TmdProcessingCallback(void)
 {
-    BYTE* tmdData = (BYTE*)g_tmdAsyncData;
+    BYTE* tmdData = (BYTE*)Addr32Ptr(g_tmdAsyncData);
     TmdTextureHeader header;
 
     ParseTmdTextureHeader(tmdData + 4, &header);
@@ -956,7 +956,7 @@ void TmdProcessingCallback(void)
     DWORD savedVar7 = *puVar7;
 
     DWORD subOffset = *(DWORD*)(tmdData + 8) & 0xFFFFFFFC;
-    DWORD* puVar1 = (DWORD*)(tmdData + subOffset + 0xC);
+    DWORD* puVar1 = (DWORD*)(tmdData + (int)(subOffset) + 0xC);
     DWORD savedVar1 = *puVar1;
 
     *puVar7 = ((unsigned int)(g_TextureCurrentPage + 0x1E0) << 16) | (header.field_10 & 0xFFFF);
@@ -1005,12 +1005,12 @@ void ProcessTmdAsync(unsigned int param1)
 // ============================================================================
 void reverse_anim_frame_data(int param_1)
 {
-    AnimSlot* slot = *(AnimSlot**)(param_1 + 8);
+    AnimSlot* slot = *(Ptr32<AnimSlot>*)Addr32Ptr((param_1 + 8));
     unsigned short count = slot->entryCount;
-    int baseAddr = count * 0x1c + (int)slot->data2;
+    int baseAddr = count * 0x1c + (int)ToAddr32(slot->data2);
 
-    short* pRot = (short*)(baseAddr - 0x14);
-    int* pTiming = (int*)(baseAddr - 8);
+    short* pRot = (short*)Addr32Ptr((baseAddr - 0x14));
+    int* pTiming = (int*)Addr32Ptr((baseAddr - 8));
 
     do {
         short tmpRot = pRot[0];
@@ -1022,8 +1022,8 @@ void reverse_anim_frame_data(int param_1)
         pTiming[1] = tmpTiming;
 
         count = count - 1;
-        pRot = (short*)((int)pRot - 0x1c);
-        pTiming = (int*)((int)pTiming - 0x1c);
+        pRot = (short*)Addr32Ptr(((int)ToAddr32(pRot) - 0x1c));
+        pTiming = (int*)Addr32Ptr(((int)ToAddr32(pTiming) - 0x1c));
     } while (count != 0);
 }
 
@@ -1035,29 +1035,29 @@ void reverse_anim_frame_data(int param_1)
 void SetupEntityJointAnimation(void)
 {
     // 0x0048bef0: Save load data pointer to entity weapon joints ptr
-    ENTITY->weaponJointsPtr = (unsigned int)g_loadDataDestPointer;
-    int jointBase = (int)g_loadDataDestPointer;
+    ENTITY->weaponJointsPtr = (unsigned int)ToAddr32(g_loadDataDestPointer);
+    int jointBase = (int)ToAddr32(g_loadDataDestPointer);
 
     // 0x0048bf05: Advance load pointer past joint data
     unsigned char jointCount = ENTITY->jointCount;
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)jointCount * 0x7c;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((unsigned int)jointCount * 0x7c);
 
     // 0x0048bf1e: Copy animation slot data
     JointStruct* joints = ENTITY->jointsStructs;
-    int* animSlotSrc = (int*)joints->anim_slot_ptr;
+    int* animSlotSrc = (int*)Addr32Ptr(joints->anim_slot_ptr);
     int animEnd = *animSlotSrc;
-    memcpy(g_loadDataDestPointer, animSlotSrc, animEnd - (int)animSlotSrc);
+    memcpy(g_loadDataDestPointer, animSlotSrc, animEnd - (int)ToAddr32(animSlotSrc));
 
     // 0x0048bf37: Copy joint structs
-    memcpy((void*)jointBase, joints, (unsigned int)jointCount * 0x7c);
+    memcpy((void*)Addr32Ptr(jointBase), joints, (unsigned int)jointCount * 0x7c);
 
     // 0x0048bf4d: Set up new animation slot base
-    DAT_00be0e00 = (int)g_loadDataDestPointer;
-    *(int*)(jointBase + 0x14) = (int)g_loadDataDestPointer;
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (animEnd - (int)animSlotSrc & 0xFFFFFFFCU);
+    DAT_00be0e00 = (int)ToAddr32(g_loadDataDestPointer);
+    *(int*)Addr32Ptr((jointBase + 0x14)) = (int)ToAddr32(g_loadDataDestPointer);
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((animEnd - (int)ToAddr32(animSlotSrc) & 0xFFFFFFFCU));
 
     // 0x0048bf6c: Save new and original anim slot pointers for delta fixup
-    int newAnimSlotPtr = *(int*)(jointBase + 0x14);
+    int newAnimSlotPtr = *(int*)Addr32Ptr((jointBase + 0x14));
     unsigned int origAnimSlotPtr = (unsigned int)joints->anim_slot_ptr;
 
     // 0x0048bf7e: Process each joint
@@ -1068,13 +1068,13 @@ void SetupEntityJointAnimation(void)
             int animFieldAddr = jointBase + 0x0c;
             nextJ = j + 1;
 
-            SetAnimSlot((AnimSlot*)DAT_00be0e00, animFieldAddr, j);
+            SetAnimSlot((AnimSlot*)Addr32Ptr(DAT_00be0e00), animFieldAddr, j);
 
             // Point data_ptr to &scale_flag
-            *(int*)(jointBase + 0x10) = jointBase + 0x20;
+            *(int*)Addr32Ptr((jointBase + 0x10)) = jointBase + 0x20;
 
             // Fix up animation data pointer with relocation delta
-            int* fixupPtr = (int*)(*(int*)(jointBase + 0x14) + 0x10);
+            int* fixupPtr = (int*)Addr32Ptr((*(int*)Addr32Ptr((jointBase + 0x14)) + 0x10));
             *fixupPtr = *fixupPtr + (newAnimSlotPtr - (int)origAnimSlotPtr);
 
             reverse_anim_frame_data(animFieldAddr);

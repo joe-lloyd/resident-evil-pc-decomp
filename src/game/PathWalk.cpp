@@ -92,7 +92,7 @@ bool LoadWalk(unsigned char variant)
     s_walkSize = ok ? (size_t)size : 0;
     unsigned int frames = ok ? u16(s_walk + 4) : 0;
     ok = ok && memcmp(s_walk, "RBW1", 4) == 0 && frames > 0 && 8 + frames * 4 <= s_walkSize;
-    for (unsigned int i = 0; ok && i < frames; i++) ok = u32(s_walk + 8 + i * 4) < s_walkSize;
+    for (unsigned int i = 0; ok && i < frames; i++) ok = u32(s_walk + 8 + (int)(i * 4)) < s_walkSize;
     if (!ok) {
         dbg_printf("[walk] %s is not a walk file\n", path);
         free(s_walk);
@@ -123,7 +123,7 @@ void WalkTask(void)
     unsigned int step = 0;
     bool skip = false;
     for (unsigned int f = 0; f < frames && !skip; f++) {
-        unpack_pakfile_(s_walk + u32(s_walk + 8 + f * 4), s_frame);
+        unpack_pakfile_(s_walk + (int)(u32(s_walk + 8 + (int)(f * 4))), s_frame);
         display_image(8, s_frame + 20, 320, 240);
         g_main_state_flags = (g_main_state_flags & ~MSF_SCREEN_MODE_MASK) | MSF_SCREEN_REBUILD;
         for (unsigned int k = 0; k < ticks; k++, t++) {

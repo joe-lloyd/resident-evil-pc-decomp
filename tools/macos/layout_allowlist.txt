@@ -1,0 +1,31 @@
+# Records whose layout may differ between i386 and a 64-bit host, with why.
+# tools/macos/compare_layouts.py fails on any other record that differs.
+#
+# "Host-only" means: reached only through typed member access or indexing,
+# never by raw byte offset or a hard-coded stride, never stored in a 4-byte
+# guest slot, never read from or written to a file. Checked by grepping every
+# use (2026-12-17). A record that gains such a use must be pinned with Ptr32
+# fields and static_asserts instead of being listed here.
+#
+# <record name as clang prints it> <reason>
+(anonymous namespace)::BitStream PNG inflate state, src/system/PngImage.cpp, local to the decoder
+(anonymous namespace)::Layer BgAnim's per-layer cursor, src/game/BgAnim.cpp, typed access only
+(anonymous namespace)::OwnedKey config.ini key table, src/system/ConfigFile.cpp, typed access only
+(anonymous namespace)::Track PS1 FMV subtitle track in a std::vector, src/game/Ps1FmvSubtitles.cpp
+AudioFileData decoded WAV/OGG handed from src/system/AudioFile.cpp to the platform mixer
+ClWindow lab terminal windows s_win[4], src/game/ComputerLab.cpp, indexed by type, never by the original 0x1c stride
+DcArrangeSndSlot const Director's Cut sound-row table, typed access only
+DebugStageRooms const debug-menu room table, typed access only
+EffSpriteTexConfig const table in src/game/EffectSprites.cpp with no reader
+EffectColorRecord const tint table g_EffectColorRecords, typed access only
+FMVEntry const movie table in src/video/VideoPlayback.cpp, typed access only
+FlagBank TestMode return value, typed access only
+MarniDX renderer pimpl object; game code reaches it only through methods and the Ptr32 m_pDX slot
+RebItem const Rebecca item table, typed access only
+RebMaps const Rebecca map table g_RebMaps, typed access only
+RebSavePlace const Rebecca save-place table, typed access only
+SaveScreenLayout save screen string/column table built per call, typed access only
+SoundProbe test-mode sound probe g_soundProbe, typed access only
+SoundProbeBank member of SoundProbe, typed access only
+TextureCLUTCache g_CLUTCache[256] in src/game/TextureLoader.cpp, typed access only
+VRAMPage s_vramPages in src/game/TextureLoader.cpp, typed access and memset of its own sizeof

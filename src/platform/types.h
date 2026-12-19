@@ -14,6 +14,9 @@
 // new type, add it to the non-Windows branch below.
 #pragma once
 
+// Guest addresses: how a 4-byte pointer slot is read and written on any host.
+#include "addr32.h"
+
 #ifdef _WIN32
 
 // ---------------------------------------------------------------------------

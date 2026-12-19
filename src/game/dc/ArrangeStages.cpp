@@ -189,7 +189,7 @@ const unsigned char* room_effect_page_entry(void)
 {
     static unsigned char patched[4];
     const unsigned char* base = &g_RoomEffectSpriteTable
-        [(get_stage_id() * 0x20 + (unsigned int)g_roomId) * 4];
+        [(int)((get_stage_id() * 0x20 + (unsigned int)g_roomId) * 4)];
 
     if (!g_bDcMode || room_file_stage() < STAGE_ARRANGE_FIRST) {
         return base;        // base stages: the row itself, untouched
@@ -197,7 +197,7 @@ const unsigned char* room_effect_page_entry(void)
 
     for (unsigned int i = 0;
          i < sizeof(g_dcArrangeEffectPages) / sizeof(g_dcArrangeEffectPages[0]); i++) {
-        const DcArrangeEffectPage& e = g_dcArrangeEffectPages[i];
+        const DcArrangeEffectPage& e = g_dcArrangeEffectPages[(int)(i)];
         if (e.stage == g_stageId && e.room == g_roomId) {
             patched[0] = base[0];
             patched[1] = base[1];

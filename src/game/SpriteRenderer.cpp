@@ -353,7 +353,7 @@ int draw_texture(TextureDesc* texture, unsigned short depth) {
 
     // BPP scale = g_dwTexScaleFactors[(flags>>24)&3] = {4,2,1,1}
     static const int s_TexScale[4] = { 4, 2, 1, 1 };
-    int scale = s_TexScale[(texture->flags >> 24) & 3];
+    int scale = s_TexScale[(int)((texture->flags >> 24) & 3)];
 
     // VRAM-space texture position (from the tpage code, texU, texV)
     unsigned int vAdd = 0;
@@ -519,7 +519,7 @@ int AddSprite(TextureDesc* texture, short depth, int tpage, int fade) {
     // moves pages above depth 0x10 into the next 0x100-pixel V band. Using the
     // raw descriptor U/V values samples unrelated art from the room page.
     static const int pageWidthFactor[4] = { 1, 2, 4, 8 };
-    const int factor = pageWidthFactor[(texture->flags & 0x03000000) >> 24];
+    const int factor = pageWidthFactor[(int)((texture->flags & 0x03000000) >> 24)];
     unsigned short pageCode = (unsigned short)texture->texturePage;
     short vPageOffset = 0;
     if (pageCode > 0x10) {

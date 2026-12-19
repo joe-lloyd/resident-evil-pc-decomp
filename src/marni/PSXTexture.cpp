@@ -359,7 +359,7 @@ int PSXTexture::Store(int* imageData, int copyData)
             entry[-6] = 0;
             DWORD offset = n << (m_BitDepth & 0x1F);
             CMarniBits_SetAddress((BYTE*)this + 0x68, imgData,
-                                  (WORD*)((BYTE*)clutDataPtr + offset * 2));
+                                  (WORD*)((BYTE*)clutDataPtr + (int)(offset * 2)));
 
             entry[0] = entry[0] + n;
             entry[-6] = 1;
@@ -385,7 +385,7 @@ int PSXTexture::SetAddress(void* pixelData, void* clutData)
         return 0;
     }
     m_pPixelData = pixelData;
-    m_Pitch = (DWORD)clutData;  // Original stores CLUT data pointer here
+    m_Pitch = (DWORD)ToAddr32(clutData);  // Original stores CLUT data pointer here
     m_DataSource = 0;
     return 1;
 }

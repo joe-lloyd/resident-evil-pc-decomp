@@ -74,7 +74,7 @@ bool save()
     bool first = true;
     unsigned int count = samples < 40 ? samples : 40;
     for (unsigned int i = 0; i < count; i++) {
-        const Spot& p = trail[(samples - count + i) % 40];
+        const Spot& p = trail[(int)((samples - count + i) % 40)];
         DWORD age = capturedAt - p.ms;
         if (age > 10000) continue;
         char point[256];
@@ -127,7 +127,7 @@ void Feedback_BeforePresent(void)
     DWORD now = plat_time_ms();
     if (samples == 0 || now - lastSample >= 250 || requested) {
         const PlayerEntity& p = g_playerEntity;
-        trail[samples++ % 40] = { now, g_stageId, g_roomId, g_roomCameraId,
+        trail[(int)(samples++ % 40)] = { now, g_stageId, g_roomId, g_roomCameraId,
             p.position.x, p.position.y, p.position.z, p.directionAngle };
         lastSample = now;
     }

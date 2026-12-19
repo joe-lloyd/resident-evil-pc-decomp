@@ -571,8 +571,8 @@ short entity_swerve_around_obstacle(short angleStep, char blocked,
 // ============================================================================
 void SetEntityScaHitData(Entity* ent)
 {
-    short* srcVol = *(short**)((char*)ent + 4);
-    short* dstVol = *(short**)((char*)ent + 8);
+    short* srcVol = *(Ptr32<short>*)((char*)ent + 4);
+    short* dstVol = *(Ptr32<short>*)((char*)ent + 8);
 
     g_svecScratch.y = ent->angle;
     g_svecScratch.z = 0;
@@ -624,13 +624,13 @@ unsigned int ResolveEntityScaCollision(Entity* entA, Entity* entB)
     // AFTER each volume pair is processed, so a record is always walked at
     // least once - the player/zombie records carry their single volume in the
     // same 16 bytes as the terminator.
-    short* volAWorld = *(short**)((char*)entA + 8);
-    short* volALocal = *(short**)((char*)entA + 4);
+    short* volAWorld = *(Ptr32<short>*)((char*)entA + 8);
+    short* volALocal = *(Ptr32<short>*)((char*)entA + 4);
     unsigned char hitFlag = 0;
 
     for (;;) {
-        short* volBWorld = *(short**)((char*)entB + 8);
-        short* volBLocal = *(short**)((char*)entB + 4);
+        short* volBWorld = *(Ptr32<short>*)((char*)entB + 8);
+        short* volBLocal = *(Ptr32<short>*)((char*)entB + 4);
 
         for (;;) {
             int dx = ((int)volBWorld[0] - (int)volAWorld[0])
@@ -756,10 +756,10 @@ unsigned int HandleEnemyPlayerCollisions(void)
 // ============================================================================
 void blood_splatter_physics(int jointData, short gravityStep)
 {
-    if (*(int*)(jointData + 0x5C) >= -100 && (*(unsigned char*)(jointData + 3) & 0x1F) >= 6)
+    if (*(int*)Addr32Ptr((jointData + 0x5C)) >= -100 && (*(unsigned char*)Addr32Ptr((jointData + 3)) & 0x1F) >= 6)
         return;
 
-    unsigned char jointFlag = *(unsigned char*)(jointData + 3);
+    unsigned char jointFlag = *(unsigned char*)Addr32Ptr((jointData + 3));
     unsigned char animFrame = jointFlag & 0x1F;
 
     SVECTOR splatterDir;
@@ -768,20 +768,20 @@ void blood_splatter_physics(int jointData, short gravityStep)
     splatterDir.x = (6 - animFrame) * 8;
 
     RotMatrix(&splatterDir, &g_matrixScratch);
-    MulMatrix((MATRIX*)(jointData + 0x44), &g_matrixScratch);
+    MulMatrix((MATRIX*)Addr32Ptr((jointData + 0x44)), &g_matrixScratch);
 
     g_matrixScratch = g_identityMatrixData;
     RotMatrixY(ENTITY->angle, &g_matrixScratch);
 
-    VECTOR* jointPos = (VECTOR*)(jointData + 0x58);
+    VECTOR* jointPos = (VECTOR*)Addr32Ptr((jointData + 0x58));
     SVECTOR local_18;
-    ApplyMatrixSV(&g_matrixScratch, (SVECTOR*)(jointData + 4), &local_18);
+    ApplyMatrixSV(&g_matrixScratch, (SVECTOR*)Addr32Ptr((jointData + 4)), &local_18);
 
     int savedX = jointPos->x;
-    int savedZ = *(int*)(jointData + 0x60);
+    int savedZ = *(int*)Addr32Ptr((jointData + 0x60));
 
     jointPos->x += (1 - (unsigned int)((jointFlag & 0x40) >> 5)) * (int)local_18.x;
-    *(int*)(jointData + 0x60) += (1 - (unsigned int)((jointFlag & 0xBF) >> 6)) * (int)local_18.z;
+    *(int*)Addr32Ptr((jointData + 0x60)) += (1 - (unsigned int)((jointFlag & 0xBF) >> 6)) * (int)local_18.z;
 
     g_svecScratch.z = 0; g_svecScratch.y = 0; g_svecScratch.x = 0;
     short collision = room_collision_check_0047da50(jointPos, (VECTOR*)&g_svecScratch);
@@ -789,50 +789,50 @@ void blood_splatter_physics(int jointData, short gravityStep)
     if (collision != 0) {
         jointFlag ^= 0x40;
         jointPos->x = savedX;
-        *(int*)(jointData + 0x60) = savedZ;
-        *(unsigned char*)(jointData + 3) = jointFlag;
+        *(int*)Addr32Ptr((jointData + 0x60)) = savedZ;
+        *(unsigned char*)Addr32Ptr((jointData + 3)) = jointFlag;
 
         jointPos->x = (1 - (unsigned int)((jointFlag & 0x40) >> 5)) * (int)local_18.x + savedX;
-        *(int*)(jointData + 0x60) = (1 - (unsigned int)((jointFlag & 0xBF) >> 6)) * (int)local_18.z + savedZ;
+        *(int*)Addr32Ptr((jointData + 0x60)) = (1 - (unsigned int)((jointFlag & 0xBF) >> 6)) * (int)local_18.z + savedZ;
 
         collision = room_collision_check_0047da50(jointPos, (VECTOR*)&g_svecScratch);
         if (collision != 0) {
-            *(unsigned char*)(jointData + 3) ^= 0xC0;
+            *(unsigned char*)Addr32Ptr((jointData + 3)) ^= 0xC0;
         }
 
         jointPos->x = savedX;
-        *(int*)(jointData + 0x60) = savedZ;
-        *(short*)(jointData + 4) >>= 1;
+        *(int*)Addr32Ptr((jointData + 0x60)) = savedZ;
+        *(short*)Addr32Ptr((jointData + 4)) >>= 1;
 
         VECTOR zero = { 0, 0, 0, 0 };
-        Effect_CreateBillboard(0, 0, 0, (void*)(jointData + 0x44), &zero, 0);
+        Effect_CreateBillboard(0, 0, 0, (void*)Addr32Ptr((jointData + 0x44)), &zero, 0);
     }
 
-    short accel = *(short*)(jointData + 6) - (unsigned short)*(unsigned char*)(jointData + 2) * gravityStep;
-    *(short*)(jointData + 6) = accel;
-    *(int*)(jointData + 0x5C) -= (int)accel;
+    short accel = *(short*)Addr32Ptr((jointData + 6)) - (unsigned short)*(unsigned char*)Addr32Ptr((jointData + 2)) * gravityStep;
+    *(short*)Addr32Ptr((jointData + 6)) = accel;
+    *(int*)Addr32Ptr((jointData + 0x5C)) -= (int)accel;
 
-    if (*(int*)(jointData + 0x5C) > -0x65) {
+    if (*(int*)Addr32Ptr((jointData + 0x5C)) > -0x65) {
         // -100 (`MOV dword ptr [EBX+0x5c],0xffffff9c`), not -99. The resting
         // height has to land on exactly -100: that is the value zombie_update
         // compares world.t[1] against before it draws the part's ground shadow,
         // and the first guard in this function uses it as the at-rest test.
-        *(int*)(jointData + 0x5C) = -100;
-        *(unsigned char*)(jointData + 2) = 0;
-        *(short*)(jointData + 6) = -accel;
-        *(unsigned char*)(jointData + 3) += 1;
-        *(short*)(jointData + 4) += 0x28;
-        *(short*)(jointData + 6) = -accel >> 2;
+        *(int*)Addr32Ptr((jointData + 0x5C)) = -100;
+        *(unsigned char*)Addr32Ptr((jointData + 2)) = 0;
+        *(short*)Addr32Ptr((jointData + 6)) = -accel;
+        *(unsigned char*)Addr32Ptr((jointData + 3)) += 1;
+        *(short*)Addr32Ptr((jointData + 4)) += 0x28;
+        *(short*)Addr32Ptr((jointData + 6)) = -accel >> 2;
 
         VECTOR zero = { 0, 0, 0, 0 };
-        Effect_CreateBillboard(0, 0, 0, (void*)(jointData + 0x44), &zero, 0);
+        Effect_CreateBillboard(0, 0, 0, (void*)Addr32Ptr((jointData + 0x44)), &zero, 0);
         Snd_em(8);
     }
 
-    if (*(short*)(jointData + 4) > 0)
-        *(short*)(jointData + 4) = 0;
+    if (*(short*)Addr32Ptr((jointData + 4)) > 0)
+        *(short*)Addr32Ptr((jointData + 4)) = 0;
 
-    *(unsigned char*)(jointData + 2) += 1;
+    *(unsigned char*)Addr32Ptr((jointData + 2)) += 1;
 }
 
 // ============================================================================
@@ -868,7 +868,7 @@ void snap_player_to_grab_position(void* player)
 // ============================================================================
 void joint_setup_attack_effect(int joint, unsigned char effectType, unsigned short timer, unsigned short frameMatch)
 {
-    if ((*(unsigned char*)(joint + 2) & 0x80) != 0) return;
+    if ((*(unsigned char*)Addr32Ptr((joint + 2)) & 0x80) != 0) return;
 
     int sizeVal = 0x28;
     unsigned char sizeB = 0x60;
@@ -883,17 +883,17 @@ void joint_setup_attack_effect(int joint, unsigned char effectType, unsigned sho
 
     // Apply effect to the main joint
     joint_enable_special_effect(joint, sizeB, sizeVal, sizeC);
-    *(unsigned short*)(joint + 0x70) = timer;
-    *(unsigned char*)(joint + 3) = effectType;
-    *(unsigned short*)(joint + 0x72) = frameMatch;
+    *(unsigned short*)Addr32Ptr((joint + 0x70)) = timer;
+    *(unsigned char*)Addr32Ptr((joint + 3)) = effectType;
+    *(unsigned short*)Addr32Ptr((joint + 0x72)) = frameMatch;
 
     // Also apply to weapon-part joint if active
     if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
         int weaponJoint = (*(int*)((char*)ENTITY + 0xAC) - *(int*)&ENTITY->jointsStructs) + joint;
         joint_enable_special_effect(weaponJoint, sizeB, sizeVal, sizeC);
-        *(unsigned char*)(weaponJoint + 3) = effectType;
-        *(unsigned short*)(weaponJoint + 0x70) = timer;
-        *(unsigned short*)(weaponJoint + 0x72) = frameMatch;
+        *(unsigned char*)Addr32Ptr((weaponJoint + 3)) = effectType;
+        *(unsigned short*)Addr32Ptr((weaponJoint + 0x70)) = timer;
+        *(unsigned short*)Addr32Ptr((weaponJoint + 0x72)) = frameMatch;
     }
 }
 
@@ -1055,8 +1055,8 @@ unsigned int walk_zone_find(short x, short z)
 // ============================================================================
 unsigned char walk_zone_shared_edge(unsigned int zoneA, unsigned int zoneB)
 {
-    unsigned short* a = (unsigned short*)(g_RdtPointer->walk_zones + 2 + (zoneA & 0xFFFF) * 0xC);
-    unsigned short* b = (unsigned short*)(g_RdtPointer->walk_zones + 2 + (zoneB & 0xFFFF) * 0xC);
+    unsigned short* a = (unsigned short*)(g_RdtPointer->walk_zones + 2 + (int)((zoneA & 0xFFFF) * 0xC));
+    unsigned short* b = (unsigned short*)(g_RdtPointer->walk_zones + 2 + (int)((zoneB & 0xFFFF) * 0xC));
 
     if (b[2] == a[0]) {                     // B sits left of A, sharing x = a.x1
         g_playerDisplacement = (unsigned int)a[0];
@@ -1140,7 +1140,7 @@ static unsigned char zone_walk_ccw(unsigned int zoneStart, unsigned char zoneTar
 
         // The zone's adjacency bitmask (record +10, verified against the RDTs).
         unsigned short flags = *(unsigned short*)(zoneBase + 0xC
-                                + (unsigned int)g_zonePathIdx[i] * 0xC);
+                                + (int)((unsigned int)g_zonePathIdx[i] * 0xC));
 
         if ((flags & (1u << (zoneTarget & 0x1F))) == 0) {
             // ---- target not adjacent: extend the walk ----
@@ -1270,7 +1270,7 @@ static unsigned char zone_walk_cw(unsigned int zoneStart, unsigned char zoneTarg
         int i = step;
 
         unsigned short flags = *(unsigned short*)(zoneBase + 0xC
-                                + (unsigned int)g_zonePathIdx[i] * 0xC);
+                                + (int)((unsigned int)g_zonePathIdx[i] * 0xC));
 
         if ((flags & (1u << (zoneTarget & 0x1F))) == 0) {
             // ---- target not adjacent: extend the walk ----
@@ -1409,7 +1409,7 @@ unsigned char zone_path_find(int pos1_x, int pos1_z, int* pos2_x, int* pos2_z)
     if ((short)pos1_z == 0) {
         // z == 0: pos1_x is a zone index - the target is that zone's midpoint.
         targetZone = (unsigned char)((unsigned int)pos1_x & 0xFF);
-        unsigned char* e = zoneBase + ((unsigned int)pos1_x & 0xFF) * 0xC;
+        unsigned char* e = zoneBase + (int)(((unsigned int)pos1_x & 0xFF) * 0xC);
         pos1_x = ((int)*(unsigned short*)(e + 2) + (int)*(unsigned short*)(e + 6)) >> 1;
         targetZ = (unsigned short)(((int)*(unsigned short*)(e + 4) + (int)*(unsigned short*)(e + 8)) >> 1);
     } else {
@@ -1497,14 +1497,14 @@ char reduce_attack_time_by_btn_press(void)
 // ============================================================================
 void joint_enable_special_effect(int joint, unsigned char a, int b, unsigned char c)
 {
-    unsigned char* flags = (unsigned char*)joint;
+    unsigned char* flags = (unsigned char*)Addr32Ptr(joint);
     if ((*flags & 1) != 0) {
         unsigned char f = *flags & 0xFE;
         *flags = f;
         *flags = f | 0x28;
-        g_playerDisplacement = *(int*)(*(int*)(joint + 0x14) + 0x14) * 2;
+        g_playerDisplacement = *(int*)Addr32Ptr((*(int*)Addr32Ptr((joint + 0x14)) + 0x14)) * 2;
         extern void FUN_004855d0(void*, int, int, int);
-        FUN_004855d0(*(void**)(joint + 0x18), a, (int)b, (int)c);
+        FUN_004855d0(*(Ptr32<void>*)Addr32Ptr((joint + 0x18)), a, (int)b, (int)c);
     }
 }
 
@@ -1516,7 +1516,7 @@ void joint_enable_special_effect(int joint, unsigned char a, int b, unsigned cha
 // ============================================================================
 void set_next_entity_data_buffer(int count)
 {
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (unsigned int)count * 0x78;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((unsigned int)count * 0x78);
 }
 
 // ============================================================================
@@ -1600,9 +1600,9 @@ void entity_build_mirror_joints(void)
     }
 
     unsigned char* src = (unsigned char*)ENTITY->jointsStructs
-                         + (unsigned int)count * 0x7c - 0x7c;
-    unsigned char* dst = (unsigned char*)ENTITY->weaponJointsPtr
-                         + (unsigned int)count * 0x7c - 0x7c;
+                         + (int)((unsigned int)count * 0x7c) - 0x7c;
+    unsigned char* dst = (unsigned char*)Addr32Ptr(ENTITY->weaponJointsPtr)
+                         + (int)((unsigned int)count * 0x7c) - 0x7c;
 
     do {
         JointStruct* s = (JointStruct*)src;
@@ -1616,9 +1616,9 @@ void entity_build_mirror_joints(void)
         if ((d->flags & 0x40) != 0) {
             unsigned char visible = mirror_point_visible(
                 (void*)((char*)g_RdtPointer + 0x9c
-                        + (unsigned int)g_roomCameraId * 0x2c),
+                        + (int)((unsigned int)g_roomCameraId * 0x2c)),
                 (unsigned char)((g_main_state_flags & MSF_MIRROR_PLANE_X) != 0),
-                (int)d->world.t);
+                (int)ToAddr32(d->world.t));
 
             if (visible != 0) {
                 d->flags |= 0x01;
@@ -1666,10 +1666,10 @@ void entity_draw_mirror_reflection(void)
 
     // 0x0048bdaa-0x0048bdcd: swap in the mirrored joints.
     g_tempVar = (void*)ENTITY->jointsStructs;
-    ENTITY->jointsStructs = (JointStruct*)ENTITY->weaponJointsPtr;
+    ENTITY->jointsStructs = (JointStruct*)Addr32Ptr(ENTITY->weaponJointsPtr);
 
     int* camera = (int*)((char*)g_RdtPointer + 0x9c
-                         + (unsigned int)g_roomCameraId * 0x2c);
+                         + (int)((unsigned int)g_roomCameraId * 0x2c));
 
     // 0x0048bdcf-0x0048be1d: reflect the camera and install it.
     FlipSprite(camera, &mirrorCam,
@@ -1789,9 +1789,9 @@ void update_entities(void)
             // the reflected camera.
             if ((g_main_state_flags & MSF_MIRROR_ENABLE) != 0) {
                 unsigned char lightCheck = mirror_point_visible(
-                    (void*)((int)g_RdtPointer[1].lights + (unsigned int)g_roomCameraId * 44 - 4),
+                    (void*)Addr32Ptr(((int)ToAddr32(g_RdtPointer[1].lights) + (unsigned int)g_roomCameraId * 44 - 4)),
                     (unsigned char)((g_main_state_flags & MSF_MIRROR_PLANE_X) != 0),
-                    (int)ENTITY->scaMatrixData.localMatrix.t);
+                    (int)ToAddr32(ENTITY->scaMatrixData.localMatrix.t));
                 if (lightCheck != 0) {
                     entity_draw_mirror_reflection();
                 }

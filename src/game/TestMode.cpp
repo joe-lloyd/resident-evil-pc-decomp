@@ -133,8 +133,22 @@ static void capture_before_present(void)
 
 int CharSelect_State(int* front);   // CharacterSelectionScreen.cpp
 
+// A new client starts clean: nothing held from the last one, and a state line
+// straight away even if the game is idle. Checked before each command as well
+// as after each poll, because a client's first lines can arrive in the same
+// poll that accepts it - resetting after them would drop what they asked for.
+static void note_client(void)
+{
+    if (plat_test_link_client_id() != s_clientSeen) {
+        s_clientSeen = plat_test_link_client_id();
+        memset(s_heldUntil, 0, sizeof(s_heldUntil));
+        s_forceState = 1;
+    }
+}
+
 static void on_command(const char* line)
 {
+    note_client();
     char cmd[32] = "";
     char rest[400] = "";
     sscanf(line, "%31s %399[^\n]", cmd, rest);
@@ -230,7 +244,7 @@ static void on_command(const char* line)
         extern void menu_update_equipped_weapon(void); // 0x00463ec0
         menu_update_equipped_weapon();
         LoadEquippedWeaponAnimation(g_playerEntity.equippedWeaponId, 0x0e,
-                                   (unsigned int)g_animationBuffer, (unsigned int)&g_animObjectBuffer);
+                                   (unsigned int)ToAddr32(g_animationBuffer), (unsigned int)ToAddr32(&g_animObjectBuffer));
     } else if (strcmp(cmd, "keyboard") == 0 && (a == 0 || a == 1)) {
         // A restored feedback mark can be explored by hand with the link open.
         memset(s_heldUntil, 0, sizeof(s_heldUntil));
@@ -426,7 +440,7 @@ const char* GameState_Json(void)
     // The last eight room sounds, oldest first: a door or a walk can play several in a frame.
     const unsigned int n = sp.room.plays < 8 ? sp.room.plays : 8;
     for (unsigned int i = 0; i < n; i++) {
-        const char* f = sp.room.recent[(sp.room.plays - n + i) % 8];
+        const char* f = sp.room.recent[(int)((sp.room.plays - n + i) % 8)];
         put("%s\"%s\"", i ? "," : "", f ? f : "");
     }
     // The room's other slot sounds the same way (cries, a lock, the box):
@@ -434,7 +448,7 @@ const char* GameState_Json(void)
     put("],\"slot\":%u,\"slots\":[", sp.slot.plays);
     const unsigned int m = sp.slot.plays < 8 ? sp.slot.plays : 8;
     for (unsigned int i = 0; i < m; i++) {
-        const char* f = sp.slot.recent[(sp.slot.plays - m + i) % 8];
+        const char* f = sp.slot.recent[(int)((sp.slot.plays - m + i) % 8)];
         put("%s\"%s\"", i ? "," : "", f ? f : "");
     }
     put("]}");
@@ -452,14 +466,7 @@ void TestMode_Tick(int gameFrame)
     const bool editing = Feedback_IsOpen() != 0;
     if (gameFrame && !editing) s_frame++;
     plat_test_link_poll(on_command);
-
-    // A new client starts clean: nothing held from the last one, and a state
-    // line straight away even if the game is idle.
-    if (plat_test_link_client_id() != s_clientSeen) {
-        s_clientSeen = plat_test_link_client_id();
-        memset(s_heldUntil, 0, sizeof(s_heldUntil));
-        s_forceState = 1;
-    }
+    note_client();
 
     DWORD now = plat_time_ms();
     for (int vk = 0; !editing && vk < 256; vk++) {

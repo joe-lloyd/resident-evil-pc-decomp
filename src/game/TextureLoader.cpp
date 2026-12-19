@@ -370,9 +370,9 @@ void cleanup_texture_slot(int slot)
     size_t room = (sizeof(g_TexturePageTable_DAT) - off) / sizeof(DWORD);
     if ((size_t)count > room) count = (DWORD)room;
     for (DWORD i = 0; i < count; i++) {
-        if (pages[i] != 0) {
-            destroy_texture_page((int)pages[i]);
-            pages[i] = 0;
+        if (pages[(int)(i)] != 0) {
+            destroy_texture_page((int)pages[(int)(i)]);
+            pages[(int)(i)] = 0;
         }
     }
 }
@@ -1380,9 +1380,9 @@ void LoadImage(int srcData, int srcSlot, int dstSlot, short format,
         if (pageCount > room) pageCount = room;
         DWORD* handles = (DWORD*)((BYTE*)&g_TexturePageTable_DAT + destCheck * sizeof(DWORD));
         for (DWORD i = 0; i < pageCount; i++) {
-            if (handles[i] != 0) {
-                destroy_texture_page(handles[i]);
-                handles[i] = 0;
+            if (handles[(int)(i)] != 0) {
+                destroy_texture_page(handles[(int)(i)]);
+                handles[(int)(i)] = 0;
             }
         }
         VideoDriver_ClearArrayD0();
@@ -1436,7 +1436,7 @@ void LoadImage(int srcData, int srcSlot, int dstSlot, short format,
         // width*2 bytes per row = width*2 pixels per row.
         TextureCLUTCache* clut = &g_CLUTCache[15];
         if (clut->clutData != NULL && clut->bpp == 8 && clut->clutEntries >= 256) {
-            BYTE* src8 = (BYTE*)srcData;
+            BYTE* src8 = (BYTE*)Addr32Ptr(srcData);
             int pixW = (int)width * 2;
             int pixH = (int)height;
             // Use CLUT from clutY: 0x1E4 → X=4, 0x1E0 → X=0.
@@ -1465,7 +1465,7 @@ void LoadImage(int srcData, int srcSlot, int dstSlot, short format,
                 }
             }
         } else {
-            WORD* pixels = (WORD*)srcData;
+            WORD* pixels = (WORD*)Addr32Ptr(srcData);
             int w = (int)width;
             int h = (int)height;
 
@@ -1538,8 +1538,8 @@ void LoadImage(int srcData, int srcSlot, int dstSlot, short format,
     // Lock source CMarniBits to get its pixel data buffer
     CMarniBits* srcBits = (CMarniBits*)((BYTE*)&g_VideoDriverArray_4d0 + srcOff);
     void* lockedPixels = NULL;
-    void* lockedPalette = NULL;
-    if (!srcBits->Lock(&lockedPixels, (DWORD*)&lockedPalette))
+    DWORD lockedPaletteAddr = 0;   // Lock reports m_pPalette as a 4-byte value
+    if (!srcBits->Lock(&lockedPixels, &lockedPaletteAddr))
         return;
 
     // Copy raw pixel data from srcData into the locked CMarniBits buffer.
@@ -1553,7 +1553,7 @@ void LoadImage(int srcData, int srcSlot, int dstSlot, short format,
     BYTE* destPixels = (BYTE*)lockedPixels;
     int rowStride = (int)srcBits->m_width / bpp;  // row stride in 16-bit words
     int dstOffset = rowStride * (int)y + (int)x;  // starting offset in words
-    BYTE* srcPtr = (BYTE*)srcData;
+    BYTE* srcPtr = (BYTE*)Addr32Ptr(srcData);
 
     for (int row = 0; row < (int)height; row++) {
         if ((int)width > 0) {
@@ -1640,7 +1640,7 @@ void LoadImage(int srcData, int srcSlot, int dstSlot, short format,
     for (DWORD i = 0; i < g_VideoDriverArray_810[destCheck]; i++) {
         *(DWORD*)pageData = 1; // set m_flag50
         int handle = create_texture_page(pageData - 0x50, 2); // pass CMarniBits base
-        pageHandles[i] = (DWORD)handle;
+        pageHandles[(int)(i)] = (DWORD)handle;
         pageData += 0x68; // next CMarniBits
     }
 
@@ -1665,11 +1665,11 @@ void SetupTextureBankData(short param_1)
 
     // 0x00473a3e: Calculate bank count and pointers
     DAT_00ae9f06 = (DWORD)(param_1 - 10);
-    DAT_00ae9f00 = (DWORD)g_loadDataDestPointer;
-    DAT_00ae9efc = (DWORD)DAT_00ae9f06 * 0x200 + (DWORD)g_loadDataDestPointer;
+    DAT_00ae9f00 = (DWORD)ToAddr32(g_loadDataDestPointer);
+    DAT_00ae9efc = (DWORD)DAT_00ae9f06 * 0x200 + (DWORD)ToAddr32(g_loadDataDestPointer);
 
     // 0x00473a6d: Advance load pointer
-    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (DWORD)DAT_00ae9f06 * 0x400;
+    g_loadDataDestPointer = (char*)g_loadDataDestPointer + (int)((DWORD)DAT_00ae9f06 * 0x400);
 
     // 0x00473a7e: Process pending texture operations. The original calls
     // 0x00483510 here, a stub that just returns 0 - call dropped
@@ -1680,7 +1680,7 @@ void SetupTextureBankData(short param_1)
         do {
             unsigned int i = (unsigned int)idx;
             idx = idx + 1;
-            *(DWORD*)(DAT_00ae9efc + i * 4) = *(DWORD*)(DAT_00ae9f00 + i * 4);
+            *(DWORD*)Addr32Ptr((DAT_00ae9efc + i * 4)) = *(DWORD*)Addr32Ptr((DAT_00ae9f00 + i * 4));
         } while ((unsigned int)idx < (DWORD)DAT_00ae9f06 * 0x80);
     }
 }

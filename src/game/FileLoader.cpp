@@ -114,7 +114,7 @@ static unsigned int pak_decomp_read_code(void* src, unsigned int codeSize)
     while (bit != 0) {
         // 0x00425a10: Refill bit buffer when empty
         if (g_pakDecompBitMask == 0x80) {
-            g_pakDecompCurByte = ((unsigned char*)src)[g_pakDecompInputPos];
+            g_pakDecompCurByte = ((unsigned char*)src)[(int)(g_pakDecompInputPos)];
             g_pakDecompInputPos++;
         }
         // 0x00425a30: Test current bit
@@ -140,8 +140,8 @@ static int pak_decomp_decode_string(int startPos, unsigned int code)
         int pos = startPos;
         do {
             unsigned int idx = code;
-            code = (unsigned int)g_pakDict[idx].prefix;
-            g_pakStringBuf[pos] = g_pakDict[idx].ch;
+            code = (unsigned int)g_pakDict[(int)(idx)].prefix;
+            g_pakStringBuf[pos] = g_pakDict[(int)(idx)].ch;
             pos++;
         } while (code > 0xFF);
         g_pakStringBuf[pos] = (char)code;
@@ -234,8 +234,8 @@ int unpack_pakfile_(void* src, void* dst)
             // until after this write.
             unsigned int newIdx = g_pakDecompNextCode;
             g_pakDecompNextCode = newIdx + 1;
-            g_pakDict[newIdx].prefix = (int)prevCode;
-            g_pakDict[newIdx].ch = firstChar;
+            g_pakDict[(int)(newIdx)].prefix = (int)prevCode;
+            g_pakDict[(int)(newIdx)].ch = firstChar;
 
             // 0x00425ba9: Update state for next iteration
             prevCode = curCode;

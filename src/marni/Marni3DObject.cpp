@@ -431,7 +431,7 @@ static void* g_CMarniViewport2VTable[8] = {
 void MarniViewport2_InitEntry(void* entry)
 {
     DWORD* e = (DWORD*)entry;
-    e[0] = (DWORD)g_CMarniViewport2VTable;   // 0x004af0f8
+    e[0] = (DWORD)ToAddr32(g_CMarniViewport2VTable);   // 0x004af0f8
     for (int i = 1; i < 14; i++) e[i] = 0;   // +0x04 .. +0x34
     e[7] = 1;                                // m_unknown1C (+0x1C)
 }
@@ -468,7 +468,7 @@ CMarniDirect3DTMD::CMarniDirect3DTMD()
     for (int i = 0; i < 16; i++) {
         DWORD* elem = embeddedBase + (i * 19);  // 0x4C / 4 = 19 DWORDs
         // FUN_004272e0 base init pattern (CMarniViewport2_vtable at 0x004af0f8)
-        elem[0]  = (DWORD)g_CMarniViewport2VTable;   // vtable
+        elem[0]  = (DWORD)ToAddr32(g_CMarniViewport2VTable);   // vtable
         elem[1]  = 0;   // m_pVertexBuffer
         elem[2]  = 0;   // m_pIndexBuffer
         elem[3]  = 0;   // m_bHasBuffers
@@ -507,7 +507,7 @@ CMarniDirect3DTMD::~CMarniDirect3DTMD()
     DWORD* embeddedBase = (DWORD*)this;
     for (int i = 0; i < 16; i++) {
         DWORD* elem = embeddedBase + (i * 19);  // 0x4C bytes stride
-        void** eVtable = (void**)elem[0];
+        void** eVtable = (void**)Addr32Ptr(elem[0]);
         if (eVtable != 0) {
             // Call Release (vtable[0]) on embedded element
             ((int (__stdcall *)(void*))eVtable[0])(elem);
@@ -522,7 +522,7 @@ CMarniDirect3DTMD::~CMarniDirect3DTMD()
 int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* param3)
 {
     // 0x00415650 - decompiled faithfully from Ghidra
-    void** d3dVtable = *(void***)d3dContext;
+    void** d3dVtable = *(Ptr32<void*>*)d3dContext;
 
     // Store material context pointer
     m_pD3DContext = d3dContext;
@@ -556,9 +556,9 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
         // Each embedded CDirect3DObject is at stride 0x4C from base
         BYTE* embeddedBase = (BYTE*)this;
         for (DWORD i = 0; i < objCount; i++) {
-            void* elemPtr = embeddedBase + (i * 0x4C);
+            void* elemPtr = embeddedBase + (int)((i * 0x4C));
             int handle = createObj(d3dContext, elemPtr, param3);
-            handles[i] = handle;
+            handles[(int)(i)] = handle;
             if (handle == 0) {
                 // Original: printf(&DAT_004b4664, "MarniSystem Direct3DTMD::Create")
                 m_initialized = 0;
@@ -585,7 +585,7 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
             // puVar4[-0x17] = offset 0x5C - 0x5C = 0x00 of this entry: set primitive type = 4
             puVar4[-0x17] = 4;
             // puVar4[-2] = offset 0x5C - 0x08 = 0x54: store object handle
-            puVar4[-2] = handles[i];
+            puVar4[-2] = handles[(int)(i)];
             // puVar4[0..2] = scale factors at 0x5C-0x64: set to 1.0f (0x3f800000)
             puVar4[0] = 0x3f800000;  // scaleX = 1.0f
             puVar4[1] = 0x3f800000;  // scaleY = 1.0f
@@ -611,7 +611,7 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
                 DWORD j;
                 for (j = 0; j < texCount; j++) {
                     // Texture entries at matCtx + 0x5C, stride 0x68 (26 DWORDs = 0x1A * 4)
-                    DWORD* texEntry = (DWORD*)(matCtx + 0x5C + j * 0x68);
+                    DWORD* texEntry = (DWORD*)(matCtx + 0x5C + (int)(j * 0x68));
                     // Compare material fields: piVar5[-2], piVar5[-1], piVar5[-4], piVar5[-3]
                     // against texEntry fields
                     if (texEntry[0]  == piVar5[-2] &&
@@ -619,7 +619,7 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
                         texEntry[-2] == piVar5[-4] &&
                         texEntry[-1] == piVar5[-3]) {
                         // Texture ID lookup table at matCtx + 0x34C + j*4
-                        puVar4[-1] = *(DWORD*)(matCtx + 0x34C + j * 4);
+                        puVar4[-1] = *(DWORD*)(matCtx + 0x34C + (int)(j * 4));
                         break;
                     }
                 }
@@ -668,7 +668,7 @@ int CMarniDirect3DTMD::Create(void* d3dContext, void* materialContext, void* par
 int CMarniDirect3DTMD::Transform(void* d3dContext, void* depth, void* matrix, int doubleBuffer)
 {
     // 0x00415520
-    void** d3dVtable = *(void***)d3dContext;
+    void** d3dVtable = *(Ptr32<void*>*)d3dContext;
     int*   ctxFields = (int*)d3dContext;
 
     if (m_initialized == 0) {
@@ -696,7 +696,7 @@ int CMarniDirect3DTMD::Transform(void* d3dContext, void* depth, void* matrix, in
     if (objCount != 0) {
         BYTE* dataPtr = m_objectData + shift * 0x84;
         for (DWORD i = 0; i < objCount; i++) {
-            otInsert(d3dContext, dataPtr, (unsigned int)(size_t)depth);
+            otInsert(d3dContext, dataPtr, (unsigned int)(size_t)ToAddr32(depth));
             dataPtr += 0x84;
         }
     }
@@ -729,7 +729,7 @@ int CMarniDirect3DTMD::Destroy(void* d3dContext)
         return 0;
     }
 
-    void** d3dVtable = *(void***)d3dContext;
+    void** d3dVtable = *(Ptr32<void*>*)d3dContext;
 
     DWORD objCount = m_objectCount;
     DWORD* handles = m_objectHandles;
@@ -740,8 +740,8 @@ int CMarniDirect3DTMD::Destroy(void* d3dContext)
 
     if (objCount != 0) {
         for (DWORD i = 0; i < objCount; i++) {
-            deleteObj(d3dContext, handles[i]);
-            handles[i] = 0;
+            deleteObj(d3dContext, handles[(int)(i)]);
+            handles[(int)(i)] = 0;
         }
     }
 
@@ -768,7 +768,7 @@ int CMarniDirect3DTMD::CleanupObjects(void* param)
         DWORD* elem = embeddedBase + (i * 19);  // 19 DWORDs = 0x4C stride
 
         // Call vtable[0] = Release on the embedded element
-        void** eVtable = (void**)elem[0];
+        void** eVtable = (void**)Addr32Ptr(elem[0]);
         if (eVtable != 0) {
             ((int (__stdcall *)(void*))eVtable[0])(elem);
         }
@@ -1580,7 +1580,7 @@ static void PSXObject_InitSlotElements(BYTE* slot)
     for (int i = 0; i < 16; i++) {
         DWORD* elem = (DWORD*)(slot + i * 0x4C);
         if (elem[0] == 0) {
-            elem[0]  = (DWORD)g_CMarniViewport2VTable;  // 0x004af0f8
+            elem[0]  = (DWORD)ToAddr32(g_CMarniViewport2VTable);  // 0x004af0f8
             elem[1]  = 0;   // m_pVertexBuffer
             elem[2]  = 0;   // m_pIndexBuffer
             elem[3]  = 0;   // m_bHasBuffers
@@ -1661,7 +1661,7 @@ static unsigned int* PSXObject_FindPacket(unsigned int* pkt, int* kind)
            (((unsigned int)kind[2] & 0x4000000) != 0 &&
             (((short)(pkt[1] >> 0x10) != *(short*)(kind + 1)) ||
              (((unsigned short)(pkt[2] >> 0x10) & 0x1F) != *(unsigned short*)(kind + 4))))) {
-        pkt = (unsigned int*)((int)pkt + ((*pkt & 0xFF00) >> 6) + 4);
+        pkt = (unsigned int*)Addr32Ptr(((int)ToAddr32(pkt) + ((*pkt & 0xFF00) >> 6) + 4));
     }
     return pkt;
 }
@@ -1713,7 +1713,7 @@ static int PSXObject_EnumKind(int maxKinds, int* table, unsigned int* pkt, int n
                 return 0;
             }
             processed = processed + 1;
-            pkt = (unsigned int*)((int)pkt + ((*pkt & 0xFF00) >> 6) + 4);
+            pkt = (unsigned int*)Addr32Ptr(((int)ToAddr32(pkt) + ((*pkt & 0xFF00) >> 6) + 4));
         } while (processed < numPackets);
     }
     return kindCount;
@@ -1854,7 +1854,7 @@ static int PSXObject_Resize(BYTE* slot)
 // TMD vertex/normal readers (8-byte short4 entries)
 static void PSXObjReadVertex(PSXObjVtx* v, int vertBase, unsigned int idx)
 {
-    short* p = (short*)(vertBase + idx * 8);
+    short* p = (short*)Addr32Ptr((vertBase + idx * 8));
     v->x = (float)(int)p[0];
     v->y = -(float)(int)p[1];
     v->z = (float)(int)p[2];
@@ -1863,7 +1863,7 @@ static void PSXObjReadVertex(PSXObjVtx* v, int vertBase, unsigned int idx)
 // 0x25010607 reads positions without negating Y
 static void PSXObjReadVertexRawY(PSXObjVtx* v, int vertBase, unsigned int idx)
 {
-    short* p = (short*)(vertBase + idx * 8);
+    short* p = (short*)Addr32Ptr((vertBase + idx * 8));
     v->x = (float)(int)p[0];
     v->y = (float)(int)p[1];
     v->z = (float)(int)p[2];
@@ -1871,7 +1871,7 @@ static void PSXObjReadVertexRawY(PSXObjVtx* v, int vertBase, unsigned int idx)
 
 static void PSXObjReadNormal(PSXObjVtx* v, int normBase, unsigned int idx)
 {
-    short* p = (short*)(normBase + idx * 8);
+    short* p = (short*)Addr32Ptr((normBase + idx * 8));
     v->nx = (float)(int)p[0] * 0.00024414063f;
     v->ny = (float)(int)p[1] * -0.00024414063f;
     v->nz = (float)(int)p[2] * 0.00024414063f;
@@ -1905,9 +1905,9 @@ int PSXObject_Store(CMarniDirect3DTMD* self, int* tmdHdr, int objIndex,
     int primPtr, vertBase, normBase;
     if ((*(BYTE*)(tmdHdr + 1) & 1) == 0) {
         // Offset mode: table entries hold header-relative offsets
-        primPtr  = (int)(((unsigned)(tmdHdr[objIndex * 7 + 7] + 0xC) & 0xFFFFFFFC) + (int)tmdHdr);
-        vertBase = (int)(((unsigned)(*objEntry + 0xC) & 0xFFFFFFFC) + (int)tmdHdr);
-        normBase = (int)(((unsigned)(objEntry[2] + 0xC) & 0xFFFFFFFC) + (int)tmdHdr);
+        primPtr  = (int)(((unsigned)(tmdHdr[objIndex * 7 + 7] + 0xC) & 0xFFFFFFFC) + (int)ToAddr32(tmdHdr));
+        vertBase = (int)(((unsigned)(*objEntry + 0xC) & 0xFFFFFFFC) + (int)ToAddr32(tmdHdr));
+        normBase = (int)(((unsigned)(objEntry[2] + 0xC) & 0xFFFFFFFC) + (int)ToAddr32(tmdHdr));
     }
     else {
         // Absolute mode: table entries hold direct pointers
@@ -1918,7 +1918,7 @@ int PSXObject_Store(CMarniDirect3DTMD* self, int* tmdHdr, int objIndex,
 
     // Enumerate distinct primitive kinds (max 100 entries of 5 DWORDs)
     int kindTable[100 * 5];
-    int kindCount = PSXObject_EnumKind(100, kindTable, (unsigned int*)primPtr, objEntry[5]);
+    int kindCount = PSXObject_EnumKind(100, kindTable, (unsigned int*)Addr32Ptr(primPtr), objEntry[5]);
     if (kindCount >= 0x11 || kindCount == 0) {
         PSXObjDebugPrint("MarniSystem PSXObject::Store: kind enumeration failed\n");
         return 0;
@@ -2004,7 +2004,7 @@ int PSXObject_Store(CMarniDirect3DTMD* self, int* tmdHdr, int objIndex,
             int listBase = 0;   // SetList index base
             if (count > 0) {
                 do {
-                    unsigned int* pkt = PSXObject_FindPacket((unsigned int*)pktCursor, kind);
+                    unsigned int* pkt = PSXObject_FindPacket((unsigned int*)Addr32Ptr(pktCursor), kind);
                     unsigned int type = (unsigned int)kind[2] & 0x3DFFFFFF;
 
                     PSXObjVtx v0, v1, v2, v3;
@@ -2215,7 +2215,7 @@ int PSXObject_Store(CMarniDirect3DTMD* self, int* tmdHdr, int objIndex,
                         return 0;
                     }
 
-                    pktCursor = (int)pkt + ((*pkt & 0xFF00) >> 6) + 4;
+                    pktCursor = (int)ToAddr32(pkt) + ((*pkt & 0xFF00) >> 6) + 4;
                     if (type == 0x3C00080C) {
                         vertIdx += 4;       // quad: 4 vertices per poly (iStack_7dc)
                     }

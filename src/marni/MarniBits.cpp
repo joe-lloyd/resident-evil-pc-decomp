@@ -257,7 +257,7 @@ int CMarniBits::Lock(void** outData, DWORD* outPitch) {
         // (offset 0x08), NOT m_pitch (offset 0x34). Callers like
         // CheckTextureRecreation and TextureLoader use this to get the CLUT
         // palette pointer, not the row pitch.
-        *outPitch = (DWORD)(ULONG_PTR)m_pPalette;
+        *outPitch = (DWORD)ToAddr32(m_pPalette);
     }
     m_locked = 1;
     return 1;
@@ -300,15 +300,15 @@ void* CMarniBits::CalcAddress(int x, int y) {
 
     switch (m_bitDepth) {
     case 4:
-        return (BYTE*)m_pPixelData + x / 2 + m_pitch * y;
+        return (BYTE*)m_pPixelData + x / 2 + (int)(m_pitch * y);
     case 8:
-        return (BYTE*)m_pPixelData + x + m_pitch * y;
+        return (BYTE*)m_pPixelData + x + (int)(m_pitch * y);
     case 16:
-        return (BYTE*)m_pPixelData + m_pitch * y + x * 2;
+        return (BYTE*)m_pPixelData + (int)(m_pitch * y) + x * 2;
     case 24:
-        return (BYTE*)m_pPixelData + x * 3 + m_pitch * y;
+        return (BYTE*)m_pPixelData + x * 3 + (int)(m_pitch * y);
     case 32:
-        return (BYTE*)m_pPixelData + m_pitch * y + x * 4;
+        return (BYTE*)m_pPixelData + (int)(m_pitch * y) + x * 4;
     default:
         MarniDebugPrint("this BitPixel isn't supported.%d\n", m_bitDepth);
         return NULL;
@@ -650,11 +650,11 @@ int CMarniBits::GetIndexColor(int x, int y, DWORD* outColor) {
     // Look up in palette
     DWORD packed;
     if (m_paletteFormat == 8) {
-        packed = ((BYTE*)m_pPalette)[index];
+        packed = ((BYTE*)m_pPalette)[(int)(index)];
     } else if (m_paletteFormat == 0x10) {
-        packed = ((WORD*)m_pPalette)[index];
+        packed = ((WORD*)m_pPalette)[(int)(index)];
     } else if (m_paletteFormat == 0x20) {
-        packed = ((DWORD*)m_pPalette)[index];
+        packed = ((DWORD*)m_pPalette)[(int)(index)];
     } else {
         printf("unsupported palette format: MarniBits::GetIndexColor\n");
         return 0;

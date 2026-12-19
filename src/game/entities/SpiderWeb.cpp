@@ -79,7 +79,7 @@ const int          SPIDERWEB_JOINTS = 6;
 // loop in render_entity (0x0048c350), which gates on `flags & 1`.
 static inline unsigned char& joint_flags(int index)
 {
-    return *((unsigned char*)ENTITY->jointsStructs + (unsigned int)index * JOINT_STRIDE);
+    return *((unsigned char*)ENTITY->jointsStructs + (int)((unsigned int)index * JOINT_STRIDE));
 }
 
 // Entity+0x84 is written as one DWORD (state | ignore<<8 | behavior<<16 |
@@ -120,7 +120,7 @@ void spiderweb_init(void)
 
     // 0x00443745: `MOV AL,[0x00be62e5]` - the player entity's id byte.
     ENTITY->Sca_info =
-        (unsigned int)(uintptr_t)s_spiderWebScaInfo[g_playerEntityPointer.id & 1];
+        (unsigned int)(uintptr_t)ToAddr32(s_spiderWebScaInfo[g_playerEntityPointer.id & 1]);
     SetEntityScaHitData(ENTITY);
 
     ENTITY->animationId         = 0;
@@ -179,7 +179,7 @@ void spiderweb_damaged(void)
         // strands vanish from the top. Joint 0 is never cleared here - only
         // spiderweb_destroy takes it.
         for (int v = burnt - 1; v >= 0; v--) {
-            *((unsigned char*)joints + JOINT5_FLAGS - (unsigned int)v * JOINT_STRIDE) = 0;
+            *((unsigned char*)joints + (int)(JOINT5_FLAGS) - (int)((unsigned int)v * JOINT_STRIDE)) = 0;
         }
     }
 
@@ -208,7 +208,7 @@ void spiderweb_destroy(void)
     ENTITY->status_flags |= 0x02;
 
     // The room script polls this flag to open the door.
-    Flg_on((int)g_EnemiesFlags, ENTITY->death_event_id);
+    Flg_on((int)ToAddr32(g_EnemiesFlags), ENTITY->death_event_id);
 
     set_state_word(4);                                  // -> the do-nothing state
 }

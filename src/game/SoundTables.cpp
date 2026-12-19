@@ -110,7 +110,7 @@ static const unsigned short g_VoiceOffsetData_Stage4[204] = { // 0x004b30f0
 const unsigned short* g_StageVoiceOffsetTable[8] = {
     g_VoiceOffsetData_Stage0, g_VoiceOffsetData_Stage1, g_VoiceOffsetData_Stage2,
     g_VoiceOffsetData_Stage3, g_VoiceOffsetData_Stage4, g_VoiceOffsetData_Stage0,
-    g_VoiceOffsetData_Stage1, (const unsigned short*)0x30
+    g_VoiceOffsetData_Stage1, (const unsigned short*)Addr32Ptr(0x30)
 };
 
 // ============================================================

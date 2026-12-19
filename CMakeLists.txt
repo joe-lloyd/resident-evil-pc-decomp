@@ -1,18 +1,32 @@
-# CMakeLists.txt - Linux build (docs/LINUX_PORT.md).
+# CMakeLists.txt - Linux and macOS builds (docs/LINUX_PORT.md, docs/MACOS_PORT.md).
 #
 # Windows still builds through Game.vcxproj / build.bat; this file is the
-# source-of-truth list for the Linux target. The two lists must be kept in
-# sync (a diff check is on the Phase 2 follow-up list).
+# source-of-truth list for the Linux and macOS targets. The lists must be kept
+# in sync (a diff check is on the Phase 2 follow-up list).
 #
 # Build (from WSL/Linux, x86-32):
 #   cmake -S . -B build/linux -DCMAKE_BUILD_TYPE=Release
 #   cmake --build build/linux -j
+#
+# Build (macOS, native 64-bit; dependencies first, see docs/MACOS_PORT.md):
+#   bash tools/macos/build_deps.sh arm64
+#   cmake -S . -B build/macos-arm64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+#   cmake --build build/macos-arm64 -j
 cmake_minimum_required(VERSION 3.16)
+
+if(APPLE)
+    # Before project(): the deployment target feeds the compiler checks.
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Oldest macOS the app runs on")
+    if(NOT CMAKE_OSX_ARCHITECTURES)
+        set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "arm64 or x86_64 (one at a time)")
+    endif()
+endif()
+
 project(residentevil CXX)
 
 if(WIN32)
     message(FATAL_ERROR
-        "Windows builds use Game.vcxproj. This CMakeLists targets Linux.")
+        "Windows builds use Game.vcxproj. This CMakeLists targets Linux and macOS.")
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -133,9 +147,11 @@ set(RE1_SOURCES
 )
 
 # ---------------------------------------------------------------------------
-# Linux platform layer + renderer backend.
+# Platform layer + renderer backend. macOS shares the Linux SDL2/OpenGL/ffmpeg
+# backends and replaces the /proc-based process functions, the entry point and
+# the heap (64-bit guest addresses, src/platform/addr32.h).
 # ---------------------------------------------------------------------------
-list(APPEND RE1_SOURCES
+set(RE1_SDL_BACKEND_SOURCES
     src/platform/linux/platform.cpp
     src/platform/linux/input.cpp
     src/platform/linux/audio.cpp
@@ -143,9 +159,20 @@ list(APPEND RE1_SOURCES
     src/platform/linux/config.cpp
     src/platform/linux/crash.cpp
     src/platform/linux/stubs.cpp
-    src/platform/linux/main.cpp
+    src/platform/linux/test_link.cpp
     src/marni/MarniDX_GL.cpp
     src/marni/MarniGLFuncs.cpp
+)
+
+if(APPLE)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/macos.cmake)
+    return()
+endif()
+
+list(APPEND RE1_SOURCES
+    ${RE1_SDL_BACKEND_SOURCES}
+    src/platform/linux/process.cpp
+    src/platform/linux/main.cpp
 )
 
 add_executable(residentevil ${RE1_SOURCES})

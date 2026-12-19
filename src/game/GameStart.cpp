@@ -200,7 +200,7 @@ void CountHeldItems(void) // 0x00451600
     while (itemSlot != 0 &&
            g_TotalHeldItems < (unsigned char)((4 - ((g_playerEntity.id & 3) != 1)) * 2)) {
         g_TotalHeldItems = g_TotalHeldItems + 1;
-        itemSlot = ((unsigned char*)g_ItemSlotsPointer)[(unsigned int)g_TotalHeldItems * 2];
+        itemSlot = ((unsigned char*)g_ItemSlotsPointer)[(int)((unsigned int)g_TotalHeldItems * 2)];
     }
 }
 
@@ -227,10 +227,10 @@ void LoadHeldItemsImages(void) // 0x00451640
         totalItems = totalItems - 1;
         index = (unsigned int)totalItems;
         g_ItemSlotsPointer = savedSlotPointer;
-        g_ItemSlotIndices[index] = totalItems;
-        unsigned char itemId = ((unsigned char*)savedSlotPointer)[index * 2];
+        g_ItemSlotIndices[(int)(index)] = totalItems;
+        unsigned char itemId = ((unsigned char*)savedSlotPointer)[(int)(index * 2)];
         unsigned char imageType = g_ItemImageLookupTable[itemId * 4];
-        LoadItemImage(imageType - 1, (int)index, (int)g_ItemsImageBuffer);
+        LoadItemImage(imageType - 1, (int)index, (int)ToAddr32(g_ItemsImageBuffer));
         savedSlotPointer = g_ItemSlotsPointer;
     }
     g_ItemSlotsPointer = savedSlotPointer;
@@ -250,7 +250,7 @@ int get_item_slot(unsigned char itemId)
         unsigned int i = 0;
         do {
             if (*slot == itemId) {
-                g_pCurrentItemSlot = (unsigned char*)g_ItemSlotsPointer + i * 2;
+                g_pCurrentItemSlot = (unsigned char*)g_ItemSlotsPointer + (int)(i * 2);
                 return (int)i;
             }
             i++;
@@ -386,8 +386,8 @@ void dc_apply_item_tables(void)
     memcpy(g_ItemCombineData, g_dcItemCombineData, DC_ITEM_COMBINE_BYTES);
     memcpy(g_ItemImageTypeTable, g_dcItemImageTypeTable, DC_ITEM_IMAGE_TYPE_COUNT);
     for (i = 0; i < DC_ITEM_COMBINE_COUNT; i++) {
-        g_ItemCombinePtrs[i] = g_ItemCombineData +
-            (unsigned int)(g_dcItemCombinePtrs[i] - g_dcItemCombineData);
+        g_ItemCombinePtrs[(int)(i)] = g_ItemCombineData +
+            (int)((unsigned int)(g_dcItemCombinePtrs[(int)(i)] - g_dcItemCombineData));
     }
 
     // The max-quantity table overlaps the image lookup by one byte, exactly as on
@@ -395,7 +395,7 @@ void dc_apply_item_tables(void)
     // 0x8008E18D), so the DC's is just the DC lookup shifted by one - no separate
     // extraction is needed.
     for (i = 1; i < sizeof(g_ItemMaxQty); i++) {
-        g_ItemMaxQty[i] = g_ItemImageLookupTable[i - 1];
+        g_ItemMaxQty[(int)(i)] = g_ItemImageLookupTable[(int)(i - 1)];
     }
 }
 
@@ -526,7 +526,7 @@ void InitializeGame(void)
         g_CharacterModelId = g_SelectedCharactedId;
 
         /*  check alternative outfit flag */
-        has_alternate_outfit = Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_ALTERNATE_OUTFIT);
+        has_alternate_outfit = Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_ALTERNATE_OUTFIT);
         if (has_alternate_outfit != 0) {
             g_CharacterModelId = g_CharacterModelId + 8;
         }
@@ -557,7 +557,7 @@ void InitializeGame(void)
     // harder). Not set for attract demos - those replay recorded input against
     // the mode bits dc_apply_mode_flags() pins to STANDARD.
     if (g_bDcMode && (g_main_state_flags2 & MSF2_ATTRACT_DEMO) == 0) {
-        Flg_on((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH);
+        Flg_on((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH);
     }
 
     // Director's Cut item tables (lookup + combine); no-op for DcMode=0.
@@ -566,9 +566,9 @@ void InitializeGame(void)
     // Director's Cut zombie dispatch entry (behaviour 11); no-op for DcMode=0.
     dc_apply_zombie_tables();
 
-    g_deadMoveValue = (DWORD)&g_identityMatrixData;
-    g_RoomCameraDataCopy = (DWORD)&g_RoomCameraData;
-    g_lightMatrixPtr = (DWORD)&g_lightMatrix;
+    g_deadMoveValue = (DWORD)ToAddr32(&g_identityMatrixData);
+    g_RoomCameraDataCopy = (DWORD)ToAddr32(&g_RoomCameraData);
+    g_lightMatrixPtr = (DWORD)ToAddr32(&g_lightMatrix);
 
     // 0x004809c5: g_ItemSlotsPointer = g_ItemsSlots
     g_ItemSlotsPointer = g_ItemsSlots;
@@ -585,7 +585,7 @@ void InitializeGame(void)
     // present in the original.
     g_RoomActionTail = g_RoomActionTable;
 
-    g_playerEntity.pSca_hit_data = (DWORD)g_entityDataBlock;
+    g_playerEntity.pSca_hit_data = (DWORD)ToAddr32(g_entityDataBlock);
 
     g_playerEntity.maxHealth = (unsigned char)((g_playerEntity.id & 1) * -44 + 140);
     if ((g_playerEntity.id & 3) == CHAR_REBECCA) {
@@ -611,8 +611,8 @@ void InitializeGame(void)
     // character's own record. Same value as the original's initial store.
     g_playerEntity.Sca_info = g_scaDataTable[0];
 
-    g_scaPoolPtr = (DWORD)g_entityDataBlock + 6;
-    g_scaPoolBase = (DWORD)g_entityDataBlock + 6;
+    g_scaPoolPtr = (DWORD)ToAddr32(g_entityDataBlock) + 6;
+    g_scaPoolBase = (DWORD)ToAddr32(g_entityDataBlock) + 6;
 
     Task_sleep(1);
 
@@ -649,10 +649,10 @@ void InitializeGame(void)
     if ((g_playerEntity.id & 3) == CHAR_JILL) {
         // Second playthrough marker (0x7B, set by EndingScreen after clearing).
         // On a FIRST Jill playthrough, arm the first-run-only room item flag
-        int is_second_playthrough = Flg_ck((int)g_ScenarioFlags, SCENARIO_FLAG_SECOND_PLAYTHROUGH);
+        int is_second_playthrough = Flg_ck((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_SECOND_PLAYTHROUGH);
         if (is_second_playthrough == 0) {
-            Flg_on((int)g_roomItemsFlags, 0x34); // disable ink-ribbon from main hall
-            Flg_on((int)g_ScenarioFlags2, SCENARIO2_FLAG_JILL_FIRST_RUN);
+            Flg_on((int)ToAddr32(g_roomItemsFlags), 0x34); // disable ink-ribbon from main hall
+            Flg_on((int)ToAddr32(g_ScenarioFlags2), SCENARIO2_FLAG_JILL_FIRST_RUN);
         }
     }
 

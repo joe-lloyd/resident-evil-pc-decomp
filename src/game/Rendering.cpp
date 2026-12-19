@@ -741,7 +741,7 @@ int display_texture(TextureDesc* texture, unsigned short depth, int slot, int pa
 
     // BPP scale = g_dwTexScaleFactors[(flags>>24)&3] = {4,2,1,1}
     static const int s_TexScale[4] = { 4, 2, 1, 1 };
-    int scale = s_TexScale[(texture->flags >> 24) & 3];
+    int scale = s_TexScale[(int)((texture->flags >> 24) & 3)];
 
     // VRAM-space texture position (from the tpage code, texU, texV)
     unsigned int vAdd = 0;
@@ -884,7 +884,7 @@ static int AddSpriteEx_Core(TextureDesc* texture, unsigned short depth, int slot
     if ((MAX_SPRITE_COMMANDS - 1) < g_SpriteQueueCount) return 0;
 
     static const int s_TexScale[4] = { 4, 2, 1, 1 };
-    int scale = s_TexScale[(texture->flags >> 24) & 3];
+    int scale = s_TexScale[(int)((texture->flags >> 24) & 3)];
 
     // VRAM-space texture position (from the tpage code, texU, texV)
     unsigned int vAdd = 0;
@@ -1243,8 +1243,8 @@ unsigned char* message_item_name_lookup(unsigned char itemId)
 
     unsigned char bVar2 = itemId - 1;
     unsigned char* puVar3 = (unsigned char*)names[bVar2];
-    if ((bVar2 < 0x4d) && ((bVar2 = g_ItemImageLookupTable[(unsigned int)bVar2 * 4 + 6], (bVar2 & 0x80) == 0))) {
-        if (Flg_ck((int)g_itemExaminedFlags, (unsigned int)bVar2) == 0) {
+    if ((bVar2 < 0x4d) && ((bVar2 = g_ItemImageLookupTable[(int)((unsigned int)bVar2 * 4 + 6)], (bVar2 & 0x80) == 0))) {
+        if (Flg_ck((int)ToAddr32(g_itemExaminedFlags), (unsigned int)bVar2) == 0) {
             puVar3 = (unsigned char*)unknown[bVar2];
         }
     }
@@ -1401,7 +1401,7 @@ msg_next_char:
 // ============================================================================
 static void handle_message_post_action(void)
 {
-    g_MessageCurrentPtr = (unsigned char*)((int)g_MessageCurrentPtr + 1);
+    g_MessageCurrentPtr = (unsigned char*)Addr32Ptr(((int)ToAddr32(g_MessageCurrentPtr) + 1));
     unsigned char* pbVar2 = g_MessageCurrentPtr;
     int iVar5 = (unsigned int)(g_menu_choice_id & 1) * (unsigned int)*g_MessageCurrentPtr;
     g_MessageCurrentPtr = g_MessageCurrentPtr + iVar5 + 1;
@@ -1432,25 +1432,25 @@ static void handle_message_post_action(void)
                 bVar1 = slots[0];
                 while (bVar1 != g_selectedItemId) {
                     bVar4 = bVar4 + 1;
-                    bVar1 = slots[(unsigned int)bVar4 * 2];
+                    bVar1 = slots[(int)((unsigned int)bVar4 * 2)];
                 }
                 if (g_selectedItemId < ITEM_CLIP) { // is weapon
-                    slots[(unsigned int)bVar4 * 2] = 0;
+                    slots[(int)((unsigned int)bVar4 * 2)] = 0;
                     if ((unsigned int)g_EquippedItemId - (unsigned int)bVar4 == 1) {
                         g_EquippedItemId = 0;
                     }
                     rearrange_item_slots();
                     return;
                 }
-                bVar1 = slots[(unsigned int)bVar4 * 2 + 1];
+                bVar1 = slots[(int)((unsigned int)bVar4 * 2 + 1)];
                 if (bVar1 != 0) {
-                    slots[(unsigned int)bVar4 * 2 + 1] = bVar1 - 1;
-                    if (slots[(unsigned int)bVar4 * 2 + 1] == 0) {
+                    slots[(int)((unsigned int)bVar4 * 2 + 1)] = bVar1 - 1;
+                    if (slots[(int)((unsigned int)bVar4 * 2 + 1)] == 0) {
                         if ((ITEM_OIL < g_selectedItemId) && (g_selectedItemId < ITEM_DESK_KEY)) { // is door key
                             g_main_state_flags = g_main_state_flags | MSF_MENU_MODE_KEY_DEPLETED;
                             return;
                         }
-                        slots[(unsigned int)bVar4 * 2] = 0;
+                        slots[(int)((unsigned int)bVar4 * 2)] = 0;
                         rearrange_item_slots();
                     }
                 }
@@ -1465,9 +1465,9 @@ static void handle_message_post_action(void)
             bVar1 = slots[0];
             while (bVar1 != g_selectedItemId) {
                 bVar4 = bVar4 + 1;
-                bVar1 = slots[(unsigned int)bVar4 * 2];
+                bVar1 = slots[(int)((unsigned int)bVar4 * 2)];
             }
-            slots[(unsigned int)bVar4 * 2] = 0;
+            slots[(int)((unsigned int)bVar4 * 2)] = 0;
             rearrange_item_slots();
         }
         return;
@@ -1993,7 +1993,7 @@ static void FUN_00484c40(void)
     if (*(DWORD*)(page + 0x348) == 1) return;
 
     // 0x00484c86: load the TIM image + CLUT into the page
-    ((PSXTexture*)page)->Store((int*)tmdData, 1);
+    ((PSXTexture*)page)->Store((int*)Addr32Ptr(tmdData), 1);
 
     // 0x00484c8d-0x00484cfb: per-material transparent-colour cleanup. Every
     // palette entry with 5551 bit 15 set has its index zeroed out of the pixel
@@ -2001,7 +2001,7 @@ static void FUN_00484c40(void)
     int matCount = *(DWORD*)(page + 0x340);     // m_NumCLUTs
     for (int i = 0; i < matCount; i++) {
         BYTE* mat = page + i * 0x68;
-        int* vtable = *(int**)mat;
+        void** vtable = *(Ptr32<void*>*)mat;   // native table behind the 4-byte vtable slot
         void* pixelData = NULL;
         DWORD clutPtr = 0;
         typedef int (*LockFn)(void* self, void** outData, DWORD* outClut);
@@ -2010,7 +2010,7 @@ static void FUN_00484c40(void)
         // (+0x04), outClut = m_pPalette (+0x08, the CLUT heap copy).
         // The original ignores the result; the guard is port-only defence.
         if (((LockFn)vtable[4])(mat, &pixelData, &clutPtr) != 0) {
-            BYTE* clut = (BYTE*)(ULONG_PTR)clutPtr;
+            BYTE* clut = (BYTE*)Addr32Ptr((ULONG_PTR)clutPtr);
             BYTE* px = (BYTE*)pixelData;
             int size = *(DWORD*)(mat + 0x2c) * *(DWORD*)(mat + 0x30);
             for (int clutIdx = 0; clutIdx < 0x100; clutIdx++) {
@@ -2033,7 +2033,7 @@ static void FUN_00484c40(void)
         *(DWORD*)(mat + 0x58) = depth + 0x1e0;
         *(DWORD*)(mat + 0x5c) = (bank & 0xf) << 6;
         *(DWORD*)(mat + 0x60) = (bank & 0x10) << 4;
-        void** d3dVtable = *(void***)g_pMarniDirect3D;
+        void** d3dVtable = *(Ptr32<void*>*)g_pMarniDirect3D;
         typedef DWORD (*CreateTextureFn)(void*, BYTE*, int, int);
         CreateTextureFn createTex = (CreateTextureFn)d3dVtable[6];
         DWORD handle = createTex(g_pMarniDirect3D, mat, 0x21, 0);
@@ -2046,7 +2046,7 @@ static void FUN_00484c40(void)
 // (0x00484dc0)
 static void FUN_00484dc0(void)
 {
-    int* tmdHdr = (int*)DAT_00aae740;
+    int* tmdHdr = (int*)Addr32Ptr(DAT_00aae740);
     int bank = DAT_00aad6ec;
 
     CMarniDirect3DTMD* tmd = (CMarniDirect3DTMD*)g_renderStateTMD;
@@ -2058,7 +2058,7 @@ static void FUN_00484dc0(void)
     PSXObject_Store(tmd, tmdHdr, 0, bank, 0x80);
 
     // 0x00484e05: bind the render-state texture page
-    tmd->Create(g_pMarniDirect3D, g_renderStateTex, (void*)1);
+    tmd->Create(g_pMarniDirect3D, g_renderStateTex, (void*)Addr32Ptr(1));
 
     // 0x00484e0c-0x00484e2f: mark every embedded object's transparency flag
     // (stride 0x108: each m_objectData entry and its copy, +0 and +0x84)
