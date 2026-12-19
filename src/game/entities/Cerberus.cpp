@@ -175,6 +175,7 @@ void cerberus_beh_maul(void);        // 0x00499780
 void cerberus_beh_bite(void);        // 0x004999d0
 void cerberus_beh_scd(void);         // 0x00499ab0
 void cerberus_beh_stalk(void);       // 0x00499d90
+void cerberus_beh_attack(void);      // port addition, REB mode: behaviour 13
 
 // ---------------------------------------------------------------------------
 // 0x004d4810 - ONE pointer block read through TWO bases, the same trap the
@@ -185,10 +186,12 @@ void cerberus_beh_stalk(void);       // 0x00499d90
 //
 // cerberus_update calls `[ECX*4 + 0x4d4810]` (0x00497fd3) and
 // cerberus_behavior_run calls `[ECX*4 + 0x4d4824]` (0x004983c2), so
-// behaviour[n] IS state[n + 5]. Entry [15] is the NULL terminator; behaviour
-// index 10 would land on it, and nothing ever produces a 10.
+// behaviour[n] IS state[n + 5]. Entry [15] was the NULL terminator; behaviour
+// index 10 would land on it, and nothing in the original produces a 10. The
+// port puts REB mode's attack on a person there (behaviour 13, see
+// cerberus_beh_attack) and keeps the terminator after it.
 // ---------------------------------------------------------------------------
-void* const cerberus_states_table[16] = {
+void* const cerberus_states_table[17] = {
     (void*)cerberus_init,          // [0]  one-time init
     (void*)cerberus_behavior_run,  // [1]  behaviour driver
     (void*)cerberus_damaged,       // [2]  hit reaction
@@ -205,7 +208,8 @@ void* const cerberus_states_table[16] = {
     (void*)cerberus_beh_bite,      // [12] = behaviour[7]
     (void*)cerberus_beh_scd,       // [13] = behaviour[8]
     (void*)cerberus_beh_stalk,     // [14] = behaviour[9]
-    NULL                           // [15] terminator
+    (void*)cerberus_beh_attack,    // [15] = behaviour[10], port addition
+    NULL                           // [16] terminator
 };
 void* const* const cerberus_behavior_view = &cerberus_states_table[5];
 
@@ -717,10 +721,27 @@ void cerberus_beh_select_stalk(void)
 }
 
 // ---------------------------------------------------------------------------
-// 0x004d4850 - behaviour selector table, indexed by behavior_flags (0..12).
-// The 14th slot in the original is the NULL terminator; nothing produces 13.
+// Port addition, REB mode: behavior_flags 13, set by a scene's script. The dog
+// goes for the nearest person in the room instead of the player: Rebecca's
+// kennels scene (tools/rebecca/day/cutscenes.ts, cut-partner-death). No room
+// of the original sets 13, so the USA game never reaches it.
 // ---------------------------------------------------------------------------
-void (*const cerberus_behavior_select_tbl[13])(void) = {
+void cerberus_beh_select_attack(void)
+{
+    ENTITY->ignore_player_flag = 10;   // -> cerberus_beh_attack
+    ENTITY->move_speed_current = 0;
+    ENTITY->blend_counter = 7;
+    ENTITY->timing_control = 0;
+    ENTITY->hit_state = 0;
+    CB_AGGRO = 0;
+}
+
+// ---------------------------------------------------------------------------
+// 0x004d4850 - behaviour selector table, indexed by behavior_flags (0..12).
+// The 14th slot in the original is the NULL terminator; nothing in the
+// original produces 13. The port's REB scenes do (cerberus_beh_select_attack).
+// ---------------------------------------------------------------------------
+void (*const cerberus_behavior_select_tbl[14])(void) = {
     cerberus_beh_select_patrol,    // [0]  0x00498450
     cerberus_beh_select_patrol,    // [1]
     cerberus_beh_select_patrol,    // [2]
@@ -733,7 +754,8 @@ void (*const cerberus_behavior_select_tbl[13])(void) = {
     cerberus_beh_select_strafe,    // [9]  0x004987c0
     cerberus_beh_select_alert,     // [10] 0x00498830
     cerberus_beh_select_alert,     // [11]
-    cerberus_beh_select_stalk      // [12] 0x004988a0
+    cerberus_beh_select_stalk,     // [12] 0x004988a0
+    cerberus_beh_select_attack     // [13] port addition, REB mode
 };
 
 // ---------------------------------------------------------------------------
@@ -1657,6 +1679,85 @@ void cerberus_beh_scd(void)
 {
     ENTITY->ignore_player_flag = 0;
     Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x100);
+}
+
+// ============================================================================
+// Port addition, REB mode: behaviour 10 (behavior_flags 13) - the attack on a
+// person. The dog runs at the nearest person in the room (an NPC, entity ids
+// 0x20-0x2F), and once it reaches them bites at them where they are until the
+// script gives it another behaviour. The player is never its target, and it
+// never hurts her (hit_state 0). Only a scene's script sets it.
+// ============================================================================
+
+/** Where the nearest live person in the room stands, by the |dx| + |dz| the dog uses for the player. */
+static bool cerberus_nearest_person(VECTOR* at, int* dist)
+{
+    bool found = false;
+    for (int i = 0; i < 30; i++) {
+        const Entity& e = g_EnemiesList[i];
+        if ((e.status_flags & 1) == 0 || e.id < 0x20 || e.id > 0x2F) {
+            continue;
+        }
+        int dx = e.scaMatrixData.localMatrix.t[0] - ENTITY->scaMatrixData.localMatrix.t[0];
+        int dz = e.scaMatrixData.localMatrix.t[2] - ENTITY->scaMatrixData.localMatrix.t[2];
+        int d = (dx < 0 ? -dx : dx) + (dz < 0 ? -dz : dz);
+        if (!found || d < *dist) {
+            found = true;
+            *dist = d;
+            at->x = e.scaMatrixData.localMatrix.t[0];
+            at->y = 0;
+            at->z = e.scaMatrixData.localMatrix.t[2];
+        }
+    }
+    return found;
+}
+
+/** How close the dog runs before it stops and bites: about its body length. */
+static const int CB_ATTACK_REACH = 1100;
+
+void cerberus_beh_attack(void)
+{
+    // The script has set another behaviour: choose it on the next frame.
+    if (ENTITY->behavior_flags != 13) {
+        ENTITY->ignore_player_flag = 0;
+        return;
+    }
+
+    VECTOR target;
+    int dist = 0;
+    if (!cerberus_nearest_person(&target, &dist)) {
+        // Nobody to go for: stand.
+        ENTITY->animationId = 0;
+        Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x100);
+        return;
+    }
+
+    if (ENTITY->action_behavior == 0) {
+        // The run: up to the chase's top speed, turning toward them.
+        cerberus_speed_up(0x14, 0xF0);
+        entity_rotate_toward_target(&target, 0x80);
+        Add_speedXZ(0);
+        cerberus_set_turn_anim(0);
+        if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x200) != 0) {
+            Snd_em(0);   // running loop cue
+        }
+        if (dist < CB_ATTACK_REACH) {
+            ENTITY->action_behavior = 1;
+            ENTITY->move_speed_current = 0;
+            ENTITY->animationId = 4;   // the close-range snap, as cerberus_beh_select_bite
+            ENTITY->animation_frame_id = 0;
+            ENTITY->timing_control = 0;
+            ENTITY->blend_counter = 7;
+            Snd_em(3);   // bite
+        }
+        return;
+    }
+
+    // At them: keep facing them and snapping, a bite cue each time round.
+    entity_rotate_toward_target(&target, 0x40);
+    if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x100) != 0) {
+        Snd_em(3);
+    }
 }
 
 // ============================================================================

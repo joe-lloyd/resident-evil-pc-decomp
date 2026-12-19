@@ -61,6 +61,8 @@ export type Beat =
   | { readonly kind: 'scd'; readonly lines: readonly string[] }
   /** Stand the room's held enemies (a `holds` scene), in their slots' order, still held. */
   | { readonly kind: 'pack'; readonly at: readonly Spot[] }
+  /** Send the held enemies at the nearest person in the room: the dog's behaviour 13 (Cerberus.cpp, a port addition). */
+  | { readonly kind: 'attack' }
   /** Let the held enemies go: behaviour 12, the stalk, as the yard's dog is let go. */
   | { readonly kind: 'loose' };
 
@@ -81,6 +83,7 @@ export const gone = (who: Person): Beat => ({ kind: 'gone', who });
 export const give = (item: string, full: string): Beat => ({ kind: 'give', item, full });
 export const scd = (...lines: string[]): Beat => ({ kind: 'scd', lines });
 export const pack = (...at: Spot[]): Beat => ({ kind: 'pack', at });
+export const attack = (): Beat => ({ kind: 'attack' });
 export const loose = (): Beat => ({ kind: 'loose' });
 
 /** What starts a scene. It runs once: its flag is set as it starts. */
@@ -422,6 +425,11 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
         if (!scene.holds) throw new Error(`${scene.id}: pack needs a scene that holds the room's enemies`);
         packed = b.at.length;
         b.at.forEach((p, i) => ev.push(`pos_set(${i}, 0, ${p.angle ?? 0}, 0, ${p.x}, 0, ${p.z});  // a held enemy`));
+        break;
+      case 'attack':
+        if (!packed) throw new Error(`${scene.id}: attack before pack`);
+        // Behaviour 13: each runs at the nearest person and bites at them there.
+        ev.push('scd {', ...Array.from({ length: packed }, (_, i) => `    eml_state(0, ${i}, 0, 13, 0);`), '    return;', '}');
         break;
       case 'loose':
         if (!packed) throw new Error(`${scene.id}: loose before pack`);
