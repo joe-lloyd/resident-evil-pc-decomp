@@ -38,6 +38,32 @@
     15300
    ],
    "fov": 210
+  },
+  {
+   "from": [
+    -2550,
+    -4080,
+    19550
+   ],
+   "to": [
+    6409,
+    -510,
+    8551
+   ],
+   "fov": 230
+  },
+  {
+   "from": [
+    21250,
+    -5780,
+    24650
+   ],
+   "to": [
+    32436,
+    -510,
+    6664
+   ],
+   "fov": 230
   }
  ],
  "walls": [
@@ -351,7 +377,7 @@
    "z0": 18290,
    "x1": 2620,
    "z1": 19110,
-   "name": "Probe: Privy wall w"
+   "name": "Probe: Privy dark"
   },
   {
    "shape": "box",
@@ -565,6 +591,8 @@
  "notes": [
   "from where the track comes in: the tower, Walt on the rocks, his bicycle",
   "from the north-west: the open cage at the stair's foot, the body beyond",
-  "from the north-east by the sign: under the tower to the privy, the woodpile, the body on the rocks"
+  "from the north-east by the sign: under the tower to the privy, the woodpile, the body on the rocks",
+  "from the trees south-west, looking north-east: the west side of the tower's legs",
+  "from the south, looking north-east: the logging track's end and the rocks under the tower"
  ]
 }

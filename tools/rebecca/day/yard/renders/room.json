@@ -51,6 +51,32 @@
     20740
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    34000,
+    -4080,
+    22950
+   ],
+   "to": [
+    10574,
+    -510,
+    5678
+   ],
+   "fov": 230
+  },
+  {
+   "from": [
+    0,
+    -4080,
+    19550
+   ],
+   "to": [
+    4216,
+    -510,
+    14705
+   ],
+   "fov": 230
   }
  ],
  "walls": [
@@ -180,7 +206,7 @@
    "z0": 10382,
    "x1": 27780,
    "z1": 10443,
-   "name": "Probe: Cabin log.027"
+   "name": "Probe: Cabin log.021"
   },
   {
    "shape": "box",
@@ -340,7 +366,7 @@
    "z0": 16247,
    "x1": 16050,
    "z1": 16308,
-   "name": "Probe: Truck door"
+   "name": "Probe: Truck"
   },
   {
    "shape": "box",
@@ -368,14 +394,6 @@
   },
   {
    "shape": "box",
-   "x0": 5540,
-   "z0": 17522,
-   "x1": 5850,
-   "z1": 17583,
-   "name": "Probe: Rocks south-west"
-  },
-  {
-   "shape": "box",
    "x0": 9110,
    "z0": 16760,
    "x1": 19110,
@@ -384,31 +402,31 @@
   },
   {
    "shape": "box",
-   "x0": 5285,
+   "x0": 5030,
    "z0": 17777,
-   "x1": 6105,
+   "x1": 6360,
    "z1": 17838,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 5030,
+   "x0": 4775,
    "z0": 18032,
-   "x1": 6360,
+   "x1": 6615,
    "z1": 18093,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 4262,
-   "z0": 18287,
-   "x1": 4323,
-   "z1": 18348,
-   "name": "Probe: Rocks south-west"
+   "x0": 28745,
+   "z0": 18032,
+   "x1": 30500,
+   "z1": 18093,
+   "name": "Probe: Rocks south-east"
   },
   {
    "shape": "box",
-   "x0": 5030,
+   "x0": 4520,
    "z0": 18287,
    "x1": 6615,
    "z1": 18348,
@@ -416,25 +434,25 @@
   },
   {
    "shape": "box",
-   "x0": 29255,
-   "z0": 18287,
-   "x1": 30500,
-   "z1": 18348,
-   "name": "Probe: Rocks south-east"
-  },
-  {
-   "shape": "box",
-   "x0": 3500,
+   "x0": 4010,
    "z0": 18542,
-   "x1": 6870,
+   "x1": 6615,
    "z1": 18603,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 3500,
+   "x0": 28490,
+   "z0": 18290,
+   "x1": 30500,
+   "z1": 18600,
+   "name": "Probe: Rocks south-east"
+  },
+  {
+   "shape": "box",
+   "x0": 3755,
    "z0": 18797,
-   "x1": 7125,
+   "x1": 6870,
    "z1": 18858,
    "name": "Probe: Rocks south-west"
   },
@@ -448,39 +466,39 @@
   },
   {
    "shape": "box",
-   "x0": 28745,
-   "z0": 18545,
+   "x0": 28235,
+   "z0": 18797,
    "x1": 30500,
-   "z1": 18855,
+   "z1": 18858,
    "name": "Probe: Rocks south-east"
   },
   {
    "shape": "box",
-   "x0": 3500,
-   "z0": 19055,
-   "x1": 7380,
-   "z1": 19365,
-   "name": "Probe: Rocks south-west"
-  },
-  {
-   "shape": "box",
-   "x0": 3500,
-   "z0": 19562,
-   "x1": 8145,
-   "z1": 19623,
+   "x0": 3755,
+   "z0": 19052,
+   "x1": 7125,
+   "z1": 19113,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
    "x0": 3755,
-   "z0": 19817,
-   "x1": 6615,
-   "z1": 19878,
+   "z0": 19307,
+   "x1": 7380,
+   "z1": 19368,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 7070,
+   "x0": 4010,
+   "z0": 19562,
+   "x1": 7380,
+   "z1": 19623,
+   "name": "Probe: Rocks south-west"
+  },
+  {
+   "shape": "box",
+   "x0": 4265,
    "z0": 19817,
    "x1": 7890,
    "z1": 19878,
@@ -504,9 +522,9 @@
   },
   {
    "shape": "box",
-   "x0": 4010,
+   "x0": 4775,
    "z0": 20072,
-   "x1": 7635,
+   "x1": 8145,
    "z1": 20133,
    "name": "Probe: Rocks south-west"
   },
@@ -576,9 +594,17 @@
   },
   {
    "shape": "box",
-   "x0": 4520,
+   "x0": 28745,
+   "z0": 20072,
+   "x1": 30500,
+   "z1": 20133,
+   "name": "Probe: Rocks south-east"
+  },
+  {
+   "shape": "box",
+   "x0": 5030,
    "z0": 20327,
-   "x1": 7635,
+   "x1": 8145,
    "z1": 20388,
    "name": "Probe: Rocks south-west"
   },
@@ -592,25 +618,33 @@
   },
   {
    "shape": "box",
-   "x0": 28745,
-   "z0": 20075,
+   "x0": 29000,
+   "z0": 20327,
    "x1": 30500,
-   "z1": 20385,
+   "z1": 20388,
    "name": "Probe: Rocks south-east"
   },
   {
    "shape": "box",
-   "x0": 5030,
+   "x0": 5795,
    "z0": 20582,
-   "x1": 7380,
+   "x1": 6105,
    "z1": 20643,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 29000,
+   "x0": 6560,
    "z0": 20582,
-   "x1": 29820,
+   "x1": 7890,
+   "z1": 20643,
+   "name": "Probe: Rocks south-west"
+  },
+  {
+   "shape": "box",
+   "x0": 29510,
+   "z0": 20582,
+   "x1": 30500,
    "z1": 20643,
    "name": "Probe: Rocks south-east"
   }
@@ -635,10 +669,10 @@
  ],
  "probe": {
   "Truck": 471,
-  "Rocks south-west": 154,
+  "Rocks south-west": 140,
+  "Rocks south-east": 92,
   "Cabin body": 91,
-  "Shed walls": 83,
-  "Rocks south-east": 78,
+  "Shed walls": 82,
   "Shed roof": 64,
   "Shed roof.001": 64,
   "Cabin log.041": 58,
@@ -688,6 +722,7 @@
   "Text": 2,
   "Cabin log.022": 2,
   "Shed corner post": 2,
+  "Shed corner post.002": 2,
   "Door jamb": 2,
   "Door jamb.001": 2,
   "Jerrycan": 2,
@@ -698,7 +733,6 @@
   "Sign post.001": 1,
   "Split log.024": 1,
   "Flagpole": 1,
-  "Shed corner post.002": 1,
   "Door brace": 1,
   "Shed corner post.001": 1,
   "Shed corner post.003": 1,

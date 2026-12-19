@@ -51,6 +51,32 @@
     -1700
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    340,
+    -5100,
+    340
+   ],
+   "to": [
+    5355,
+    -510,
+    6715
+   ],
+   "fov": 230
+  },
+  {
+   "from": [
+    13940,
+    -4080,
+    17340
+   ],
+   "to": [
+    13345,
+    -510,
+    6205
+   ],
+   "fov": 170
   }
  ],
  "walls": [
@@ -172,7 +198,7 @@
    "z0": 13102,
    "x1": 7040,
    "z1": 13163,
-   "name": "Probe: Shelf"
+   "name": "Probe: Tin 6"
   },
   {
    "shape": "box",
@@ -296,7 +322,7 @@
   "Crow on the rail": 1,
   "Handset cord": 1,
   "Scratches 2": 1,
-  "Hatch rail post.001": 1,
+  "Hatch rail post": 1,
   "Tin 0": 1,
   "Sight.001": 1,
   "Tin 2": 1,
@@ -436,6 +462,8 @@
   "inside, high in the north-west corner: the fire finder, the cot, the door, the valley through the glass",
   "inside, high in the south-east corner: the hatch, the desk and the log, the west windows",
   "out past the south-west corner: the catwalk to the open door, the broken east rail",
-  "out past the north-west corner, along the north catwalk: the smoke in the valley, the mansion far off"
+  "out past the north-west corner, along the north catwalk: the smoke in the valley, the mansion far off",
+  "out in the air past the north-west corner: where the north and west catwalks meet",
+  "out past the south-east corner, low: up the east catwalk to the broken rail"
  ]
 }
