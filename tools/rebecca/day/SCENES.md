@@ -89,8 +89,10 @@ rules:
      in front of the lens;
    - plain surfaces, and the story too small to see.
 3. Check she can be seen everywhere she can walk:
-   `node tools/rebecca/day/coverage.ts <slug> /tmp/reb-preview/<slug>`. At
-   most 5% lost. Move or add a camera if not.
+   `node tools/rebecca/day/seen.ts --map --renders /tmp/reb-preview/<slug> <slug>`.
+   At most 5% unseen. Move or add a camera if not:
+   `node tools/rebecca/day/camera-search.ts <slug>` suggests views for the
+   floor no camera shows.
    Then check her floor against the pictures, after `day/scripts.ts`:
    `node tools/rebecca/day/walkable.ts <slug>`. It lists floor a camera
    draws a wall or a prop through her on, floor with nothing under it,
