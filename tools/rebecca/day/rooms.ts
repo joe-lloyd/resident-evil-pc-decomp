@@ -297,7 +297,15 @@ const CAMERA_COVER: Readonly<Record<string, DayRoom['cameraCover']>> = {
   // as the view from inside the back gate sees them. The other runs as well
   // are more than that view's masks hold without cutting her (masks.ts).
   kennels: { 0: [{ x0: 5300, z0: 14500, x1: 9900, z1: 17500 }] },
-
+  // The faller starts on the road north of the log truck and walks round it
+  // to her. The view along the truck holds her south of it and looks across
+  // the load at that road, and past the cab at its east end.
+  'logging-road': {
+    1: [
+      { x0: 2100, z0: 7480, x1: 31900, z1: 11400 },
+      { x0: 24300, z0: 11400, x1: 31900, z1: 18000 },
+    ],
+  },
   sawmill: {
     2: [{ x0: 14200, z0: 17900, x1: 16500, z1: 20240 }],
     4: [BEHIND_SAW, { x0: 15200, z0: 4960, x1: 18540, z1: 6900 }],

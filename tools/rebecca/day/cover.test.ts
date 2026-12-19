@@ -126,6 +126,7 @@ const ACROSS: readonly (readonly [slug: string, camera: number, x: number, z: nu
   ['estate-wall', 6, 27900, 18465, around(27900, 18465)],
   ['quarry', 2, 15320, 2740, { x0: 10600, z0: 2300, x1: 24500, z1: 8900 }],
   ['kennels', 0, 6480, 16000, { x0: 5500, z0: 14900, x1: 9700, z1: 17200 }],
+  ['logging-road', 1, 18040, 8180, { x0: 6000, z0: 7900, x1: 31500, z1: 11000 }],
 ];
 
 test('an enemy on floor a view does not hold is behind the scenery in front of him, where the room puts him and where he keeps to', { skip: !ACROSS.every(([slug, camera]) => rendered(slug, camera)) && 'needs the private room renders' }, () => {
