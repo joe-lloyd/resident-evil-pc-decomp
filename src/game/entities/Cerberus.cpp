@@ -1719,6 +1719,26 @@ static Entity* cerberus_nearest_person(VECTOR* at, int* dist)
     return found;
 }
 
+/**
+ * Whether the person's model has the grab: an overlay built before it was
+ * added has fewer animations, and an old room script would still be waiting
+ * on the person's own animation. The list's entries run up to the first
+ * frame list, as tools/rebecca/npc/emd.ts readAnimations counts them.
+ */
+static bool cerberus_person_has_grab(const Entity* person)
+{
+    const unsigned short* edd = (const unsigned short*)Addr32Ptr(person->animBase);
+    unsigned int end = 0xFFFF;
+    unsigned int count = 0;
+    while (count * 4 < end) {
+        if (edd[count * 2 + 1] < end) {
+            end = edd[count * 2 + 1];
+        }
+        count++;
+    }
+    return count > CB_PERSON_GRABBED;
+}
+
 /** Whether a dog already has this person in its grab. */
 static bool cerberus_person_grabbed(const Entity* person)
 {
@@ -1777,8 +1797,8 @@ void cerberus_beh_attack(void)
         ENTITY->timing_control = 0;
         ENTITY->blend_counter = 0;
         ENTITY->animation_frame_id = 0;
-        if (cerberus_person_grabbed(person)) {
-            // Another dog has them: bite where they lie.
+        if (cerberus_person_grabbed(person) || !cerberus_person_has_grab(person)) {
+            // Another dog has them, or their model has no grab: bite where they are.
             ENTITY->action_behavior = 1;
             ENTITY->animationId = 4;   // the close-range snap, as cerberus_beh_select_bite
             ENTITY->blend_counter = 7;
