@@ -51,6 +51,32 @@
     18700
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    19550,
+    -7140,
+    -2550
+   ],
+   "to": [
+    10285,
+    -510,
+    1275
+   ],
+   "fov": 200
+  },
+  {
+   "from": [
+    28050,
+    -4080,
+    850
+   ],
+   "to": [
+    29325,
+    -510,
+    18615
+   ],
+   "fov": 230
   }
  ],
  "walls": [
@@ -436,7 +462,7 @@
    "z0": 12762,
    "x1": 19450,
    "z1": 12823,
-   "name": "Probe: Crow on the deer wing.001"
+   "name": "Probe: Crow on the deer"
   },
   {
    "shape": "box",
@@ -830,7 +856,7 @@
   "Outcrop.003": 47,
   "Head house wall e": 47,
   "Hut wall w": 41,
-  "Head house wall s": 32,
+  "Head house wall s": 31,
   "Cairn 1": 27,
   "Cairn 3": 24,
   "Cairn 2": 24,
@@ -845,7 +871,7 @@
   "Hut wall n.003": 17,
   "Hut wall n.001": 16,
   "Head house wall n": 16,
-  "Head house wall w.003": 15,
+  "Head house wall w.003": 16,
   "Head house wall w.001": 14,
   "Hut wall e.003": 12,
   "Hut wall e": 10,
@@ -1006,6 +1032,8 @@
   "from the south by the head house: the ridge north, the deer and its crows, the hut, the trail to the mast",
   "from the north-east: the head house and its headframe, the cairns, the deer",
   "from the south-west: the instrument screen, the blood north, the mast far off",
-  "from the trail's north end: the hut's door, the screen, the head house far end"
+  "from the trail's north end: the hut's door, the screen, the head house far end",
+  "high past the north edge, looking west along it",
+  "from the north-east, looking south down the east side"
  ]
 }

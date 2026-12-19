@@ -28,14 +28,14 @@
   },
   {
    "from": [
-    11475,
-    -2465,
-    7310
+    12240,
+    -2550,
+    9690
    ],
    "to": [
-    12410,
-    -2635,
-    2380
+    12325,
+    -850,
+    2720
    ],
    "fov": 200
   }
@@ -206,6 +206,6 @@
  "notes": [
   "from the cellar hole: the south leg, bars of light across the clay, the pipes",
   "from the corner: back west along the south leg to the cellar's glow",
-  "from the foot of the north leg: up it to the ladder and the hatch"
+  "from the corner, back against the south wall: up the north leg to the ladder and the hatch"
  ]
 }

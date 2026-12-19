@@ -77,6 +77,19 @@
     21250
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    21250,
+    -4080,
+    2550
+   ],
+   "to": [
+    14025,
+    -510,
+    5355
+   ],
+   "fov": 170
   }
  ],
  "walls": [
@@ -566,7 +579,7 @@
    "z0": 9447,
    "x1": 29395,
    "z1": 9508,
-   "name": "Probe: Ore cart"
+   "name": "Probe: Mine rails rails"
   },
   {
    "shape": "box",
@@ -1279,6 +1292,7 @@
   "from the spoil lip: the worker in front of the blocks, the benches above",
   "from the floor north-east of the hut: its door and its signs, the way in, the derrick",
   "from by the body: the crusher, the rails out east to the mine",
-  "from the north-west by the derrick's foot: the floor, the kill, the truck"
+  "from the north-west by the derrick's foot: the floor, the kill, the truck",
+  "low by the north face, looking west along it"
  ]
 }
