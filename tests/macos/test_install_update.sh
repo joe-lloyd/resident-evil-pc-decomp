@@ -54,7 +54,19 @@ mkdir -p "$T/junk"
 bash "$INSTALL" --update "$T/junk" "$GAME" > /dev/null 2>&1 && fail "accepted a folder that is neither"
 grep -q test.re1.new "$GAME/ResidentEvil.app/Contents/Info.plist" || fail "the app moved on a refused update"
 
-# 4. While the game runs: refused, nothing moved.
+# 4. A new app that fails its signature check: refused, the old app stays.
+make_app "$T/bad/ResidentEvil.app" bad
+printf 'tampered' >> "$T/bad/ResidentEvil.app/Contents/MacOS/ResidentEvil"
+# The earlier cases' backups out of the way, so nothing but this case can stop it.
+mv "$T/Games/RE1 replaced" "$T/replaced-earlier"
+bash "$INSTALL" --update "$T/bad/ResidentEvil.app" "$GAME" > /dev/null 2>&1 && fail "installed an app that fails its signature check"
+grep -q test.re1.new "$GAME/ResidentEvil.app/Contents/Info.plist" || fail "the working app moved for a bad one"
+codesign --verify --deep --strict "$GAME/ResidentEvil.app" || fail "the working app no longer verifies"
+[ ! -e "$T/Games/RE1 replaced" ] || fail "the working app was moved aside for a bad one"
+[ -d "$GAME/.ResidentEvil.app.new" ] || fail "the bad copy is not where the message says"
+mv "$GAME/.ResidentEvil.app.new" "$T/bad-staged"
+
+# 5. While the game runs: refused, nothing moved.
 "$GAME/ResidentEvil.app/Contents/MacOS/ResidentEvil" 30 &
 RUNNING=$!
 bash "$INSTALL" --update "$T/new/REB" "$GAME" > /dev/null 2>&1 && fail "updated while the game ran"
