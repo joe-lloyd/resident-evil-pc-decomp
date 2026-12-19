@@ -49,9 +49,9 @@ if (ck(FG_COMMON, 146, 1)) {
 }
 // cut-partner-death (day/cutscenes.ts): its people, and what starts it. FG_COMMON 111 once it has run.
 if (ck(FG_COMMON, 111, 1)) {
-    enemy(33, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 13600, 0, 16150, 6, 0, 0, 0);  // Dana
+    enemy(33, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 17075, 0, 9825, 6, 0, 0, 0);  // Dana
 } else {
-    enemy(33, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 13600, 0, 16150, 6, 4, 29, 0);  // Dana
+    enemy(33, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 17075, 0, 9825, 6, 59, 144, 0);  // Dana
 }
 return;
 
@@ -132,13 +132,28 @@ scd {
     return;
 }
 dir_set(0, 0, 3072, 0, 17000, 0, 5780);  // her, in from estate-wall
-cutnext(0);
+cutnext(6);
 message(142, 0, 0);  // her
 wait_voice();
+// She walks to (14950, 11950).
+set_entity(ENT_PLAYER, 0);
+anim_begin();
+    anim_pose(2, 14950, 11950, 62);
+anim_end_release();
+do {
+    yield();
+} while (ck(FG_ROOM, 62, 1));
 set_entity(ENT_ENEMY, 6);
 anim_begin();
-    anim_pose(6, 17000, 5780, 62);
+    anim_pose(6, 14950, 11950, 62);
 anim_end();
+do {
+    yield();
+} while (ck(FG_ROOM, 62, 1));
+set_entity(ENT_PLAYER, 0);
+anim_begin();
+    anim_pose(6, 17075, 9825, 62);
+anim_end_release();
 do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
@@ -197,7 +212,7 @@ message(148, 0, 0);  // her
 wait_voice();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
-    anim_pose(6, 21500, 13800, 62);
+    anim_pose(6, 19625, 4425, 62);
 anim_end();
 do {
     yield();
@@ -214,34 +229,19 @@ anim_begin();
     anim_play(0, 63, 0);
     anim_flags(0, 16);
 anim_end();
-pos_set(0, 0, 2236, 0, 21500, 0, 13800);  // a held enemy
-pos_set(1, 0, 2200, 0, 22500, 0, 14600);  // a held enemy
-pos_set(2, 0, 2100, 0, 21200, 0, 15400);  // a held enemy
+pos_set(0, 0, 2786, 0, 19625, 0, 4425);  // a held enemy
+pos_set(1, 0, 2700, 0, 20900, 0, 4425);  // a held enemy
+pos_set(2, 0, 2650, 0, 21750, 0, 4850);  // a held enemy
 scd {
     eml_state(0, 0, 0, 13, 0);
     eml_state(0, 1, 0, 13, 0);
     eml_state(0, 2, 0, 13, 0);
     return;
 }
-sleep(25);
-set_entity(ENT_ENEMY, 6);
-anim_begin();
-    anim_play(9, 62, 0);
-anim_end();
-do {
-    yield();
-} while (ck(FG_ROOM, 62, 1));
-set_entity(ENT_ENEMY, 6);
-anim_begin();
-    anim_play(4, 62, 0);
-anim_end();
-do {
-    yield();
-} while (ck(FG_ROOM, 62, 1));
-sleep(45);
+sleep(40);
 message(150, 0, 0);  // her
 wait_voice();
-sleep(15);
+sleep(60);
 message(151, 0, 0);  // her
 wait_voice();
 scd {

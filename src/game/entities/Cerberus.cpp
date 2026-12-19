@@ -1684,35 +1684,82 @@ void cerberus_beh_scd(void)
 // ============================================================================
 // Port addition, REB mode: behaviour 10 (behavior_flags 13) - the attack on a
 // person. The dog runs at the nearest person in the room (an NPC, entity ids
-// 0x20-0x2F), and once it reaches them bites at them where they are until the
-// script gives it another behaviour. The player is never its target, and it
-// never hurts her (hit_state 0). Only a scene's script sets it.
+// 0x20-0x2F). The first to reach them kills them as a dog kills the player
+// (cerberus_beh_maul): its own animation 8 with the person snapped under it in
+// the victim's side of the grab, which npc/people.ts copies into every
+// person's model as CB_PERSON_GRABBED from this dog's model. On frame 102 the
+// person goes grey, as the player does. A dog that comes second bites at them
+// where they lie. The player is never its target and never hurt (hit_state
+// 0). Only a scene's script sets it.
 // ============================================================================
 
-/** Where the nearest live person in the room stands, by the |dx| + |dz| the dog uses for the player. */
-static bool cerberus_nearest_person(VECTOR* at, int* dist)
+/** The victim's side of the grab in the people's models (tools/rebecca/npc/people.ts GRABBED). */
+static const unsigned char CB_PERSON_GRABBED = 59;
+
+/** The nearest live person in the room, by the |dx| + |dz| the dog uses for the player. */
+static Entity* cerberus_nearest_person(VECTOR* at, int* dist)
 {
-    bool found = false;
+    Entity* found = 0;
     for (int i = 0; i < 30; i++) {
-        const Entity& e = g_EnemiesList[i];
-        if ((e.status_flags & 1) == 0 || e.id < 0x20 || e.id > 0x2F) {
+        Entity* e = &g_EnemiesList[i];
+        if ((e->status_flags & 1) == 0 || e->id < 0x20 || e->id > 0x2F) {
             continue;
         }
-        int dx = e.scaMatrixData.localMatrix.t[0] - ENTITY->scaMatrixData.localMatrix.t[0];
-        int dz = e.scaMatrixData.localMatrix.t[2] - ENTITY->scaMatrixData.localMatrix.t[2];
+        int dx = e->scaMatrixData.localMatrix.t[0] - ENTITY->scaMatrixData.localMatrix.t[0];
+        int dz = e->scaMatrixData.localMatrix.t[2] - ENTITY->scaMatrixData.localMatrix.t[2];
         int d = (dx < 0 ? -dx : dx) + (dz < 0 ? -dz : dz);
-        if (!found || d < *dist) {
-            found = true;
+        if (found == 0 || d < *dist) {
+            found = e;
             *dist = d;
-            at->x = e.scaMatrixData.localMatrix.t[0];
+            at->x = e->scaMatrixData.localMatrix.t[0];
             at->y = 0;
-            at->z = e.scaMatrixData.localMatrix.t[2];
+            at->z = e->scaMatrixData.localMatrix.t[2];
         }
     }
     return found;
 }
 
-/** How close the dog runs before it stops and bites: about its body length. */
+/**
+ * Whether the person's model has the grab: an overlay built before it was
+ * added has fewer animations, and an old room script would still be waiting
+ * on the person's own animation. The list's entries run up to the first
+ * frame list, as tools/rebecca/npc/emd.ts readAnimations counts them.
+ */
+static bool cerberus_person_has_grab(const Entity* person)
+{
+    const unsigned short* edd = (const unsigned short*)Addr32Ptr(person->animBase);
+    unsigned int end = 0xFFFF;
+    unsigned int count = 0;
+    while (count * 4 < end) {
+        if (edd[count * 2 + 1] < end) {
+            end = edd[count * 2 + 1];
+        }
+        count++;
+    }
+    return count > CB_PERSON_GRABBED;
+}
+
+/** Whether a dog already has this person in its grab. */
+static bool cerberus_person_grabbed(const Entity* person)
+{
+    return person->state == 8 && person->animationId == CB_PERSON_GRABBED;
+}
+
+/**
+ * The person under the dog: snap_player_to_grab_position's base point for
+ * both, then the person placed from it by their own animation, as the
+ * player's grabbed state places her (entity_apply_anim_vertex).
+ */
+static void cerberus_snap_person(Entity* person)
+{
+    snap_player_to_grab_position(person);
+    person->angle = ENTITY->angle;
+    entity_apply_anim_vertex(person, person->animHeader, person->animBase);
+    person->position.x = (short)person->scaMatrixData.localMatrix.t[0];
+    person->position.z = (short)person->scaMatrixData.localMatrix.t[2];
+}
+
+/** How close the dog runs before it stops: about its body length. */
 static const int CB_ATTACK_REACH = 1100;
 
 void cerberus_beh_attack(void)
@@ -1725,14 +1772,16 @@ void cerberus_beh_attack(void)
 
     VECTOR target;
     int dist = 0;
-    if (!cerberus_nearest_person(&target, &dist)) {
+    Entity* person = cerberus_nearest_person(&target, &dist);
+    if (person == 0) {
         // Nobody to go for: stand.
         ENTITY->animationId = 0;
         Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x100);
         return;
     }
 
-    if (ENTITY->action_behavior == 0) {
+    switch (ENTITY->action_behavior) {
+    case 0:
         // The run: up to the chase's top speed, turning toward them.
         cerberus_speed_up(0x14, 0xF0);
         entity_rotate_toward_target(&target, 0x80);
@@ -1741,22 +1790,73 @@ void cerberus_beh_attack(void)
         if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x200) != 0) {
             Snd_em(0);   // running loop cue
         }
-        if (dist < CB_ATTACK_REACH) {
+        if (dist >= CB_ATTACK_REACH) {
+            return;
+        }
+        ENTITY->move_speed_current = 0;
+        ENTITY->timing_control = 0;
+        ENTITY->blend_counter = 0;
+        ENTITY->animation_frame_id = 0;
+        if (cerberus_person_grabbed(person) || !cerberus_person_has_grab(person)) {
+            // Another dog has them, or their model has no grab: bite where they are.
             ENTITY->action_behavior = 1;
-            ENTITY->move_speed_current = 0;
             ENTITY->animationId = 4;   // the close-range snap, as cerberus_beh_select_bite
-            ENTITY->animation_frame_id = 0;
-            ENTITY->timing_control = 0;
             ENTITY->blend_counter = 7;
-            Snd_em(3);   // bite
+            Snd_em(3);
+            return;
+        }
+        // The grab, as cerberus_beh_maul's first frame takes the player. The
+        // person's animation is started as the script's anim_play starts one
+        // (state 8, behaviour 1), at frame 2 as the player's is.
+        ENTITY->action_behavior = 2;
+        ENTITY->animationId = 8;
+        ENTITY->internal_timer = 0;                 // word at +0x182
+        *((unsigned char*)ENTITY + 0x183) = 0;
+        person->state = 8;
+        person->ignore_player_flag = 0;
+        person->action_behavior = 1;
+        person->action_state = 0;
+        person->animationId = CB_PERSON_GRABBED;
+        person->animation_frame_id = 2;
+        person->scd_anim_param = 63;                // FG_ROOM 63, which nothing waits on
+        person->scd_entity_flags = 0;
+        person->scd_timer = 0;
+        cerberus_snap_person(person);
+        return;
+    case 1:
+        // At them: keep facing them and snapping, a bite cue each time round.
+        entity_rotate_toward_target(&target, 0x40);
+        if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x100) != 0) {
+            Snd_em(3);
+        }
+        return;
+    case 2: {
+        // The maul, frame for frame as cerberus_beh_maul plays it on the player.
+        ENTITY->scaMatrixData.localMatrix.t[1] = 0;
+        cerberus_snap_person(person);
+        entity_apply_anim_vertex(ENTITY, ENTITY->animHeader, ENTITY->animBase);
+        if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x100) != 0) {
+            ENTITY->action_behavior = 3;   // it holds its last frame, as the maul does
+        }
+        char frame = (char)ENTITY->animation_frame_id;
+        if (frame == 0x28) {        // 40
+            Snd_em(3);
+        }
+        if (frame == 0x5E) {        // 94
+            Snd_em(7);
+        }
+        if (frame == 0x66) {        // 102 - the body goes grey, as the player's does
+            CB_BLOOD = 6;
+            JointStruct* pj = person->jointsStructs;
+            JointApplyColorTint(pj,       0x30, 0x80820, (void*)Addr32Ptr(0x00606060));
+            JointApplyColorTint(pj + 1,   0x30, 0x80820, (void*)Addr32Ptr(0x00606060));
+            JointApplyColorTint(pj + 9,   0x30, 0x80820, (void*)Addr32Ptr(0x00606060));
+            JointApplyColorTint(pj + 0xC, 0x30, 0x80820, (void*)Addr32Ptr(0x00606060));
         }
         return;
     }
-
-    // At them: keep facing them and snapping, a bite cue each time round.
-    entity_rotate_toward_target(&target, 0x40);
-    if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x100) != 0) {
-        Snd_em(3);
+    default:
+        return;
     }
 }
 

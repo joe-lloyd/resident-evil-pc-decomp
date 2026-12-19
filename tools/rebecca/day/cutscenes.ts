@@ -7,6 +7,7 @@
 // calls are.
 import { anim, attack, cut, face, fade, give, gone, line, loose, pack, place, say, scd, shake, wait, walk, run, type Cutscene } from './cutscene.ts';
 import { EVENT_FLAGS } from './events.ts';
+import { GRABBED } from '../npc/people.ts';
 import { LEAVE_GEAR } from './gear.ts';
 
 export const CUTSCENES: readonly Cutscene[] = [
@@ -428,39 +429,39 @@ export const CUTSCENES: readonly Cutscene[] = [
     ],
   },
   {
-    // The kennels (day/kennels/scene.py), through the back gate. Dana stands
-    // before the third run, the handler's. The pack is held out of sight
-    // until she has spoken, then stood round the hut's corner, just off the
-    // right of camera 0, and sent at her (the dog's behaviour 13, which runs
-    // at the nearest person and bites at them). She drops and falls as they
-    // reach her; they stay on her until the end lets them go on Rebecca.
-    // Camera 0 looks over Rebecca's shoulder from the gate.
+    // The kennels (day/kennels/scene.py), through the back gate. Camera 6,
+    // inside the back wall west of the gate, looks south-east down the yard:
+    // Dana in the middle of it, Rebecca on the left by the runs (the framing
+    // search in docs/REBECCA_CUTSCENES.md, "Dana's end"). The pack is held out
+    // of sight until she has spoken, then stood inside the wall east of the
+    // gate, just off the right of the picture, and sent at her (the dog's
+    // behaviour 13): the first to reach her kills her with the grab a dog kills
+    // the player with, and the end lets them go on Rebecca.
     id: 'cut-partner-death',
     room: 'kennels',
     trigger: { on: 'enter', from: 'estate-wall' },
     holds: true,
-    cast: [{ who: 'dana', at: { x: 13600, z: 16150, angle: 2048 }, after: { x: 13600, z: 16150, angle: 2048, pose: [4, 29] } }],
+    cast: [{ who: 'dana', at: { x: 17075, z: 9825, angle: 2048 }, after: { x: 17075, z: 9825, angle: 2048, pose: [GRABBED, 144] } }],
     beats: [
-      cut(0),
+      cut(6),
       say('"Dana?"'),
-      face('dana', { x: 17000, z: 5780 }),
+      walk('her', { x: 14950, z: 11950 }),
+      face('dana', { x: 14950, z: 11950 }),
+      face('her', { x: 17075, z: 9825 }),
       line('dana', '"Rebecca. I came in over the wall."'),
       line('dana', '"The runs are torn open. From the inside."'),
       line('dana', '"Their handler\'s in that one. They turned on him."'),
       say('"Where are the dogs?"'),
       line('dana', '"Out hunting. We should go before they..."'),
       wait(20),
-      say('Growling. Behind the hut.'),
-      face('dana', { x: 21500, z: 13800 }),
-      line('dana', '"Rebecca, run! Back to the gate!"'),
-      pack({ x: 21500, z: 13800, angle: 2236 }, { x: 22500, z: 14600, angle: 2200 }, { x: 21200, z: 15400, angle: 2100 }),
+      say('Growling. Behind us, at the gate.'),
+      face('dana', { x: 19625, z: 4425 }),
+      line('dana', '"Rebecca, run!"'),
+      pack({ x: 19625, z: 4425, angle: 2786 }, { x: 20900, z: 4425, angle: 2700 }, { x: 21750, z: 4850, angle: 2650 }),
       attack(),
-      wait(25),
-      anim('dana', 9),
-      anim('dana', 4),
-      wait(45),
+      wait(40),
       say('"DANA!"'),
-      wait(15),
+      wait(60),
       say("She's gone. And now they've seen me."),
       loose(),
     ],

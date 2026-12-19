@@ -225,11 +225,20 @@ take FG_COMMON 109-111, the run the kit rooms' first thoughts once had.
 | --- | --- | --- | --- |
 | 109 | `cut-partner-camp` | camp-gate | in, once `cut-den` has run (117). She is stood on the turning space, since she may come out of the camp. Dana goes in to look for survivors. |
 | 110 | `cut-partner-radio` | tower-top | up from the stairs once the breakers are closed (`line-on`, 132). She is going down to the kennels: meet her there. The radio's check says it is dead before, and gives the reminder after. |
-| 111 | `cut-partner-death` | kennels | in through the back gate. Holds the pack, stands it round the hut's corner and sends it at Dana (`attack`); she drops and falls as it reaches her and is left lying, and the pack is let go on Rebecca. |
+| 111 | `cut-partner-death` | kennels | in through the back gate. Rebecca walks in to the runs; holds the pack, stands it inside the wall east of the gate and sends it at Dana (`attack`). The first dog kills her with the grab it kills the player with; she is left lying, and the pack is let go on Rebecca. |
 
 The dogs' attack on her is the Cerberus's behaviour 13, which only a scene's
-script sets: it runs at the nearest person (entity ids 0x20-0x2F) and bites
-at them there, never at the player, until the script changes its behaviour.
+script sets: it runs at the nearest person (entity ids 0x20-0x2F), never at
+the player. The first to reach them plays its maul (its animation 8) with
+them snapped under it in the victim's side of the grab, animation 59 of every
+person's model (`npc/people.ts` `withGrab` copies it from the dog's own
+model, `EM1002.EMD`), and greys them on frame 102 as the player greys; the
+others bite where they lie. It lasts until the script changes its behaviour.
+
+The scene is shot from camera 6 throughout. A search over the room's cameras
+and floor chose it: Dana and Rebecca both whole, clear of scenery and the
+letterbox, about 78 pixels tall, with room round Dana for the dog on her and
+clear runs for the pack from just off the picture.
 
 Her theme (`music-partner`) is not played by these scenes: a scene cannot
 change the music yet.

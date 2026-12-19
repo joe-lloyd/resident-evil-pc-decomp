@@ -18,7 +18,7 @@
 17: \n\oTheir handler's in that\none. They turned on him."
 18: \n\oWhere are the dogs?"
 19: \n\oOut hunting. We should go\nbefore they..."
-20: \nGrowling. Behind the hut.
-21: \n\oRebecca, run! Back to the\ngate!"
+20: \nGrowling. Behind us, at\nthe gate.
+21: \n\oRebecca, run!"
 22: \n\oDANA!"
 23: \nShe's gone. And now\nthey've seen me.
