@@ -59,7 +59,7 @@ export type Beat =
   | { readonly kind: 'give'; readonly item: string; readonly full: string }
   /** Raw SCD commands, run as the scene reaches them (the crawl's gear loss). */
   | { readonly kind: 'scd'; readonly lines: readonly string[] }
-  /** Stand the room's held enemies (a `holds` scene), in their slots' order, still held. */
+  /** Stand the next of the room's held enemies (a `holds` scene), in their slots' order, still held: a second pack stands the ones after the first's. */
   | { readonly kind: 'pack'; readonly at: readonly Spot[] }
   /** Send the held enemies at the nearest person in the room: the dog's behaviour 13 (Cerberus.cpp, a port addition). */
   | { readonly kind: 'attack' }
@@ -423,8 +423,8 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
         break;
       case 'pack':
         if (!scene.holds) throw new Error(`${scene.id}: pack needs a scene that holds the room's enemies`);
-        packed = b.at.length;
-        b.at.forEach((p, i) => ev.push(`pos_set(${i}, 0, ${p.angle ?? 0}, 0, ${p.x}, 0, ${p.z});  // a held enemy`));
+        b.at.forEach((p, i) => ev.push(`pos_set(${packed + i}, 0, ${p.angle ?? 0}, 0, ${p.x}, 0, ${p.z});  // a held enemy`));
+        packed += b.at.length;
         break;
       case 'attack':
         if (!packed) throw new Error(`${scene.id}: attack before pack`);
