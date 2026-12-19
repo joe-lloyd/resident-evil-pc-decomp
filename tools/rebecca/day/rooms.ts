@@ -252,6 +252,8 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   // past the north-west corner. Left to the fit, the view inside the cab
   // takes it, and sees her there only through the glass.
   'tower-top': [[], [], [], { x0: 7000, x1: 15810, z0: 4590, z1: 6290 }, [], []],
+  // The north leg, up to the ladder, belongs to the view up it from the corner.
+  crawl: [[], [], { x0: 10880, x1: 13600, z0: 1700, z1: 7480, fixed: true }],
 };
 
 /** The sawmill's floor inside its walls; the plank walk to the pond is east of it. */

@@ -199,6 +199,7 @@ def build():
     ]
     for eye, look, note in cams:
         room.camera(eye, look, 200, note)
+    room.camera((0.5, 1.5, 3.0), (0.75, 4.95, 0.3), 170, "from the north-west corner, looking down the west side")
 
     # ---- Materials.
     gravel = kit.dirtied(reb.mat_surface("Depot gravel", [(0.0, (0.04, 0.032, 0.024)), (0.3, (0.1, 0.085, 0.065)), (0.5, (0.19, 0.17, 0.14)), (0.65, (0.12, 0.1, 0.075)), (0.85, (0.25, 0.23, 0.2)), (1.0, (0.08, 0.07, 0.05))], scale=7, detail=12, rough=0.8, bump=1.0), 0.9, scale=0.45)
