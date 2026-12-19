@@ -70,11 +70,12 @@ for (const s of SAVES) {
 export const ITEM_FLAGS = Array.from({ length: 50 }, (_, i) => 180 + i);
 
 /**
- * Supplies added after games of her day were saved take their flags from the
- * top of the range, not in order. A save keeps each pickup taken by its flag
- * number, so a flag handed out in order would move every pickup after it.
+ * Supplies added after games of her day were saved take the flags after the
+ * last one handed out in order (206), not a place in the order. A save keeps
+ * each pickup taken by its flag number, so a flag handed out in order would
+ * move every pickup after it. Event pickups count down from 229 (events.ts).
  */
-export const LATE_FLAGS: Readonly<Record<string, number>> = { 'mast:shotgun': 229, 'crash:shells': 228 };
+export const LATE_FLAGS: Readonly<Record<string, number>> = { 'mast:shotgun': 207, 'crash:shells': 208 };
 
 /** The item models a room needs for its supplies, in the slot order the pickups use. */
 export function supplyModels(slug: string): { from: string; index: number }[] {
