@@ -69,6 +69,13 @@ for (const s of SAVES) {
  */
 export const ITEM_FLAGS = Array.from({ length: 50 }, (_, i) => 180 + i);
 
+/**
+ * Supplies added after games of her day were saved take their flags from the
+ * top of the range, not in order. A save keeps each pickup taken by its flag
+ * number, so a flag handed out in order would move every pickup after it.
+ */
+export const LATE_FLAGS: Readonly<Record<string, number>> = { 'mast:shotgun': 229, 'crash:shells': 228 };
+
 /** The item models a room needs for its supplies, in the slot order the pickups use. */
 export function supplyModels(slug: string): { from: string; index: number }[] {
   return [...new Set(SUPPLIES[slug] ?? [])].map((k) => SUPPLY_KINDS[k].model);
@@ -118,8 +125,10 @@ export function supplyLines(slug: string, floor: Floor, flags: number[], id: num
   return kinds.flatMap((kind, i) => {
     const k = SUPPLY_KINDS[kind];
     const p = at[i]!;
-    const flag = flags.shift();
+    const late = LATE_FLAGS[`${slug}:${kind}`];
+    const flag = late ?? flags.shift();
     if (flag === undefined) throw new Error(`${slug}: no item flag left`);
+    if (late === undefined && Object.values(LATE_FLAGS).includes(flag)) throw new Error(`${slug}: the flags in order have reached ${flag}, a late supply's`);
     const slot = models.indexOf(k.model);
     const zone = `${p.x - ZONE / 2}, ${p.z - ZONE / 2}, ${ZONE}, ${ZONE}`;
     return [
