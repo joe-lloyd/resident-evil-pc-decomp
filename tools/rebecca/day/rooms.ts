@@ -91,7 +91,17 @@ export const yard: DayRoom = {
   cameraFloor: 'auto',
   // The low view from the west edge is for the corner behind the truck. Left
   // to the fit, it takes the shed path as well, where the truck hides her.
-  cameraHints: [[], [], [], [], [], { x0: 3400, x1: 9000, z0: 14500, z1: 20740 }],
+  // The pocket south of the shed is camera 2's: camera 5 is behind the shed
+  // there and cannot see her. Pinning it moves the fit's other borders, so
+  // camera 4's new view keeps its patch north of the lookout by a pin too.
+  cameraHints: [
+    [],
+    [],
+    { x0: 7200, x1: 8800, z0: 17000, z1: 20740 },
+    [],
+    { x0: 9700, x1: 14200, z0: 6300, z1: 8800 },
+    { x0: 3400, x1: 9000, z0: 14500, z1: 20740 },
+  ],
   itemModels: [{ own: 'cutters' }], // the bolt cutters (items/models.py)
 };
 
@@ -287,6 +297,7 @@ const CAMERA_COVER: Readonly<Record<string, DayRoom['cameraCover']>> = {
   // as the view from inside the back gate sees them. The other runs as well
   // are more than that view's masks hold without cutting her (masks.ts).
   kennels: { 0: [{ x0: 5300, z0: 14500, x1: 9900, z1: 17500 }] },
+
   sawmill: {
     2: [{ x0: 14200, z0: 17900, x1: 16500, z1: 20240 }],
     4: [BEHIND_SAW, { x0: 15200, z0: 4960, x1: 18540, z1: 6900 }],
