@@ -5,9 +5,11 @@
 //
 //   OVERLAY=<REB build folder> node tools/harness/tests/seen-spots.ts <out dir> [--spots <n>] [slug ...]
 //
-// Spots are chosen far apart on the camera's floor, <n> per camera (default
-// 2). A spot fails when the game's camera is not one the room's switch zones
-// can leave on screen there, or shows her worse than seen.ts's LOST. Writes
+// Spots are chosen far apart inside the camera's own trigger quads, <n> per
+// camera (default 2): she is placed, not walked, and in the gap round a
+// trigger the engine keeps whichever camera was on screen before. A spot
+// fails when the game's camera is not one the room's switch zones can leave
+// on screen there, or shows her worse than seen.ts's LOST. Writes
 // <out dir>/<slug>-cam<N>-<k>.png and index.html. Needs the engine and the
 // overlay deployed (RE1_LAB_GAME_DIR); exits 1 if any spot fails.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { open } from '../lab.ts';
 import { settle } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
-import { roomZones } from '../../rebecca/day/camera-zones.ts';
+import { inQuad, roomZones } from '../../rebecca/day/camera-zones.ts';
 import { badness, cameraDepths, type FloorScene } from '../../rebecca/day/floors.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
 import { LOST, seenFloor, type Spot } from '../../rebecca/day/seen.ts';
@@ -68,7 +70,7 @@ try {
     await link.room(spec.stage, spec.room);
     await settle(link);
     for (const [c, cam] of scene.cameras.entries()) {
-      const mine = seen.spots.filter((s) => s.shown === 'well' && s.camera === c);
+      const mine = seen.spots.filter((s) => s.shown === 'well' && s.camera === c && zones.zones[c]!.some((q) => inQuad(q, s.x, s.z)));
       for (const [k, p] of spread(mine, perCamera).entries()) {
         const angle = Math.round(((Math.atan2(-(cam.from[2] - p.z), cam.from[0] - p.x) / (2 * Math.PI)) * 4096 + 4096) % 4096);
         await link.place(Math.round(p.x), Math.round(p.z), angle);
