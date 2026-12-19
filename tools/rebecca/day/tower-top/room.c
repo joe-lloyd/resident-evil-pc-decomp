@@ -41,10 +41,12 @@ return;
 // main procedure 0
 if (ck(FG_COMMON, 124, 1) && ck(FG_STATUS, 15, 1)) {
     set(FG_COMMON, 124, 0);
+    set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 0);
 }
 if (ck(FG_COMMON, 110, 1) && ck(FG_STATUS, 15, 1) && ck(FG_COMMON, 132, 0)) {
     set(FG_COMMON, 110, 0);
+    set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 1);
 }
 return;

@@ -35,6 +35,7 @@ if (ck(FG_COMMON, 109, 1) && ck(FG_COMMON, 117, 0) && ck(FG_ROOM, 13, 1)) {
 }
 if (ck(FG_COMMON, 109, 1) && ck(FG_STATUS, 15, 1) && ck(FG_COMMON, 117, 0) && ck(FG_ROOM, 13, 0)) {
     set(FG_COMMON, 109, 0);
+    set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 0);
 }
 if (ck(FG_ROOM, 14, 0) && ck(FG_ITEM, 249, 1)) {

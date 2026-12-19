@@ -275,7 +275,11 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
       }
       // With people about, not before their idle is set: the scene would set them going first.
       if (ready !== undefined) when.push(`ck(FG_ROOM, ${ready}, 0)`);
-      main.push(`if (${when.join(' && ')}) {`, `    set(FG_COMMON, ${flag}, 0);`, `    ${start}`, '}');
+      // An entry scene puts the bars up as it starts, not a frame later in its
+      // event, so another scene of the room that could start on the same
+      // frame (the tower's view and its radio) waits for this one to end.
+      const bars = t.on === 'enter' ? ['    set(FG_STATUS, 15, 0);'] : [];
+      main.push(`if (${when.join(' && ')}) {`, `    set(FG_COMMON, ${flag}, 0);`, ...bars, `    ${start}`, '}');
       break;
     }
     case 'check':
