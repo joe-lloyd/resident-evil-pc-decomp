@@ -75,6 +75,10 @@ CAMERAS = [
     {"from": G(9.4, 5.6, 3.0), "to": G(3.8, 9.6, 0.3), "fov": 200},
     # 3: from by the porch, south-west at the truck's winch and the pine across the trail.
     {"from": G(16.4, 8.0, 3.3), "to": G(12.8, 12.2, 0.3), "fov": 200},
+    # 4: from past the south-east corner, low, up the length of the yard: the pine, the flag, the station.
+    {"from": G(20.0, 13.5, 2.4), "to": G(6.22, 3.34, 0.3), "fov": 230},
+    # 5: from the west edge, low: the corner behind the truck.
+    {"from": G(0.0, 11.5, 2.4), "to": G(2.48, 8.65, 0.3), "fov": 230},
 ]
 EYES = [reb.game_to_blender(c["from"]) for c in CAMERAS]
 AIMS = [(reb.game_to_blender(c["to"]) - e).xy.normalized() for c, e in zip(CAMERAS, EYES)]

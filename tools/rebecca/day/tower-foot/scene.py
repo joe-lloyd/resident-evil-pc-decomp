@@ -354,6 +354,8 @@ def build():
     room.camera(CAMS[0], (10.0, 6.5, 0.3), 200, "from where the track comes in: the tower, Walt on the rocks, his bicycle")
     room.camera(CAMS[1], (8.5, 10.0, 0.9), 200, "from the north-west: the open cage at the stair's foot, the body beyond")
     room.camera(CAMS[2], (9.0, 9.0, 0.0), 210, "from the north-east by the sign: under the tower to the privy, the woodpile, the body on the rocks")
+    room.camera((-1.5, 11.5, 2.4), (3.77, 5.03, 0.3), 230, "from the trees south-west, looking north-east: the west side of the tower's legs")
+    room.camera((12.5, 14.5, 3.4), (19.08, 3.92, 0.3), 230, "from the south, looking north-east: the logging track's end and the rocks under the tower")
 
     rough = reb.mat_surface("Hilltop", [(0.0, (0.07, 0.07, 0.04)), (0.45, (0.15, 0.15, 0.07)), (0.8, (0.22, 0.19, 0.12)), (1.0, (0.28, 0.27, 0.24))], scale=1.2, bump=0.6)
     track_m = reb.mat_surface("Track dirt", [(0.0, (0.09, 0.07, 0.045)), (0.6, (0.17, 0.13, 0.09)), (1.0, (0.21, 0.18, 0.13))], scale=6, bump=0.6)

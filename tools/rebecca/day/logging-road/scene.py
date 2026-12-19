@@ -129,6 +129,8 @@ def build():
     room.camera((18.4, 11.4, 3.0), (10.0, 6.4, 0.8), 200, "from the south-east ahead of the truck: the grille, the blinker, the open door, the lunch in the mud")
     room.camera((13.4, 4.6, 3.4), (19.2, 9.8, 0.3), 200, "from the north verge, looking east: the cab's far side, the camp sign, the road on to the gate")
     room.camera((2.6, 5.0, 3.6), (14.0, 5.8, 0.3), 200, "from the north-west, along the north verge: the notice on its spruce, the length of the load, the cab")
+    room.camera((-1.5, 3.9, 2.4), (2.41, 4.7, 0.3), 170, "past the west end of the road: the ruts, the bank, the way she came")
+    room.camera((13.5, 12.4, 2.6), (16.04, 8.87, 0.3), 170, "low by the south verge, looking north-east: the far side of the stalled truck")
 
     paint = reb.mat_surface("Truck paint", [(0.0, (0.28, 0.18, 0.03)), (0.65, (0.4, 0.28, 0.05)), (0.85, (0.3, 0.2, 0.05)), (1.0, (0.18, 0.08, 0.03))], scale=3, rough=0.5, bump=0.15)
     chrome = reb.mat_metal("Dull chrome", (0.5, 0.5, 0.48), 0.25)
