@@ -12,3 +12,13 @@
 11: \nThe one run with its gate\nstill on. A good bolt.
 12: \nThe pack, bolted into the\nrun.
 13: \nI throw the meat into the\nrun. The pack piles in\nafter it.\p{0}\nI slam the gate and shoot\nthe bolt.
+14: \n\oDana?"
+15: \n\oRebecca. I came in over\nthe wall."
+16: \n\oThe runs are torn open.\nFrom the inside."
+17: \n\oTheir handler's in that\none. They turned on him."
+18: \n\oWhere are the dogs?"
+19: \n\oOut hunting. We should go\nbefore they..."
+20: \nGrowling. Behind the hut.
+21: \n\oRebecca, run! Back to the\ngate!"
+22: \n\oDANA!"
+23: \nThey took her. And now\nthey've seen me.

@@ -117,10 +117,12 @@ const STATUS: Record<string, Status> = {
   'people-partner-model': 'doing',
   'people-hal-model': 'doing',
   // Hal's lines are cut-phone and cut-hal, played by tests/cutscenes.ts. The
-  // partner speaks in the woods and the hollow only: the camp, the radio and
-  // the valley wait on her end (people-partner-fate).
+  // partner's are hers in the woods and the hollow, and the four scenes of
+  // her end (cut-partner-camp to cut-partner-death).
   'people-hal-voice': 'done',
   'people-partner-voice': 'doing',
+  // Joe's choice (2026-12-19): the pack takes her at the kennels.
+  'people-partner-fate': 'done',
   // Hal's painted body taken out of the gallery's background (2026-11-07).
   'people-gallery': 'done',
   // The hand-written rooms place their own: the trail's crows, the yard's dog, the bridge's adders.
@@ -279,6 +281,10 @@ export const CUTSCENES: readonly [string, string][] = [
   ['cut-chris', 'She wakes: footsteps, Chris walks in'],
   ['cut-credits', 'Her credits'],
   ['cut-leave-gear', 'At the narrow crawl turn, leave the pack and keep the pistol'],
+  ['cut-partner-camp', 'The camp gate: the partner goes in to look for survivors, and sends Rebecca on'],
+  ['cut-partner-radio', "The lookout's radio, once the line is live: the partner, and where the dogs came from"],
+  ['cut-partner-valley', 'The valley path: the partner comes down the old trail, and goes on to the kennels'],
+  ['cut-partner-death', "The kennels: the pack comes back and takes the partner, then turns on Rebecca"],
 ];
 
 export function sections(plan: Plan, facts: Facts): Section[] {

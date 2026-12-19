@@ -5,7 +5,8 @@
 // Positions are game units: a scene's metres times 1700 (blender/reb.py), its
 // x and y becoming x and z. Cameras are numbered as the scene's room.camera
 // calls are.
-import { anim, cut, face, fade, give, gone, line, place, say, scd, shake, wait, walk, run, type Cutscene } from './cutscene.ts';
+import { anim, cut, face, fade, give, gone, line, loose, pack, place, say, scd, shake, wait, walk, run, type Cutscene } from './cutscene.ts';
+import { EVENT_FLAGS } from './events.ts';
 import { LEAVE_GEAR } from './gear.ts';
 
 export const CUTSCENES: readonly Cutscene[] = [
@@ -366,15 +367,139 @@ export const CUTSCENES: readonly Cutscene[] = [
       say('The hatch. Up the ladder. Now.'),
     ],
   },
+  // Dana's ending (docs/handoffs/2026-12-19-cameras.md): she splits off at
+  // the camp, calls on the lookout's radio once the line is live, meets
+  // Rebecca on the valley path, and the pack takes her at the kennels.
+  {
+    // The camp gate (day/camp-gate/scene.py), once Dana has given up the
+    // keys in the hollow (cut-den, FG_COMMON 117). She can come in from the
+    // road or out of the camp, so she is stood on the turning space first.
+    // Camera 0 looks up the road to the gate from the south-west; 1, from
+    // the pickup, has Dana before the gap.
+    id: 'cut-partner-camp',
+    room: 'camp-gate',
+    trigger: { on: 'enter' },
+    requires: [{ bank: 'FG_COMMON', flag: 117, set: true }],
+    cast: [{ who: 'dana', at: { x: 17170, z: 9860, angle: 2304 } }],
+    beats: [
+      place('her', { x: 12000, z: 12000, angle: 256 }),
+      cut(0),
+      line('dana', '"Rebecca. You found the camp too."'),
+      say('"Dana. Is anyone alive in there?"'),
+      cut(1),
+      line('dana', '"I heard someone shouting from the huts."'),
+      line('dana', '"I\'m going in. You find a way off this mountain."'),
+      say('"Then I\'m coming with you."'),
+      line('dana', '"No. Somebody has to get help."'),
+      line('dana', '"The station has a radio. I\'ll call when I can."'),
+      walk('dana', { x: 17170, z: 5500 }),
+      gone('dana'),
+      say("She's gone through the gap, into the camp."),
+    ],
+  },
+  {
+    // The lookout's cab (day/tower-top/scene.py), up the stairs once the
+    // breakers have put power on the line. The set is on the desk on the
+    // north wall; the hatch and the fire finder lie between it and the
+    // stairs, so she is stood at it. Camera 1 looks across the cab from the
+    // south-east corner.
+    id: 'cut-partner-radio',
+    room: 'tower-top',
+    trigger: { on: 'enter', from: 'tower-stairs', check: "The radio set's dead" },
+    requires: [{ bank: 'FG_COMMON', flag: EVENT_FLAGS.get('line-on')!, set: true }],
+    after: "The radio. Only static now.\nDana's going down the old trail to the valley.",
+    beats: [
+      cut(1),
+      place('her', { x: 12300, z: 7800, angle: 482 }),
+      say("The radio's live. Someone's calling."),
+      line('dana', '"...lookout, come in. Is anyone up there?"'),
+      say('"Dana? It\'s Rebecca. I\'m in the tower."'),
+      line('dana', '"The power came back. Was that you?"'),
+      say('"The line\'s live. The gondola\'s next."'),
+      line('dana', '"I\'m back at the station. The camp\'s gone."'),
+      line('dana', '"Nobody left. I\'m sorry."'),
+      line('dana', '"The dogs came from the estate in the valley."'),
+      line('dana', '"Its kennels. That\'s where they got out."'),
+      line('dana', '"I\'m taking the old trail down. I\'ll find you."'),
+      say('"Dana, wait. Dana?"'),
+      wait(20),
+      say('Static.'),
+    ],
+  },
+  {
+    // The valley path (day/valley-path/scene.py), down the pylon's ladder.
+    // Dana comes in on the old trail from the west and goes on south toward
+    // the creek and the estate. Camera 2 looks up the path from the
+    // south-west, 0 down it from the north-west.
+    id: 'cut-partner-valley',
+    room: 'valley-path',
+    trigger: { on: 'enter', from: 'pylon' },
+    cast: [{ who: 'dana', at: { x: 5600, z: 15300, angle: 0 } }],
+    beats: [
+      cut(2),
+      say('Footsteps on the old trail.'),
+      walk('dana', { x: 13000, z: 13500 }),
+      walk('her', { x: 15500, z: 11000 }),
+      cut(0),
+      line('dana', '"Rebecca! You got down."'),
+      say('"Dana! You came all this way?"'),
+      line('dana', '"The old trail. I ran most of it."'),
+      line('dana', '"The dogs came from the estate past the creek."'),
+      line('dana', '"Its kennels are by the back wall."'),
+      say('"I saw a big house from the tower."'),
+      line('dana', '"That\'s the one. I\'m going round the wall."'),
+      say('"We should stick together."'),
+      line('dana', '"Then catch up. Meet me at the kennels."'),
+      walk('dana', { x: 17000, z: 25000 }),
+      gone('dana'),
+      say("She won't wait. I'd better hurry."),
+    ],
+  },
+  {
+    // The kennels (day/kennels/scene.py), through the back gate. Dana stands
+    // before the third run, the handler's. The pack is held out of sight
+    // until she has spoken, stood round her in the dark, and let go on
+    // Rebecca at the end. Camera 0 looks over Rebecca's shoulder from the
+    // gate; 1, from the south-east, has the yard, Dana and the pack.
+    id: 'cut-partner-death',
+    room: 'kennels',
+    trigger: { on: 'enter', from: 'estate-wall' },
+    holds: true,
+    cast: [{ who: 'dana', at: { x: 13600, z: 16150, angle: 2048 }, after: { x: 13600, z: 16150, angle: 2048, pose: [4, 29] } }],
+    beats: [
+      cut(0),
+      say('"Dana?"'),
+      face('dana', { x: 17000, z: 5780 }),
+      line('dana', '"Rebecca. I came in over the wall."'),
+      line('dana', '"The runs are torn open. From the inside."'),
+      line('dana', '"Their handler\'s in that one. They turned on him."'),
+      say('"Where are the dogs?"'),
+      line('dana', '"Out hunting. We should go before they..."'),
+      wait(20),
+      say('Growling. Behind the hut.'),
+      face('dana', { x: 24000, z: 9700 }),
+      line('dana', '"Rebecca, run! Back to the gate!"'),
+      fade('black'),
+      pack({ x: 14700, z: 17300, angle: 900 }, { x: 12800, z: 17600, angle: 800 }, { x: 15200, z: 15400, angle: 900 }),
+      anim('dana', 4),
+      say('"DANA!"'),
+      cut(1),
+      fade('clear'),
+      wait(30),
+      say("They took her. And now they've seen me."),
+      loose(),
+    ],
+  },
 ];
 
 /**
  * FG_COMMON flags for the scenes, in order: set as each starts, so it runs
- * once. 115-129, the end of the run scripts.ts keeps for first thoughts, which
- * its 51 kit rooms leave unused (no shipped room script or engine flag uses
- * them).
+ * once. 115-129, then 109-114: runs no shipped room script or engine flag
+ * uses, which the kit rooms' first thoughts once had (scripts.ts
+ * ENTRY_FLAGS).
  */
-export const CUT_FLAGS = new Map(CUTSCENES.map((c, i) => [c.id, 115 + i]));
-if (CUTSCENES.length > 15) throw new Error('the scenes have FG_COMMON 115-129, 15 flags');
+const SCENE_FLAGS = [...Array.from({ length: 15 }, (_, i) => 115 + i), ...Array.from({ length: 6 }, (_, i) => 109 + i)];
+if (CUTSCENES.length > SCENE_FLAGS.length) throw new Error(`the scenes have ${SCENE_FLAGS.length} flags, FG_COMMON 115-129 and 109-114`);
+export const CUT_FLAGS = new Map(CUTSCENES.map((c, i) => [c.id, SCENE_FLAGS[i]!]));
 
 export const scenesIn = (room: string) => CUTSCENES.filter((c) => c.room === room);

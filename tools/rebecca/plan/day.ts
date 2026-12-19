@@ -325,7 +325,7 @@ export const day: Plan = {
     step(3, 'keeper-log', 'lower-station', 'learn', ['pylon-down'], "The keeper's log: the estate gardener", { optional: true }),
     step(3, 'map-valley', 'lower-station', 'find', ['pylon-down'], "The Skyway's route map: the line, the valley and the creek", { optional: true }),
     step(3, 'crowbar', 'crash', 'find', ['pylon-down'], "Bravo's helicopter: Kevin, and a crowbar"),
-    step(3, 'partner-valley', 'valley-path', 'learn', ['pylon-down'], 'The partner, come down the old trail: they head for the estate together', { optional: true }),
+    step(3, 'partner-valley', 'valley-path', 'learn', ['pylon-down'], 'The partner, come down the old trail: she goes on round the estate wall to its kennels', { optional: true }),
     step(3, 'pry-lodge', 'creek', 'do', ['crowbar'], "Prise open the lodge's door"),
     step(3, 'gate-key', 'lodge', 'find', ['pry-lodge'], "Take the estate's back gate key"),
     step(3, 'gardener-diary', 'lodge', 'learn', ['pry-lodge'], "The gardener's diary: the itching", { optional: true }),
