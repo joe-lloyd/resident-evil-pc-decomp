@@ -22,8 +22,10 @@ import { CELL } from './walkable.ts';
 const here = path.dirname(fileURLToPath(import.meta.url));
 /** Targets this far apart: every third cell of seen.ts's grid. */
 const STEP = CELL * 3;
-const MAX_AIMS = 6;
+const MAX_AIMS = 10;
 const MIN_CLUSTER = 3;
+/** A group of lost spots larger than this is aimed at in patches. */
+const PATCH = 10;
 const MINUTES = 20;
 
 interface View {
@@ -67,19 +69,42 @@ function clusters(spots: readonly Spot[]): Spot[][] {
   return groups.sort((a, b) => b.length - a.length);
 }
 
-const centre = (group: readonly Spot[]): [number, number] => [
-  Math.round(group.reduce((n, s) => n + s.x, 0) / group.length),
-  Math.round(group.reduce((n, s) => n + s.z, 0) / group.length),
-];
+/** The spot of `group` nearest its middle: a point on the lost floor itself, not in a wall an L of it wraps round. */
+function middle(group: readonly Spot[]): [number, number] {
+  const mx = group.reduce((n, s) => n + s.x, 0) / group.length;
+  const mz = group.reduce((n, s) => n + s.z, 0) / group.length;
+  const at = group.reduce((a, s) => (Math.hypot(s.x - mx, s.z - mz) < Math.hypot(a.x - mx, a.z - mz) ? s : a));
+  return [at.x, at.z];
+}
+
+/** A group split into `k` patches of spots near each other (a few rounds of k-means from spread-out seeds). */
+function patches(group: readonly Spot[], k: number): Spot[][] {
+  let seeds = Array.from({ length: k }, (_, i) => group[Math.floor((i * group.length) / k)]!);
+  let parts: Spot[][] = [];
+  for (let round = 0; round < 8; round++) {
+    parts = seeds.map(() => []);
+    for (const s of group) {
+      const near = seeds.reduce((best, c, i) => (Math.hypot(s.x - c.x, s.z - c.z) < Math.hypot(s.x - seeds[best]!.x, s.z - seeds[best]!.z) ? i : best), 0);
+      parts[near]!.push(s);
+    }
+    seeds = parts.map((p, i) => {
+      if (!p.length) return seeds[i]!;
+      const [x, z] = middle(p);
+      return p.find((s) => s.x === x && s.z === z)!;
+    });
+  }
+  return parts.filter((p) => p.length);
+}
 
 function job(slug: string, picks: number) {
   const seen = seenFloor(slug, undefined, STEP);
   const unseen = seen.spots.filter((s) => s.shown === 'unseen');
-  const groups = clusters(unseen).filter((g) => g.length >= MIN_CLUSTER).slice(0, MAX_AIMS);
+  const groups = clusters(unseen).filter((g) => g.length >= MIN_CLUSTER);
+  const parts = groups.flatMap((g) => patches(g, Math.min(4, Math.ceil(g.length / PATCH)))).sort((a, b) => b.length - a.length).slice(0, MAX_AIMS);
   const json = JSON.parse(readFileSync(path.join(here, slug, 'renders', 'room.json'), 'utf8')) as { bounds: unknown };
   return {
     targets: unseen.map((s) => [s.x, s.z]),
-    aims: [...groups.map(centre), ...(groups.length > 1 ? [centre(groups.flat())] : [])],
+    aims: [...parts.map(middle), ...groups.slice(0, 3).map(middle)],
     bounds: json.bounds,
     picks,
   };

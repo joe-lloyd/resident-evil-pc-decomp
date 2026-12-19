@@ -15,8 +15,10 @@ the view that shows her well on the most targets the views before it left.
 
 A view is scored as floors.ts badness scores a camera, but the depth in front
 of her comes from a ray cast at five points up her body into every solid
-surface (reb._probe_tree: grass, leaves and mist do not hide her), not from a
-render. A render of the chosen views (render.ts --preview) is the real test.
+surface and every leaf and needle card above the grass (reb._probe_tree), not
+from a render. A card hides her wholly here where a render sees through its
+gaps, so the search keeps away from looking through trees. A render of the
+chosen views (render.ts --preview) is the real test.
 """
 import json
 import math
@@ -38,9 +40,12 @@ BODY = ((1, 0.2), (2, 0.3), (3, 0.6), (4, 1.5), (5, 2.5))
 # An eye stands this far from every surface, and looks down this much.
 CLEAR = 0.35
 PITCH = (0.12, 0.92)
-EYE_HEIGHTS = (2.2, 2.8, 3.4, 4.2, 5.2)
+EYE_HEIGHTS = (2.6, 3.2, 3.8, 4.6, 5.4)
+LOWEST_EYE = 2.4
 EYE_STEP = 1.0
-EYE_REACH = 3.0
+EYE_REACH = 2.0
+# Cards lower than this are grass: they hide her feet at most.
+GRASS = 0.6
 AIM_Z = 0.3
 FOV = 200.0
 REFINE_TOP = 8
@@ -84,7 +89,7 @@ def framing(view, targets):
     return s
 
 
-def blocked(tree, view, target, k):
+def blocked(trees, view, target, k):
     """Does a solid surface stand more than 400 units in front of her body at k sixths of her height?"""
     p = np.array([target[0], -HEIGHT * k / 6, target[1]])
     x, y, z = (v[0] for v in project(view, p[None, :]))
@@ -94,18 +99,22 @@ def blocked(tree, view, target, k):
     to = Vector((p[0] / U, p[2] / U, -p[1] / U))
     ray = to - eye
     dist = ray.length
-    hit = tree.ray_cast(eye, ray.normalized(), dist)
-    return hit[0] is not None and hit[3] < dist * (1 - 400 / z)
+    near = dist * (1 - 400 / z)
+    for tree in trees:
+        hit = tree.ray_cast(eye, ray.normalized(), near)
+        if hit[0] is not None and (tree is trees[0] or hit[0].z > GRASS):
+            return True
+    return False
 
 
-def shown_well(tree, view, targets):
+def shown_well(trees, view, targets):
     """Which targets the view shows her well on (badness up to GOOD)."""
     s = framing(view, targets)
     well = np.zeros(len(targets), dtype=bool)
     for i in np.nonzero(s <= GOOD)[0]:
         score = s[i]
         for k, w in BODY:
-            if blocked(tree, view, targets[i], k):
+            if blocked(trees, view, targets[i], k):
                 score += w
                 if score > GOOD:
                     break
@@ -122,10 +131,11 @@ def make_view(eye_m, look_m, fov):
     return {"eye": eye, "look": look, "fov": fov, "basis": b, "blender": Vector(eye_m), "look_m": tuple(look_m)}
 
 
-def clear_eye(tree, eye):
+def clear_eye(trees, eye):
     """Out in the open: nothing within CLEAR, and not inside a solid (most rays out meet a back face)."""
-    if tree.find_nearest(eye, CLEAR)[0] is not None:
+    if any(t.find_nearest(eye, CLEAR)[0] is not None for t in trees):
         return False
+    tree = trees[0]
     backs = 0
     for d in (Vector((1, 0, 0)), Vector((-1, 0, 0)), Vector((0, 1, 0)), Vector((0, -1, 0)), Vector((0, 0, 1)), Vector((0, 0, -1))):
         hit = tree.ray_cast(eye, d, 30.0)
@@ -134,34 +144,34 @@ def clear_eye(tree, eye):
     return backs < 4
 
 
-def eyes(tree, bounds):
+def eyes(trees, bounds):
     x0, z0, x1, z1 = (bounds[k] / U for k in ("x0", "z0", "x1", "z1"))
     out = []
     for h in EYE_HEIGHTS:
         for x in np.arange(x0 - EYE_REACH, x1 + EYE_REACH + 1e-6, EYE_STEP):
             for y in np.arange(z0 - EYE_REACH, z1 + EYE_REACH + 1e-6, EYE_STEP):
                 e = Vector((float(x), float(y), h))
-                if clear_eye(tree, e):
+                if clear_eye(trees, e):
                     out.append(e)
     return out
 
 
-def best_views(tree, views, targets, keep):
+def best_views(trees, views, targets, keep):
     scored = []
     for v in views:
-        well = shown_well(tree, v, targets)
+        well = shown_well(trees, v, targets)
         scored.append((int(well.sum()), v, well))
     scored.sort(key=lambda t: -t[0])
     return scored[:keep]
 
 
-def jitter(tree, view):
+def jitter(trees, view):
     e, a = view["blender"], view["look_m"]
     for dx in (-0.5, 0, 0.5):
         for dy in (-0.5, 0, 0.5):
             for dz in (-0.4, 0, 0.4):
-                eye = Vector((e.x + dx, e.y + dy, e.z + dz))
-                if not clear_eye(tree, eye):
+                eye = Vector((e.x + dx, e.y + dy, max(LOWEST_EYE, e.z + dz)))
+                if not clear_eye(trees, eye):
                     continue
                 for ax in (-1.0, 0, 1.0):
                     for ay in (-1.0, 0, 1.0):
@@ -193,10 +203,12 @@ def search(job):
     targets = np.array(job["targets"], dtype=np.float64)
     b = job["bounds"]
     area = (b["x0"] / U - EYE_REACH - 1, b["z0"] / U - EYE_REACH - 1, b["x1"] / U + EYE_REACH + 1, b["z1"] / U + EYE_REACH + 1)
-    tree, _owners = reb._probe_tree(area, over=max(EYE_HEIGHTS) + 2.0)
-    if tree is None:
+    solid, _owners = reb._probe_tree(area, over=max(EYE_HEIGHTS) + 2.0)
+    if solid is None:
         raise RuntimeError("no solid surface in the room")
-    candidates = eyes(tree, b)
+    cards, _owners = reb._probe_tree(area, over=max(EYE_HEIGHTS) + 2.0, cards=True)
+    trees = (solid, cards) if cards is not None else (solid,)
+    candidates = eyes(trees, b)
     print(f"[search] {len(candidates)} clear eyes, {len(targets)} targets", flush=True)
     aims = [(x / U, z / U, AIM_Z) for x, z in job["aims"]]
     dx, dy = shift()
@@ -207,9 +219,9 @@ def search(job):
         if not len(rest):
             break
         coarse = [v for e in candidates for a in aims if (v := make_view(e, a, FOV)) is not None]
-        top = best_views(tree, coarse, rest, REFINE_TOP)
-        fine = [v for _n, t, _w in top for v in jitter(tree, t)] + [t for _n, t, _w in top]
-        ranked = best_views(tree, fine, rest, 40)
+        top = best_views(trees, coarse, rest, REFINE_TOP)
+        fine = [v for _n, t, _w in top for v in jitter(trees, t)] + [t for _n, t, _w in top]
+        ranked = best_views(trees, fine, rest, 40)
         if not ranked or ranked[0][0] == 0:
             break
         n, view, well = ranked[0]
@@ -220,7 +232,7 @@ def search(job):
         print(f"[search] pick {len(picks)}: shows {n} of {len(rest)}", flush=True)
         picks.append({
             **described(view, n, len(rest), dx, dy),
-            "others": [described(o, int(shown_well(tree, o, rest).sum()), len(rest), dx, dy) for o in others],
+            "others": [described(o, int(shown_well(trees, o, rest).sum()), len(rest), dx, dy) for o in others],
         })
         idx = np.nonzero(left)[0]
         left[idx[well]] = False
