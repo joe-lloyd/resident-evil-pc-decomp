@@ -55,6 +55,7 @@ Resident Evil (decomp) for macOS, $ARCH, commit $SHA. No game data inside.
   bash install_app.sh --check <game folder>    # is the asset tree complete?
   bash install_app.sh ResidentEvil.app <game folder>
   open <game folder>/ResidentEvil.app          # play
+  bash install_app.sh --update ResidentEvil.app <game folder>   # a newer build over the old one
 
 Automated playtest (test mode skips movies):
   open -n <game folder>/ResidentEvil.app --args --test-port 7811

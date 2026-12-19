@@ -4,6 +4,7 @@
 #
 # Usage:
 #   bash tools/macos/install_app.sh <ResidentEvil.app> <game folder> [--name NAME.app]
+#   bash tools/macos/install_app.sh --update <ResidentEvil.app | REB folder> <game folder>
 #   bash tools/macos/install_app.sh --check <game folder>
 #
 # The game folder is the one that holds USA/ (and optionally REB/, DC/, JPN/,
@@ -11,6 +12,14 @@
 # already exists is overwritten: if NAME.app is taken the script stops, so
 # install a second build under another --name. config.ini is created by the
 # game on first start.
+#
+# --update puts a newer build in place of the game folder's: a new
+# ResidentEvil.app for an engine change, or a new REB/ for a change to
+# Rebecca's Day. It stops while the game is running. The old one is moved out
+# of the game folder first, into "<game folder> replaced/<date-time>/", and
+# renamed ResidentEvil.app.old or REB.old so it cannot be opened by mistake.
+# Nothing is deleted: empty that folder by hand once the new build plays.
+# USA/, SAVE/ and config.ini are not touched.
 set -euo pipefail
 
 check_tree() {
@@ -50,9 +59,44 @@ check_tree() {
     return 2
 }
 
+update() {
+    local new="${1%/}" dest="${2%/}" name keep
+    [ -d "$dest" ] || { echo "$dest does not exist" >&2; exit 64; }
+    if [ -d "$new/Contents/MacOS" ]; then
+        name="ResidentEvil.app"
+    elif [ -n "$(find "$new/" -maxdepth 1 -iname 'stage1' -type d 2>/dev/null | head -1)" ]; then
+        name="REB"
+    else
+        echo "$new is neither an app bundle nor a REB folder (no Stage1/)" >&2
+        exit 64
+    fi
+    if pgrep -f "$dest/ResidentEvil.app/Contents/MacOS/" > /dev/null; then
+        echo "The game in $dest is running: quit it first." >&2
+        exit 1
+    fi
+    if [ -e "$dest/$name" ]; then
+        keep="$dest replaced/$(date +%Y%m%d-%H%M%S)"
+        [ -e "$keep/$name.old" ] && { echo "$keep/$name.old already exists" >&2; exit 1; }
+        mkdir -p "$keep"
+        mv "$dest/$name" "$keep/$name.old"
+        echo "Moved the old $name to $keep/$name.old"
+    fi
+    ditto "$new" "$dest/$name"
+    if [ "$name" = "ResidentEvil.app" ]; then
+        codesign --verify --deep --strict "$dest/$name"
+    fi
+    echo "Installed $dest/$name"
+}
+
 if [ "${1:-}" = "--check" ]; then
     check_tree "${2:?game folder}"
     exit $?
+fi
+
+if [ "${1:-}" = "--update" ]; then
+    update "${2:?usage: install_app.sh --update <ResidentEvil.app | REB folder> <game folder>}" "${3:?game folder}"
+    check_tree "${3%/}" || true
+    exit 0
 fi
 
 APP="${1:?usage: install_app.sh <ResidentEvil.app> <game folder> [--name NAME.app]}"

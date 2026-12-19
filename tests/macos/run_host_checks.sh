@@ -11,7 +11,8 @@
 #                   embedded SDL2 and a strict code-signature check
 #   4. re1_tests    only when the build is for this Mac's architecture;
 #                   RE1_TEST_ASSETS / RE1_TEST_SAVE_DIR widen it
-#   5. make_kit     packaging never deletes or overwrites existing files
+#   5. make_kit     packaging never deletes or overwrites existing files;
+#                   install_app.sh --update moves the old build aside
 #   6. offsets      no pointer arithmetic in the decompiled code adds a 32-bit
 #                   unsigned value (it wraps on 32-bit, not on 64-bit)
 set -uo pipefail
@@ -52,6 +53,7 @@ fi
 
 step "make_kit"
 bash "$ROOT/tests/macos/test_make_kit.sh" "$BUILD" || bad "make_kit"
+bash "$ROOT/tests/macos/test_install_update.sh" || bad "install --update"
 
 step "pointer offsets"
 TUS="$(ls "$ROOT"/src/game/*.cpp "$ROOT"/src/game/entities/*.cpp "$ROOT"/src/game/dc/*.cpp \
