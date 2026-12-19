@@ -62,11 +62,11 @@ test('the tracker drops written scenes and keeps an unmapped reward and missing 
 });
 
 test('starting kit, loaded gun and hand-written enemy spawns enter the balance', () => {
-  // docs/REBECCA_BALANCE.md's table: act, enemies, two larger counts, rounds, green, red, sprays.
+  // docs/REBECCA_BALANCE.md's table: act, enemies, two larger counts, rounds, shells, green, red, sprays.
   const doc = readFileSync(new URL('../../../docs/REBECCA_BALANCE.md', import.meta.url), 'utf8');
-  const rows = [...doc.matchAll(/^\| (\d) \| (\d+) \| \d+ \| \d+ \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)].map((m) => m.slice(1).map(Number));
-  assert.deepEqual(board.balance.map((b) => [b.act, b.enemies, b.rounds, b.green, b.red, b.sprays]), rows);
-  assert.deepEqual(board.items.filter((i) => i.kind === 'weapon').map((i) => `${i.name} ${i.source}`), ['Beretta start', 'Knife start']);
+  const rows = [...doc.matchAll(/^\| (\d) \| (\d+) \| \d+ \| \d+ \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)].map((m) => m.slice(1).map(Number));
+  assert.deepEqual(board.balance.map((b) => [b.act, b.enemies, b.rounds, b.shells, b.green, b.red, b.sprays]), rows);
+  assert.deepEqual(board.items.filter((i) => i.kind === 'weapon').map((i) => `${i.name} ${i.source}`), ['Beretta start', 'Knife start', 'Shotgun supplies']);
   assert.deepEqual(board.items.filter((i) => i.source === 'start').map((i) => [i.name, i.rounds]), [['Beretta', 15], ['Knife', 0]]);
   assert.equal(board.items.find((i) => i.room === 'cabin' && i.kind === 'ribbons')?.name, 'Ink ribbons');
 });

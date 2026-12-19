@@ -2,9 +2,11 @@
 // own items with RE1's own pickup models, copied from the rooms of the
 // player's game that hold them. Act 2 has six clips for twenty-seven larger
 // enemies, some of which only come when a step brings them, with birds and
-// snakes left to avoid. She keeps her gear until
-// the crawl. The cellar has five rounds and the wine store one herb. scripts.ts writes the pickups into the rooms' init scripts and
-// rooms.ts gives each room the models it needs.
+// snakes left to avoid. The optional summit detour also gives her a shotgun,
+// loaded, and Bravo's helicopter a box of shells for it. She keeps her gear
+// until the crawl. The cellar has five rounds and the wine store one herb.
+// scripts.ts writes the pickups into the rooms' init scripts and rooms.ts
+// gives each room the models it needs.
 import { freeFloor, type Floor } from './foes.ts';
 import { day } from '../plan/day.ts';
 import { SAVES } from '../plan/saves.ts';
@@ -17,6 +19,9 @@ export const SUPPLY_KINDS = {
   greenHerb: { id: 68, qty: 1, model: { from: 'Stage1/ROOM1090.RDT', index: 0 }, act: 1 },
   redHerb: { id: 67, qty: 1, model: { from: 'Stage1/ROOM10C0.RDT', index: 1 }, act: 1 },
   spray: { id: 65, qty: 1, model: { from: 'Stage3/ROOM3090.RDT', index: 0 }, act: 0 },
+  // Loaded with seven shells: RE1's own, from the room where it hangs on the wall.
+  shotgun: { id: 3, qty: 7, model: { from: 'Stage1/ROOM1160.RDT', index: 0 }, act: 0 },
+  shells: { id: 12, qty: 7, model: { from: 'Stage1/ROOM1020.RDT', index: 1 }, act: 0 },
   // A pack of three, as RE1 lays them by its typewriters.
   ribbons: { id: 47, qty: 3, model: { from: 'Stage3/ROOM30E0.RDT', index: 2 }, act: 0 },
 } as const;
@@ -33,11 +38,12 @@ const SPREAD: Record<string, readonly Supply[]> = {
   sawmill: ['clip'],
   'tower-top': ['clip'],
   'quarry-office': ['greenHerb'],
-  // The optional summit detour is the plan's ammunition and spray reward.
-  mast: ['greenHerb', 'clip', 'spray'],
+  // The optional summit detour is the plan's reward: the shotgun, ammunition and a spray.
+  mast: ['greenHerb', 'clip', 'spray', 'shotgun'],
   cottage: ['greenHerb'],
   'lower-station': ['clip'],
-  crash: ['clip', 'greenHerb'],
+  // Bravo's helicopter carried shells for the team's shotgun.
+  crash: ['clip', 'greenHerb', 'shells'],
   creek: ['greenHerb'],
   lodge: ['spray', 'redHerb'],
   kennels: ['greenHerb'],
@@ -62,6 +68,14 @@ for (const s of SAVES) {
  * mansion rooms she never sees, and a new game sets them all.
  */
 export const ITEM_FLAGS = Array.from({ length: 50 }, (_, i) => 180 + i);
+
+/**
+ * Supplies added after games of her day were saved take the flags after the
+ * last one handed out in order (206), not a place in the order. A save keeps
+ * each pickup taken by its flag number, so a flag handed out in order would
+ * move every pickup after it. Event pickups count down from 229 (events.ts).
+ */
+export const LATE_FLAGS: Readonly<Record<string, number>> = { 'mast:shotgun': 207, 'crash:shells': 208 };
 
 /** The item models a room needs for its supplies, in the slot order the pickups use. */
 export function supplyModels(slug: string): { from: string; index: number }[] {
@@ -112,8 +126,10 @@ export function supplyLines(slug: string, floor: Floor, flags: number[], id: num
   return kinds.flatMap((kind, i) => {
     const k = SUPPLY_KINDS[kind];
     const p = at[i]!;
-    const flag = flags.shift();
+    const late = LATE_FLAGS[`${slug}:${kind}`];
+    const flag = late ?? flags.shift();
     if (flag === undefined) throw new Error(`${slug}: no item flag left`);
+    if (late === undefined && Object.values(LATE_FLAGS).includes(flag)) throw new Error(`${slug}: the flags in order have reached ${flag}, a late supply's`);
     const slot = models.indexOf(k.model);
     const zone = `${p.x - ZONE / 2}, ${p.z - ZONE / 2}, ${ZONE}, ${ZONE}`;
     return [

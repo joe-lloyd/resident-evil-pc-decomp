@@ -6,16 +6,27 @@ Enemy counts are the spawn totals in day/foes.ts and the hand-written rooms.
 `tools/rebecca/plan/storyboard.test.ts` holds this table to the game: change
 the supplies or the enemies, and the test says which number moved.
 
-| Act | Enemies | Larger, always there | Larger, brought by a step | Handgun rounds | Green herbs | Red herbs | Sprays |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 8 | 1 | 0 | 15 | 1 | 0 | 1 |
-| 2 | 46 | 18 | 10 | 90 | 5 | 1 | 2 |
-| 3 | 13 | 5 | 2 | 30 | 3 | 1 | 1 |
-| 4 | 1 | 1 | 0 | 5 | 1 | 0 | 0 |
+| Act | Enemies | Larger, always there | Larger, brought by a step | Handgun rounds | Shotgun shells | Green herbs | Red herbs | Sprays |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8 | 1 | 0 | 15 | 0 | 1 | 0 | 1 |
+| 2 | 46 | 18 | 10 | 90 | 7 | 5 | 1 | 2 |
+| 3 | 13 | 5 | 2 | 30 | 7 | 3 | 1 | 1 |
+| 4 | 1 | 1 | 0 | 5 | 0 | 1 | 0 | 0 |
 
 Act 1's 15 rounds are the ones loaded in her Beretta; it has no handgun
 pickups. "Larger" is every enemy but the crows and the adders, which she can
 mostly avoid.
+
+## The shotgun (19 December 2026)
+
+Joe asked for a second gun as the reward for an optional act 2 detour. The
+summit mast, reached by the mine lift, already held the detour's clip and
+spray; it now holds RE1's shotgun too, loaded with seven shells. Bravo's
+helicopter in act 3 holds one box of seven more, the team's own. That is 14
+shells for the end of act 2 and the valley, and she leaves the shotgun with
+the rest of her pack at the crawl turn (day/gear.ts already takes every
+weapon but the Beretta). The handgun budget is unchanged. Her shotgun art in
+her hands is arms.ts's.
 
 ## After the puzzle climb (December 2026)
 

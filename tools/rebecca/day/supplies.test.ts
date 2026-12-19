@@ -38,12 +38,13 @@ test('the flags stay clear of the rest of her day: 230-247, and the save room\'s
 });
 
 
-test('the optional summit supply step offers ammunition and a first aid spray', () => {
+test('the optional summit supply step offers the shotgun, ammunition and a first aid spray', () => {
   const step = day.steps.find((s) => s.id === 'supplies')!;
   const slug = day.places.find((p) => p.id === step.at)!.room ?? step.at;
   assert.equal(step.kind, 'find');
   assert.ok(SUPPLIES[slug]!.includes('clip'));
   assert.ok(SUPPLIES[slug]!.includes('spray'));
+  assert.ok(SUPPLIES[slug]!.includes('shotgun'));
 });
 
 test('the generated budget is scarce but covers larger foes without paying for every bird and snake', () => {

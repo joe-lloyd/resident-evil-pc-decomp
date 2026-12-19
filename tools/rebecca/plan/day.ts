@@ -311,7 +311,7 @@ export const day: Plan = {
     step(2, 'lift-up', 'mine-lift', 'do', ['blast', 'generator-on'], 'Ride the mine lift up to the summit', { optional: true }),
 
     step(2, 'radio', 'weather', 'learn', ['lift-up'], "The weather radio: Alpha's helicopter comes at dusk", { optional: true }),
-    step(2, 'supplies', 'mast', 'find', ['lift-up'], 'Ammunition and a first aid spray', { optional: true }),
+    step(2, 'supplies', 'mast', 'find', ['lift-up'], 'A shotgun, ammunition and a first aid spray', { optional: true }),
 
     // Act 2: the gondola.
     step(2, 'fuses', 'switch', 'find', ['switch-key'], "Take a line fuse from the box by the breakers"),
