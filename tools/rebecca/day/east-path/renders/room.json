@@ -51,6 +51,32 @@
     15300
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    31450,
+    -4080,
+    -850
+   ],
+   "to": [
+    24735,
+    -510,
+    6375
+   ],
+   "fov": 170
+  },
+  {
+   "from": [
+    -850,
+    -4080,
+    -1700
+   ],
+   "to": [
+    2975,
+    -510,
+    7735
+   ],
+   "fov": 230
   }
  ],
  "walls": [
@@ -124,7 +150,7 @@
    "z0": 4180,
    "x1": 19705,
    "z1": 5000,
-   "name": "Probe: Cottage inside"
+   "name": "Probe: Chimney"
   },
   {
    "shape": "box",
@@ -406,7 +432,7 @@
   "Woodpile": 80,
   "Cottage inside": 53,
   "Bench": 31,
-  "Cottage wall w": 19,
+  "Cottage wall w": 20,
   "Water butt": 17,
   "Chimney": 16,
   "Cottage wall e.003": 16,
@@ -414,8 +440,8 @@
   "Rocks": 15,
   "Bench back": 11,
   "Cottage wall e.001": 9,
-  "Cottage wall s": 9,
   "Cottage door": 8,
+  "Cottage wall s": 8,
   "Cottage wall s.005": 8,
   "Cottage wall s.008": 8,
   "Sign arm 2": 7,
@@ -600,6 +626,8 @@
   "from the west end by the fence: the path in, the thermos, the cottage set back",
   "from the north-east corner: the drips going on east, the windsock, the bench and the valley",
   "from the fence below the cottage: its front, the open door, the hand on the frame",
-  "from beside the woodpile: the length of the path east toward the quarry"
+  "from beside the woodpile: the length of the path east toward the quarry",
+  "past the north-east end, looking back south-west",
+  "past the north-west end, looking down the west side"
  ]
 }

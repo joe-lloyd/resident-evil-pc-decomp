@@ -64,6 +64,32 @@
     26860
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    33150,
+    -4080,
+    -850
+   ],
+   "to": [
+    14025,
+    -510,
+    5695
+   ],
+   "fov": 230
+  },
+  {
+   "from": [
+    4250,
+    -4080,
+    29750
+   ],
+   "to": [
+    25245,
+    -510,
+    21335
+   ],
+   "fov": 230
   }
  ],
  "walls": [
@@ -257,7 +283,7 @@
    "z0": 11487,
    "x1": 9250,
    "z1": 11548,
-   "name": "Probe: Split slat"
+   "name": "Probe: Forced crate"
   },
   {
    "shape": "box",
@@ -417,7 +443,7 @@
    "z0": 13020,
    "x1": 7465,
    "z1": 13330,
-   "name": "Probe: First aid box, torn open inside"
+   "name": "Probe: First aid box, torn open lid"
   },
   {
    "shape": "box",
@@ -931,6 +957,8 @@
   "from the south-east by the brink: the cabin and the forced crates, the mast's foot",
   "across to the east brink: his glove, the ledge below with him on it, the valley beyond",
   "from the ridge's south end: the knife-edge walk to the mast, cairns, crows either side",
-  "from over the west drop: the ridge in profile, the crows on the wind, the valley east"
+  "from over the west drop: the ridge in profile, the crows on the wind, the valley east",
+  "low past the north-east corner, looking west across the summit",
+  "low past the south-west corner, looking east"
  ]
 }

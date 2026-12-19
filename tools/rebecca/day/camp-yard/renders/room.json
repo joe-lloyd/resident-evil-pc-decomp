@@ -103,6 +103,32 @@
     23120
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    3400,
+    -6460,
+    15300
+   ],
+   "to": [
+    17255,
+    -510,
+    28815
+   ],
+   "fov": 230
+  },
+  {
+   "from": [
+    17850,
+    -5780,
+    24650
+   ],
+   "to": [
+    6375,
+    -510,
+    20655
+   ],
+   "fov": 200
   }
  ],
  "walls": [
@@ -120,7 +146,7 @@
    "z0": 2562,
    "x1": 29395,
    "z1": 2623,
-   "name": "Probe: Bunkhouse wall s.006"
+   "name": "Probe: Bunkhouse wall s.008"
   },
   {
    "shape": "box",
@@ -896,7 +922,7 @@
    "z0": 15567,
    "x1": 16390,
    "z1": 15628,
-   "name": "Probe: Burned in the pit"
+   "name": "Probe: Fire ring"
   },
   {
    "shape": "box",
@@ -1400,7 +1426,7 @@
   "ticks": 3
  },
  "probe": {
-  "Log deck": 715,
+  "Log deck": 713,
   "Skidder": 528,
   "Ceiling.001": 374,
   "Ceiling": 221,
@@ -1422,6 +1448,7 @@
   "Mess wall e.008": 18,
   "Workshop wall n": 18,
   "Office wall w": 17,
+  "Log deck ends": 17,
   "Mess wall e.005": 17,
   "Yard drum 0": 17,
   "Office wall e.001": 16,
@@ -1429,7 +1456,6 @@
   "Workshop wall n.002": 16,
   "Bunkhouse wall s.006": 15,
   "Bunkhouse wall s.008": 15,
-  "Log deck ends": 15,
   "Mess wall s": 15,
   "Bunkhouse wall s.001": 14,
   "Bunkhouse wall s.004": 14,
@@ -1437,13 +1463,13 @@
   "Bunkhouse wall s.012": 14,
   "Mess wall e": 14,
   "Garbage can 1": 14,
-  "Bunkhouse wall s.014": 13,
   "Mess wall n": 13,
-  "Charred logs": 13,
   "Workshop door": 13,
   "Chainsaw": 13,
   "Bunkhouse wall s": 12,
   "Bunkhouse wall s.011": 12,
+  "Bunkhouse wall s.014": 12,
+  "Charred logs": 12,
   "Garbage can 0": 12,
   "Bunkhouse wall s.003": 11,
   "Sawmill wall w.001": 11,
@@ -1451,6 +1477,7 @@
   "Window sill.006": 11,
   "Window sill.005": 10,
   "Bunkhouse wall w": 10,
+  "Bunkhouse wall e": 10,
   "Office door": 10,
   "Mess wall e.001": 10,
   "Window frame.030": 10,
@@ -1458,7 +1485,6 @@
   "Mess door": 10,
   "Window frame.035": 10,
   "Choker chains": 10,
-  "Bunkhouse wall e": 9,
   "Window sill": 9,
   "Window sill.001": 9,
   "Window sill.002": 9,
@@ -1531,6 +1557,7 @@
   "Mill door 0 frame.001": 1,
   "Bell rope tail": 1,
   "Mess door frame": 1,
+  "Charred logs ends": 1,
   "Mill door 1 frame.001": 1,
   "Window sill.007": 1,
   "Sawmill corner.001": 1,
@@ -1782,6 +1809,8 @@
   "from the fire pit: the office door in the corner, the bell post, the laundry",
   "from the ruts: the mess door, the bell, the cookhouse woodpile",
   "from inside the gate: the depot's chained gate, the choked logs",
-  "from the fire pit: the workshop door, the leaking drums, the mill"
+  "from the fire pit: the workshop door, the leaking drums, the mill",
+  "from the west, looking south-east across the yard",
+  "from the south, looking west"
  ]
 }
