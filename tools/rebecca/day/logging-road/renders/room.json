@@ -64,6 +64,32 @@
     9860
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    -2550,
+    -4080,
+    6630
+   ],
+   "to": [
+    4097,
+    -510,
+    7990
+   ],
+   "fov": 170
+  },
+  {
+   "from": [
+    22950,
+    -4420,
+    21080
+   ],
+   "to": [
+    27268,
+    -510,
+    15079
+   ],
+   "fov": 170
   }
  ],
  "walls": [
@@ -487,6 +513,8 @@
   "from the south-west, up the road: the length of the load, the south verge, the open door far off",
   "from the south-east ahead of the truck: the grille, the blinker, the open door, the lunch in the mud",
   "from the north verge, looking east: the cab's far side, the camp sign, the road on to the gate",
-  "from the north-west, along the north verge: the notice on its spruce, the length of the load, the cab"
+  "from the north-west, along the north verge: the notice on its spruce, the length of the load, the cab",
+  "past the west end of the road: the ruts, the bank, the way she came",
+  "low by the south verge, looking north-east: the far side of the stalled truck"
  ]
 }

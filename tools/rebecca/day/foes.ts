@@ -168,6 +168,20 @@ export function place(floor: Floor, count: number): { x: number; z: number }[] {
   return chosen;
 }
 
+/**
+ * Where a room's enemies start, in the order of its groups, when the room
+ * says rather than place(): a room whose views were cut around where its
+ * enemies stand (rooms.ts CAMERA_COVER, cover.test.ts), so that a change to
+ * its floor does not move them.
+ */
+export const STARTS: Readonly<Record<string, readonly { x: number; z: number }[]>> = {
+  // The third run's dog where view 0's cover is cut for him. The other two
+  // started in the strips behind the hut and the runs, which she cannot walk
+  // since the views were added; they start on the yard and by the hut door,
+  // where no view draws them over the scenery in front of them.
+  kennels: [{ x: 16000, z: 13620 }, { x: 6480, z: 16000 }, { x: 21100, z: 10220 }],
+};
+
 /** The angle that faces from one point toward another: 0 faces +X, 0x400 -Z, 0xC00 +Z. */
 export const facing = (from: { x: number; z: number }, to: { x: number; z: number }) =>
   ((Math.round((Math.atan2(-(to.z - from.z), to.x - from.x) / (2 * Math.PI)) * 4096) % 4096) + 4096) % 4096;
@@ -184,7 +198,7 @@ export function foeLines(slug: string, floor: Floor, flags: number[], slot = 0, 
   const groups = foes[slug] ?? [];
   const blocks = soundBlocks(slug, foes);
   const total = groups.reduce((n, [, count]) => n + count, 0);
-  const all = place(floor, total);
+  const all = STARTS[slug] ? [...STARTS[slug]] : place(floor, total);
   if (all.length < total) throw new Error(`${slug}: room for ${all.length} of ${total} enemies`);
   for (const [kind, count, when] of groups) {
     const group: string[] = [];

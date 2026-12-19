@@ -89,6 +89,9 @@ export const yard: DayRoom = {
     { x: 19550, y: -1700, z: 18360, rgb: [60, 35, 10], radius: 5100 },
   ],
   cameraFloor: 'auto',
+  // The low view from the west edge is for the corner behind the truck. Left
+  // to the fit, it takes the shed path as well, where the truck hides her.
+  cameraHints: [[], [], [], [], [], { x0: 3400, x1: 9000, z0: 14500, z1: 20740 }],
   itemModels: [{ own: 'cutters' }], // the bolt cutters (items/models.py)
 };
 
@@ -237,9 +240,18 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   // so the corner goes to the view from over the yews.
   kennels: [
     [], [],
-    { x0: 3400, x1: 5600, z0: 18800, z1: 23800, fixed: true },
+    [
+      { x0: 3400, x1: 5600, z0: 18800, z1: 23800, fixed: true },
+      // The yard before the last run's gate, where the high view over the
+      // hoist shows her only at the edge of its frame.
+      { x0: 6800, x1: 11000, z0: 17000, z1: 20500, fixed: true },
+    ],
     [], [], [],
   ],
+  // The north catwalk east of the corner belongs to the view along it from
+  // past the north-west corner. Left to the fit, the view inside the cab
+  // takes it, and sees her there only through the glass.
+  'tower-top': [[], [], [], { x0: 7000, x1: 15810, z0: 4590, z1: 6290 }, [], []],
 };
 
 /** The sawmill's floor inside its walls; the plank walk to the pond is east of it. */

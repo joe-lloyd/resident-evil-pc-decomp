@@ -401,6 +401,12 @@ export function reachability(json: RoomJson, script: Script): Reach {
   return { cells: any.reduce((n, c) => n + c, 0), cut };
 }
 
+/** Where she can stand once she has come in by any of the room's doors: the floor reachability() floods, as a test of a point. */
+export function reachableFloor(json: RoomJson, script: Script): (x: number, z: number) => boolean {
+  const g = gridOf(json);
+  return onGrid(g, reachable(script.arrivals, walkableBy(json), g));
+}
+
 /** Plan place ids that are built under another slug (the cabin is lookout). */
 const slugOfPlace = (id: string) => plan.places.find((p) => p.id === id)?.room ?? id;
 

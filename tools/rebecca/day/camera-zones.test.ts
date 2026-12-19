@@ -72,16 +72,20 @@ test('a step back and forth at the border does not flip the camera', () => {
   assert.ok(cut - cutBack >= GAP - 50, `the two cuts are ${cut - cutBack} apart`);
 });
 
-/** Spots where the tagged props are clear but a wall, cliff, tank or trunk hid her from the camera that used to hold there. */
+/**
+ * Spots where the tagged props are clear but a wall, cliff, tank or trunk hid
+ * her from the camera that used to hold there, and spots no camera showed her
+ * on until a view was added for them (seen.ts, camera-search.ts).
+ */
 const HIDING_SPOTS: readonly (readonly [slug: string, points: readonly (readonly [number, number])[]])[] = [
   ['platform', [[18335, 3915], [24710, 3875], [26135, 8940], [25500, 6000], [24500, 10000]]],
   ['depot', [[4900, 6900], [8295, 11025], [12945, 11025], [15615, 8065], [13940, 9690]]],
-  ['logging-road', [[4675, 12665], [17425, 16745]]],
+  ['logging-road', [[4675, 12665], [17425, 16745], [7055, 10115], [28475, 17255]]],
   ['mess', [[9775, 4845]]],
   ['sawmill', [[19465, 9775], [20315, 12155], [6500, 9840]]],
-  ['tower-foot', [[15385, 15215], [30175, 11305]]],
-  ['tower-stairs', [[6262, 9832], [11532, 8472]]],
-  ['tower-top', [[9265, 5525]]],
+  ['tower-foot', [[15385, 15215], [30175, 11305], [6545, 9265], [30005, 13345]]],
+  ['tower-stairs', [[6262, 9832], [11532, 8472], [9492, 5922]]],
+  ['tower-top', [[9265, 5525], [5525, 9435], [15045, 10285]]],
   ['quarry', [[14025, 7735], [20315, 11305]]],
   ['mine-entrance', [[19380, 4845]]],
   ['summit-trail', [[3315, 13005], [14365, 13175]]],
@@ -89,7 +93,8 @@ const HIDING_SPOTS: readonly (readonly [slug: string, points: readonly (readonly
   ['lower-yard', [[18020, 4845], [13770, 11305]]],
   ['crash', [[26095, 9775], [13005, 9775]]],
   ['estate-wall', [[26095, 21420]]],
-  ['kennels', [[9095, 16065], [8925, 18785]]],
+  ['kennels', [[9095, 16065], [8925, 18785], [7565, 21165], [7395, 13005], [24565, 17255]]],
+  ['yard', [[20995, 14365], [4335, 14195]]],
   ['cellar', [[14705, 5865], [9605, 3655]]],
 ];
 

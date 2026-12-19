@@ -16,11 +16,9 @@
 // as it was when they were rendered. With --preview they go to the preview
 // folder instead, at low quality.
 //
-// RE1_BLENDER_HOST  ssh host with Blender and an NVIDIA GPU (default: jellybingus)
-// RE1_BLENDER_EXE   Blender on that host (default: Blender 5.1's install path)
+// RE1_BLENDER_HOST, RE1_BLENDER_EXE and RE1_BLENDER_DIR: blender-host.ts.
 // RE1_RENDER_MINUTES  time limit for a full render (default: 30); a room with
 //                   long changes of state can need more
-// RE1_BLENDER_DIR   working folder there (default: Documents\Blender\re1-rebecca\day)
 // RE1_WEAR          strength of kit.wear's texture on every surface, 0 for none (default: 1.3)
 // RE1_FILL          an indoor room's fill light, watts per square metre of floor, 0 for none (default: kit's)
 // RE1_BLENDER_SLOTS renders at once across every caller on this machine (default: 3)
@@ -33,21 +31,9 @@ import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { takeSlot } from './slots.ts';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { exe, host, remote, remoteTail, root, ssh, stopRemote } from './blender-host.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const host = process.env.RE1_BLENDER_HOST ?? 'jellybingus';
-const exe = process.env.RE1_BLENDER_EXE ?? 'C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe';
-const root = process.env.RE1_BLENDER_DIR ?? 'C:\\Users\\joell\\Documents\\Blender\\re1-rebecca\\day';
-
-const ssh = (cmd: string) =>
-  execFileSync('ssh', ['-o', 'BatchMode=yes', host, cmd], { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
-const remote = (p: string) => p.replace(/\\/g, '/');
-
-/** Stop the Blender rendering this scene on the Blender machine. */
-function stopRemote(scene: string) {
-  const ps = `Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'blender.exe' -and $_.CommandLine -like '*${scene}*' } | ForEach-Object { Stop-Process -Force -Id $_.ProcessId }`;
-  ssh(`powershell -NoProfile -EncodedCommand ${Buffer.from(ps, 'utf16le').toString('base64')}`);
-}
 
 const args = process.argv.slice(2);
 const preview = args.includes('--preview');
@@ -70,7 +56,7 @@ for (const slug of slugs) {
   } catch (err) {
     const late = Date.now() - started >= limit;
     if (late) stopRemote(`${work}\\scene.py`);
-    const log = ssh(`powershell -NoProfile -Command "Get-Content -Tail 40 '${work}\\render.log'"`);
+    const log = remoteTail(`${work}\\render.log`);
     throw new Error(`${slug}: Blender ${late ? `ran past ${limit / 60_000} minutes and was stopped` : 'failed'}\n${log}`, { cause: err });
   } finally {
     rmSync(slot, { recursive: true, force: true });

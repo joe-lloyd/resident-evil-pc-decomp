@@ -867,9 +867,11 @@ def _soft(m):
     return False
 
 
-def _probe_tree(area):
+def _probe_tree(area, over=PROBE_OVER, cards=False):
     """Every solid, rendered triangle over `area` (x0, y0, x1, y1 metres) up
-    to PROBE_OVER, as one BVH tree."""
+    to `over` metres, as one BVH tree. With `cards`, the leaf, needle and
+    grass cards (mat_cards) instead, which she walks through but which hide
+    her."""
     import numpy as np
     from mathutils.bvhtree import BVHTree
     x0, y0, x1, y1 = area
@@ -882,7 +884,7 @@ def _probe_tree(area):
             continue
         box = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
         if (max(p.x for p in box) < x0 or min(p.x for p in box) > x1 or max(p.y for p in box) < y0 or min(p.y for p in box) > y1
-                or min(p.z for p in box) > PROBE_OVER):
+                or min(p.z for p in box) > over):
             continue
         ev = ob.evaluated_get(dg)
         try:
@@ -905,11 +907,15 @@ def _probe_tree(area):
             mi = np.empty(n, dtype=np.int64)
             me.loop_triangles.foreach_get("material_index", mi)
             slots = [s.material for s in ob.material_slots]
-            soft = np.array([_soft(m) for m in slots] or [False], dtype=bool)
-            keep = ~soft[np.clip(mi, 0, len(soft) - 1)]
+            if cards:
+                soft = np.array([bool(m is not None and m.get("re_soft")) for m in slots] or [False], dtype=bool)
+                keep = soft[np.clip(mi, 0, len(soft) - 1)]
+            else:
+                soft = np.array([_soft(m) for m in slots] or [False], dtype=bool)
+                keep = ~soft[np.clip(mi, 0, len(soft) - 1)]
             p = co[tv]
             lo, hi = p.min(axis=1), p.max(axis=1)
-            keep &= (hi[:, 0] >= x0) & (lo[:, 0] <= x1) & (hi[:, 1] >= y0) & (lo[:, 1] <= y1) & (lo[:, 2] <= PROBE_OVER) & (hi[:, 2] >= -1.0)
+            keep &= (hi[:, 0] >= x0) & (lo[:, 0] <= x1) & (hi[:, 1] >= y0) & (lo[:, 1] <= y1) & (lo[:, 2] <= over) & (hi[:, 2] >= -1.0)
             tv = tv[keep]
             if len(tv):
                 used, inverse = np.unique(tv, return_inverse=True)

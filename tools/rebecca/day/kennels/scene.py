@@ -170,6 +170,14 @@ def build():
     room.camera((8.6, 9.0, 2.8), (4.4, 9.6, 0.2), 195, "close on the third run: the handler in the straw, the snapped pole")
     room.camera((12.0, 2.6, 3.6), (11.0, 13.5, 0.0), 200, "from inside the gate, east: the yard, the trough, the path south to the yews and the house")
     room.camera((10.6, 7.2, 3.4), (9.9, 13.0, 0.4), 200, "from the yard lamp, south: the sound run's gate standing open, the hoist by the yews, the path between")
+    room.camera((7.5, 2.5, 2.4), (14.49, 11.75, 0.3), 230, "inside the back wall west of the gate, looking south-east: the yard, the hut's side, the hoist by the yews")
+    room.camera((9.5, 12.5, 5.8), (3.04, 11.99, 0.3), 230, "high over the yard by the hoist, looking west: into KAISER's run and the run before it")
+    room.camera((6.5, 5.5, 3.8), (3.13, 7.95, 0.3), 200, "over the second run's gate, looking down into it: the straw, the bowls, the torn wire")
+    # The strips along the back wall north of the runs and round the back of
+    # the hut: no view shows her there, and nothing there is hers to find.
+    room.void((X0, Y0, RUNS_X[1], RUN_Y[0]))
+    room.void((HUT[0], Y0, X1, HUT[2]))
+    room.void((HUT[1], HUT[2], X1, HUT[3]))
 
     link_m = chainlink()
     concrete = kit.dirtied(mat("concrete"), 0.8, scale=1.0)

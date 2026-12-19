@@ -38,6 +38,19 @@
     11220
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    -629,
+    -3740,
+    6171
+   ],
+   "to": [
+    7871,
+    -510,
+    6902
+   ],
+   "fov": 170
   }
  ],
  "walls": [
@@ -55,7 +68,7 @@
    "z0": 3979,
    "x1": 11942,
    "z1": 4040,
-   "name": "Probe: Lookout tower, Tower timber"
+   "name": "Probe: Tower masks, Tower timber"
   },
   {
    "shape": "box",
@@ -127,7 +140,7 @@
    "z0": 6784,
    "x1": 11177,
    "z1": 6845,
-   "name": "Probe: Lookout tower, Tower timber"
+   "name": "Probe: Tower masks, Tower timber"
   },
   {
    "shape": "box",
@@ -143,7 +156,7 @@
    "z0": 8314,
    "x1": 11177,
    "z1": 8375,
-   "name": "Probe: Tower masks, Tower timber"
+   "name": "Probe: Lookout tower, Tower timber"
   },
   {
    "shape": "box",
@@ -279,8 +292,8 @@
   "ticks": 3
  },
  "probe": {
-  "Lookout tower, Tower timber": 418,
-  "Tower masks, Tower timber": 176,
+  "Lookout tower, Tower timber": 407,
+  "Tower masks, Tower timber": 187,
   "Water can": 9,
   "Chain across the gap": 5,
   "Hoist davit": 3,
@@ -383,6 +396,7 @@
  "notes": [
   "under the cab at the south rail, looking north: the deck, the broken flight over the drop, the valley west",
   "under the cab in the north-east corner, looking south-west: the smashed radio, the flights, Walt far below on the rocks",
-  "under the cab in the north-west corner, looking south-east: the crows on the north rail, the last flight up to the hatch"
+  "under the cab in the north-west corner, looking south-east: the crows on the north rail, the last flight up to the hatch",
+  "out in the air off the west face, by the broken flight: across the deck's north half to the last flight"
  ]
 }

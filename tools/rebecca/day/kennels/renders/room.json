@@ -77,24 +77,63 @@
     22100
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    12750,
+    -4080,
+    4250
+   ],
+   "to": [
+    24633,
+    -510,
+    19975
+   ],
+   "fov": 230
+  },
+  {
+   "from": [
+    16150,
+    -9860,
+    21250
+   ],
+   "to": [
+    5168,
+    -510,
+    20383
+   ],
+   "fov": 230
+  },
+  {
+   "from": [
+    11050,
+    -6460,
+    9350
+   ],
+   "to": [
+    5321,
+    -510,
+    13515
+   ],
+   "fov": 200
   }
  ],
  "walls": [
   {
    "shape": "box",
-   "x0": 3500,
-   "z0": 5795,
-   "x1": 11205,
-   "z1": 6105,
-   "name": "Probe: Run divider"
+   "x0": 11147,
+   "z0": 5792,
+   "x1": 11208,
+   "z1": 5853,
+   "name": "Probe: Run post.001"
   },
   {
    "shape": "box",
-   "x0": 22115,
-   "z0": 6557,
-   "x1": 28035,
-   "z1": 6618,
-   "name": "Probe: Hut wall n"
+   "x0": 3500,
+   "z0": 6047,
+   "x1": 11205,
+   "z1": 6108,
+   "name": "Probe: Run divider"
   },
   {
    "shape": "box",
@@ -156,7 +195,7 @@
    "shape": "box",
    "x0": 21860,
    "z0": 6815,
-   "x1": 28035,
+   "x1": 27780,
    "z1": 8910,
    "name": "Probe: Ceiling"
   },
@@ -188,7 +227,7 @@
    "shape": "box",
    "x0": 22115,
    "z0": 9110,
-   "x1": 28035,
+   "x1": 27780,
    "z1": 10185,
    "name": "Probe: Ceiling"
   },
@@ -210,6 +249,14 @@
   },
   {
    "shape": "box",
+   "x0": 21860,
+   "z0": 10385,
+   "x1": 27780,
+   "z1": 12480,
+   "name": "Probe: Ceiling"
+  },
+  {
+   "shape": "box",
    "x0": 15227,
    "z0": 12677,
    "x1": 15288,
@@ -219,10 +266,10 @@
   {
    "shape": "box",
    "x0": 21860,
-   "z0": 10385,
+   "z0": 12677,
    "x1": 28035,
-   "z1": 12735,
-   "name": "Probe: Ceiling"
+   "z1": 12738,
+   "name": "Probe: Hut wall s"
   },
   {
    "shape": "box",
@@ -230,7 +277,7 @@
    "z0": 11150,
    "x1": 5595,
    "z1": 12990,
-   "name": "Probe: Doghouse roof.003"
+   "name": "Probe: Doghouse roof.002"
   },
   {
    "shape": "box",
@@ -310,7 +357,7 @@
    "z0": 15737,
    "x1": 11205,
    "z1": 15798,
-   "name": "Probe: Blood on the wire 4"
+   "name": "Probe: Run gate 2"
   },
   {
    "shape": "box",
@@ -326,7 +373,7 @@
    "z0": 15230,
    "x1": 5595,
    "z1": 17070,
-   "name": "Probe: Doghouse roof.005"
+   "name": "Probe: Doghouse roof.004"
   },
   {
    "shape": "box",
@@ -406,7 +453,7 @@
    "z0": 21602,
    "x1": 23190,
    "z1": 21663,
-   "name": "Probe: Control box"
+   "name": "Probe: Lock arm"
   },
   {
    "shape": "box",
@@ -480,14 +527,11 @@
   "Ceiling": 303,
   "Run divider.003": 60,
   "Run divider.002": 59,
-  "Run divider": 58,
   "Run divider.004": 58,
   "Run divider.001": 57,
   "Hut roof": 53,
   "Water trough": 48,
-  "Hut wall e": 46,
   "Hut wall s": 46,
-  "Hut wall n": 45,
   "Hut desk": 38,
   "Doghouse roof": 36,
   "Doghouse roof.001": 36,
@@ -498,10 +542,13 @@
   "Doghouse roof.006": 36,
   "Doghouse roof.007": 36,
   "Hoist cage": 32,
+  "Run divider": 28,
   "Run back": 27,
   "Hoist side wall.001": 25,
+  "Hut wall e": 23,
+  "Hut wall n": 22,
   "Hoist side wall": 18,
-  "Hut wall w": 17,
+  "Hut wall w": 16,
   "Feed sack 1": 16,
   "Run gate 2": 15,
   "Feed sack 0": 12,
@@ -578,7 +625,26 @@
    "z1": 23800
   }
  ],
- "voids": [],
+ "voids": [
+  {
+   "x0": 3400,
+   "z0": 3400,
+   "x1": 11050,
+   "z1": 5950
+  },
+  {
+   "x0": 22100,
+   "z0": 3400,
+   "x1": 28900,
+   "z1": 6800
+  },
+  {
+   "x0": 27880,
+   "z0": 6800,
+   "x1": 28900,
+   "z1": 12580
+  }
+ ],
  "doors": [
   {
    "to": "estate-wall",
@@ -723,6 +789,9 @@
   "from over the yews behind the last run: the length of the runs, the gate, the hut",
   "close on the third run: the handler in the straw, the snapped pole",
   "from inside the gate, east: the yard, the trough, the path south to the yews and the house",
-  "from the yard lamp, south: the sound run's gate standing open, the hoist by the yews, the path between"
+  "from the yard lamp, south: the sound run's gate standing open, the hoist by the yews, the path between",
+  "inside the back wall west of the gate, looking south-east: the yard, the hut's side, the hoist by the yews",
+  "high over the yard by the hoist, looking west: into KAISER's run and the run before it",
+  "over the second run's gate, looking down into it: the straw, the bowls, the torn wire"
  ]
 }
