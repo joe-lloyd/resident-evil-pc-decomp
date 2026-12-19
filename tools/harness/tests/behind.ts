@@ -6,7 +6,10 @@
 //   OVERLAY=<REB build folder> node tools/harness/tests/behind.ts <out dir> [slug ...]
 //
 // The spot is the one on the camera's floor where the most of her body is
-// covered without all of it: some of her hidden, some showing. Writes
+// covered without all of it: some of her hidden, some showing. She is placed,
+// not walked, and the engine only cuts when she stands in a trigger, so she
+// first stands in the nearest trigger of a camera the room's switch zones can
+// leave on screen at the spot, as a player walking there would. Writes
 // <out dir>/<slug>-cam<N>.png and index.html. Needs the engine and the overlay
 // deployed, in the Rebecca game folder (RE1_LAB_GAME_DIR).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,8 +18,9 @@ import { open } from '../lab.ts';
 import { settle } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
 import { occluders, standableIn } from '../../rebecca/occluders.ts';
-import { autoFloors, HEIGHT, project, readDepth, type Rect } from '../../rebecca/day/floors.ts';
+import { autoFloors, cameraDepths, HEIGHT, project, readDepth, type Rect } from '../../rebecca/day/floors.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
+import { inQuad, roomZones, type RoomZones } from '../../rebecca/day/camera-zones.ts';
 import { FRAME_W } from '../../rebecca/masks.ts';
 
 const dayDir = path.join(import.meta.dirname, '..', '..', 'rebecca', 'day');
@@ -54,6 +58,23 @@ function spot(cam: Cam, cover: Float32Array, floor: readonly Rect[], standable: 
   return best;
 }
 
+/** Where she stands first, so the game cuts as it would for a player walking to (x, z): inside a trigger of a camera that can be on screen there, nearest it. */
+function approach(zones: RoomZones, own: number, x: number, z: number, standable: (x: number, z: number) => boolean) {
+  const held = zones.zones.map((_, c) => c).filter((c) => zones.holds(c, x, z));
+  const cams = held.includes(own) ? [own] : held;
+  let best: { x: number; z: number; d: number } | undefined;
+  for (let dz = -4000; dz <= 4000; dz += 170) {
+    for (let dx = -4000; dx <= 4000; dx += 170) {
+      const d = Math.hypot(dx, dz);
+      if (best && d >= best.d) continue;
+      const px = x + dx;
+      const pz = z + dz;
+      if (standable(px, pz) && cams.some((c) => zones.zones[c]!.some((q) => inQuad(q, px, pz)))) best = { x: px, z: pz, d };
+    }
+  }
+  return best;
+}
+
 const session = await open(Number(process.env.PORT ?? 7880), '--mode REB --god --boot rebecca');
 const link = session.link;
 const found: { slug: string; cam: number; file?: string; note: string }[] = [];
@@ -69,6 +90,8 @@ try {
     });
     const floors = spec.cameraFloor === 'auto' ? autoFloors({ ...json, walls: [...json.walls, ...(json.voids ?? [])] }, depths) : spec.cameraFloor;
     const standable = standableIn(json);
+    const scene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
+    const zones = roomZones(scene, cameraDepths(renders, json.cameras, spec.cameraDepth), spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
     await link.room(spec.stage, spec.room);
     await settle(link);
     for (const [i, cam] of (json.cameras as Cam[]).entries()) {
@@ -83,11 +106,17 @@ try {
       }
       // Facing the camera, so the picture shows her front.
       const angle = Math.round(((Math.atan2(-(cam.from[2] - at.z), cam.from[0] - at.x) / (2 * Math.PI)) * 4096 + 4096) % 4096);
+      const first = approach(zones, i, at.x, at.z, standable);
+      if (first) {
+        await link.place(Math.round(first.x), Math.round(first.z), angle);
+        await link.frames(10);
+      }
       await link.place(Math.round(at.x), Math.round(at.z), angle);
       const s = await link.frames(20);
       const name = `${spec.slug}-cam${i}`;
       await snapshot(link, out, name);
-      found.push({ slug: spec.slug, cam: i, file: `${name}.png`, note: `${Math.round(at.part * 100)}% of her behind the mask; the game shows camera ${s.camera}` });
+      const held = zones.holds(s.camera, at.x, at.z) ? '' : ', which the switch zones cannot leave on screen there';
+      found.push({ slug: spec.slug, cam: i, file: `${name}.png`, note: `${Math.round(at.part * 100)}% of her behind the mask; the game shows camera ${s.camera}${held}` });
       console.log(`${name}: at (${Math.round(at.x)}, ${Math.round(at.z)}), camera ${s.camera}`);
     }
   }
