@@ -280,6 +280,7 @@ def build():
     room.camera(CAMS[0], P(-2.4, -1.1, -0.7), 200, "under the cab at the south rail, looking north: the deck, the broken flight over the drop, the valley west")
     room.camera(CAMS[1], P(-0.6, 2.1, -0.4), 200, "under the cab in the north-east corner, looking south-west: the smashed radio, the flights, Walt far below on the rocks")
     room.camera(CAMS[2], P(2.0, 1.6, 0.0), 200, "under the cab in the north-west corner, looking south-east: the crows on the north rail, the last flight up to the hatch")
+    room.camera((-0.37, 3.63, 2.2), (4.63, 4.06, 0.3), 170, "out in the air off the west face, by the broken flight: across the deck's north half to the last flight")
 
     timber = reb.mat_wood("Tower timber", (0.15, 0.13, 0.11))
     glass = reb.mat_glass("Cab glass", (0.5, 0.55, 0.55))
