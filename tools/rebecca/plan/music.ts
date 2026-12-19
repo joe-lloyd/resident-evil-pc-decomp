@@ -113,7 +113,7 @@ export const CUES: readonly Cue[] = [
     ],
   },
   {
-    id: 'partner', title: 'The partner', kind: 'new', places: [], cutscenes: ['cut-partner', 'cut-den', 'cut-partner-camp', 'cut-partner-radio', 'cut-partner-valley', 'cut-partner-death'],
+    id: 'partner', title: 'The partner', kind: 'new', places: [], cutscenes: ['cut-partner', 'cut-den', 'cut-partner-camp', 'cut-partner-radio', 'cut-partner-death'],
     mood: "The ranger's partner's theme: tired, determined, a short phrase that comes back each time she turns up and in the credits.",
     sound: 'A recorder or ocarina phrase over low strings.',
     channels: [{ what: 'the phrase over the strings', sketch: 'partner' }],

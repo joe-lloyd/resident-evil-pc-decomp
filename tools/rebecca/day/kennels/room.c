@@ -26,8 +26,8 @@ aot_set(8, 11050, 5950, 1020, 12240, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
 aot_set(9, 20230, 7820, 2380, 3570, SCE_MESSAGE, 129, 136, 0, 255, 0, 0, 0);
 aot_set(10, 18700, 17510, 4080, 2380, SCE_MESSAGE, 129, 137, 0, 255, 0, 0, 0);
 aot_set(11, 12580, 8840, 4080, 5610, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
-// cut-partner-death (day/cutscenes.ts) holds them until it has run (FG_COMMON 112).
-if (ck(FG_COMMON, 112, 1)) {
+// cut-partner-death (day/cutscenes.ts) holds them until it has run (FG_COMMON 111).
+if (ck(FG_COMMON, 111, 1)) {
     if (ck(FG_COMMON, 146, 1)) {
         enemy(2, 128, 242, 1, 2, 0, 0, 3155, 0, 0, -30000, 0, -30000, 0, 0, 0, 0);  // a cerberus (held for its scene)
         enemy(2, 128, 243, 1, 2, 0, 0, 3786, 0, 0, -30000, 0, -30000, 1, 0, 0, 0);  // a cerberus (held for its scene)
@@ -47,8 +47,8 @@ if (ck(FG_COMMON, 146, 1)) {
 } else {
     aot_set(13, 10880, 18700, 2380, 2550, SCE_MESSAGE, 129, 140, 0, 255, 0, 0, 0);
 }
-// cut-partner-death (day/cutscenes.ts): its people, and what starts it. FG_COMMON 112 once it has run.
-if (ck(FG_COMMON, 112, 1)) {
+// cut-partner-death (day/cutscenes.ts): its people, and what starts it. FG_COMMON 111 once it has run.
+if (ck(FG_COMMON, 111, 1)) {
     enemy(33, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 13600, 0, 16150, 6, 0, 0, 0);  // Dana
 } else {
     enemy(33, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 13600, 0, 16150, 6, 4, 29, 0);  // Dana
@@ -109,15 +109,15 @@ if (ck(FG_LOCK, 50, 1)) {
         message(131, 255, 0);
     }
 }
-if (ck(FG_COMMON, 112, 1) && ck(FG_ROOM, 16, 1)) {
+if (ck(FG_COMMON, 111, 1) && ck(FG_ROOM, 16, 1)) {
     if (ck(FG_ROOM, 15, 0)) {
         eml_state(0, 6, 2, 9, 0);
         set(FG_ROOM, 16, 0);
     }
     set(FG_ROOM, 15, 0);
 }
-if (ck(FG_COMMON, 112, 1) && ck(FG_STATUS, 15, 1) && ck(FG_ROOM, 16, 0)) {
-    set(FG_COMMON, 112, 0);
+if (ck(FG_COMMON, 111, 1) && ck(FG_STATUS, 15, 1) && ck(FG_ROOM, 16, 0)) {
+    set(FG_COMMON, 111, 0);
     set(FG_STATUS, 15, 0);
     evt_exec(0, 9, 0);
 }
@@ -126,7 +126,7 @@ return;
 // event procedure 0
 // cut-partner-death (day/cutscenes.ts)
 scd {
-    set(FG_COMMON, 112, 0);
+    set(FG_COMMON, 111, 0);
     set(FG_STATUS, 15, 0);
     set(FG_6, 23, 1);
     return;
@@ -197,7 +197,7 @@ message(148, 0, 0);  // her
 wait_voice();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
-    anim_pose(6, 24000, 9700, 62);
+    anim_pose(6, 21500, 13800, 62);
 anim_end();
 do {
     yield();
@@ -214,12 +214,23 @@ anim_begin();
     anim_play(0, 63, 0);
     anim_flags(0, 16);
 anim_end();
-timer_setup(2, 0, 1, 7, 0);
-sleep(120);
-timer_setup(2, 0, 0, 7, 0);
-pos_set(0, 0, 900, 0, 14700, 0, 17300);  // a held enemy
-pos_set(1, 0, 800, 0, 12800, 0, 17600);  // a held enemy
-pos_set(2, 0, 900, 0, 15200, 0, 15400);  // a held enemy
+pos_set(0, 0, 2236, 0, 21500, 0, 13800);  // a held enemy
+pos_set(1, 0, 2200, 0, 22500, 0, 14600);  // a held enemy
+pos_set(2, 0, 2100, 0, 21200, 0, 15400);  // a held enemy
+scd {
+    eml_state(0, 0, 0, 13, 0);
+    eml_state(0, 1, 0, 13, 0);
+    eml_state(0, 2, 0, 13, 0);
+    return;
+}
+sleep(25);
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(9, 62, 0);
+anim_end();
+do {
+    yield();
+} while (ck(FG_ROOM, 62, 1));
 set_entity(ENT_ENEMY, 6);
 anim_begin();
     anim_play(4, 62, 0);
@@ -227,13 +238,10 @@ anim_end();
 do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
+sleep(45);
 message(150, 0, 0);  // her
 wait_voice();
-cutnext(1);
-timer_setup(2, 0, 255, 7, 0);
-sleep(150);
-timer_setup(2, 0, 0, 7, 0);
-sleep(30);
+sleep(15);
 message(151, 0, 0);  // her
 wait_voice();
 scd {

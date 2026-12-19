@@ -9,7 +9,7 @@
 8: \nFrom up here I can see the\nwhole valley.
 9: \nSmoke in the trees. That's\nwhere we came down.
 10: \nPast it, a roof. A big old\nhouse in the forest.
-11: \nThe radio. Only static\nnow.\p{0}\nDana's going down the old\ntrail to the valley.
+11: \nThe radio. Only static\nnow.\p{0}\nDana's gone down to the\nestate's kennels.
 12: \nThe radio's live.\nSomeone's calling.
 13: \n\o...lookout, come in. Is\nanyone up there?"
 14: \n\oDana? It's Rebecca. I'm\nin the tower."
@@ -18,7 +18,8 @@
 17: \n\oI'm back at the station.\nThe camp's gone."
 18: \n\oNobody left. I'm sorry."
 19: \n\oThe dogs came from the\nestate in the valley."
-20: \n\oIts kennels. That's where\nthey got out."
-21: \n\oI'm taking the old trail\ndown. I'll find you."
-22: \n\oDana, wait. Dana?"
-23: \nStatic.
+20: \n\oIts kennels, by the back\nwall."
+21: \n\oI'm taking the old trail\ndown there."
+22: \n\oDana, wait. I'm on my way\ndown too."
+23: \n\oThen meet me at the\nkennels. Be careful."
+24: \nStatic.
