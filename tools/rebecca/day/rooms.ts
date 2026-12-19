@@ -240,7 +240,12 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   // so the corner goes to the view from over the yews.
   kennels: [
     [], [],
-    { x0: 3400, x1: 5600, z0: 18800, z1: 23800, fixed: true },
+    [
+      { x0: 3400, x1: 5600, z0: 18800, z1: 23800, fixed: true },
+      // The yard before the last run's gate, where the high view over the
+      // hoist shows her only at the edge of its frame.
+      { x0: 6800, x1: 11000, z0: 17000, z1: 20500, fixed: true },
+    ],
     [], [], [],
   ],
   // The north catwalk east of the corner belongs to the view along it from
