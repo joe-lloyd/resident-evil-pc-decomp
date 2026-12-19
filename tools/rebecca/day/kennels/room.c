@@ -230,12 +230,8 @@ anim_begin();
     anim_flags(0, 16);
 anim_end();
 pos_set(0, 0, 2786, 0, 19625, 0, 4425);  // a held enemy
-pos_set(1, 0, 2700, 0, 20900, 0, 4425);  // a held enemy
-pos_set(2, 0, 2650, 0, 21750, 0, 4850);  // a held enemy
 scd {
     eml_state(0, 0, 0, 13, 0);
-    eml_state(0, 1, 0, 13, 0);
-    eml_state(0, 2, 0, 13, 0);
     return;
 }
 sleep(40);
@@ -244,6 +240,8 @@ wait_voice();
 sleep(60);
 message(151, 0, 0);  // her
 wait_voice();
+pos_set(1, 0, 2700, 0, 20900, 0, 4425);  // a held enemy
+pos_set(2, 0, 2650, 0, 21750, 0, 4850);  // a held enemy
 scd {
     eml_state(0, 0, 0, 12, 0);
     eml_state(0, 1, 0, 12, 0);

@@ -433,10 +433,11 @@ export const CUTSCENES: readonly Cutscene[] = [
     // inside the back wall west of the gate, looks south-east down the yard:
     // Dana in the middle of it, Rebecca on the left by the runs (the framing
     // search in docs/REBECCA_CUTSCENES.md, "Dana's end"). The pack is held out
-    // of sight until she has spoken, then stood inside the wall east of the
-    // gate, just off the right of the picture, and sent at her (the dog's
-    // behaviour 13): the first to reach her kills her with the grab a dog kills
-    // the player with, and the end lets them go on Rebecca.
+    // of sight until she has spoken. Then one dog is stood inside the wall
+    // east of the gate, just off the right of the picture, and sent at her
+    // (the dog's behaviour 13): it kills her with the grab a dog kills the
+    // player with. At the end the other two are stood beside where it came
+    // from, and all three are let go on Rebecca.
     id: 'cut-partner-death',
     room: 'kennels',
     trigger: { on: 'enter', from: 'estate-wall' },
@@ -457,12 +458,13 @@ export const CUTSCENES: readonly Cutscene[] = [
       say('Growling. Behind us, at the gate.'),
       face('dana', { x: 19625, z: 4425 }),
       line('dana', '"Rebecca, run!"'),
-      pack({ x: 19625, z: 4425, angle: 2786 }, { x: 20900, z: 4425, angle: 2700 }, { x: 21750, z: 4850, angle: 2650 }),
+      pack({ x: 19625, z: 4425, angle: 2786 }),
       attack(),
       wait(40),
       say('"DANA!"'),
       wait(60),
       say("She's gone. And now they've seen me."),
+      pack({ x: 20900, z: 4425, angle: 2700 }, { x: 21750, z: 4850, angle: 2650 }),
       loose(),
     ],
   },

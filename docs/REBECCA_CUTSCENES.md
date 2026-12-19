@@ -90,9 +90,9 @@ A scene runs once. Its FG_COMMON flag is set as it starts.
 | `gone(person)` | Take a person out of the room. |
 | `give(step, full)` | Offer a key item by its plan step. With a free slot she receives it on the pickup screen. With a full bag she says `full`, which should tell the player where to collect it later. The pickup remains in the room. |
 | `scd(...lines)` | Raw script lines, run as the scene reaches them. The crawl's gear loss uses this. |
-| `pack(...spots)` | In a scene that `holds` the room's enemies: stand them, in their slots' order, still held. |
-| `attack()` | Send the held enemies at the nearest person in the room: the Cerberus's behaviour 13, a port addition in `Cerberus.cpp`. Each runs at them and bites at them there until `loose`. |
-| `loose()` | Let the held enemies go, with behaviour 12, the stalk. |
+| `pack(...spots)` | In a scene that `holds` the room's enemies: stand the next of them, in their slots' order, still held. A second `pack` stands the ones after the first's. |
+| `attack()` | Send the enemies stood so far at the nearest person in the room: the Cerberus's behaviour 13, a port addition in `Cerberus.cpp`. Each runs at them and bites at them there until `loose`. |
+| `loose()` | Let the enemies stood so far go, with behaviour 12, the stalk. |
 
 Positions are game units: a scene's metres times 1700, its x and y becoming x
 and z. An angle of 0 faces +X, 1024 faces -Z, 2048 faces -X and 3072 faces +Z.
@@ -225,7 +225,7 @@ take FG_COMMON 109-111, the run the kit rooms' first thoughts once had.
 | --- | --- | --- | --- |
 | 109 | `cut-partner-camp` | camp-gate | in, once `cut-den` has run (117). She is stood on the turning space, since she may come out of the camp. Dana goes in to look for survivors. |
 | 110 | `cut-partner-radio` | tower-top | up from the stairs once the breakers are closed (`line-on`, 132). She is going down to the kennels: meet her there. The radio's check says it is dead before, and gives the reminder after. |
-| 111 | `cut-partner-death` | kennels | in through the back gate. Rebecca walks in to the runs; holds the pack, stands it inside the wall east of the gate and sends it at Dana (`attack`). The first dog kills her with the grab it kills the player with; she is left lying, and the pack is let go on Rebecca. |
+| 111 | `cut-partner-death` | kennels | in through the back gate. Rebecca walks in to the runs; holds the pack, stands one dog inside the wall east of the gate and sends it at Dana (`attack`); it kills her with the grab it kills the player with. At the end the other two are stood just off the picture by the gate, and all three are let go on Rebecca. Dana is left lying. |
 
 The dogs' attack on her is the Cerberus's behaviour 13, which only a scene's
 script sets: it runs at the nearest person (entity ids 0x20-0x2F), never at
