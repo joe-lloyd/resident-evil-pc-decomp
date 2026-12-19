@@ -9,14 +9,18 @@
 //     her controls on, and she moves when pushed;
 //   - it doesn't run again when she comes back.
 //
-//   OVERLAY=... PORT=7801 RE1_LAB_GAME_DIR='D:\Games\RE1-decomp' node tools/harness/tests/cutscenes.ts [<scene id> ...] [--out <dir>]
+//   OVERLAY=... PORT=7801 RE1_LAB_GAME_DIR='D:\Games\RE1-decomp' node tools/harness/tests/cutscenes.ts [<scene id> ...] [--out <dir>] [--record <dir>]
+//
+// --record films each scene's run to <dir>/<scene id>.mp4 (the game window
+// on the lab machine, no sound) and holds each line on screen long enough to
+// read.
 //
 // Needs the engine and the overlay deployed (see the brief in REBECCA_DAY.md).
 // Pictures go to <dir>/<scene id>/ (default /tmp/rebecca-cutscenes). Exits 1
 // if any scene fails.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { open } from '../lab.ts';
+import { fetch, open, startRecording, stopRecording, waitForRecording } from '../lab.ts';
 import { Key, type GameLink } from '../link.ts';
 import { faceTowards, inControl, settle } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
@@ -30,7 +34,11 @@ import { inside, nearest, opens, read, walkable } from './floor.ts';
 const args = process.argv.slice(2);
 const outAt = args.indexOf('--out');
 const outDir = outAt >= 0 ? args[outAt + 1]! : '/tmp/rebecca-cutscenes';
-const wanted = args.filter((a, i) => !a.startsWith('--') && i !== outAt + 1);
+const recordAt = args.indexOf('--record');
+const recordDir = recordAt >= 0 ? path.resolve(args[recordAt + 1]!) : undefined;
+const wanted = args.filter((a, i) => !a.startsWith('--') && i !== outAt + 1 && i !== recordAt + 1);
+/** Frames a line stays up before the test presses on: long enough to read on a recording. */
+const DWELL = recordDir ? 100 : 30;
 const scenes = CUTSCENES.filter((c) => !wanted.length || wanted.includes(c.id));
 if (!scenes.length) throw new Error(`no scene called ${wanted.join(', ')}`);
 
@@ -139,6 +147,13 @@ try {
         await snapshot(link, dir, `${c.id}-00-before`);
       }
 
+      let remote: string | undefined;
+      if (recordDir) {
+        mkdirSync(recordDir, { recursive: true });
+        remote = `${process.env.RE1_LAB_GAME_DIR ?? 'D:\\Games\\RE1-files'}\\${c.id}-${Date.now()}.mp4`;
+        startRecording(remote, session.port);
+        waitForRecording(remote);
+      }
       await trigger(link, c, at);
       // Press on through it, a picture at each line and each cut.
       const seen = new Set<number>();
@@ -162,11 +177,16 @@ try {
         if (messageOnScreen(s)) {
           if (!seen.has(s.messageId)) {
             seen.add(s.messageId);
-            await link.frames(30); // let the text type out
+            await link.frames(DWELL); // let the text type out
             await snapshot(link, dir, name(`line${s.messageId}`));
           }
           await link.tap(Key.action, 3);
         }
+      }
+      if (remote) {
+        // A moment after it ends, to see what she is left with.
+        await link.frames(90);
+        fetch(stopRecording(remote), path.join(recordDir!, `${c.id}.mp4`));
       }
       const s = await link.state();
       await snapshot(link, dir, `${c.id}-99-after`);
