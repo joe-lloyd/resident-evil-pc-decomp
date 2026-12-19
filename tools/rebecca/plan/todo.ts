@@ -101,7 +101,7 @@ const STATUS: Record<string, Status> = {
   ),
   // Played in the game by tests/cutscenes.ts (day/cutscenes.ts). cut-sleep is both the sleep and Chris.
   ...Object.fromEntries(
-    ['cut-opening', 'cut-phone', 'cut-partner', 'cut-den', 'cut-gondola', 'cut-tower', 'cut-hal', 'cut-mine-collapse', 'cut-pylon', 'cut-kevin', 'cut-sleep', 'cut-chris', 'cut-dog', 'cut-mine-chase', 'cut-credits', 'cut-leave-gear'].map((s): [string, Status] => [s, 'done']),
+    ['cut-opening', 'cut-phone', 'cut-partner', 'cut-den', 'cut-gondola', 'cut-tower', 'cut-hal', 'cut-mine-collapse', 'cut-pylon', 'cut-kevin', 'cut-sleep', 'cut-chris', 'cut-dog', 'cut-mine-chase', 'cut-credits', 'cut-leave-gear', 'cut-partner-camp', 'cut-partner-radio', 'cut-partner-valley', 'cut-partner-death'].map((s): [string, Status] => [s, 'done']),
   ),
   'look-trapdoor-sample': 'done',
   'look-filter-sample': 'done',
@@ -120,7 +120,7 @@ const STATUS: Record<string, Status> = {
   // partner's are hers in the woods and the hollow, and the four scenes of
   // her end (cut-partner-camp to cut-partner-death).
   'people-hal-voice': 'done',
-  'people-partner-voice': 'doing',
+  'people-partner-voice': 'done',
   // Joe's choice (2026-12-19): the pack takes her at the kennels.
   'people-partner-fate': 'done',
   // Hal's painted body taken out of the gallery's background (2026-11-07).
