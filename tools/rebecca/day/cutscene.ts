@@ -58,7 +58,11 @@ export type Beat =
   /** Hand her a key item lying in the room (by its plan step): the game's own pickup screen. */
   | { readonly kind: 'give'; readonly item: string; readonly full: string }
   /** Raw SCD commands, run as the scene reaches them (the crawl's gear loss). */
-  | { readonly kind: 'scd'; readonly lines: readonly string[] };
+  | { readonly kind: 'scd'; readonly lines: readonly string[] }
+  /** Stand the room's held enemies (a `holds` scene), in their slots' order, still held. */
+  | { readonly kind: 'pack'; readonly at: readonly Spot[] }
+  /** Let the held enemies go: behaviour 12, the stalk, as the yard's dog is let go. */
+  | { readonly kind: 'loose' };
 
 export const cut = (camera: number): Beat => ({ kind: 'cut', camera });
 export const place = (who: Who, at: Spot): Beat => ({ kind: 'place', who, at });
@@ -76,6 +80,8 @@ export const shake = (on: boolean): Beat => ({ kind: 'shake', on });
 export const gone = (who: Person): Beat => ({ kind: 'gone', who });
 export const give = (item: string, full: string): Beat => ({ kind: 'give', item, full });
 export const scd = (...lines: string[]): Beat => ({ kind: 'scd', lines });
+export const pack = (...at: Spot[]): Beat => ({ kind: 'pack', at });
+export const loose = (): Beat => ({ kind: 'loose' });
 
 /** What starts a scene. It runs once: its flag is set as it starts. */
 export type Trigger =
@@ -107,8 +113,18 @@ export interface Cutscene {
   /** The room's slug (day/rooms.ts), or 'save' for the mansion's save room. */
   readonly room: string;
   readonly trigger: Trigger;
-  /** Story flags needed before an entry scene can start. Item flags clear when taken. */
+  /**
+   * Story flags needed before an entry scene can start. Item flags clear when
+   * taken. Until they are met, its people are not in the room either.
+   */
   readonly requires?: readonly { readonly bank: 'FG_COMMON' | 'FG_ITEM'; readonly flag: number; readonly set: boolean }[];
+  /**
+   * The room's enemies wait for the scene instead of staying away until her
+   * next visit: until it has run they are set held (behaviour 0x80, the
+   * script's) and out of sight, and its beats stand them (pack) and let them
+   * go (loose). Only init can set an enemy, so they are always set.
+   */
+  readonly holds?: boolean;
   readonly cast?: readonly Cast[];
   readonly beats: readonly Beat[];
   /** What examining the object says once the scene has run. */
@@ -213,11 +229,14 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
   const main: string[] = [];
   const ev: string[] = [`// event procedure ${event}`, `// ${scene.id} (day/cutscenes.ts)`];
 
-  // The people: as they are until the scene, and after it if they stay.
+  // The people: as they are until the scene, once what it needs has
+  // happened, and after it if they stay.
+  const needs = (scene.requires ?? []).map((r) => `ck(${r.bank}, ${r.flag}, ${r.set ? 0 : 1})`);
   const idle: number[] = [];
   for (const c of scene.cast ?? []) {
     const s = slotOf(c.who);
-    init.push(`if (ck(FG_COMMON, ${flag}, 1)) {`, `    ${spawn(c.who, s, c.at, c.pose)}`, ...(c.after ? ['} else {', `    ${spawn(c.who, s, c.after, c.after.pose)}`] : []), '}');
+    const before = needs.length ? [`    if (${needs.join(' && ')}) {`, `        ${spawn(c.who, s, c.at, c.pose)}`, '    }'] : [`    ${spawn(c.who, s, c.at, c.pose)}`];
+    init.push(`if (ck(FG_COMMON, ${flag}, 1)) {`, ...before, ...(c.after ? ['} else {', `    ${spawn(c.who, s, c.after, c.after.pose)}`] : []), '}');
     if (!c.pose) idle.push(s);
   }
   // A person's first update clears its idle (npc_state0_init), so on the
@@ -228,7 +247,7 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
     const armed = room.freeBit();
     ready = room.freeBit();
     main.push(
-      `if (ck(FG_COMMON, ${flag}, 1) && ck(FG_ROOM, ${ready}, 1)) {`,
+      `if (${[`ck(FG_COMMON, ${flag}, 1)`, ...needs, `ck(FG_ROOM, ${ready}, 1)`].join(' && ')}) {`,
       `    if (ck(FG_ROOM, ${armed}, 0)) {`,
       ...idle.map((s) => `        eml_state(0, ${s}, 2, 9, 0);`),
       `        set(FG_ROOM, ${ready}, 0);`,
@@ -247,7 +266,7 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
   switch (t.on) {
     case 'enter':
     case 'step': {
-      const when = [`ck(FG_COMMON, ${flag}, 1)`, 'ck(FG_STATUS, 15, 1)', ...(scene.requires ?? []).map((r) => `ck(${r.bank}, ${r.flag}, ${r.set ? 0 : 1})`)];
+      const when = [`ck(FG_COMMON, ${flag}, 1)`, 'ck(FG_STATUS, 15, 1)', ...needs];
       if (scene.lapse) when.push(`ck(${scene.lapse.bank}, ${scene.lapse.flag}, 1)`);
       if (t.on === 'step') {
         const f = EVENT_FLAGS.get(t.step);
@@ -312,6 +331,7 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
   const waitDone = ['do {', '    yield();', `} while (ck(FG_ROOM, ${DONE_BIT}, 1));`];
   const animBlock = (who: Who, ops: string[]) => [entity(who), 'anim_begin();', ...ops.map((o) => `    ${o}`), who === 'her' ? 'anim_end_release();' : 'anim_end();'];
   let talk = 0;
+  let packed = 0;
   for (const b of scene.beats) {
     switch (b.kind) {
       case 'cut':
@@ -393,6 +413,16 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
       }
       case 'scd':
         ev.push(...b.lines);
+        break;
+      case 'pack':
+        if (!scene.holds) throw new Error(`${scene.id}: pack needs a scene that holds the room's enemies`);
+        packed = b.at.length;
+        b.at.forEach((p, i) => ev.push(`pos_set(${i}, 0, ${p.angle ?? 0}, 0, ${p.x}, 0, ${p.z});  // a held enemy`));
+        break;
+      case 'loose':
+        if (!packed) throw new Error(`${scene.id}: loose before pack`);
+        // Behaviour 12 (cmd_enemy_prop_set sub-command 0), as cut-dog lets the yard's dog go.
+        ev.push('scd {', ...Array.from({ length: packed }, (_, i) => `    eml_state(0, ${i}, 0, 12, 0);`), '    return;', '}');
         break;
       default: {
         const never: never = b;
