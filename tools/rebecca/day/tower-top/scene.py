@@ -362,8 +362,8 @@ def build():
     room.camera(CAMS[1], P(-1.4, -1.4, 0.4), 200, "inside, high in the south-east corner: the hatch, the desk and the log, the west windows")
     room.camera(CAMS[2], P(3.5, 1.8, -1.0), 200, "out past the south-west corner: the catwalk to the open door, the broken east rail")
     room.camera(CAMS[3], P(8.0, -7.0, -2.8), 200, "out past the north-west corner, along the north catwalk: the smoke in the valley, the mansion far off")
-    room.camera((10.7, 1.7, 4.2), (4.62, 6.45, 0.3), 200, "high out past the north-east corner, over the cab roof: the east catwalk and the broken rail")
-    room.camera((3.2, 11.7, 1.8), (4.62, 4.45, 0.3), 170, "out past the south-west corner, low: up the west catwalk")
+    room.camera((0.2, 0.2, 3.0), (3.15, 3.95, 0.3), 230, "out in the air past the north-west corner: where the north and west catwalks meet")
+    room.camera((8.2, 10.2, 2.4), (7.85, 3.65, 0.3), 170, "out past the south-east corner, low: up the east catwalk to the broken rail")
 
     timber = reb.mat_wood("Tower timber", (0.15, 0.13, 0.11))
     glass = reb.mat_glass("Cab glass", (0.6, 0.64, 0.62))

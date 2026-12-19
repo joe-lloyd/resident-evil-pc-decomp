@@ -89,6 +89,9 @@ export const yard: DayRoom = {
     { x: 19550, y: -1700, z: 18360, rgb: [60, 35, 10], radius: 5100 },
   ],
   cameraFloor: 'auto',
+  // The low view from the west edge is for the corner behind the truck. Left
+  // to the fit, it takes the shed path as well, where the truck hides her.
+  cameraHints: [[], [], [], [], [], { x0: 3400, x1: 9000, z0: 14500, z1: 20740 }],
   itemModels: [{ own: 'cutters' }], // the bolt cutters (items/models.py)
 };
 
@@ -239,14 +242,6 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
     [], [],
     { x0: 3400, x1: 5600, z0: 18800, z1: 23800, fixed: true },
     [], [], [],
-  ],
-  // The north catwalk west of the door belongs to the high view over the cab
-  // roof. Left to the fit, the view inside the cab takes it, and sees her
-  // there only through the glass.
-  'tower-top': [
-    [], [], [], [],
-    { x0: 5100, x1: 11300, z0: 4590, z1: 6290 },
-    [],
   ],
 };
 
