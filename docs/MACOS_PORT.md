@@ -115,7 +115,21 @@ open ~/Games/RE1/ResidentEvil.app
 ```
 
 The installer never overwrites an existing file. With `REB/` present, New Game
-offers Rebecca's card. `--mode REB` forces the mode for a test run. The Linux
+offers Rebecca's card.
+
+Once a game folder is set up, it is not set up again: a newer build replaces
+only what changed. An engine change is a new `ResidentEvil.app`, and a change
+to Rebecca's Day is a new `REB/` (`tools/rebecca/build.ts` writes it):
+
+```sh
+bash tools/macos/install_app.sh --update build/macos-arm64/ResidentEvil.app ~/Games/RE1
+bash tools/macos/install_app.sh --update <build.ts output>/REB ~/Games/RE1
+```
+
+`--update` stops while the game is running. It moves the old app or `REB/`
+out of the game folder into `~/Games/RE1 replaced/<date-time>/`, renamed
+`ResidentEvil.app.old` or `REB.old` so it cannot be opened by mistake, and
+deletes nothing. `USA/`, `SAVE/` and `config.ini` stay as they are. `--mode REB` forces the mode for a test run. The Linux
 test hooks also work here:
 
 - `--capture <file> [frames]` dumps the game's back buffer. Convert it with
