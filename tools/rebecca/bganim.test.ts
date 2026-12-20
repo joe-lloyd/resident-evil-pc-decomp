@@ -58,7 +58,8 @@ test('a swing keeps the same period inside a longer light cycle and respects a s
   assert.equal(16 * door, (64 / 4) * handset);
   assert.ok(16 * door / 30 >= 4);
   assert.equal(ambientTicks('kennels', { frames: 16, ticks: 12 }), 12);
-  assert.ok(ambientTicks('pond', { frames: 16, ticks: 3 }) < door);
+  assert.ok(ambientTicks('creek', { frames: 16, ticks: 3 }) < door);
+  assert.equal(ambientTicks('pond', { frames: 16, ticks: 3 }), ambientTicks('sawmill', { frames: 16, ticks: 3 }));
 });
 
 test('a looping animation stores only the tiles that move, and nothing for a frame like the base', () => {

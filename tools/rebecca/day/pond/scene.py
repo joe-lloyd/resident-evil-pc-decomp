@@ -4,7 +4,7 @@ What it tells: the pond is what drives the mill. Water runs out through the
 sluice gate in the timber dam, down a plank-lined race, and turns the big
 wheel against the sawmill's east wall; its shaft goes in through the wall
 to the saw. The sluice is wound down to a crack, a trickle in the bottom
-of the race, and the wheel stands still; the handwheel that winds it, on
+of the race, and the wheel stands still; the gearbox that winds it, on
 the beam above, has a socket for a crank and no crank. The sawyer came out
 of the mill's back door with his arm gone: his blood runs down the bank
 from the door to the reeds, and he lies face down among them in the
@@ -13,7 +13,7 @@ floats, and dead fish lie belly up along the reeds: something is wrong
 with the water too. A footbridge over the race leads north, to where the
 flume leaves the pond.
 
-Metres: she walks x 1-16.5, y 2-14, the mill's grey wall along x 1.0 to the
+Metres: she walks x 1-16.5, y 2-14, the mill's plank wall along x 1.0 to the
 west, its back door at y 9.6-10.6. The wheel stands against the wall at
 y 4.6, its shaft 2.8 m up, turning in the race, which runs x 1.0-2.5 from
 y 2 to 6.6 and then east along y 2-3 to the sluice at x 5.2-6.4. A plank
@@ -45,8 +45,6 @@ from mathutils import Vector, noise  # noqa: E402
 X0, X1, Y0, Y1 = 1.0, 16.5, 2.0, 14.0
 MILL_X = 1.0
 BACK_DOOR = (9.6, 10.6)
-WHEEL = (1.7, 4.6, 2.8)      # centre x, y, z: the shaft's height inside the mill
-WHEEL_R = 2.9
 RACE_NS = (1.0, 2.5, 2.0, 6.6)
 RACE_EW = (2.5, 5.2, 2.0, 3.0)
 BRIDGE = (3.4, 4.6)
@@ -96,26 +94,6 @@ def corrugated(name, rgb, pitch=0.08):
     return m
 
 
-def ring(name, m, x, r, thick, segs=40, sides=6):
-    """A rim: a ring of radius r in the y-z plane at x, as one mesh."""
-    verts, faces = [], []
-    for i in range(segs):
-        a = 2 * math.pi * i / segs
-        c = Vector((x, math.cos(a) * r, math.sin(a) * r))
-        out = Vector((0, math.cos(a), math.sin(a)))
-        for j in range(sides):
-            t = 2 * math.pi * j / sides
-            verts.append(tuple(c + out * math.cos(t) * thick + Vector((1, 0, 0)) * math.sin(t) * thick))
-    for i in range(segs):
-        for j in range(sides):
-            a0 = i * sides + j
-            a1 = i * sides + (j + 1) % sides
-            b0 = ((i + 1) % segs) * sides + j
-            b1 = ((i + 1) % segs) * sides + (j + 1) % sides
-            faces.append((a0, a1, b1, b0))
-    return reb.mesh_object(name, verts, faces, m)
-
-
 def reeds(rng, verts, faces, centre, count, spread, tall=(1.0, 1.8), z=0.0):
     """A clump of reeds: tall thin blades leaning out, some with a seed head."""
     for _ in range(count):
@@ -142,7 +120,7 @@ def build():
     room.camera((5.8, 2.4, 3.6), (8.0, 12.0, 0.0), 200, "from over the sluice: down the dam and the bank to the reeds and the body")
     room.camera((11.8, 11.2, 3.0), (1.8, 4.2, 1.6), 200, "from the bank looking west: the water wheel turning, the race, the footbridge north")
 
-    grey = corrugated("Mill grey", (0.24, 0.24, 0.23))
+    siding = kit.boards("Mill siding", (0.2, 0.15, 0.1), width=0.22, grime=0.8)
     planks = mat("planks")
     timber = reb.mat_wood("Mill timber", (0.17, 0.11, 0.065))
     wet_timber = reb.mat_surface("Wet timber", [(0.0, (0.03, 0.025, 0.018)), (0.6, (0.08, 0.06, 0.04)), (1.0, (0.06, 0.08, 0.04))], scale=5, rough=0.35, bump=0.5)
@@ -168,19 +146,21 @@ def build():
     for k, (x, y, r) in enumerate(((5.0, 2.5, 0.5), (1.9, 3.4, 0.6), (1.8, 5.6, 0.5), (1.6, 6.3, 0.4))):
         froth.append(kit.splat(f"Foam {k}", foam, (x, y, RACE_Z + 0.03), r, seed=k, stretch=(1.0, 1.6), lumps=0.5))
     # The race's plank walls and their caps.
-    for (x0, x1, y0, y1) in ((RACE_NS[1], RACE_NS[1] + 0.08, RACE_EW[3], RACE_NS[3]), (RACE_NS[0], RACE_NS[1], RACE_NS[3], RACE_NS[3] + 0.08), (RACE_EW[0], RACE_EW[1], RACE_EW[3], RACE_EW[3] + 0.08)):
+    for (x0, x1, y0, y1) in ((RACE_NS[1], RACE_NS[1] + 0.08, RACE_EW[3], RACE_NS[3]), (RACE_EW[0], RACE_EW[1], RACE_EW[3], RACE_EW[3] + 0.08)):
         reb.prim("cube", "Race wall", wet_timber, ((x0 + x1) / 2, (y0 + y1) / 2, -0.6), (x1 - x0, y1 - y0, 1.24))
         reb.prim("cube", "Race cap", timber, ((x0 + x1) / 2, (y0 + y1) / 2, 0.04), (x1 - x0 + 0.06, y1 - y0 + 0.06, 0.08))
-    # The culvert where the race goes under the mill.
-    reb.prim("cube", "Culvert", reb.mat_plain("Culvert dark", (0.005, 0.005, 0.005), 0.9), (MILL_X - 0.02, 6.1, -0.6), (0.06, 1.0, 1.0))
+    # The tailrace continues below the bank toward the plank walk.
+    reb.prim("cube", "Tailrace shadow", mat("black"), (1.75, 6.59, -0.57), (1.48, 0.03, 1.12))
+    for k in range(4):
+        reb.prim("cube", "Tailrace cover", timber, (1.75, 6.4 + k*0.2, 0.01), (1.7, 0.19, 0.12))
     room.void(RACE_NS)
     room.void((RACE_EW[0], RACE_EW[2], BRIDGE[0], RACE_EW[3]))
     room.void((BRIDGE[1], RACE_EW[2], RACE_EW[1], RACE_EW[3]))
     room.void((DAM[1], Y0, X1, SHORE_Y))
 
-    # ---- The mill's east wall: grey tin, its high window, the back door ajar, his blood on it.
-    reb.prim("cube", "Mill wall", grey, (MILL_X - 0.08, 7.4, 3.0), (0.16, 9.6 + 0.3, 6.0))
-    reb.prim("cube", "Mill wall north", grey, (MILL_X - 0.08, 0.0, 3.0), (0.16, 5.2, 6.0))
+    # ---- The mill's east wall: weathered boards, its high window, the back door ajar, his blood on it.
+    reb.prim("cube", "Mill wall", siding, (MILL_X - 0.08, 7.4, 3.0), (0.16, 9.6 + 0.3, 6.0))
+    reb.prim("cube", "Mill wall north", siding, (MILL_X - 0.08, 0.0, 3.0), (0.16, 5.2, 6.0))
     reb.prim("cube", "Mill roof", corrugated("Roof tin", (0.26, 0.26, 0.25)), (MILL_X - 6.0, 7.4, 6.25), (13.0, 10.4, 0.12), rot=(0, 0.06, 0))
     reb.prim("cube", "Mill window", reb.mat_plain("Window dark", (0.02, 0.022, 0.02), 0.2), (MILL_X + 0.005, 5.7, 4.3), (0.02, 1.4, 1.0))
     reb.prim("cube", "Back doorway", reb.mat_plain("Doorway dark", (0.012, 0.01, 0.008), 0.9), (MILL_X + 0.005, sum(BACK_DOOR) / 2, 1.05), (0.02, BACK_DOOR[1] - BACK_DOOR[0], 2.1))
@@ -191,42 +171,23 @@ def build():
     reb.wall(reb.prim("cube", "Mill footprint", None, (MILL_X - 0.4, 7.0, 1.0), (0.8, 12.0, 2.0))).hide_render = True
     kit.text("Mill wall stencil", "CAMP 4", mat("white paint"), (MILL_X + 0.01, 8.2, 3.6), size=0.5, rot=(math.pi / 2, 0, math.pi / 2))
 
-    # ---- The water wheel: two rims, spokes, buckets between them, turning on the shaft into the mill.
-    wx, wy, wz = WHEEL
-    parts = []
-    for dx in (-0.45, 0.45):
-        for r_ in (WHEEL_R, WHEEL_R - 0.35):
-            parts.append(ring("rim", wet_timber, dx, r_, 0.05))
-        for k in range(8):
-            a = 2 * math.pi * k / 8
-            parts.append(kit.rod("spoke", wet_timber, (dx, 0, 0), (dx, math.cos(a) * (WHEEL_R - 0.3), math.sin(a) * (WHEEL_R - 0.3)), 0.06, 6))
-    for k in range(24):
-        a = 2 * math.pi * k / 24
-        c = Vector((0, math.cos(a) * (WHEEL_R - 0.17), math.sin(a) * (WHEEL_R - 0.17)))
-        parts.append(reb.prim("cube", "bucket", wet_timber, c, (0.95, 0.04, 0.42), rot=(a + 0.35, 0, 0)))
-    parts.append(reb.prim("cyl", "hub", iron, (0, 0, 0), (0.5, 0.5, 1.1), rot=(0, math.pi / 2, 0), segments=16))
-    wheel = settle(kit.join("Water wheel", parts), (wx, wy, wz), (0, 0, 0))
-    kit.rod("Shaft", iron, (MILL_X - 0.2, wy, wz), (RACE_NS[1] + 0.4, wy, wz), 0.11, 12)
-    reb.prim("cube", "Outer bearing", iron, (RACE_NS[1] + 0.3, wy, wz - 0.2), (0.4, 0.4, 0.3))
-    pier = reb.prim("cube", "Bearing pier", timber, (RACE_NS[1] + 0.3, wy, (wz - 0.35 - 1.2) / 2), (0.4, 0.5, wz - 0.35 + 1.2))
-    reb.mask(reb.wall(pier))
-    # Water pouring off the buckets on the down side.
-    for k in range(3):
-        froth.append(reb.prim("cube", f"Spill {k}", foam, (wx + (k - 1) * 0.3, wy - 1.5 - 0.1 * k, 0.4), (0.25, 0.04, 1.6), rot=(0.25, 0, 0)))
+    wheel = kit.mill_wheel(MILL_X)
+    pier = reb.prim("cube", "Trestle footprint", None, (MILL_X + 1.8, 4.6, 1.0), (0.4, 0.5, 3.65))
+    reb.wall(pier).hide_render = True
 
-    # ---- The sluice: two posts in the dam, the gate board wound down, the handwheel on the beam.
+    # ---- The sluice: a rack through the beam and a removable crank.
     sx = (DAM[0] + DAM[1]) / 2
     for y in (RACE_EW[2] + 0.05, RACE_EW[3] - 0.05):
         reb.wall(kit.rod("Sluice post", timber, (sx, y, -1.2), (sx, y, 2.0), 0.13, 8), "circle")
     reb.prim("cube", "Sluice beam", timber, (sx, sum(RACE_EW[2:]) / 2, 1.9), (0.3, 1.4, 0.25))
     gate = reb.prim("cube", "Sluice gate", wet_timber, (sx, sum(RACE_EW[2:]) / 2, 0.3), (0.12, 0.95, 1.1))
-    kit.rod("Gate rack", mat("rust"), (sx, sum(RACE_EW[2:]) / 2, 0.85), (sx, sum(RACE_EW[2:]) / 2, 2.6), 0.04, 6)
-    hand = reb.prim("cyl", "Crank handwheel", mat("rust"), (sx + 0.25, sum(RACE_EW[2:]) / 2, 2.2), (0.8, 0.8, 0.05), rot=(0, math.pi / 2, 0), segments=20)
-    reb.prim("cyl", "Handwheel hole", mat("black"), (sx + 0.27, sum(RACE_EW[2:]) / 2, 2.2), (0.62, 0.62, 0.05), rot=(0, math.pi / 2, 0), segments=20)
-    for k in range(4):
-        a = math.pi * k / 4
-        kit.rod("Handwheel spoke", mat("rust"), (sx + 0.25, sum(RACE_EW[2:]) / 2, 2.2), (sx + 0.25, sum(RACE_EW[2:]) / 2 + math.cos(a) * 0.38, 2.2 + math.sin(a) * 0.38), 0.015, 5)
-    crank = kit.rod("Crank handle", mat("rust"), (sx + 0.25, sum(RACE_EW[2:]) / 2 + 0.36, 2.2), (sx + 0.45, sum(RACE_EW[2:]) / 2 + 0.36, 2.2), 0.02, 5)
+    rack = kit.rod("Gate rack", mat("rust"), (sx, 2.5, 0.8), (sx, 2.5, 2.6), 0.05, 6)
+    kit.rod("Crank socket", iron, (sx, 2.5, 1.9), (sx + 0.26, 2.5, 1.9), 0.115)
+    crank = kit.join("Sluice crank", [
+        kit.rod("Crank arm", iron, (0, 0, 0), (0, 0.35, 0), 0.045),
+        kit.rod("Grip", timber, (0, 0.35, 0), (0.23, 0.35, 0), 0.05),
+    ], origin=(0, 0, 0))
+    crank.location = (sx + 0.26, 2.5, 1.9)
     froth.append(reb.prim("cube", "Water through the gate", foam, (sx - 0.3, sum(RACE_EW[2:]) / 2, -0.38), (0.7, 0.9, 0.04), rot=(0, 0.2, 0)))
     reb.prim("cube", "Sluice sign", mat("white paint"), (sx, RACE_EW[3] + 0.05, 1.35), (0.02, 0.5, 0.3))
     kit.text("Sluice sign words", "SLUICE", mat("black"), (sx + 0.015, RACE_EW[3] + 0.05, 1.4), size=0.08, rot=(math.pi / 2, 0, math.pi / 2))
@@ -373,16 +334,7 @@ def build():
     # The sluice wound open with her crank: the gate rises out of the water,
     # the race fills and froths, and the wheel takes up and turns.
     gate_rest = gate.location.copy()
-    # Turned onto x, the handwheel spins on its own axis as a turn about x
-    # applied last.
-    hand.rotation_mode = "ZYX"
-    hand_rest = hand.rotation_euler.copy()
-    bpy.context.view_layer.update()
-    turning = [o for o in bpy.data.objects if o.parent is None and o.name.startswith(("Handwheel spoke", "Handwheel hole"))] + [crank]
-    for o in turning:
-        world = o.matrix_world.copy()
-        o.parent = hand
-        o.matrix_world = world
+    rack_rest = rack.location.copy()
 
     def wind(t):
         """t 0: wound down to a crack; to 0.6 the gate rises and the race
@@ -391,20 +343,20 @@ def build():
         lift = min(1.0, t / 0.6)
         lift = lift * lift * (3 - 2 * lift)
         gate.location = gate_rest + Vector((0, 0, -0.5 + 1.1 * lift))
-        hand.rotation_euler = (hand_rest.x + 2 * math.pi * lift, hand_rest.y, hand_rest.z)
+        rack.location = rack_rest + gate.location - gate_rest
+        crank.rotation_euler.x = math.tau * lift
         crank.hide_render = t <= 0
         for ob, z in zip(race, race_rest):
             ob.location.z = z - 0.55 * (1 - lift)
         for k, ob in enumerate(froth):
             ob.hide_render = t < 0.25 + 0.08 * k
-        # Gathering speed: at t 1 it has turned a quarter, which looks the
-        # same, so it meets the loop's first frame.
+        # Accelerate to the running speed over the last 70% of the lift.
         spin = max(0.0, (t - 0.3) / 0.7)
-        wheel.rotation_euler = (-2 * math.pi / 24 * 6 * spin * spin, 0, 0)
+        wheel.rotation_euler.x = 0.095 * (spin * spin - 1)
 
     def wheel_turns(k):
         """An eighth of a turn a loop: the spokes land where the next ones were."""
-        wheel.rotation_euler = (-2 * math.pi / 8 * k / anim.frames, 0, 0)
+        wheel.rotation_euler = (2 * math.pi / 8 * k / anim.frames, 0, 0)
     wind(0)
     room.state("mill-race", wind, motion=(12, 4), cameras=[0, 1, 3], loop=wheel_turns)
 
@@ -417,7 +369,7 @@ def build():
     room.check((RACE_NS[1], 3.6, RACE_NS[1] + 1.0, 5.6), "The water wheel. It drives the mill through that shaft.\nIt turns when the sluice lets the water down the race.")
     room.check((MILL_X, BACK_DOOR[0] - 0.6, MILL_X + 0.8, BACK_DOOR[0]), "A bloody hand on the mill's back door.")
     room.check((BRIDGE[0], Y0 + 0.6, BRIDGE[1], Y0 + 1.2), "A footbridge over the race. The flume's that way.")
-    room.export(anim)
+    room.export(anim, samples=128)
 
 
 build()

@@ -241,7 +241,7 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   // take that floor and the close view is never cut to.
   sawmill: [
     [], [], [], [],
-    { x0: 4500, x1: 11500, z0: 9500, z1: 11500 },
+    { x0: 4500, x1: 10000, z0: 9500, z1: 11500, fixed: true },
     [], [], [],
   ],
   // The close view of the third run now holds the handler and the run's

@@ -19,11 +19,11 @@ const TILE_PIXELS = 3;
 
 const SWING = new Set([
   'lookout', 'bridge', 'platform', 'booth', 'bunkhouse', 'woods', 'logging-road', 'camp-gate', 'camp-yard',
-  'depot', 'sawmill', 'summit-trail', 'mast', 'road', 'washout', 'generator', 'tower-foot', 'tower-stairs',
+  'depot', 'sawmill', 'pond', 'summit-trail', 'mast', 'road', 'washout', 'generator', 'tower-foot', 'tower-stairs',
   'tower-top', 'line-track', 'quarry', 'quarry-office', 'mine-entrance', 'tunnel',
   'mine-lift', 'car', 'pylon', 'valley-path', 'crash', 'kennels', 'garden-shed',
 ]);
-const WATER_OR_SPARKS = new Set(['pond', 'workshop', 'switch', 'junction', 'gallery', 'creek', 'back-garden']);
+const WATER_OR_SPARKS = new Set(['workshop', 'switch', 'junction', 'gallery', 'creek', 'back-garden']);
 
 /** Minimum time per rendered frame at 30 Hz, shared by the game and room viewer.
  * The handset and rag repeat every 16 frames even in their longer lighting loops.

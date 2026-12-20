@@ -31,9 +31,8 @@ feet at its east end, the millwright's drawing west of them.
 The mill race, out the back door: the floor runs on east from the back door
 to the pond gate, x 14.0-19.0, a plank walk 2.2-2.4 m wide (y 9.2-11.6 to
 x 16.2, then y 8.6-10.8) along the south bank of the race. The race comes
-out of the pond through a sluice at x 20.6, y 7.6, runs west along y 7.6-7.8
-a metre below the bank, and turns north under the water wheel, which
-stands against the east wall at y 4.6, still. The water runs dark,
+out of the pond at y 2.5, runs west to the wheel and turns south.
+The wheel stands against the east wall at y 4.6, still. The water runs dark,
 and something turns in it: the tailer, the man who took the boards off the
 saw, face down in the eddy above the trash rack, turning slowly round. The
 sawyer's blood runs along the planks to the gate. South of the walk the
@@ -45,7 +44,7 @@ Moving: the crane's tongs and one lamp swaying, flies on the arm, dust in
 the light; out back, the race's water, the tailer turning in the eddy.
 
 State "mill-race" (the sluice wound open at the pond, day/events.ts): the
-water wheel turning, water pouring off its buckets, and the shaft's pulley
+water wheel turning, foam below its paddles, and the shaft's pulley
 turning, in the room's loop. It happens at the pond, so nothing plays once.
 """
 import math
@@ -76,10 +75,11 @@ X_END = 19.0                 # the floor's east end: the plank walk to the pond 
 WALK_A = (X1, 16.2, 9.2, 11.6)    # the walk's two reaches (x0, x1, y0, y1)
 WALK_B = (16.2, X_END, 8.6, 10.8)
 WALK = [(13.9, 10.1), (15.2, 10.35), (16.4, 9.9), (17.6, 9.65), (19.6, 9.7)]
-RACE = [(45.0, 7.6), (21.0, 7.6), (17.4, 7.8), (15.7, 7.4), (14.95, 6.2), (14.95, 2.0), (14.95, -16.0)]
+RACE = [(20.9, 2.5), (20.6, 2.5), (16.15, 2.5), (14.95, 2.5), (14.95, 6.2),
+        (15.7, 7.4), (17.4, 7.8), (20.2, 7.6)]
 RACE_HALF = 0.65
 RACE_WATER = -0.5
-WHEEL_X, WHEEL_R = 14.95, 3.35
+WHEEL_X = X1 + 0.95
 GATE_Y = (8.7, 10.6)
 POND_X = 20.6
 
@@ -219,8 +219,8 @@ def race_walk(rng, timber, logs_m, end_m, iron):
                 q = p + side * s_ * (RACE_HALF + 0.1)
                 reb.box(lv, lf, (q.x, q.y, -0.4), (0.12, 0.12, 1.2), 0.0)
     reb.mesh_object("Race lining", lv, lf, slimy, smooth=False)
-    # The trash rack across the race, choked with slabwood, above the wheel.
-    a, b = Vector(RACE[3]), Vector(RACE[4])
+    # The trash rack across the race, choked with slabwood, below the wheel.
+    a, b = Vector(RACE[5]), Vector(RACE[4])
     mid = a.lerp(b, 0.25)
     d = (b - a).normalized()
     side = Vector((-d.y, d.x))
@@ -244,46 +244,7 @@ def race_walk(rng, timber, logs_m, end_m, iron):
         reb.prim("sphere", f"Dead fish {k}", reb.mat_plain("Fish belly", (0.5, 0.48, 0.42), 0.4), (17.6 + k * 0.55, 7.55 + rng.uniform(-0.3, 0.3), RACE_WATER + 0.02), (0.28, 0.08, 0.05), rot=(0, 0, rng.uniform(0, 3)), segments=8)
     kit.splat("Blood in the eddy", mat("old blood"), (17.5, 7.75, RACE_WATER + 0.004), 0.35, seed=51, stretch=(1.5, 0.8))
 
-    # ---- The water wheel against the east wall, turning in the race.
-    wv, wf = [], []
-    parts = []
-    for s_ in (-0.32, 0.32):
-        for k in range(32):
-            a0, a1 = 2 * math.pi * k / 32, 2 * math.pi * (k + 1) / 32
-            p0 = Vector((s_, math.cos(a0) * WHEEL_R, math.sin(a0) * WHEEL_R))
-            p1 = Vector((s_, math.cos(a1) * WHEEL_R, math.sin(a1) * WHEEL_R))
-            m = (p0 + p1) / 2
-            reb.box(wv, wf, tuple(m), (0.09, (p1 - p0).length + 0.02, 0.22), 0.0)
-            # turn the rim board to the circle
-            for i in range(-8, 0):
-                vx, vy, vz = wv[i]
-                dy, dz = vy - m.y, vz - m.z
-                ang = (a0 + a1) / 2 + math.pi / 2
-                ry = dy * math.cos(ang) - dz * math.sin(ang)
-                rz = dy * math.sin(ang) + dz * math.cos(ang)
-                wv[i] = (vx, m.y + ry, m.z + rz)
-        for k in range(8):
-            a0 = 2 * math.pi * k / 8 + 0.2
-            parts.append(kit.rod("Wheel spoke", timber, (s_, 0, 0), (s_, math.cos(a0) * WHEEL_R, math.sin(a0) * WHEEL_R), 0.06, 6))
-    for k in range(16):
-        a0 = 2 * math.pi * k / 16
-        r = WHEEL_R - 0.25
-        c = Vector((0.0, math.cos(a0) * r, math.sin(a0) * r))
-        reb.box(wv, wf, tuple(c), (0.74, 0.05, 0.5), 0.0)
-        t = a0 - math.pi / 2
-        for i in range(-8, 0):
-            vx, vy, vz = wv[i]
-            dy, dz = vy - c.y, vz - c.z
-            ry = dy * math.cos(t) - dz * math.sin(t)
-            rz = dy * math.sin(t) + dz * math.cos(t)
-            wv[i] = (vx, c.y + ry, c.z + rz)
-    parts.append(reb.mesh_object("Wheel boards", wv, wf, kit.dirtied(timber, 0.6), smooth=False))
-    parts.append(reb.prim("cyl", "Wheel hub", iron, (0, 0, 0), (0.5, 0.5, 0.8), rot=(0, math.pi / 2, 0), segments=12))
-    wheel = kit.join("Water wheel", parts, origin=(0, 0, 0))
-    wheel.location = (WHEEL_X, SHAFT_Y, SHAFT_Z)
-    for x in (WHEEL_X - 0.55, WHEEL_X + 0.55):
-        kit.rod("Wheel frame post", timber, (x, SHAFT_Y, -1.0), (x, SHAFT_Y, SHAFT_Z - 0.1), 0.12)
-        reb.prim("cube", "Wheel bearing", iron, (x, SHAFT_Y, SHAFT_Z - 0.12), (0.22, 0.4, 0.2))
+    wheel = kit.mill_wheel(X1, SHAFT_Y, SHAFT_Z)
 
     # ---- The plank walk on its stringers, the sawyer's blood along it.
     pv, pf = [], []
@@ -322,7 +283,7 @@ def race_walk(rng, timber, logs_m, end_m, iron):
         reb.prim("cyl", "Stump top", end_m, (x, y, ground(x, y) + 0.505), (0.5, 0.5, 0.01), segments=9)
     kit.meadow(rng, 700, lambda r: (r.uniform(14.4, 20.2), r.uniform(11.2, 14.0)), ground, mat("dead grass"))
 
-    # ---- The pond gate in the split-rail fence, standing open; the pond beyond, the sluice.
+    # ---- The pond gate in the split-rail fence, standing open; the pond beyond the crib.
     fence_m = reb.mat_wood("Fence rails", (0.14, 0.11, 0.08))
     gx = X_END + 0.15
     fv, ff = [], []
@@ -346,12 +307,10 @@ def race_walk(rng, timber, logs_m, end_m, iron):
     for y0, y1 in ((-24.0, RACE[1][1] - RACE_HALF - 0.1), (RACE[1][1] + RACE_HALF + 0.1, 36.0)):
         reb.prim("cube", "Pond crib", dam, (POND_X - 0.1, (y0 + y1) / 2, -0.35), (0.3, y1 - y0, 0.7))
     sy = RACE[1][1]
-    for dy in (-RACE_HALF - 0.1, RACE_HALF + 0.1):
-        kit.rod("Sluice post", dam, (POND_X, sy + dy, -1.0), (POND_X, sy + dy, 1.9), 0.12)
-    reb.prim("cube", "Sluice beam", dam, (POND_X, sy, 1.85), (0.3, 1.9, 0.2))
-    reb.prim("cube", "Sluice gate, raised", dam, (POND_X + 0.05, sy, 0.8), (0.1, 1.3, 0.9))
-    kit.rod("Sluice rack", iron, (POND_X - 0.1, sy, 1.25), (POND_X - 0.1, sy, 2.6), 0.03, 6)
-    reb.prim("cyl", "Sluice crank", iron, (POND_X - 0.2, sy + 0.4, 2.1), (0.5, 0.5, 0.04), rot=(0, math.pi / 2, 0), segments=16)
+    # The tailrace disappears under the bank, separate from the inlet.
+    reb.prim("cube", "Tailrace mouth", mat("black"), (20.12, 7.6, -0.56), (0.08, 1.4, 1.05))
+    for k in range(5):
+        reb.prim("cube", "Tailrace cover", dam, (19.55 + 0.2*k, 7.6, 0.02), (0.19, 1.65, 0.15))
     rv, rf = [], []
     for _ in range(40):
         y = rng.uniform(-16, 28)
@@ -573,7 +532,7 @@ def build():
     kit.drag_trail("His way out, fresher", mat("blood"), [(ax + 0.3, ay + 0.2), (11.4, 7.6), (12.6, 9.2), (13.6, 10.0)], width=0.16, seed=41)
 
     # ---- The wheel's shaft through the east wall, its pulley turning; the belt thrown off and hanging.
-    kit.rod("Wheel shaft", iron, (WHEEL_X + 0.5, SHAFT_Y, SHAFT_Z), (11.8, SHAFT_Y, SHAFT_Z), 0.11, 16)
+    kit.rod("Wheel shaft", iron, (X1, SHAFT_Y, SHAFT_Z), (11.8, SHAFT_Y, SHAFT_Z), 0.11, 16)
     reb.prim("cube", "Shaft bearing", iron, (X1 - 0.25, SHAFT_Y, SHAFT_Z - 0.18), (0.4, 0.35, 0.3))
     reb.prim("cube", "Bearing post", timber, (X1 - 0.25, SHAFT_Y, (SHAFT_Z - 0.33) / 2), (0.3, 0.3, SHAFT_Z - 0.33))
     # A flat-belt pulley: a cast rim on six spokes round a hub, not a solid
@@ -601,8 +560,8 @@ def build():
     spokes = [reb.prim("cyl", "Pulley hub", iron, (12.8, SHAFT_Y, SHAFT_Z), (0.34, 0.34, 0.36), rot=(0, math.pi / 2, 0), segments=16)]
     spokes[0].parent = pulley
     spokes[0].matrix_parent_inverse = pulley.matrix_world.inverted()
-    for k in range(6):
-        a = math.pi * k / 3
+    for k in range(8):
+        a = math.pi * k / 4
         spokes.append(kit.rod("Pulley spoke", mat("rust"), (12.8, SHAFT_Y, SHAFT_Z), (12.8, SHAFT_Y + math.cos(a) * 0.78, SHAFT_Z + math.sin(a) * 0.78), 0.04, 6))
         spokes[-1].parent = pulley
         spokes[-1].matrix_parent_inverse = pulley.matrix_world.inverted()
@@ -704,17 +663,17 @@ def build():
     # ---- The mill running once the sluice is open (at the pond).
     wheel_rest, pulley_rest = wheel.rotation_euler.copy(), pulley.rotation_euler.copy()
     foam = reb.mat_surface("Race foam", [(0.0, (0.25, 0.27, 0.27)), (0.6, (0.5, 0.52, 0.52)), (1.0, (0.7, 0.72, 0.72))], scale=10, rough=0.3, bump=0.6)
-    spill = [reb.prim("cube", f"Spill off the buckets {k}", foam, (WHEEL_X + (k - 1) * 0.3, SHAFT_Y - 1.6 - 0.1 * k, 0.3), (0.25, 0.04, 1.6), rot=(0.25, 0, 0)) for k in range(3)]
+    spill = [kit.splat("Bucket foam", foam, (WHEEL_X, SHAFT_Y + 0.6 + 0.43*k, RACE_WATER + 0.021),
+                       0.37, seed=k, stretch=(1, 1.6)) for k in range(3)]
 
     def mill(on):
         for ob in spill:
             ob.hide_render = not on
 
     def mill_turns(k):
-        """An eighth of a turn of the wheel a loop and a sixth of the pulley's:
-        the spokes land where the next ones were."""
+        """The pulley and wheel share a rigid shaft."""
         wheel.rotation_euler = (wheel_rest.x + 2 * math.pi / 8 * k / anim.frames, wheel_rest.y, wheel_rest.z)
-        pulley.rotation_euler = (pulley_rest.x, pulley_rest.y, pulley_rest.z + 2 * math.pi / 6 * k / anim.frames)
+        pulley.rotation_euler = (pulley_rest.x, pulley_rest.y, pulley_rest.z + 2 * math.pi / 8 * k / anim.frames)
     mill(False)
     room.state("mill-race", mill, loop=mill_turns, cameras=[2, 6, 7])
 
@@ -738,7 +697,7 @@ def build():
     room.check((17.0, wb[2], 18.6, wb[2] + 0.6), "Somebody's in the race. Face down, going round and round in the eddy.\nThe tailer. He worked the boards off the saw.")
     room.check((WHEEL_X - 0.4, wa[2], 16.0, wa[2] + 0.6), "The water wheel. The race turns it, when the pond's sluice is open.")
     room.check((17.8, wb[3] - 0.6, X_END - 0.6, wb[3]), "The sawyer's blood, all along the planks.\nHe was going for the pond.")
-    room.export(anim)
+    room.export(anim, samples=128)
 
 
 build()

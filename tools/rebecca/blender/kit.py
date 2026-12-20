@@ -3771,6 +3771,38 @@ def skidder(name, at, heading=0.0, paint=None, chokers=None):
     return ob
 
 
+def mill_wheel(wall, y=4.6, z=2.8):
+    """The same undershot wheel on either side of the pond gate. The eight
+    identical bays give the room loop a continuous 45 degree repeat."""
+    x = wall + 0.95
+    oak = reb.mat_wood("Water oak", (0.19, 0.108, 0.052))
+    wet = reb.mat_wood("Soaked paddles", (0.09, 0.062, 0.037))
+    iron = mat("iron")
+    parts = [rod("Oak hub", oak, (-0.52, 0, 0), (0.52, 0, 0), 0.42, 16)]
+    for side in (-1, 1):
+        parts.append(rod("Hub band", iron, (side * 0.35, 0, 0), (side * 0.46, 0, 0), 0.44, 16))
+    for k in range(24):
+        a = math.tau * k / 24
+        c, s = math.cos(a), math.sin(a)
+        if k % 3 == 0:
+            parts.append(reb.prim("cube", "Spoke", oak, (0, 1.65*c, 1.65*s), (0.26, 3.08, 0.21), rot=(a, 0, 0)))
+            parts.append(rod("Through pin", iron, (-0.5, 3*c, 3*s), (0.5, 3*c, 3*s), 0.065))
+        parts.append(reb.prim("cube", "Float board", wet, (0, 3.19*c, 3.19*s), (0.86, 0.49, 0.085), rot=(a, 0, 0)))
+        for side in (-1, 1):
+            for r, depth, width, m in ((3.07, 0.38, 0.12, oak), (3.28, 0.055, 0.14, iron)):
+                parts.append(reb.prim("cube", "Felloe", m, (side*0.41, r*c, r*s),
+                                      (width, depth, 2*r*math.tan(math.pi/24)), rot=(a, 0, 0)))
+    wheel = join("Water wheel", parts, origin=(0, 0, 0))
+    wheel.location = (x, y, z)
+    rod("Mill axle", iron, (wall, y, z), (x + 1.18, y, z), 0.11, 16)
+    for bx in (wall + 0.13, x + 0.85):
+        reb.prim("cube", "Bearing cap", iron, (bx, y, z), (0.26, 0.42, 0.38), bevel=0.03)
+        reb.prim("cube", "Bearing timber", oak, (bx, y, z - 0.29), (0.32, 1.25, 0.23))
+        for side in (-1, 1):
+            rod("Trestle brace", oak, (bx, y + side*1.14, -0.5), (bx, y + side*0.32, z - 0.36), 0.13, 6)
+    return wheel
+
+
 def threshold(out, *, mill):
     """The camp gate swings inward. The heavier mill boards slide on a rail.
     PathWalk plays the latch first and starts the walk one second later."""
