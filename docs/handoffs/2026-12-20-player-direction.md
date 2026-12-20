@@ -130,3 +130,31 @@ so getting through a door alone says little about finding it.
 | Save room | Rest | Entering starts the scene automatically. | Yes | — |
 | Save room | Meet Chris | Footsteps and Chris entering are part of the same scene. | Yes | — |
 | Save room | Reach the credits | The meeting flag starts the credits automatically. | Yes | — |
+
+## What I checked in the game
+
+I rated 49 of the 98 steps clear, 40 partial and 9 missing a useful lead.
+I used the original room text to judge each cue, including the examine lines
+a player following the shortest route can miss.
+
+On jellybingus I built the game from `main` at `d38473a` and deployed a clean
+directions overlay. The first run timed out waiting for state in the yard
+while Blender was rendering. With Blender finished, `playthrough.ts` passed
+from a new game in 3,279 seconds. No starting checkpoint, supplied items or
+set flags. The harness uses god mode and knows where to walk. This checks
+progression and leaves first-time comprehension a judgement call.
+
+She heard Hal and read the board, got the dynamite and opened the mine
+before recovering the ranger's keys. She came back with the empty can
+after powering the line, drained the gallery, took Hal's key and rode down.
+She pried open the lodge, baited the kennel run and took the hoist. The
+last checkpoint in room 100 had both `cut-sleep` and `cut-credits` set.
+The walker tried other routes after seven unsuccessful door approaches.
+It reported two scripted camera cuts and no movement glitches.
+
+I also tested the five key hints with empty hands and then the right key
+without leaving the room. All five doors opened. The five cutscenes, eleven
+puzzle checks, nine examine checks and both sides of the two cutter gates
+passed. Replaying saved checkpoints confirmed that a wrong breaker still
+costs 12 HP, the correct order restores power, and the crowbar opens the
+coal chute into the cellar.
