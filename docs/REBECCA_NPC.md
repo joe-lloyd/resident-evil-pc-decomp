@@ -9,6 +9,19 @@ Each is an RE1 character model with its skeleton and animations kept and a
 skin we paint. This file records how the models work, which ones we use and
 why, and how they reach the game. The code is in `tools/rebecca/npc/`.
 
+## Trying the more detailed player model
+
+The regular build keeps Rebecca's original mesh. To try the experiment,
+start with the finished mod's `enemy/CHAR13.EMD` so it includes the weapon
+and texture fixes. Write a separate file with
+`node tools/rebecca/npc/detail.ts /path/to/REB/enemy/CHAR13.EMD /tmp/detail.emd`.
+The tool refuses to overwrite an existing file. In a test copy of the mod,
+replace `enemy/CHAR13.EMD` with that output and restart the game.
+
+The experiment rounds the silhouette and adds gear to the uniform. It keeps
+the texture page, joints and animation data. Counting every mesh part,
+including the spare part, the file grows from 697 to 965 triangles.
+
 ## The model file
 
 `LoadEntityEMD` (`src/game/EntityModelLoader.cpp:477`) loads a character from

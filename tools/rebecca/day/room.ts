@@ -10,9 +10,10 @@
 // a mask pak per camera that has masks, under REB/Stage<stage + 1>/ and
 // REB/objspr/.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { findFile } from '../find-file.ts';
 import { fileURLToPath } from 'node:url';
 import { readPng } from '../../harness/image.ts';
 import { look } from './look.ts';
@@ -314,12 +315,6 @@ function footstepZones(floors: Floors): Uint8Array {
 
 /** A script section holding one procedure that only returns; `rae asm` writes the room's own. */
 const emptyScript = () => new Writer().u16(4).u8(0).u8(0).u16(0).out();
-
-function findFile(dir: string, name: string): string {
-  const hit = readdirSync(dir).find((f) => f.toLowerCase() === name.toLowerCase());
-  if (!hit) throw new Error(`${name} not found in ${dir}`);
-  return path.join(dir, hit);
-}
 
 /** Build the room into `<outDir>/REB/`. Returns the paths written, relative to REB/, and the room's floors. */
 export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, raeCli: string): { written: string[]; floors: Floors } {
