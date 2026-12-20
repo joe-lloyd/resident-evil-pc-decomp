@@ -1,6 +1,6 @@
 0: \n...
-1: \nA pine has come down\nacross the trail.\p{0}\nIt's far too heavy to move\nby hand.
-2: \nA winch on the truck's\nbumper.\p{0}\nThe crank handle is\nmissing.
+1: \nA pine has come down\nacross the trail.\p{0}\nToo heavy for me. But the\ntruck has a winch.
+2: \nA winch on the truck's\nbumper.\p{0}\nThe handle's gone. Maybe\nit's in the tool shed.
 3: \nThe driver's door is open.\nNo keys.\p{0}\nThe hazard lights are\nstill on. The battery's\nnearly dead.
 4: \nARKLAY MOUNTAINS\nRANGER STATION 3\p{0}\nThe valley trail starts\nhere.\p{0}\nPLEASE RETURN SHED KEY\nTO HOOK INSIDE CABIN.
 5: \nHis rifle. The magazine's\nempty.\p{0}\nWhatever he was shooting\nat, he didn't stop it.
@@ -9,8 +9,9 @@
 8: \nThe crank fits.\p{0}\nThe cable takes the\nstrain. Slowly, the pine\ndrags off the trail.
 9: \nA toolbox, bolted into the\ntruck bed. Locked.\p{0}\nThe ranger will have had\nthe key on him.
 10: \nThe drag marks go into the\ntrees. I'm not going in\nthere.
-11: \nBlood, and drag marks into\nthe trees.\p{0}\nThe paw prints are bigger\nthan any dog's.\p{0}\nWhoever it dragged off\nwent in there.
+11: \nBlood, and drag marks into\nthe trees.\p{0}\nThe paw prints are bigger\nthan any dog's.\p{0}\nThe ranger... He might\nstill be alive.
 12: \nTire tracks, west down the\nforestry road. Old ones.\p{0}\nHis truck's here, and his\nchimney's smoking.\nI'll try the cabin first.
 13: \nI should make room.\nI can leave what I don't\nneed in the cabin box.
-14: \nSomething is coming round\nthe cabin.
-15: \n\oStay back!"
+14: \nThe pine's clear. The\ntrail leads to the gorge.
+15: \nSomething is coming round\nthe cabin.
+16: \n\oStay back!"

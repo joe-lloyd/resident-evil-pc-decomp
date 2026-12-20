@@ -1,5 +1,5 @@
 0: \n...
-1: \nThe hasp's only screwed\ninto the wood.\p{0}\nI could lever it off.
+1: \nI could pry the hasp off.\p{0}\nWe had a crowbar aboard\nthe helicopter.
 2: \nI get the crowbar under\nthe hasp and heave.\p{0}\nThe screws tear out of the\nframe.
 3: \nThe door's padlocked. From\nthe outside.\p{0}\nThere's light inside.\nGouges in the wood, low\ndown.
 4: \nA lamp's burning in there.\nThere's a smear on the\nglass.

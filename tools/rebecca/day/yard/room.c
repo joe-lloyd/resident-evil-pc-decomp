@@ -23,16 +23,16 @@ door_aot_set(1, 20570, 11815, 2890, 2040, 1, 0, 7, 1, 0, ROOM_314, 6715, 0, 9180
 door_aot_set(2, 8670, 11900, 2210, 2380, 1, 0, 7, 1, 188, ROOM_316, 4845, 0, 3570, 2048, 61 /* Small Key */, 129);
 // The trail down: the pine blocks it until it is dragged clear.
 // In front of the winch, while the pine is down: the Hex Crank can be used
-// here (item-use bank 9, bit 30 - 27 = 3). Only then: each use spends one of
-// the crank's two, and the pond's sluice needs the other.
+// here (item-use bank 9, bit 30 - 27 = 3). Only then: the crank also fits the
+// pond sluice and the crane at the mine.
 if (ck(FG_COMMON, 205, 1)) {
     aot_set(3, 23800, 18870, 5950, 2380, SCE_MESSAGE, 129, 129, 0, 255, 0, 0, 0);
+    aot_set(5, 18700, 16660, 2720, 3400, SCE_MESSAGE, 129, 130, 0, 255, 0, 0, 0);
     aot_set(4, 18700, 16660, 2720, 3400, SCE_USEITEM, 1, 9, 0, 3, 0, 1, 0);
 } else {
+    aot_set(5, 18700, 16660, 2720, 3400, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
     door_aot_set(3, 23800, 18870, 5950, 2380, 0, 15, 48, 4, 0, ROOM_317, 10200, 0, 6120, 3072, UNLOCKED, 1);
 }
-// Checking the winch says what it needs.
-aot_set(5, 18700, 16660, 2720, 3400, SCE_MESSAGE, 129, 130, 0, 255, 0, 0, 0);
 aot_set(6, 14025, 13770, 3145, 2040, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);   // the truck's open door
 aot_set(7, 8670, 5610, 3740, 2380, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);     // the station sign
 aot_set(8, 25500, 12750, 3230, 3060, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);   // his rifle in the grass
@@ -144,8 +144,8 @@ if (ck(FG_ROOM, 8, 0) && cmpw(0, 4, 1, 0)) {
 // frame she uses it, and a message opened then is dropped, so the line waits
 // a second (the state word 4 counts seconds; setw restarts it). The pine
 // moves as she says it drags clear: FG_COMMON 205 switches the background.
-// FG_ROOM 10: the crank is on the winch, her line still to come. The use
-// spends one of the crank's two; the pond's sluice takes the other (day/events.ts).
+// FG_ROOM 10: the crank is on the winch, her line still to come. She
+// keeps the crank for the sluice and the mine (day/events.ts).
 if (ck(FG_COMMON, 205, 1)) {
     if (ck(FG_ROOM, 10, 1) && testitem(30 /* Hex Crank */)) {
         set(FG_ROOM, 10, 0);
@@ -157,6 +157,7 @@ if (ck(FG_COMMON, 205, 1)) {
         sys_multi(7);
         set(FG_COMMON, 205, 0);
         door_aot_set(3, 23800, 18870, 5950, 2380, 0, 15, 48, 4, 0, ROOM_317, 10200, 0, 6120, 3072, UNLOCKED, 1);
+        aot_set(5, 18700, 16660, 2720, 3400, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
         message(136, 255, 0);
     }
 }
@@ -182,9 +183,9 @@ do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
 sleep(15);
-message(142, 0, 0);  // her
-wait_voice();
 message(143, 0, 0);  // her
+wait_voice();
+message(144, 0, 0);  // her
 wait_voice();
 scd {
     eml_state(0, 0, 0, 12, 0);

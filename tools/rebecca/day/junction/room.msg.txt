@@ -1,10 +1,10 @@
 0: \n...
-1: \nBlack water, right to the\nroof.
+1: \nBlack water, right to the\nroof.\p{0}\nA pump here at the\njunction. Will it run?
 2: \nThe lift cage. LIFT TO\nSURFACE. The cable goes up\ninto the dark.
 3: \nThe way down goes under\nthe water. His blood goes\nright to the edge.\p{0}\nSomeone's out there,\nslumped on a cart. Hal?\p{0}\nIt's too far, and too\ndeep, to wade.
 4: \nA dog, one of the big\nones, wrapped up in web.\p{0}\nSomething down here eats\nthem.
 5: \nEgg sacs, all over the\nroof. That one's split\nopen.
 6: \nThe pump's power lamp is\ndark. It needs the\ngenerator.\p{0}\nThe float's split. The\nintake has sunk into the\nsilt.
 7: \nThe pump grinds on.
-8: \nI tie the empty jerrycan\non as a float. The intake\nlifts clear of the silt.\p{0}\nThe pump shudders into\nlife. The water's going\ndown.
-9: \nThe pump's power lamp is\nlit. The intake's still\nburied in silt.\p{0}\nThe float's split. An\nempty, sealed container\nmight hold it up.
+8: \nI tie the empty jerrycan\non as a float. The intake\nlifts clear of the silt.\p{0}\nThe water's going down.\p{0}\nI can reach the cart now.
+9: \nThe pump's power lamp is\nlit. The intake's still\nburied in silt.\p{0}\nThe float's split. An\nempty, sealed container\nmight hold it up.\p{0}\nThe empty can from the\ngenerator!

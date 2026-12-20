@@ -24,10 +24,10 @@ export const MAP_FLAGS = Array.from({ length: MAP_ITEMS.length }, (_, i) => 248 
 const FOUND: Record<string, string> = {
   'map-trail': "The ranger's trail map. The station, the gorge and the summit.",
   'map-camp': 'A site plan of the logging camp, off the notice board.',
-  'map-forestry': 'A Forest Service road map. The road, the tower, the line, the quarry.',
+  'map-forestry': 'A Forest Service road map.\nThe pylons are numbered from the valley up.',
   'map-mine': 'A survey of the mine. The levels, the pump and the lift.',
-  'map-valley': "The Skyway's route map. The line, the valley, the creek.",
-  'map-estate': 'A plan of the estate grounds. The wall, the kennels, the garden, the cellar.',
+  'map-valley': "The Skyway's route map.\nThe way to the estate follows the creek.",
+  'map-estate': 'A plan of the estate.\nTwo ways into the cellar. The kennel hoist and a coal chute in the garden.',
 };
 
 /** The map that lies in a room, by the room's slug. */

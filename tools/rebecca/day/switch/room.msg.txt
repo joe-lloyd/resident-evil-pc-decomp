@@ -1,11 +1,11 @@
 0: \n...
-1: \nThe breakers. One for each\npylon on the line,\nnumbered 1 to 5.\p{0}\nAll of them down.
+1: \nFive breakers, one for\neach pylon.\p{0}\nThe numbers start down in\nthe valley. Which end gets\npower first?
 2: \nA contactor, burnt black.\nIt's still sparking off\nthe batteries.\p{0}\nThere's a scorched\nhandprint beside it.
 3: \nA lineman's rubber glove.\nIt's melted.
 4: \nMAIN ISOLATOR, SKYWAY\nLINE. Padlocked in the ON\nposition.\p{0}\nSo the power stops at the\nbreakers.
 5: \nBlood on the door frame.\nHe went out to the line\ntrack.
 6: \nThe breakers, one for each\npylon on the line. All of\nthem down.\p{0}\nThere's no power to switch\non.
 7: \nThe breakers are up. The\nline's live.
-8: \nThe last breaker holds.\p{0}\nThe line starts to hum.
+8: \nThe last breaker holds.\nThe line hums.\p{0}\nA label on the shelf.\nSKYWAY FUSES.
 9: \nThe breaker holds.
-10: \nA bang, and a flash off\nthe contacts! The shock\nthrows me back.\p{0}\nThe whole bank has\ntripped.
+10: \nA flash! My hand's numb.\p{0}\nThe whole bank tripped.\p{0}\nWhich way does it feed?\nThat sketch in the\ntower...

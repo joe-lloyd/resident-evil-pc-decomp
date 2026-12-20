@@ -1,6 +1,6 @@
 0: \n...
-1: \nThe meat hoist. Its\ncontrol is padlocked: COLD\nSTORE.
-2: \nThe meat hoist. I'd never\nget the cage open with the\npack loose.
+1: \nThe meat hoist goes down\nto the cellar.\p{0}\nA tag. CELLAR KEY IN\nGARDEN SHED.
+2: \nI can't use the hoist with\nthem loose.\p{0}\nIf I could bait that\nrun... The garden shed\nmight have feed.
 3: \nThe cellar key opens the\npadlock.\p{0}\nI step into the cage and\nsend it down.
 4: \nThe gate's been torn off\nits hinges. From the\ninside.
 5: \nTheir handler. What's left\nof him.\p{0}\nHis catch-pole is snapped\nin two.
@@ -9,7 +9,7 @@
 8: \nThe door won't stay shut.\p{0}\nThere's a lamp lit on the\ndesk. A feed chart on the\nwall.
 9: \nA water trough. The\nwater's pink.
 10: \nPaw prints, big ones.\nHeading out to the gate.\p{0}\nAnd toward the house.
-11: \nThe one run with its gate\nstill on. A good bolt.
+11: \nThe bolt still holds.\p{0}\nI could lure them in with\nmeat.
 12: \nThe pack, bolted into the\nrun.
 13: \nI throw the meat into the\nrun. The pack piles in\nafter it.\p{0}\nI slam the gate and shoot\nthe bolt.
 14: \n\oDana?"

@@ -1,8 +1,9 @@
 0: \n...
-1: \nThe estate's back gate. A\nchain and a padlock.\p{0}\nI'll need the key.
-2: \nNO TRESPASSING. UMBRELLA\nCORP.\p{0}\nUmbrella. Out here?
-3: \nHe tried to climb out over\nthe gate.\p{0}\nSomething on the other\nside got his leg first.
-4: \nHis flashlight. It's still\non.\p{0}\nThe batteries are nearly\ngone.
-5: \nA gray uniform cap. Estate\nsecurity?
-6: \nClaw marks, from the glass\nright down to the ground.\p{0}\nSomething came over this\nwall. From the inside.
-7: \nA shirt, torn on the\nglass. There's blood on\nit.\p{0}\nSomeone tried to get over.\nOr something dragged them.
+1: \nThe estate gate's locked.\p{0}\nThe gardener lives by the\ncreek. He'd have a key.
+2: \nThe estate's back gate.\p{0}\nThe gardener lives by the\ncreek. He'd have a key.
+3: \nNO TRESPASSING. UMBRELLA\nCORP.\p{0}\nUmbrella. Out here?
+4: \nHe tried to climb out over\nthe gate.\p{0}\nSomething on the other\nside got his leg first.
+5: \nHis flashlight. It's still\non.\p{0}\nThe batteries are nearly\ngone.
+6: \nA gray uniform cap. Estate\nsecurity?
+7: \nClaw marks, from the glass\nright down to the ground.\p{0}\nSomething came over this\nwall. From the inside.
+8: \nA shirt, torn on the\nglass. There's blood on\nit.\p{0}\nSomeone tried to get over.\nOr something dragged them.

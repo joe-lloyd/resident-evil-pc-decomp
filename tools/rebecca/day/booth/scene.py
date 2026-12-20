@@ -336,7 +336,7 @@ def build():
 
     # ---- What the game needs.
     room.door("platform", (DOOR[0], Y1 - 0.4, DOOR[1], Y1), arrive=(3.05, 2.9), face=(0, -1))
-    room.check((3.25, Y0, 4.1, Y0 + 0.7), "The duty board, in chalk. POWER OFF 4.50. DRIVE COG SHEARED. F3 BLOWN.\nAt the bottom, underlined twice: HAL HAS KEY.")
+    room.check((3.25, Y0, 4.1, Y0 + 0.7), "The duty board, in chalk. POWER OUT. Generator on Forest Road 7.\nCOG SHEARED. Camp 4 workshop. East through the station woods.\nF3 BLOWN. Spares in switch house.\nUnderlined twice... HAL HAS KEY.")
     room.spot("gondola-runs", (X0, 1.1, X0 + 0.9, 1.6))  # day/events.ts says what she sees and does here
     room.check((X0, 2.4, X0 + 0.9, 2.9), "His coffee went over.\nA photo of a girl with a fish, propped against the glass.")
     room.check((1.9, 2.4, 2.7, 3.0), "Gauze, soaked through. He dressed something in a hurry.\nA bite, by the look of the first aid box. Everything in it is gone.")

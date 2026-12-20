@@ -1,30 +1,32 @@
 0: \n...
-1: \nThe duty board, in chalk.\nPOWER OFF 4.50. DRIVE COG\nSHEARED. F3 BLOWN.\p{0}\nAt the bottom, underlined\ntwice: HAL HAS KEY.
+1: \nThe duty board, in chalk.\nPOWER OUT. Generator on\nForest Road 7.\p{0}\nCOG SHEARED. Camp 4\nworkshop. East through the\nstation woods.\p{0}\nF3 BLOWN. Spares in switch\nhouse.\p{0}\nUnderlined twice... HAL\nHAS KEY.
 2: \nHis coffee went over.\p{0}\nA photo of a girl with a\nfish, propped against the\nglass.
 3: \nGauze, soaked through. He\ndressed something in a\nhurry.\p{0}\nA bite, by the look of the\nfirst aid box. Everything\nin it is gone.
 4: \nThe handset is hanging off\nthe hook. The line's dead.
 5: \nARKLAY SKYWAY. See the\nvalley the way the eagles\ndo.\p{0}\nSomeone has scratched out\nthe family's eyes.
 6: \nA handprint in blood on\nthe door frame. It's still\ntacky.
-7: \nFuse F3 is burnt black.\nThe wall above it is\nsooty.
+7: \nFuse F3 is burnt black.\nSPARES - SWITCH HOUSE.
 8: \nThe fuse box. Every fuse\nin place.
 9: \nI pull the burnt fuse and\npush a new one home.
-10: \nThe key switch for the\ndrive. It's empty.\p{0}\nNo key, no gondola.
+10: \nA plate under the key\nswitch.\p{0}\nBefore starting, check\nline power, drive cog and\nfuse F3.
 11: \nThe key switch, turned to\nRUN.
 12: \nI turn Hal's key. Out\nthere, the bullwheel\nturns...\p{0}\nThe gondola is running!
-13: \nThe handset, back on its\nhook.\p{0}\nHal's in the mine. He has\nthe key.\p{0}\nThe mine's pump needs the\ngenerator.
-14: \nThe handset, back on its\nhook. The line's dead.
-15: \n\oHello? Can anybody hear\nme?"
-16: \nIt's coming from the\nphone.
-17: \n\oHello? I can hear you."
-18: \n\o...Who's this? You're not\none of my crew."
-19: \n\oRebecca Chambers,\nS.T.A.R.S. Who are you?"
-20: \n\oHal. I run the gondola.\nI'm down in the mine."
-21: \n\oI need to get off this\nmountain. Can it run?"
-22: \n\oNot as she is. You need\nthe generator"
-23: \n\oand the breakers to power\nthe line."
-24: \n\oThe drive cog's sheared.\nThe camp has a spare."
-25: \n\oF3 blew too. Spares are\nin the switch house."
-26: \n\oI need that generator for\nthe mine pump."
-27: \n\oI've got the key. Come\nand find me... I got bit."
-28: \n\oHal? Hal!"
-29: \nThe line's dead. He's in\nthe mine, with the key.
+13: \nThe drive light's on.\p{0}\nIt takes Hal's key.
+14: \nThe handset, back on its\nhook.\p{0}\nHal's in the mine. He has\nthe key.\p{0}\nThe pump needs the\ngenerator west of the\nranger station.
+15: \nThe handset, back on its\nhook. The line's dead.
+16: \n\oHello? Can anybody hear\nme?"
+17: \nIt's coming from the\nphone.
+18: \n\oHello? I can hear you."
+19: \n\o...Who's this? You're not\none of my crew."
+20: \n\oRebecca Chambers,\nS.T.A.R.S. Who are you?"
+21: \n\oHal. I run the gondola.\nI'm down in the mine."
+22: \n\oI need to get off this\nmountain. Can it run?"
+23: \n\oTake the west road by the\nranger station."
+24: \n\oStart the generator\nthere."
+25: \n\oThrow the breakers to\npower the line."
+26: \n\oCamp 4 has a spare cog.\nAcross the woods."
+27: \n\oF3 blew too. Spares are\nin the switch house."
+28: \n\oI need that generator for\nthe mine pump."
+29: \n\oI've got the key. Come\nand find me... I got bit."
+30: \n\oHal? Hal!"
+31: \nThe mine... Past the\nquarry, east of here.

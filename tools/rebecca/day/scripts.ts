@@ -300,22 +300,22 @@ interface UseLock {
 }
 const USE_LOCKS: Record<string, UseLock> = {
   'cut-depot': {
-    look: "The padlock won't give.\nBolt cutters would go through the shackle.",
+    look: "The fuel depot's padlocked.\nBolt cutters... Maybe in the ranger's truck.",
     done: 'The cutters bite through the shackle.\nThe padlock drops, and the gate swings free.',
     behind: 'The gate is padlocked from outside.',
   },
   'cut-chain': {
-    look: 'The chain holds the gate shut.\nBolt cutters would go through it.',
+    look: 'A chain across the road.\nBolt cutters... Maybe in the ranger\'s truck.',
     done: 'I set the jaws on a link and lean on the handles.\nThe chain snaps and slides off the gate.',
     behind: 'The gate is chained shut from the road side.',
   },
   'pry-lodge': {
-    look: "The hasp's only screwed into the wood.\nI could lever it off.",
+    look: "I could pry the hasp off.\nWe had a crowbar aboard the helicopter.",
     done: 'I get the crowbar under the hasp and heave.\nThe screws tear out of the frame.',
     behind: "It's padlocked from outside.",
   },
   'workshop-door': {
-    look: 'A padlock, rusted half through.\nThe workshop key would open it. Or bolt cutters.',
+    look: 'Rusted. I could cut it with bolt cutters.\nA tag. WORKSHOP KEY IN OFFICE SAFE.',
     done: 'The workshop key turns. The padlock drops into my hand.',
     behind: "It's padlocked from the yard.",
     orUse: {
@@ -330,12 +330,20 @@ const USE_LOCKS: Record<string, UseLock> = {
     behind: "The coal chute. Too steep to climb back up.",
   },
   hoist: {
-    look: 'The meat hoist. Its control is padlocked: COLD STORE.',
+    look: 'The meat hoist goes down to the cellar.\nA tag. CELLAR KEY IN GARDEN SHED.',
     done: 'The cellar key opens the padlock.\nI step into the cage and send it down.',
     behind: 'The hoist. It works from up at the kennels.',
-    when: { step: 'pen-pack', early: "The meat hoist. I'd never get the cage open with the pack loose." },
+    when: { step: 'pen-pack', early: "I can't use the hoist with them loose.\nIf I could bait that run... The garden shed might have feed." },
   },
 };
+const KEY_HINTS: Record<string, string> = {
+  'office-key': "The office is locked. A note on the door.\nKey left with the cook.",
+  'tower-door': "Forest Service padlock.\nI need the ranger's keys.",
+  'switch-key': "The switch house. Locked.\nA tag on the door. KEY AT FIRE LOOKOUT.",
+  'quarry-key': "Quarry office. Locked.\nSPARE KEY WITH HAL. His cottage is on the path back.",
+  'open-gate': "The estate gate's locked.\nThe gardener lives by the creek. He'd have a key.",
+};
+
 const useLock = (from: string, to: string) => {
   const lock = lockFor(from, to);
   return lock && USE_LOCKS[lock.step] ? { ...lock, ...USE_LOCKS[lock.step]! } : undefined;
@@ -684,7 +692,7 @@ function main(): void {
     const reopen = new Map<string, string>();
     /** The tool locks on this side of the room's doors, worked in main. */
     const toolUses: { flag: number; item: number; door: string; done: number; step: string; mark?: number }[] = [];
-    /** Tool locks that wait for a step (the hoist, for the pack penned), to arm in main once it happens here. */
+    /** Locks that wait for a key or for the pack to be penned. */
     const waiting: { flag: number; ready: string; lines: string[] }[] = [];
     for (const d of kit.doors ?? []) {
       const game = GAME_ROOMS[d.to];
@@ -741,7 +749,17 @@ function main(): void {
         id++;
         continue;
       }
-      if (far) {
+      const key = lockFor(slug, d.to);
+      const clue = key && KEY_HINTS[key.step];
+      if (key && clue) {
+        const hint = say(clue);
+        lines.push(
+          `if (ck(FG_LOCK, ${key.flag}, 1)) {`,
+          `    aot_set(${id}, ${size(d.zone)}, SCE_MESSAGE, 129, ${hint}, 0, 255, 0, 0, 0);`,
+          '} else {', `    ${door}`, '}',
+        );
+        waiting.push({ flag: key.flag, ready: `item_ck(${key.item})`, lines: [door] });
+      } else if (far) {
         lines.push(`// Shut from this side until she opens it from the other (FG_LOCK ${far.flag}).`, `if (ck(FG_LOCK, ${far.flag}, 1)) {`, `    aot_set(${id}, ${size(d.zone)}, SCE_MESSAGE, 129, ${say(far.behind)}, 0, 255, 0, 0, 0);`, '} else {', `    ${door}`, '}');
       } else if (gate?.opens) {
         const f = EVENT_FLAGS.get(gate.step)!;
@@ -1020,9 +1038,7 @@ function main(): void {
         bit++;
       }
     }
-    // A lock that waits for a step is armed in init only if the step was done
-    // before she came in; done here (the pack penned at the kennels), it is
-    // armed the moment it happens.
+    // Replace a locked-door hint once she has the key or has penned the pack.
     for (const w of waiting) {
       const armed = bit++;
       main.push(
@@ -1136,7 +1152,7 @@ function main(): void {
  */
 const SCRIPTED: Record<string, { file: string; own: number; action: number; bit: number; arrive: Record<string, Arrive> }> = {
   save: { file: path.join(here, '..', 'rooms', 'ROOM1000'), own: 48, action: 9, bit: 12, arrive: { crawl: GAME_ROOMS.save!.arrive } },
-  yard: { file: path.join(here, 'yard', 'room'), own: 14, action: 14, bit: 14, arrive: {} },
+  yard: { file: path.join(here, 'yard', 'room'), own: 15, action: 14, bit: 14, arrive: {} },
   ridge: { file: path.join(here, 'ridge', 'room'), own: 3, action: 3, bit: 0, arrive: {} },
 };
 

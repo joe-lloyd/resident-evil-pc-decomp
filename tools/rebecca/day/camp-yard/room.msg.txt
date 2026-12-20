@@ -1,18 +1,19 @@
 0: \n...
-1: \nThe padlock won't give.\p{0}\nBolt cutters would go\nthrough the shackle.
-2: \nThe cutters bite through\nthe shackle.\p{0}\nThe padlock drops, and the\ngate swings free.
-3: \nA padlock, rusted half\nthrough.\p{0}\nThe workshop key would\nopen it. Or bolt cutters.
-4: \nThe workshop key turns.\nThe padlock drops into my\nhand.
-5: \nThe cutters bite through\nthe rusted shackle. It\ncracks like a shot.\p{0}\nThe noise rolls round the\ncamp.
-6: \nA log on the sawhorses,\ncut halfway through.\p{0}\nThe chainsaw's still\nsitting on it.
-7: \nSomeone was burned here.\nWhat's left is curled up\nblack in the ash.\p{0}\nIt's still smoking.
-8: \nA fire axe, buried in the\ndoor. Someone was holding\nit shut from inside.
-9: \nHe sat down against the\nlogs with a shotgun and\nfired until it was empty.\p{0}\nShells everywhere.
-10: \nThe cookhouse woodpile.\nSplit and stacked, enough\nfor weeks.
-11: \nThe skidder. Its blade is\ndown in the mud, the\nchokers still on the logs.\p{0}\nThe key's gone.
-12: \nLaundry on the line.\nNobody's coming for it.
-13: \nDiesel, leaking from a\ndrum into the mud.
-14: \nThe fuel depot. The gate's\nchained shut, a padlock on\nit.
-15: \nThe cookhouse bell.
-16: \nThe cookhouse bell. Still\nswinging.
-17: \nI haul on the rope. The\nbell clangs out over the\ncamp.\p{0}\nSomewhere, things start\nshuffling toward the mess\nhall.
+1: \nThe office is locked. A\nnote on the door.\p{0}\nKey left with the cook.
+2: \nThe fuel depot's\npadlocked.\p{0}\nBolt cutters... Maybe in\nthe ranger's truck.
+3: \nThe cutters bite through\nthe shackle.\p{0}\nThe padlock drops, and the\ngate swings free.
+4: \nRusted. I could cut it\nwith bolt cutters.\p{0}\nA tag. WORKSHOP KEY IN\nOFFICE SAFE.
+5: \nThe workshop key turns.\nThe padlock drops into my\nhand.
+6: \nThe cutters bite through\nthe rusted shackle. It\ncracks like a shot.\p{0}\nThe noise rolls round the\ncamp.
+7: \nA log on the sawhorses,\ncut halfway through.\p{0}\nThe chainsaw's still\nsitting on it.
+8: \nSomeone was burned here.\nWhat's left is curled up\nblack in the ash.\p{0}\nIt's still smoking.
+9: \nA fire axe, buried in the\ndoor. Someone was holding\nit shut from inside.
+10: \nHe sat down against the\nlogs with a shotgun and\nfired until it was empty.\p{0}\nShells everywhere.
+11: \nThe cookhouse woodpile.\nSplit and stacked, enough\nfor weeks.
+12: \nThe skidder. Its blade is\ndown in the mud, the\nchokers still on the logs.\p{0}\nThe key's gone.
+13: \nLaundry on the line.\nNobody's coming for it.
+14: \nDiesel, leaking from a\ndrum into the mud.
+15: \nThe fuel depot. The gate's\nchained shut, a padlock on\nit.
+16: \nThe cookhouse bell.
+17: \nThe cookhouse bell. Still\nswinging.
+18: \nI haul on the rope. The\nbell clangs out over the\ncamp.\p{0}\nSomewhere, things start\nshuffling toward the mess\nhall.
