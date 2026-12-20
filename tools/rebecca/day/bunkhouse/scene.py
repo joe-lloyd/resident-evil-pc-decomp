@@ -302,7 +302,7 @@ def build():
     reb.point("West end fill", (2.5, 3.5, 1.5), 30, (0.6, 0.65, 0.75), 1.0)
     reb.point("East end fill", (10.5, 3.5, 1.5), 30, (0.6, 0.65, 0.75), 1.0)
 
-    # A 4.8 second loop: the bulb holds steady and sags once.
+    # The bulb sags once in three swings of the rag.
     anim = kit.Anim(48)
     anim.dips(bulb_light, glow)
     anim.flies((8.55 + 0.6, NY, 0.75), count=10, radius=0.4)

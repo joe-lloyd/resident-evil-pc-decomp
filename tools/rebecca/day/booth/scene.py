@@ -288,9 +288,7 @@ def build():
     strip = reb.point("Strip light glow", (3.0, 2.3, H - 0.24), 14, (0.75, 0.95, 0.85), 0.4)
     heat = reb.point("Heater glow", (1.55, 3.1, 0.3), 3.0, (1.0, 0.3, 0.06), 0.1)
 
-    # A 6.4 second loop: the tube holds steady, then sags once for a fifth
-    # of a second and comes back. The handset and the beacon keep their 1.6
-    # second beat.
+    # The tube sags once in four swings of the handset.
     anim = kit.Anim(64)
 
     def tube(k):

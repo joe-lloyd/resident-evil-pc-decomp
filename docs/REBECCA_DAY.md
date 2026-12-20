@@ -237,7 +237,10 @@ Built so far, beyond the list above:
 - **Moving backgrounds** (`src/game/BgAnim.cpp`, `tools/rebecca/bganim.ts`):
   Blender renders a loop of frames and any changes of state; the builder keeps
   the 16-pixel tiles that differ from the background, and the engine patches
-  the background texture as the game runs. A change of state
+  the background texture as the game runs. The builder and planning page
+  use `ambientTicks` to pace each room's loop. For example, a 16-frame
+  swing holds each picture for 9 ticks at 30 Hz, taking 4.8 seconds.
+  The timing of a scripted action comes from its own motion. A change of state
   (`kit.Room.state`) is shown while its puzzle's or lock's flag is set; with
   `motion` it also plays once as it happens, from the moment the flag
   turns, and with `loop` the changed room moves on in the room's loop (a

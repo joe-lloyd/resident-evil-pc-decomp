@@ -20,7 +20,7 @@ import { keyItemModels, type ItemSpot, type PickupModel } from '../items/items.t
 import { ownPickup } from '../items/tmd.ts';
 import { EVENT_FLAGS, itemModelSlots } from './events.ts';
 import { lockFlag } from './scripts.ts';
-import { animFileName, buildAnim, type AnimLayer } from '../bganim.ts';
+import { ambientTicks, animFileName, buildAnim, type AnimLayer } from '../bganim.ts';
 import { buildMasks, maskPakName } from '../masks.ts';
 import { cameraDepths, readDepth } from './floors.ts';
 import { roomZones, type CameraFloor, type Quad, type RoomZones } from './camera-zones.ts';
@@ -369,10 +369,11 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
       written.push(`objspr/${name}`);
     }
     const layers: AnimLayer[] = [];
+    const ticks = json.anim ? ambientTicks(spec.slug, json.anim) : 0;
     if (json.anim && json.anim.frames > 1) {
       const frames = [background];
       for (let k = 1; k < json.anim.frames; k++) frames.push(look(readPng(path.join(renders, `cam${i}.a${k}.png`))));
-      layers.push({ frames, ticks: json.anim.ticks });
+      layers.push({ frames, ticks });
     }
     // Each state over the loop, then each one's motion over every state: as
     // it plays it shows the whole change, so nothing jumps ahead of it.
@@ -385,7 +386,7 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
       const animated = !st.cameras || st.cameras.includes(i);
       const loop = animated && st.loop && json.anim && existsSync(shot(`s-${st.name}.a1`));
       const frames = loop ? [after, ...Array.from({ length: json.anim!.frames - 1 }, (_, k) => look(readPng(shot(`s-${st.name}.a${k + 1}`))))] : [after];
-      layers.push({ frames, ticks: loop ? json.anim!.ticks : 0, when });
+      layers.push({ frames, ticks: loop ? ticks : 0, when });
       if (animated && st.motion && existsSync(shot(`m-${st.name}.1`))) {
         const between = Array.from({ length: st.motion.frames - 1 }, (_, k) => look(readPng(shot(`m-${st.name}.${k + 1}`))));
         motions.push({ frames: [...between, after], ticks: st.motion.ticks, when, once: true });
@@ -393,11 +394,13 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
     }
     layers.push(...motions);
     const anim = buildAnim(background, layers);
+    const name = animFileName(spec.stage, spec.room, i);
     if (anim) {
       mkdirSync(outMasks, { recursive: true });
-      const name = animFileName(spec.stage, spec.room, i);
       writeFileSync(path.join(outMasks, name), anim);
       written.push(`objspr/${name}`);
+    } else {
+      rmSync(path.join(outMasks, name), { force: true });
     }
     const v = (p: [number, number, number]): Vec3 => ({ x: p[0], y: p[1], z: p[2] });
     return { from: v(c.from), to: v(c.to), fov: c.fov, maskBlock: masks?.block };
