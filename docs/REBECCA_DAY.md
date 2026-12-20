@@ -6,9 +6,9 @@ goodbye to Billy to the night Chris finds her in the mansion's save room. It
 should be as big as the mansion: 58 rooms (the mansion's two floors are 58
 rooms with 295 camera angles, counted from the game's room files).
 
-This plan replaces the chapter-by-chapter remix of Chris's game. That work is
-shelved on the `chapters-2-6` branch. The engine fixes and the test harness
-it produced stay.
+This plan replaces the chapter-by-chapter remix of Chris's game. That work was
+removed in commit 6df3636 (11 Oct 2026); its last state is the parent commit,
+523af87. The engine fixes and the test harness it produced stay.
 
 ## The day
 
@@ -86,15 +86,20 @@ lines of the message box at most.
 - **The ranger's partner** is out on the mountain looking for him. She is
   tracking the same drag marks when Rebecca meets her in the woods. At the
   hollow they find him together, and she gives Rebecca his truck keys.
-  After that she keeps turning up:
-  - at the camp's barricade, where she takes the camp and sends Rebecca up
-    the road;
-  - on the lookout tower's radio, with news that the dogs came from the
-    estate's kennels;
-  - in the valley, where she has come down the old trail, and they head for
-    the estate together.
+  After that she turns up twice more:
+  - at the camp's barricade, where she goes in to look for survivors and
+    sends Rebecca to find a way off the mountain;
+  - on the lookout tower's radio, once the breakers are closed. The camp is
+    gone, the dogs came from the estate's kennels, and she is taking the old
+    trail down to them. Rebecca is to meet her there. This is their last talk.
 
-  How her day ends is still to decide.
+  Her day ends at the kennels. When Rebecca comes in from the estate wall,
+  Dana is by the torn runs. One dog comes in at the gate and kills her with
+  the grab the dogs kill the player with; then the other two come in and the
+  pack is let go on Rebecca. Dana lies there on later visits. The scene is
+  `cut-partner-death` in `tools/rebecca/day/cutscenes.ts`, decided in
+  [#62](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/62) to
+  [#65](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/65).
 - **Hal**, the gondola operator, was bitten before dawn and went to hide in
   the mine with the drive key.
   - At the end of act 1 the booth's phone is off the hook. When Rebecca
