@@ -1946,14 +1946,14 @@ int PSXObject_Store(CMarniDirect3DTMD* self, int* tmdHdr, int objIndex,
     // count this large is a corrupt table, not a model.
     if (objEntry[5] < 0 || objEntry[5] > 20000) {
         PSXObjDebugPrint("PSXObject::Store: object %d claims %d packets (hdr %p flags %x prim %p vert %p norm %p)\n",
-                         objIndex, objEntry[5], tmdHdr, tmdHdr[1], (void*)primPtr, (void*)vertBase, (void*)normBase);
+                         objIndex, objEntry[5], tmdHdr, tmdHdr[1], (void*)Addr32Ptr(primPtr), (void*)Addr32Ptr(vertBase), (void*)Addr32Ptr(normBase));
         return 0;
     }
     int kindCount = PSXObject_EnumKind(100, kindTable, (unsigned int*)Addr32Ptr(primPtr), objEntry[5]);
     if (kindCount >= 0x11 || kindCount == 0) {
         PSXObjDebugPrint("PSXObject::Store: object %d np=%d hdr %p flags %x prim %p vert %p norm %p first %08x %08x %08x\n",
-                         objIndex, objEntry[5], tmdHdr, tmdHdr[1], (void*)primPtr, (void*)vertBase, (void*)normBase,
-                         ((unsigned*)primPtr)[0], ((unsigned*)primPtr)[1], ((unsigned*)primPtr)[2]);
+                         objIndex, objEntry[5], tmdHdr, tmdHdr[1], (void*)Addr32Ptr(primPtr), (void*)Addr32Ptr(vertBase), (void*)Addr32Ptr(normBase),
+                         ((unsigned*)Addr32Ptr(primPtr))[0], ((unsigned*)Addr32Ptr(primPtr))[1], ((unsigned*)Addr32Ptr(primPtr))[2]);
         PSXObjDebugPrint("MarniSystem PSXObject::Store: kind enumeration failed\n");
         return 0;
     }

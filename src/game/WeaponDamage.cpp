@@ -1208,7 +1208,7 @@ static void enemy_hit_reaction_zombie(Entity* enemy)
                 static const unsigned char kFlash[5] = { 0, 1, 2, 9, 12 };
                 for (int i = 0; i < 5; i++) {
                     JointApplyColorTint(&enemy->jointsStructs[kFlash[i]], 0x30, 0x80820,
-                                        (void*)0x00606060);
+                                        (void*)Addr32Ptr(0x00606060));
                 }
                 goto hit_billboards;
             }

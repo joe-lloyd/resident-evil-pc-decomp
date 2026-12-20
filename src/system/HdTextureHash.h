@@ -92,22 +92,22 @@ inline bool RoomTimName(const unsigned char* tim, unsigned int avail, char* out)
     const unsigned int clutW = tim[16] | tim[17] << 8, clutH = tim[18] | tim[19] << 8;
     const unsigned int img = 8 + clutLen;
     if (clutW == 0 || clutH == 0 || 20 + clutW * clutH * 2 > avail || img + 12 > avail) return false;
-    const unsigned int imgW = tim[img + 8] | tim[img + 9] << 8;
-    const unsigned int imgH = tim[img + 10] | tim[img + 11] << 8;
+    const unsigned int imgW = tim[(int)(img + 8)] | tim[(int)(img + 9)] << 8;
+    const unsigned int imgH = tim[(int)(img + 10)] | tim[(int)(img + 11)] << 8;
     const unsigned int pixLen = imgW * 2 * imgH;
     if (pixLen == 0 || img + 12 + pixLen > avail) return false;
     crc.Half(flags);
     crc.Half(clutW);
     crc.Half(clutH);
     for (unsigned int i = 0; i < clutW * clutH; ++i) {
-        unsigned int c = tim[20 + i * 2] | tim[21 + i * 2] << 8;
+        unsigned int c = tim[(int)(20 + i * 2)] | tim[(int)(21 + i * 2)] << 8;
         if (c == 0x8000) c = 0x8001;
         if (c == 0 && i % clutW != 0) c = 1;
         crc.Half(c);
     }
     crc.Half(imgW);
     crc.Half(imgH);
-    for (unsigned int i = 0; i < pixLen; ++i) crc.Byte(tim[img + 12 + i]);
+    for (unsigned int i = 0; i < pixLen; ++i) crc.Byte(tim[(int)(img + 12 + i)]);
     snprintf(out, 9, "%08x", ~crc.c);
     return true;
 }

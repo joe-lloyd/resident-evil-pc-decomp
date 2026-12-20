@@ -52,7 +52,7 @@ void saturn_room_objects_update(void)
     const bool hasSaturnCover =
         (unsigned char)g_RdtPointer->omodel_slot_count > 1 && models[0] != models[2];
     obj[0] = (hasSaturnCover &&
-              Flg_ck((int)g_ScenarioFlags, SATURN_TYRANT_RELEASED_FLAG) == 0) ? 1 : 0;
+              Flg_ck((int)ToAddr32(g_ScenarioFlags), SATURN_TYRANT_RELEASED_FLAG) == 0) ? 1 : 0;
 
     *(short*)(obj + 0x6c) = (short)SATURN_CAPSULE_WATER_X;
     *(int*)  (obj + 0x34) = SATURN_CAPSULE_WATER_X;

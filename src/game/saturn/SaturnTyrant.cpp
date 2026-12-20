@@ -97,7 +97,7 @@ void set_state_bytes(Entity* e, unsigned char state, unsigned char ignore,
 // status: 0 hides it, 1 shows it again.
 Entity* tyrant_heart(Entity* e)
 {
-    return (Entity*)(uintptr_t)*(unsigned int*)((unsigned char*)e + 0x170);
+    return (Entity*)Addr32Ptr((uintptr_t)*(unsigned int*)((unsigned char*)e + 0x170));
 }
 
 const int SATURN_TYRANT_JOINTS = 15;           // every loop in the Saturn walks 15
@@ -176,7 +176,7 @@ void apply_tints(Entity* e)
             if (((done >> n) & 1) != 0 && kDissolveOrder[n] == i) base = SATURN_TINT_DECAY;
         }
         JointApplyColorTint(&j[i], (int)scale_tint(base, g_saturnTyrantFade),
-                            0x507060, (void*)0x506070);
+                            0x507060, (void*)Addr32Ptr(0x506070));
     }
 }
 
@@ -420,7 +420,7 @@ void saturn_release_reraise(Entity* e)
     e->hit_state = 0;
     e->health = 0xDC;                           // 220, tyrant_init's value
     sb(e, 0x186) |= 8;                          // this one dies the PC way
-    Flg_on((int)g_ScenarioFlags, 0x72);         // 0x06056404(0x002F8700, 0x72)
+    Flg_on((int)ToAddr32(g_ScenarioFlags), 0x72);         // 0x06056404(0x002F8700, 0x72)
 
     sb(e, 0x16D) = 0;
     sb(e, 0x16E) = 0;
@@ -478,7 +478,7 @@ void saturn_release_breakout(Entity* e)
             g_playerPosScratch.x = (rand() & s.xzMask) + s.xBase;
             g_playerPosScratch.z = (rand() & s.xzMask) + s.zBase;
             Effect_CreateBillboard(0x15, s.variant, (short)g_animFrameIdSave,
-                                   (void*)(uintptr_t)g_deadMoveValue,
+                                   (void*)Addr32Ptr((uintptr_t)g_deadMoveValue),
                                    &g_playerPosScratch, (char)s.life);
         }
     }
@@ -512,7 +512,7 @@ void saturn_release_run(Entity* e)
             g_playerPosScratch.x = 0x1B58;
             g_playerPosScratch.y = -0xFA0;
             g_playerPosScratch.z = 0x3E80;
-            Play3DSnd(2, 0x19, 0, (int)&g_playerPosScratch);   // glass hit
+            Play3DSnd(2, 0x19, 0, (int)ToAddr32(&g_playerPosScratch));   // glass hit
         } else if (t == 8) {
             // Chris turns to face the capsule: player SCD behaviour 6.
             g_playerEntity.unk_c6 = 0x3000;

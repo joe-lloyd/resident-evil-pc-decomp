@@ -351,13 +351,13 @@ void bonus_grant_start_weapons(void)
     if (bonus_weapon_active(BONUS_WEAPON_ROCKET)) {
         // The flag is what makes it the infinite one (MainMenu / the fire path
         // both test it), exactly as the ending's own grant raises it.
-        Flg_on((int)g_ScenarioFlags, SCENARIO_FLAG_INF_R_LAUNCHER);
+        Flg_on((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_INF_R_LAUNCHER);
         give_item(ITEM_ROCKET_LAUNCHER, 1);
     }
     if (bonus_weapon_active(BONUS_WEAPON_PYTHON)) {
         // Same shape as the DC ending's grant; dc_is_infinite_colt_python()
         // honours the flag outside DC mode while this bonus is switched on.
-        Flg_on((int)g_ScenarioFlags, DC_SCENARIO_FLAG_INF_COLT_PYTHON);
+        Flg_on((int)ToAddr32(g_ScenarioFlags), DC_SCENARIO_FLAG_INF_COLT_PYTHON);
         give_item(ITEM_COLT_PYTHON_MAG, 6);
     }
     // The two machine guns are each one character's weapon, as the ending

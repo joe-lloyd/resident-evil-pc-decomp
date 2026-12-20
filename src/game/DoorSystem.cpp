@@ -398,7 +398,7 @@ void Door_HdPrefetch(unsigned int type)
 {
     if (type >= 0x22 || !HdTextures_Active()) return;
     char key[160];
-    HdTextures_PrefetchNamed(HdTextures_KeyForPath(g_doorFileNameTable[type], key, sizeof(key)));
+    HdTextures_PrefetchNamed(HdTextures_KeyForPath(g_doorFileNameTable[(int)(type)], key, sizeof(key)));
 }
 
 static void DoorLoadData(void)
@@ -410,7 +410,7 @@ static void DoorLoadData(void)
     
     // Port-only: the door's texture is named after its file
     // (HD/<TREE>/item_m1/door00.webp, HdTextures.h).
-    HdTextures_KeyForPath(g_doorFileNameTable[type], s_doorHdKey, sizeof(s_doorHdKey));
+    HdTextures_KeyForPath(g_doorFileNameTable[(int)(type)], s_doorHdKey, sizeof(s_doorHdKey));
 
     // TMD header / TIM pointers come from the file header (dword1/dword2) -
     // they differ per door file.

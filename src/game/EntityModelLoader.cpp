@@ -533,10 +533,10 @@ static const unsigned char* EmdTim(const unsigned char* file, unsigned int size,
 {
     if (size < 0x20) return NULL;
     const unsigned int end = size & 0xFFFFFFFC;
-    const unsigned int tim = ((const unsigned int*)(file + end - 0x14))[4] & 0xFFFFFFFC;
+    const unsigned int tim = ((const unsigned int*)(file + (int)(end) - 0x14))[4] & 0xFFFFFFFC;
     if (tim >= end - 0x14) return NULL;
     *timSize = end - 0x14 - tim;
-    return file + tim;
+    return file + (int)(tim);
 }
 
 // Whether two EMD TIMs show the same picture. Byte equality is too strict: the
@@ -564,7 +564,7 @@ static bool EmdTimsLookAlike(const unsigned char* a, unsigned int aSize,
             o->clutH = *(const unsigned short*)(t + 8 + 10);
             o->clut = (const unsigned short*)(t + 8 + 12);
             if (o->clutW < 256 || o->clutH < 1 || 12u + (unsigned)o->clutW * o->clutH * 2 > clutLen) return false;
-            const unsigned char* img = t + 8 + clutLen;
+            const unsigned char* img = t + 8 + (int)(clutLen);
             const unsigned int imgLen = *(const unsigned int*)img;
             o->w = *(const unsigned short*)(img + 8) * 2;
             o->h = *(const unsigned short*)(img + 10);
@@ -632,7 +632,7 @@ static void LoadNpcOutfit(const BonusModel* outfit, int npcBase, unsigned int np
                           char* hdKey, size_t hdKeySize)
 {
     const unsigned int npcEnd = npcSize & 0xFFFFFFFC;
-    const unsigned int* npcDir = (const unsigned int*)(npcBase + npcEnd - 0x14);
+    const unsigned int* npcDir = (const unsigned int*)Addr32Ptr((npcBase + npcEnd - 0x14));
     const unsigned int npcSkel = npcDir[1] & 0xFFFFFFFC;
     const unsigned int npcMesh = npcDir[3] & 0xFFFFFFFC;
     const unsigned int npcTim = npcDir[4] & 0xFFFFFFFC;
@@ -643,7 +643,7 @@ static void LoadNpcOutfit(const BonusModel* outfit, int npcBase, unsigned int np
 
     // Read the outfit past the NPC file, so nothing of the NPC is lost until
     // the outfit has been checked. g_DataBuffer's port headroom covers it.
-    unsigned char* src = (unsigned char*)(npcBase + npcEnd);
+    unsigned char* src = (unsigned char*)Addr32Ptr((npcBase + npcEnd));
     sprintf(FILE_PATH, "%s%s", GAME_DATA_ROOT, g_emdPathTable[outfit->row]);
     char savedOverlay[16] = "";
     strncpy(savedOverlay, GetAssetModeName(), sizeof(savedOverlay) - 1);
@@ -658,7 +658,7 @@ static void LoadNpcOutfit(const BonusModel* outfit, int npcBase, unsigned int np
     HdCheckModelBaseSkin(outfitKey, g_emdPathTable[outfit->row], src, size);
 
     const unsigned int end = size & 0xFFFFFFFC;
-    const unsigned int* dir = (const unsigned int*)(src + end - 0x14);
+    const unsigned int* dir = (const unsigned int*)(src + (int)(end) - 0x14);
     const unsigned int skel = dir[1] & 0xFFFFFFFC;
     const unsigned int mesh = dir[3] & 0xFFFFFFFC;
     const unsigned int tim = dir[4] & 0xFFFFFFFC;
@@ -669,8 +669,8 @@ static void LoadNpcOutfit(const BonusModel* outfit, int npcBase, unsigned int np
 
     // Skeleton header: +4 = joint count, +8 = one short[3] offset per joint
     // (what ResetJointTransforms reads).
-    unsigned char* npcSkelPtr = (unsigned char*)(npcBase + npcSkel);
-    const unsigned char* skelPtr = src + skel;
+    unsigned char* npcSkelPtr = (unsigned char*)Addr32Ptr((npcBase + npcSkel));
+    const unsigned char* skelPtr = src + (int)(skel);
     const unsigned short joints = *(const unsigned short*)(skelPtr + 4);
     if (joints == *(const unsigned short*)(npcSkelPtr + 4) && joints <= 32) {
         memcpy(npcSkelPtr + 8, skelPtr + 8, (unsigned int)joints * 6);
@@ -678,10 +678,10 @@ static void LoadNpcOutfit(const BonusModel* outfit, int npcBase, unsigned int np
 
     // Mesh + texture, moved down over the NPC's own. The offsets inside the
     // mesh are relative to itself, so it needs no fixing up.
-    unsigned char* dst = (unsigned char*)(npcBase + npcMesh);
-    memmove(dst, src + mesh, end - 0x14 - mesh);
-    *modelPtr = (int)dst;
-    g_loadDataDestPointer = dst + (tim - mesh);
+    unsigned char* dst = (unsigned char*)Addr32Ptr((npcBase + npcMesh));
+    memmove(dst, src + (int)(mesh), end - 0x14 - mesh);
+    *modelPtr = (int)ToAddr32(dst);
+    g_loadDataDestPointer = dst + (int)((tim - mesh));
     if (hdKey != NULL && hdKeySize > 0) {
         strncpy(hdKey, outfitKey, hdKeySize - 1);
         hdKey[hdKeySize - 1] = '\0';
@@ -705,7 +705,7 @@ void LoadEntityEMD(Entity* em, unsigned char entity_id)
     // then picks which outfit (saturn_emd_model_index). A borrowed Battle run keeps
     // the save's.
     if (g_bSaturnMode && !saturn_mode_is_borrowed() && entity_id < 2) {
-        if (Flg_ck((int)g_ScenarioFlags, SATURN_SCENARIO_FLAG_OUTFIT_1) != 0) {
+        if (Flg_ck((int)ToAddr32(g_ScenarioFlags), SATURN_SCENARIO_FLAG_OUTFIT_1) != 0) {
             g_main_state_flags2 |= MSF2_COSTUME_VARIANT;
         } else {
             g_main_state_flags2 &= ~MSF2_COSTUME_VARIANT;

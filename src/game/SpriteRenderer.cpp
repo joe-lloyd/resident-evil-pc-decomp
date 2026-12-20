@@ -68,12 +68,12 @@ int AddSpriteCallback(SpriteDrawCallback fn, unsigned int depthSort)
 {
     if (fn == NULL || g_SpriteQueueCount >= MAX_SPRITE_COMMANDS) return 0;
     unsigned int slot = 0;
-    while (slot < SPRITE_CALLBACK_MAX && s_spriteCallbacks[slot] != NULL &&
-           s_spriteCallbacks[slot] != fn) {
+    while (slot < SPRITE_CALLBACK_MAX && s_spriteCallbacks[(int)(slot)] != NULL &&
+           s_spriteCallbacks[(int)(slot)] != fn) {
         slot++;
     }
     if (slot >= SPRITE_CALLBACK_MAX) return 0;
-    s_spriteCallbacks[slot] = fn;
+    s_spriteCallbacks[(int)(slot)] = fn;
 
     TextureDraw* cmd = &g_SpriteCommandBuffer[g_SpriteQueueCount++];
     memset(cmd, 0, sizeof(*cmd));
@@ -168,8 +168,8 @@ void FlushSpriteCommandsRange(unsigned int minDepth, unsigned int maxDepth,
             continue;
         }
         if (cmd->type == SPRITE_TYPE_CALLBACK) {
-            if (cmd->extraFlags < SPRITE_CALLBACK_MAX && s_spriteCallbacks[cmd->extraFlags])
-                s_spriteCallbacks[cmd->extraFlags](scaleX, scaleY);
+            if (cmd->extraFlags < SPRITE_CALLBACK_MAX && s_spriteCallbacks[(int)(cmd->extraFlags)])
+                s_spriteCallbacks[(int)(cmd->extraFlags)](scaleX, scaleY);
             continue;
         }
         if (cmd->type == 12) {

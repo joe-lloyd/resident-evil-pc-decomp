@@ -512,7 +512,7 @@ void room_hd_prefetch_early(void)
     for (int t = 0; t < 2; t++) {
         if (tables[t].table == NULL) continue;
         for (unsigned int i = 0; i < tables[t].count; i++) {
-            const unsigned char* tim = *(const unsigned char* const*)(tables[t].table + i * 8 + 4);
+            const unsigned char* tim = *(const unsigned char* const*)(tables[t].table + (int)(i * 8) + 4);
             if (tim == NULL) continue;
             char key[ROOM_HD_KEY_LEN + 32];
             if (room_hd_model_key(tim, key, sizeof(key))[0] == '\0') continue;
@@ -587,12 +587,12 @@ void room_hd_prefetch(void)
         }
 
         // --- mask page, as load_room_masks will load it ---
-        int* spriteGroup = (int*)cameras[cam].mask_pointer;
+        int* spriteGroup = (int*)Addr32Ptr(cameras[cam].mask_pointer);
         if (spriteGroup == NULL || *spriteGroup == 0) continue;
         void* tim = NULL;
         if (room_file_stage() >= STAGE_ARRANGE_FIRST ||
             (g_bSaturnMode && cameras[cam].tim_mask_pointer != 0)) {
-            tim = (void*)cameras[cam].tim_mask_pointer;   // embedded in the room file
+            tim = (void*)Addr32Ptr(cameras[cam].tim_mask_pointer);   // embedded in the room file
             char key[ROOM_HD_KEY_LEN + 16];
             if (tim != NULL && HdTextures_PrefetchNamed(room_hd_rdt_mask_key(cam, key, sizeof(key))))
                 continue;

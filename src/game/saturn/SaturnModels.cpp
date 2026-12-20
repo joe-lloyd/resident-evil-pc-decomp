@@ -75,7 +75,7 @@ unsigned char saturn_emd_model_index(unsigned char modelIndex)
         // costume bit is only up when 112 is (LoadEntityEMD), so 113 picks which.
         // g_bCostumeVariant (0x33 vs 0x34) plays no part: the Saturn's wardrobe
         // never runs the PC's costume opcode.
-        const int outfit = Flg_ck((int)g_ScenarioFlags, SATURN_SCENARIO_FLAG_OUTFIT_2) != 0 ? 1 : 0;
+        const int outfit = Flg_ck((int)ToAddr32(g_ScenarioFlags), SATURN_SCENARIO_FLAG_OUTFIT_2) != 0 ? 1 : 0;
         if (saturn_outfit_file_present(outfit, g_playerEntity.id & 1)) {
             return outfit ? SATURN_EMD_INDEX_OUTFIT_2 : SATURN_EMD_INDEX_OUTFIT_1;
         }

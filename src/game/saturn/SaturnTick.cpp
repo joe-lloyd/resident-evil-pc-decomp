@@ -53,7 +53,7 @@ extern int g_scaled_down_dist;                                     // 0x00be0de8
 
 #define T_PLAYER_T      ((VECTOR*) g_playerEntity.scaMatrixData.localMatrix.t)
 #define T_PLAYER_T_INT  ((int*)    g_playerEntity.scaMatrixData.localMatrix.t)
-#define T_DMV           ((const char*)g_deadMoveValue)
+#define T_DMV           ((const char*)Addr32Ptr(g_deadMoveValue))
 
 // ============================================================================
 // The side table: one record per Tick.
@@ -596,7 +596,7 @@ static void tick_stab(TickState* st)
                     g_playerPosScratch.x = 200;
                     Effect_CreateBillboard(0, 3, 0, tick_tip(), &g_playerPosScratch, 0);
                     JointApplyColorTint(&T_JOINTS[SATURN_TICK_ARM_LAST], 0x30, 0x808C0,
-                                        (void*)0x606060);
+                                        (void*)Addr32Ptr(0x606060));
                     Snd_em(3);
 
                     // Face the player so the hold animation lines up.
@@ -792,12 +792,12 @@ int saturn_tick_player_bitten(void)
 
     case 1:
         if (pl.animation_frame_id == 8) {
-            Play3DSnd(3, 3, 0, (int)pl.scaMatrixData.localMatrix.t);
-            JointApplyColorTint(&joints[0], 0x30, 0x80820, (void*)0x606060);
-            JointApplyColorTint(&joints[1], 0x30, 0x80820, (void*)0x606060);
-            JointApplyColorTint(&joints[2], 0x30, 0x80820, (void*)0x606060);
-            JointApplyColorTint(&joints[9], 0x30, 0x80820, (void*)0x606060);
-            JointApplyColorTint(&joints[12], 0x30, 0x80820, (void*)0x606060);
+            Play3DSnd(3, 3, 0, (int)ToAddr32(pl.scaMatrixData.localMatrix.t));
+            JointApplyColorTint(&joints[0], 0x30, 0x80820, (void*)Addr32Ptr(0x606060));
+            JointApplyColorTint(&joints[1], 0x30, 0x80820, (void*)Addr32Ptr(0x606060));
+            JointApplyColorTint(&joints[2], 0x30, 0x80820, (void*)Addr32Ptr(0x606060));
+            JointApplyColorTint(&joints[9], 0x30, 0x80820, (void*)Addr32Ptr(0x606060));
+            JointApplyColorTint(&joints[12], 0x30, 0x80820, (void*)Addr32Ptr(0x606060));
         }
         if (pl.animation_frame_id < 9 && (pl.animation_frame_id & 1) == 0) {
             g_playerPosScratch.x = 0;
@@ -848,7 +848,7 @@ int saturn_tick_player_bitten(void)
         g_playerPosScratch.z = 0;
         g_playerPosScratch.pad = 0;
         Effect_CreateBillboard(0, 3, 0, &joints[1].world, &g_playerPosScratch, 0);
-        Effect_CreateBillboard(0, 3, 0, (void*)g_deadMoveValue, &joints[1].world.t, 0);
+        Effect_CreateBillboard(0, 3, 0, (void*)Addr32Ptr(g_deadMoveValue), &joints[1].world.t, 0);
         Snd_em(5);
         break;
 
@@ -857,7 +857,7 @@ int saturn_tick_player_bitten(void)
             (char)Joint_move(0, pl.emdScratchPtr1, pl.emdScratchPtr2, 0x400));
         const unsigned char f = pl.animation_frame_id;
         if ((unsigned char)(f - 9) < 0x22 && (f & 3) == 0) {
-            const int* dead = (const int*)g_deadMoveValue;
+            const int* dead = (const int*)Addr32Ptr(g_deadMoveValue);
             g_playerPosScratch.x = dead[5];
             g_playerPosScratch.y = -900;              // 0xFFFFFC7C
             g_playerPosScratch.z = dead[7];
@@ -865,9 +865,9 @@ int saturn_tick_player_bitten(void)
             Effect_CreateBillboard(0, 0, 0, &joints[0].world, &g_playerPosScratch, 0);
         }
         if (f == 3) {
-            JointApplyColorTint(&joints[0], 0x30, 0x80820, (void*)0x606060);
-            JointApplyColorTint(&joints[9], 0x30, 0x80820, (void*)0x606060);
-            JointApplyColorTint(&joints[12], 0x30, 0x80820, (void*)0x606060);
+            JointApplyColorTint(&joints[0], 0x30, 0x80820, (void*)Addr32Ptr(0x606060));
+            JointApplyColorTint(&joints[9], 0x30, 0x80820, (void*)Addr32Ptr(0x606060));
+            JointApplyColorTint(&joints[12], 0x30, 0x80820, (void*)Addr32Ptr(0x606060));
         }
         if (f == 0x2A) PlayEntitySnd(2);
         if (f == 0x10) pl.health = -1;                // 0xFFFF
@@ -878,7 +878,7 @@ int saturn_tick_player_bitten(void)
         g_svecScratch.x = -900;
         g_svecScratch.y = 0;
         g_svecScratch.z = 0;
-        memcpy(&g_matrixScratch, (const void*)g_deadMoveValue, 32);
+        memcpy(&g_matrixScratch, (const void*)Addr32Ptr(g_deadMoveValue), 32);
         RotMatrixY((int)(unsigned short)pl.directionAngle, &g_matrixScratch);
         ApplyMatrixSV(&g_matrixScratch, &g_svecScratch, &g_svecScratch);
         ENTITY->pushVelocity.x = (short)(ENTITY->pushVelocity.x + g_svecScratch.x);

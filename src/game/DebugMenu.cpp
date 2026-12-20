@@ -502,7 +502,7 @@ static void DebugRoomChange_Trigger(void)
     if (stage == STAGE_MANSION_1F || stage == STAGE_MANSION_2F) {
         FUN_00473f10((int*)g_ScenarioFlags, SCENARIO_FLAG_STAGE_VARIANT);
     } else if (stage == STAGE_MANSION_RETURN_1F || stage == STAGE_MANSION_RETURN_2F) {
-        Flg_on((int)g_ScenarioFlags, SCENARIO_FLAG_STAGE_VARIANT);
+        Flg_on((int)ToAddr32(g_ScenarioFlags), SCENARIO_FLAG_STAGE_VARIANT);
     }
 
     s_dbgRoomChangeArmed = 1;

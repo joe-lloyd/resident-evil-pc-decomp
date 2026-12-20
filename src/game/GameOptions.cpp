@@ -1257,7 +1257,7 @@ static void preview_draw(void)
         const int special = g_playerEntity.equippedWeaponId > 0x6e;
         const int motion = special ? 5 : 7;
         const unsigned int table = g_playerEntity.jointMoveData1;
-        unsigned int frame = *(unsigned short*)(table + motion * 4) - 1;
+        unsigned int frame = *(unsigned short*)Addr32Ptr((table + motion * 4)) - 1;
         if (special) {
             const unsigned int end = g_weaponSpecialFrameWindows[
                 ((g_playerEntity.id & 1) * 3 + ((motion - 1) & 3)) * 4 + 1];
@@ -1271,7 +1271,7 @@ static void preview_draw(void)
     }
     EntityComputeJointWorldMatrices(g_playerEntity.unk_ca);
     EntityApplyLookAtRotation();
-    options_render_entity((int)&g_playerEntity);
+    options_render_entity((int)ToAddr32(&g_playerEntity));
 }
 
 static int outfit_step(int character, int outfit, int d)

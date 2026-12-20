@@ -505,7 +505,7 @@ static int render_effspr_page(unsigned char nameIdx, DWORD* out, char* path, siz
     for (int i = 0; i < 256 * 256; i++) {
         unsigned int idx = pix[i];
         if (idx == 0) { out[i] = 0; continue; }       // the same key as the blit
-        unsigned short c = clut[idx];
+        unsigned short c = clut[(int)(idx)];
         unsigned int r = ((c >> 0)  & 0x1F) * 255 / 31;
         unsigned int g = ((c >> 5)  & 0x1F) * 255 / 31;
         unsigned int b = ((c >> 10) & 0x1F) * 255 / 31;
@@ -540,7 +540,7 @@ static unsigned char effect_tim_stp_rows(const unsigned char* tim)
     for (unsigned int r = 0; r < clutH; r++) {
         int stp = 0, opaque = 0;
         for (unsigned int i = 1; i < clutW; i++) {
-            unsigned short c = clut[r * clutW + i];
+            unsigned short c = clut[(int)(r * clutW + i)];
             if (c == 0) continue;
             if (c & 0x8000) stp++; else opaque++;
         }
@@ -862,7 +862,7 @@ void RebakeWeaponSheetsForRoom(void)
         }
     }
 
-    unsigned char nameIdx = g_RoomEffectSpriteTable[row + 1];
+    unsigned char nameIdx = g_RoomEffectSpriteTable[(int)(row + 1)];
     if (nameIdx == 0xFF) return;
     const char* pageName = (const char*)(g_EffectSpriteNames + nameIdx);
     for (int slot = 4; slot < 8; slot++) {
@@ -874,7 +874,7 @@ void RebakeWeaponSheetsForRoom(void)
     // bake that band for every weapon sheet, from the page file it lives on.
     if (g_stageId == STAGE_MANSION_RETURN_2F && g_roomId == ROOM_LESSON_ROOM) {
         for (int slot = 0; slot < 8; slot++) {
-            unsigned char fileIdx = g_RoomEffectSpriteTable[row + kWeaponSheetPage[slot]];
+            unsigned char fileIdx = g_RoomEffectSpriteTable[(int)(row + kWeaponSheetPage[slot])];
             if (fileIdx == 0xFF) continue;
             BakeWeaponSheetFromPage(slot, (const char*)(g_EffectSpriteNames + fileIdx),
                                     kEffectTexVHackShift, kWeaponSheetShiftedSrv + slot);
@@ -909,8 +909,8 @@ void RebakeWeaponSheetsForRoom(void)
 static void apply_dc_shoot_camera_glass_fix(void)
 {
     if (g_effectAnimData[5] == 0 || g_effectAnimData[5] == 0xFFFFFFFF) return;
-    unsigned char* animBase = (unsigned char*)g_effectAnimData[5];
-    unsigned int* table = (unsigned int*)(animBase + (unsigned int)animBase[2] * 4);
+    unsigned char* animBase = (unsigned char*)Addr32Ptr(g_effectAnimData[5]);
+    unsigned int* table = (unsigned int*)(animBase + (int)((unsigned int)animBase[2] * 4));
     if (table[0] != 1 || table[1] != 2) return;            // one slot, two phases
     unsigned char* phase1 = (unsigned char*)&table[2];
     unsigned char* phase2 = phase1 + 0x18;
@@ -957,7 +957,7 @@ void load_shoot_direction_data(void)
         unsigned char type = g_abEffSpriteIndexTable[i];
         if (type < 50) {
             g_effectSpriteStpRows[type] =
-                effect_tim_stp_rows((const unsigned char*)DAT_00ac9cd0[i]);
+                effect_tim_stp_rows((const unsigned char*)Addr32Ptr(DAT_00ac9cd0[i]));
         }
     }
 

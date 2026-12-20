@@ -714,9 +714,9 @@ int cmd_item_model_set(void)
                 char hdKey[160];
                 const bool hdEdited = (char)g_ScdOpcodes[10] == ITEM_MAP_GUARDHOUSE ||
                                       (char)g_ScdOpcodes[10] == ITEM_MAP_COURTYARD;
-                TmdAsync_SetHdSource((const void*)itemModelData[1],
+                TmdAsync_SetHdSource((const void*)Addr32Ptr(itemModelData[1]),
                                      hdEdited ? NULL
-                                              : room_hd_model_key((const void*)itemModelData[1], hdKey, sizeof(hdKey)),
+                                              : room_hd_model_key((const void*)Addr32Ptr(itemModelData[1]), hdKey, sizeof(hdKey)),
                                      true);
                 ProcessTmdAsync((unsigned int)itemModelData[1]);
                 TmdAsync_SetHdSource(NULL, NULL, false);
@@ -1126,9 +1126,9 @@ int cmd_omodel_set(void)
                 // unless its palette was just changed above: a picture made from
                 // the file's own colours would undo that.
                 char hdKey[160];
-                TmdAsync_SetHdSource((const void*)modelData[1],
+                TmdAsync_SetHdSource((const void*)Addr32Ptr(modelData[1]),
                                      hdEdited ? NULL
-                                              : room_hd_model_key((const void*)modelData[1], hdKey, sizeof(hdKey)),
+                                              : room_hd_model_key((const void*)Addr32Ptr(modelData[1]), hdKey, sizeof(hdKey)),
                                      true);
                 ProcessTmdAsync((unsigned int)modelData[1]);
                 TmdAsync_SetHdSource(NULL, NULL, false);

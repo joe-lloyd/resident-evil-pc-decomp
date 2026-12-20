@@ -79,10 +79,10 @@ void ForEachTexturedTriangle(unsigned int* tmd, F f)
     int objects = (int)tmd[2];
     unsigned int* obj = tmd + 3;
     for (; objects > 0; --objects, obj += 7) {
-        unsigned int* p = (unsigned int*)obj[4];
+        unsigned int* p = (unsigned int*)Addr32Ptr(obj[4]);
         for (int n = (int)obj[5]; n > 0; --n) {
             if ((*p & 0x4000000) != 0 && (*p & 0xFDFFFFFF) == 0x34000609) f(p);
-            p += ((*p >> 8) & 0xFF) + 1;
+            p += (int)(((*p >> 8) & 0xFF) + 1);
         }
     }
 }

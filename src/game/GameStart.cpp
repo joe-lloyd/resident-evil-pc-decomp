@@ -779,7 +779,7 @@ void LoadItemImage(int item_id, int image_index, int img_buffer) // 0x00443000
     // In a mode, a row only borrows the base release's icon that shows the
     // same picture (HdItemIconKey).
     char hdKey[200];
-    if (HdItemIconKey((const void*)img_buffer, item_id, hdKey, sizeof(hdKey))[0] != '\0') {
+    if (HdItemIconKey((const void*)Addr32Ptr(img_buffer), item_id, hdKey, sizeof(hdKey))[0] != '\0') {
         LoadImage_SetHdIconKey(hdKey);
     }
     LoadImage(item_id * 1200 + img_buffer, 0, image_index + 1, 1, 108, (short)image_index << 5, 20, 30, 2);

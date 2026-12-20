@@ -220,7 +220,7 @@ bool HdText_Tim4ToRgba(const void* tim, unsigned int* out, int maxTexels,
     if (clutLen < 12 + 32) return false;
     unsigned short clut[16];
     memcpy(clut, t + 20, sizeof(clut));                     // the first row
-    const unsigned char* img = t + 8 + clutLen;
+    const unsigned char* img = t + 8 + (int)(clutLen);
     unsigned short w16, h;
     memcpy(&w16, img + 8, 2);
     memcpy(&h, img + 10, 2);
