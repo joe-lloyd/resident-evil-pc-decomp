@@ -51,6 +51,14 @@
   },
   {
    "shape": "box",
+   "x0": 4605,
+   "z0": 2052,
+   "x1": 7720,
+   "z1": 2113,
+   "name": "Probe: The foreman"
+  },
+  {
+   "shape": "box",
    "x0": 1797,
    "z0": 2055,
    "x1": 1858,
@@ -60,7 +68,7 @@
   {
    "shape": "box",
    "x0": 4860,
-   "z0": 2055,
+   "z0": 2310,
    "x1": 7720,
    "z1": 3130,
    "name": "Probe: Ceiling"
@@ -189,10 +197,10 @@
   "Jacket over the safe": 20,
   "Item box": 19,
   "Filing cabinet": 18,
-  "Wall n": 15,
   "Typing stand": 15,
+  "Wall n": 14,
+  "The foreman": 12,
   "Wall w": 11,
-  "The foreman": 10,
   "Desk front": 10,
   "Drawer pulled out": 9,
   "East sill": 8,

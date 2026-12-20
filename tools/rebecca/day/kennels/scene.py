@@ -11,7 +11,7 @@ snapped at the collar end. The straw in the runs is soaked dark, gnawed
 bones lie among the steel bowls, and their paw prints run out across the
 yard, north to the back gate and south toward the house. Their handler is
 in the third run, in what's left of his grey estate uniform, his
-catch-pole snapped beside him. His hut's door stands open and bangs in
+catch-pole snapped beside him. His hut's door eases open a crack in
 the wind; his lamp is still lit on the desk inside, a feed chart on the
 wall. A sign on the hut: CAUTION - DOGS.
 
@@ -32,7 +32,7 @@ its gate facing north; the control post at (13.45, 12.9). The path to the
 back garden leaves through the south edge at x 9-11, between clipped yews;
 the mansion's back stands dark beyond.
 
-Moving: the hut's door banging, the yard lamp and the hut's lamp
+Moving: the hut's door drifting, the yard lamp and the hut's lamp
 flickering, a loose chain swinging on the fence, flies over the cage.
 
 State "pen-pack" (the dog meat thrown into the sound run, day/events.ts):
@@ -165,7 +165,7 @@ def build():
     room.floor((HUT[0], HUT[2], HUT[1], HUT[3]), "boards")  # the handler's hut
     room.floor((9.3, Y0, 10.7, Y1), "earth")  # the path from the gate to the house
     room.camera((10.4, 2.3, 3.6), (5.0, 9.6, 0.0), 200, "from inside the back gate: the runs torn open, the paw prints out across the yard")
-    room.camera((16.6, 13.6, 3.4), (6.5, 5.5, 0.4), 200, "from the south-east: the yard, the hut's door banging, the runs beyond")
+    room.camera((16.6, 13.6, 3.4), (6.5, 5.5, 0.4), 200, "from the south-east: the yard, the hut's loose door, the runs beyond")
     room.camera((2.2, 14.6, 4.0), (11.0, 4.5, 0.0), 200, "from over the yews behind the last run: the length of the runs, the gate, the hut")
     room.camera((8.6, 9.0, 2.8), (4.4, 9.6, 0.2), 195, "close on the third run: the handler in the straw, the snapped pole")
     room.camera((12.0, 2.6, 3.6), (11.0, 13.5, 0.0), 200, "from inside the gate, east: the yard, the trough, the path south to the yews and the house")
@@ -249,7 +249,11 @@ def build():
         dh = (x0 + 0.65, yc)
         reb.wall(kit.box("Doghouse", mat("planks"), (dh[0], dh[1], 0.0), (1.0, 1.1, 0.85)))
         for side in (-1, 1):
-            reb.prim("cube", "Doghouse roof", mat("tin"), (dh[0], dh[1] + side * 0.3, 1.02), (1.15, 0.7, 0.04), rot=(side * 0.55, 0, 0))
+            reb.prim("cube", "Doghouse roof", mat("tin"), (dh[0], dh[1] + side * 0.3, 1.02), (1.15, 0.7, 0.04), rot=(-side * 0.55, 0, 0))
+            end = dh[0] + side * 0.5
+            reb.mesh_object("Gable", [(end, yc - side * 0.55, 0.85), (end, yc + side * 0.55, 0.85),
+                                      (end, yc, 1.19)], [(0, 1, 2)], mat("planks"), smooth=False)
+        kit.rod("Tin ridge", mat("steel"), (dh[0] - 0.58, yc, 1.2), (dh[0] + 0.58, yc, 1.2), 0.035, 8)
         reb.prim("cube", "Doghouse door", mat("black"), (dh[0] + 0.505, dh[1], 0.3), (0.01, 0.42, 0.5))
         kit.scratches(f"Claw marks {i}", mat("pine"), (dh[0] + 0.51, dh[1] + 0.35, 0.75), (1, 0), count=4, length=0.4, seed=i)
         # Straw, bowls, a snapped chain, bones.
@@ -274,7 +278,8 @@ def build():
         reb.prim("cube", f"Snapped link {i}", mat("rust"), (prev.x + 0.06, prev.y, 0.02), (0.05, 0.02, 0.015), rot=(0, 0, rng.uniform(0, 3)))
         if i != 2:
             kit.bones(f"Gnawed bones {i}", (x0 + 1.9, yc - 0.3, 0.0), spread=0.5, seed=10 + i, skull=(i == 3))
-        kit.splat(f"Run blood {i}", mat("old blood"), (x0 + 2.4, yc, 0.0), 0.35 + 0.2 * (i == 1), seed=20 + i, stretch=(1.5, 0.9))
+        if i != 2:
+            kit.blood_pool(f"Run blood {i}", (x0 + 2.4, yc, 0.003), 0.35 + 0.2 * (i == 1), seed=20 + i)
         # The gate, torn out a different way in each run but the last: its
         # sound gate hangs on its hinges at the south post, standing open.
         if i == 3:
@@ -315,8 +320,10 @@ def build():
 
     # ---- The handler, in the third run, in his grey uniform; his catch-pole snapped.
     hx, hy = 3.9, (RUN_Y[2] + RUN_Y[3]) / 2
-    kit.body("Handler", (hx, hy - 0.4, 0.02), heading=0.5, pose="back", top=uniform, legs=uniform, seed=7, missing=("l_hand", "r_foot"))
-    kit.splat("Handler's blood", mat("blood"), (hx + 0.9, hy - 0.1, 0.0), 0.75, seed=31, stretch=(1.4, 1.0))
+    jacket = kit.stained_cloth("Handler's jacket", (0.22, 0.23, 0.24), (1.31, -0.11, 0.22), 0.27)
+    kit.body("Handler", (hx, hy - 0.4, 0.02), heading=0.5, pose="back", top=jacket, legs=uniform, seed=7, missing=("l_hand", "r_foot"))
+    kit.blood_pool("Handler's blood", (hx + 1.06, hy + 0.12, 0.002), 0.69, seed=31, rot=(0, 0, 0.5))
+    reb.point("Light through the mesh", (hx + 0.7, hy - 0.35, 2.5), 14, (0.62, 0.7, 0.85), 0.7)
     kit.drag_trail("Pulled about", mat("old blood"), [(hx + 1.0, hy), (5.3, hy + 0.6), (x1 - 0.1, hy + 0.2)], width=0.3, seed=32)
     kit.rod("Catch-pole", mat("steel"), (hx + 0.6, hy + 0.8, 0.03), (hx + 1.9, hy + 0.55, 0.03), 0.02, 6)
     kit.rod("Catch-pole, snapped", mat("steel"), (hx + 2.1, hy + 0.3, 0.03), (hx + 2.4, hy - 0.5, 0.03), 0.02, 6)
@@ -334,7 +341,7 @@ def build():
                 kit._stain(pv, pf, rng, (p.x + dx, p.y + dy, height(p.x, p.y) + 0.004), r, 0.0, 0.3, (1, 1), k, points=6, drops=False)
     reb.mesh_object("Paw prints", pv, pf, mat("mud"), smooth=False)
 
-    # ---- The handler's hut: boards, tin roof, a lit window, the door banging.
+    # ---- The handler's hut: boards, tin roof, a lit window, the loose door.
     hx0, hx1, hy0, hy1 = HUT
     for ob in kit.walls(hx0 + 0.06, hy0 + 0.06, hx1 - 0.06, hy1 - 0.06, 2.4, hut_boards, openings=[
         ("w", HUT_DOOR[0], HUT_DOOR[1], 0.0, 2.0),
@@ -531,13 +538,12 @@ def build():
 
     anim = kit.Anim(16)
 
-    def bang(k):
-        a = abs(math.sin(anim.phase(k)))
-        hinge.rotation_euler = (0, 0, 1.25 * a)
-    anim.custom(bang)
-    anim.flicker(yard, post_m, depth=0.35, dropouts=2)
-    anim.flicker(lamp_light, flame, depth=0.25, dropouts=0)
-    anim.swing(hook, axis=1, degrees=10)
+    def draught(k):
+        hinge.rotation_euler.z = math.radians(6) * (1 - math.cos(anim.phase(k)))
+    anim.custom(draught)
+    anim.flicker(yard, post_m, depth=0.08, dropouts=0)
+    anim.flicker(lamp_light, flame, depth=0.06, dropouts=0)
+    anim.swing(hook, axis=1, degrees=2)
     anim.sway(weeds, amount=0.04)
     anim.flies(((CAGE[0] + CAGE[1]) / 2, (CAGE[2] + CAGE[3]) / 2, 0.1), count=7, radius=0.3)
 

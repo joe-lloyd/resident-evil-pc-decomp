@@ -228,13 +228,14 @@ def build():
 
     # ---- The footman, on his back on the flags, opened; his tray and glasses round him.
     bx, by = 4.2, 3.6
-    kit.body("Footman", (bx, by, 0.0), heading=0.35, pose="back", top=livery, legs=livery, seed=11, missing=("l_hand",))
+    jacket = kit.stained_cloth("Footman's coat", (0.085, 0.09, 0.12), (1.29, -0.07, 0.23), 0.23)
+    kit.body("Footman", (bx, by, 0.0), heading=0.35, pose="back", top=jacket, legs=livery, seed=11, missing=("l_hand",))
     chest = Vector((bx, by, 0)) + Matrix.Rotation(0.35, 3, "Z") @ Vector((1.1, 0, 0))
     reb.prim("sphere", "Opened chest", gore, (chest.x, chest.y, 0.2), (0.35, 0.28, 0.08), segments=12)
     for i in range(6):
         a = rng.uniform(0, 2 * math.pi)
         kit.rod(f"Pulled out {i}", gore, (chest.x, chest.y, 0.2), (chest.x + math.cos(a) * rng.uniform(0.2, 0.5), chest.y + math.sin(a) * rng.uniform(0.2, 0.5), 0.03), 0.03, 6)
-    kit.splat("Pool round him", mat("blood"), (chest.x - 0.1, chest.y, 0.0), 0.75, seed=12, stretch=(1.3, 1.0))
+    kit.blood_pool("Pool round him", (chest.x - 0.1, chest.y, 0.002), 0.74, seed=12, rot=(0, 0, 0.35))
     kit.drag_trail("Smears", mat("old blood"), [(chest.x - 0.6, chest.y + 0.7), (chest.x - 1.3, chest.y + 1.0), (chest.x - 2.0, chest.y + 0.6)], width=0.45, seed=13)
     kit.drag_trail("Smears 2", mat("old blood"), [(chest.x + 0.5, chest.y - 0.6), (chest.x + 1.2, chest.y - 1.2)], width=0.4, seed=14)
     for i in range(5):

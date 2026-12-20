@@ -1034,6 +1034,41 @@ def splat(name, m, at, r, rot=(0, 0, 0), lumps=0.35, seed=0, points=24, stretch=
     return ob
 
 
+def blood_pool(name, at, radius, seed, stretch=(1.4, 0.85), rot=(0, 0, 0)):
+    rng = random.Random(seed)
+    m = reb.mat_surface(name, [(0.25, (0.018, 0.004, 0.004)), (0.44, (0.046, 0.006, 0.005)),
+                               (0.58, (0.115, 0.014, 0.009)), (0.72, (0.055, 0.012, 0.007))],
+                        scale=5 / radius, detail=8, rough=0.77, bump=0.08)
+    verts, faces = [], []
+    _stain(verts, faces, rng, (0, 0, 0), radius * 0.81, 0, 0.62, stretch, seed, points=72, drops=False)
+    for i in range(110):
+        a = rng.uniform(0, math.tau)
+        d = radius * rng.uniform(0.58, 1.38)
+        size = radius * rng.uniform(0.015, 0.095) * (2 if d < radius * 0.8 else 0.65)
+        centre = (math.cos(a) * d * stretch[0], math.sin(a) * d * stretch[1], 0.00001 * (i + 1))
+        _stain(verts, faces, rng, centre, size, a, 0.6, (1.55, 0.75), seed + i, points=10, drops=False)
+    ob = reb.mesh_object(name, verts, faces, m, smooth=False)
+    ob.location = at
+    ob.rotation_euler = rot
+    return ob
+
+
+def stained_cloth(name, colour, centre, radius):
+    m, nodes, links, bsdf = reb.nodes_material(name)
+    dist = nodes.new("ShaderNodeVectorMath")
+    dist.operation = "DISTANCE"
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], dist.inputs[0])
+    dist.inputs[1].default_value = centre
+    grain = reb.noise_tex(nodes, links, 14, 6, 0.75).outputs["Fac"]
+    edge = _nmath(nodes, links, "ADD", dist.outputs["Value"], _nmath(nodes, links, "MULTIPLY", grain, radius * 1.6))
+    soak = _smooth(nodes, links, edge, radius * 1.45, radius * 1.95)
+    dye = _mix(nodes, links, grain, (0.024, 0.003, 0.002), (0.16, 0.019, 0.012))
+    links.new(_mix(nodes, links, soak, dye, colour), bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.94
+    reb.bumped(nodes, links, bsdf, grain, 0.16, 0.01)
+    return m
+
+
 def drag_trail(name, m, path, width=0.3, seed=0, z=0.0, height=None):
     """Smears along `path` [(x, y), ...]: something heavy pulled across the
     floor. Overlapping stains stretched along the way, thinning and breaking

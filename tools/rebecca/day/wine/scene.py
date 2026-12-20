@@ -134,7 +134,7 @@ def build():
     rack_wood = reb.mat_wood("Rack wood", (0.12, 0.08, 0.05))
     bottle_m = reb.mat_surface("Dusty bottles", [(0.0, (0.01, 0.025, 0.012)), (0.6, (0.02, 0.05, 0.025)), (1.0, (0.12, 0.12, 0.1))], scale=20, rough=0.25, bump=0.05)
     foil = reb.mat_cards("Foil caps", (0.25, 0.02, 0.03), (0.45, 0.32, 0.08))
-    wine = reb.mat_plain("Spilled wine", (0.06, 0.004, 0.02), 0.06)
+    wine = reb.mat_surface("Spilled wine", [(0.25, (0.02, 0.004, 0.01)), (0.65, (0.075, 0.015, 0.035))], scale=7, rough=0.38, bump=0.025)
     stencil = mat("black")
 
     # ---- The shell: brick walls, the flags, the low vault, the arch to the cellar.
@@ -200,8 +200,8 @@ def build():
         kit.splat(f"Bloody hand {i}", mat("blood"), (x, Y0 + 0.372, 1.3 - i * 0.1), 0.05, rot=(math.pi / 2, 0, 0), seed=10 + i, lumps=0.6)
     # The pool: wine and blood together, the smashed bottle, the trail out on his knees.
     px, py = drip_at[0], Y0 + 0.75
-    kit.splat("Wine pool", wine, (px - 0.2, py, 0.0), 0.55, seed=3, stretch=(1.4, 0.9))
-    kit.splat("Blood in the wine", mat("blood"), (px - 0.6, py + 0.15, 0.002), 0.4, seed=4, stretch=(1.2, 1.0))
+    kit.splat("Wine pool", wine, (px - 0.2, py, 0.0), 0.48, seed=3, stretch=(1.4, 0.76), lumps=0.74, points=60)
+    kit.blood_pool("Blood in the wine", (px - 0.6, py + 0.15, 0.005), 0.42, seed=4, rot=(0, 0, -0.48))
     kit.shards("Smashed bottle", (px - 0.3, py + 0.2, 0.0), spread=0.7, count=30, seed=5, m=mat("bottle"))
     kit.rod("Bottle neck", mat("bottle"), (px + 0.3, py + 0.5, 0.03), (px + 0.45, py + 0.55, 0.035), 0.02, 8)
     kit.drag_trail("Out on his knees", mat("old blood"), [(px - 0.7, py + 0.4), (2.2, 2.3), (1.5, 2.6), (X0, 2.65)], width=0.35, seed=6)
@@ -238,7 +238,7 @@ def build():
     reb.point("Glow under the vault", (2.8, 2.5, 2.2), 8, (1.0, 0.6, 0.3), 0.8)
 
     anim = kit.Anim(16)
-    anim.flicker(candle_light, flame, depth=0.3, dropouts=1)
+    anim.flicker(candle_light, flame, depth=0.1, dropouts=0)
     anim.drip((drip_at[0], Y0 + 0.36, drip_at[2] - 0.04), fall=drip_at[2] - 0.05, size=0.014, m=wine)
     anim.flies((px - 0.5, py + 0.1, 0.05), count=5, radius=0.25)
 

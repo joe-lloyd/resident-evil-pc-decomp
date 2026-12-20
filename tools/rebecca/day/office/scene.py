@@ -192,18 +192,32 @@ def build():
 
     # ---- The foreman: he went over backwards with the chair and slid down the wall.
     fx = DESK[0] - 0.1
-    kit.body("The foreman", (fx, Y0 + 0.02, 0.0), heading=math.pi / 2, pose="slumped", top=reb.mat_plain("Foreman's shirt", (0.32, 0.3, 0.26), 0.9), legs=reb.mat_plain("Work trousers", (0.12, 0.11, 0.08), 0.9), seed=9)
-    kit.splat("Blood down his shirt", spray, (fx - 0.06, Y0 + 0.17, 0.62), 0.1, rot=(math.pi / 2 - 0.2, 0, 0), seed=10, stretch=(1.0, 1.8))
+    shirt = kit.stained_cloth("Foreman's shirt", (0.32, 0.3, 0.26), (0.21, 0.07, 0.68), 0.215)
+    foreman = kit.body("The foreman", (fx, Y0 + 0.02, 0.0), heading=math.pi / 2, pose="slumped", top=shirt, legs=reb.mat_plain("Work trousers", (0.12, 0.11, 0.08), 0.9), seed=9)
+    for v in foreman.data.vertices:
+        lean = max(0, v.co.z - 0.28)
+        v.co.y += 0.32 * lean
+        v.co.z -= 0.055 * lean
+    foreman.data.update()
     kit.chair("His chair, over", desk_m, (fx + 0.6, Y0 + 0.62, 0.0), rot=-math.pi / 2 + 0.3, tipped=True)
     reb.wall(reb.prim("cube", "Where he lies", None, (3.37, 1.45, 0.4), (1.25, 0.9, 0.8))).hide_render = True
-    kit.splat("Spray on the wall", spray, (fx + 0.05, Y0 + 0.006, 1.35), 0.42, rot=(math.pi / 2, 0, 0), seed=5, stretch=(1.3, 1.0), lumps=0.7, points=36)
+    kit.blood_pool("Spray on the wall", (fx + 0.05, Y0 + 0.009, 1.28), 0.32, seed=5,
+                   rot=(math.pi / 2, 0.45, 0), stretch=(1.35, 0.78))
+    spray_rng = random.Random(39)
+    for i in range(63):
+        x = spray_rng.gauss(0, 0.24)
+        z = spray_rng.uniform(-0.15, 0.72)
+        kit.splat("Spray fleck", spray, (fx + x + z * 0.38, Y0 + 0.012, 1.23 + z),
+                  spray_rng.uniform(0.004, 0.025), rot=(math.pi / 2, 0.38 + x, 0),
+                  stretch=(0.68, 1.9), seed=100 + i, points=9)
     for i in range(14):
         a = rng.uniform(0, 2 * math.pi)
         d = rng.uniform(0.45, 0.85)
         kit.splat(f"Spatter {i}", spray, (fx + math.cos(a) * d * 1.2, Y0 + 0.006, 1.35 + math.sin(a) * d * 0.7), rng.uniform(0.015, 0.04), rot=(math.pi / 2, 0, 0), seed=40 + i)
     for i in range(5):
         x = fx + rng.uniform(-0.3, 0.3)
-        reb.prim("cube", f"Run {i}", spray, (x, Y0 + 0.005, 0.95 + rng.uniform(-0.05, 0.05)), (0.025, 0.004, rng.uniform(0.3, 0.55)))
+        kit.splat(f"Run {i}", spray, (x, Y0 + 0.011, 1.01 + rng.uniform(-0.05, 0.05)), 0.014,
+                  rot=(math.pi / 2, 0, 0), stretch=(0.8, rng.uniform(13, 22)), seed=80 + i)
     kit.splat("Spray on the ceiling", spray, (fx + 0.1, Y0 + 0.35, H - 0.004), 0.35, rot=(math.pi, 0, 0), seed=6, stretch=(1.4, 0.8), lumps=0.7)
     kit.splat("Pool under him", spray, (fx, Y0 + 0.3, 0.0), 0.3, seed=7, stretch=(1.4, 0.8), lumps=0.6)
     reb.prim("cube", "The shotgun", mat("iron"), (fx + 0.35, Y0 + 0.75, 0.04), (1.0, 0.05, 0.05), rot=(0, 0, 0.6))
@@ -294,12 +308,10 @@ def build():
     kit.overcast_sky()
     reb.point("Fill", (2.8, 2.6, 2.2), 15, (0.6, 0.65, 0.75), 1.0)
 
-    # A 4.8 second loop: the fan turns, the letter lifts with each pass of
-    # its draught, and the lamp sags once as the power dips.
     anim = kit.Anim(48)
-    anim.spin(hub, axis=0, turns=9, symmetry=4)
+    anim.spin(hub, axis=0, turns=4, symmetry=4)
     anim.dips(lamp, lamp_m)
-    anim.custom(lambda k: setattr(flutter_pivot, "rotation_euler", (0.1 + 0.25 * max(0.0, math.sin(anim.phase(k, 6))), 0, 0.2)))
+    anim.custom(lambda k: setattr(flutter_pivot, "rotation_euler", (0.1 + 0.04 * (1 - math.cos(anim.phase(k, 2))), 0, 0.2)))
 
     # ---- What the game needs.
     room.door("camp-yard", (DOOR[0], Y1 - 0.5, DOOR[1], Y1), arrive=(2.0, 2.75), face=(0, -1))

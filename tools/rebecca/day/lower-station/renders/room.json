@@ -83,30 +83,6 @@
   },
   {
    "shape": "box",
-   "x0": 3837,
-   "z0": 3582,
-   "x1": 3898,
-   "z1": 3643,
-   "name": "Probe: Run down the front 0"
-  },
-  {
-   "shape": "box",
-   "x0": 4347,
-   "z0": 3582,
-   "x1": 4408,
-   "z1": 3643,
-   "name": "Probe: Run down the front 1"
-  },
-  {
-   "shape": "box",
-   "x0": 4857,
-   "z0": 3582,
-   "x1": 4918,
-   "z1": 3643,
-   "name": "Probe: Blood on the counter"
-  },
-  {
-   "shape": "box",
    "x0": 1797,
    "z0": 2055,
    "x1": 1858,
@@ -151,7 +127,7 @@
    "z0": 5625,
    "x1": 9420,
    "z1": 6445,
-   "name": "Probe: Wall e.002"
+   "name": "Probe: Keeper's coat"
   },
   {
    "shape": "box",
@@ -200,12 +176,12 @@
  },
  "probe": {
   "Keeper's desk": 44,
-  "Counter top": 40,
+  "Counter top": 42,
   "Lower wall paint.001": 27,
   "Lower wall paint": 27,
   "Wall e.002": 14,
   "Keeper's chair": 14,
-  "Blood on the counter": 13,
+  "Blood on the counter": 10,
   "First aid cabinet": 6,
   "Sill.001": 6,
   "Log pages": 6,
@@ -223,8 +199,6 @@
   "Desk lamp shade": 2,
   "Wall w": 1,
   "Doorway frame": 1,
-  "Run down the front 0": 1,
-  "Run down the front 1": 1,
   "Wall w.003": 1,
   "Door frame": 1,
   "Doorway frame.001": 1,
