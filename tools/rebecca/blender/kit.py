@@ -3771,6 +3771,117 @@ def skidder(name, at, heading=0.0, paint=None, chokers=None):
     return ob
 
 
+def threshold(out, *, mill):
+    """The camp gate swings inward. The heavier mill boards slide on a rail.
+    PathWalk plays the latch first and starts the walk one second later."""
+    reb.clear_scene()
+    scene = bpy.context.scene
+    scene.world = bpy.data.worlds.new("Beyond the threshold")
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.001, 0.0015, 0.002, 1)
+    oak = reb.mat_wood("Split oak", (0.24, 0.13, 0.066))
+    pine = reb.mat_wood("Old pine", (0.13, 0.084, 0.045))
+    iron = mat("iron")
+    rust = mat("rust")
+    gravel = reb.mat_surface("Road bed", [(0, (0.022, 0.017, 0.012)), (1, (0.16, 0.13, 0.09))], scale=22, bump=1)
+    reb.prim("cube", "Road", gravel, (0, 3, -0.08), (12, 18, 0.14))
+    width = 1.16 if mill else 0.9
+    height = 2.64 if mill else 1.55
+    doors = []
+    for side in (-1, 1):
+        post = side * (width + 0.13)
+        reb.prim("cube", "Post", pine, (post, 0.12, height/2), (0.24, 0.27, height + 0.38), bevel=0.012)
+        if mill:
+            reb.prim("cube", "Mill siding", boards("Wall", (0.16, 0.11, 0.065)), (post + side*2, 0.21, 1.6), (4, 0.22, 3.2))
+        else:
+            for z in (0.43, 1.2):
+                reb.prim("cube", "Fence rail", pine, (post + side*2, 0, z), (4, 0.13, 0.17))
+            for k in range(10):
+                x = side*(1.55 + (k*1.7 % 3.0))
+                rod("Spruce", pine, (x, k*0.68, 0), (x + 0.24, k*0.68, 8), 0.13 + k%3*0.06)
+        hinge = bpy.data.objects.new("Door", None)
+        scene.collection.objects.link(hinge)
+        doors.append((side, hinge))
+
+        def board(name, m, x, y, z, dims, angle=0):
+            ob = reb.prim("cube", name, m, (-side*x, y, z), dims, rot=(0, side*angle, 0), bevel=0.004)
+            ob.parent = hinge
+
+        if mill:
+            for k in range(7):
+                board("Plank", oak if k%3 else pine, width*(k + 0.5)/7, 0, height/2, (width/7 - 0.004, 0.068, height - 0.06))
+            for x in (0.2, width - 0.2):
+                board("Hanger", iron, x, -0.08, height - 0.08, (0.08, 0.06, 0.41))
+                rod("Roller", rust, (-side*x, -0.13, height + 0.1), (-side*x, -0.02, height + 0.1), 0.07).parent = hinge
+            plate = text("Works number", "NO." if side == -1 else "04", mat("white paint"),
+                         (-side*(width - 0.224), -0.041, 1.605), size=0.164)
+            plate.parent = hinge
+        else:
+            for x in (0.075, width - 0.075):
+                board("Stile", pine, x, 0.055, height/2, (0.13, 0.1, height))
+            for z in (0.59, 0.94):
+                board("Split rail", oak, width/2, -0.026, z, (width - 0.01, 0.07, 0.125))
+        rise = height - 0.46
+        board("Brace", pine, width/2, -0.095, height/2, (math.hypot(width - 0.22, rise), 0.07, 0.125),
+              math.atan2(rise, width - 0.22))
+        for z in (0.23, height - 0.23):
+            board("Cross rail", oak, width/2, -0.058, z, (width - 0.01, 0.12, 0.18))
+            board("Strap", iron, 0.21, -0.13, z, (0.42, 0.035, 0.092))
+            if not mill:
+                rod("Pintle", rust, (0, -0.12, z - 0.095), (0, -0.12, z + 0.095), 0.04).parent = hinge
+            for x in (0.07, 0.22, 0.36):
+                rod("Bolt", rust, (-side*x, -0.165, z), (-side*x, -0.14, z), 0.021).parent = hinge
+        board("Latch plate", iron, width - 0.09, -0.132, 1.11, (0.16, 0.045, 0.36))
+        for z in (1.01, 1.21):
+            board("Pull foot", rust, width - 0.09, -0.18, z, (0.037, 0.09, 0.04))
+        board("Pull", rust, width - 0.09, -0.224, 1.11, (0.04, 0.04, 0.24))
+    if mill:
+        reb.prim("cube", "Lintel", pine, (0, 0.19, height + 0.27), (7, 0.35, 0.5))
+        reb.prim("cube", "Track", iron, (0, 0, height + 0.06), (5, 0.1, 0.08))
+        for y in (1.3, 3.8, 6.3):
+            reb.prim("cube", "Cross beam", pine, (0, y, 2.8), (6.2, 0.24, 0.25))
+            for side in (-1, 1):
+                reb.prim("cube", "Bent", pine, (side*1.72, y, 1.4), (0.22, 0.22, 2.8))
+                for k in range(7):
+                    reb.prim("cube", "Stacked lumber", oak, (side*2.15, y, k*0.115 + 0.06), (1.44, 2.44, 0.09))
+        plank_floor(-1.43, 0.02, 1.43, 7, oak)
+        lantern("Left on the stack", (-1.59, 2.14, 0.799), energy=10)
+        for k in range(3):
+            crate("Delivery", pine, (1.05, 3.9 + k*0.63, 0.002), rot=0.06*k)
+        rod("Joist brace", pine, (-1.7, 3.8, 1.65), (-0.68, 3.8, 2.8), 0.11, 6)
+        reb.point("Light on the joists", (-1.6, 3.5, 2.35), 26, (1, 0.49, 0.21), 0.65)
+    else:
+        rng = random.Random(147)
+        grass_ground(rng, (-5, 0.2, 5, 12), lambda x, y: 0, keep_out=lambda x, y: abs(x - 0.7*math.sin(0.7*y)) < 0.72 and y < 8)
+        bases = [(Vector((rng.uniform(-7, 7), rng.uniform(7, 24), -0.5)), rng.uniform(7, 13)) for _ in range(42)]
+        reb.trunks("Forest", pine, bases)
+        fv, ff = [], []
+        for k in range(28):
+            fern_x = rng.choice((-1, 1))*rng.uniform(0.8, 2.1)
+            reb.fern(rng, (fern_x, rng.uniform(0.8, 7), 0), rng.uniform(0.6, 1.1), fv, ff)
+        reb.mesh_object("Understory", fv, ff, mat("blades"))
+        reb.point("Rim light", (-2.2, 11.6, 3.2), 145, (0.56, 0.66, 0.88), 1.1)
+        reb.point("Light through the trees", (-1, 7, 3.2), 82, (0.42, 0.53, 0.7), 2)
+    wear(1.05)
+    reb.point("Light at the latch", (-0.8, -1.26, 1.94), 85, (1, 0.78, 0.52) if mill else (0.76, 0.82, 1), 0.56)
+    reb.point("Light beyond", (1.1, 1.5, 2.7), 60 if mill else 110, (0.51, 0.64, 0.83), 0.96)
+
+    def pose(k):
+        t = 2*k
+        u = min(1, max(0, (t - 4)/39))
+        opened = u*u*(3 - 2*u)
+        for side, hinge in doors:
+            hinge.location.x = side*width*(1 + opened if mill else 1)
+            if not mill:
+                hinge.rotation_euler.z = -side*opened*1.45
+        steps = max(0, (t - 36)/36)
+        phase = steps*math.pi
+        eye = (0.016*math.sin(phase), -1.48 + steps*0.81, 1.43 + 0.01*math.cos(2*phase))
+        return eye, (0, eye[1] + 3, 0.78 if mill else 0.46)
+
+    reb.export_walk(pose, 72, out, samples=64, ticks=2, step_ticks=36)
+
+
 def summit_view():
     """Both ends of the crest look down into the same forest and cloud bank."""
     time_light("afternoon", sun_heading=235, sun_energy=2.65,

@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CUT_FLAGS, CUTSCENES } from './cutscenes.ts';
 import { EVENT_FLAGS } from './events.ts';
+import { walks } from './rooms.ts';
 import { BOOKS, ITEM_FLAG_BASE } from '../files/documents.ts';
 
 const script = (room: string) => readFileSync(new URL(`./${room}/room.c`, import.meta.url), 'utf8');
@@ -221,4 +222,22 @@ test('the box in the booth has its own reach clear of the typewriter, handset an
   for (const z of zones) {
     if (z !== box) assert.ok(z.right <= box.x || box.right <= z.x || z.bottom <= box.z || box.bottom <= z.z, z.type);
   }
+});
+
+test('the mill uses the same entrance in both directions and the forest keeps its own step clock', () => {
+  function check(room: string, destination: string, walk: string, sound: number) {
+    const record = script(room).split('\n').find(line => line.includes('door_aot_set(') && line.includes(destination));
+    assert.ok(record, `missing ${room} to ${destination}`);
+    const args = record.split(', ');
+    assert.equal(walks[Number(args[5])], walk);
+    assert.deepEqual(args.slice(6, 8).map(Number), [sound, 48]);
+  }
+  check('camp-yard', 'ROOM_416', 'walk-mill', 16);
+  check('sawmill', 'ROOM_31E', 'walk-mill', 16);
+  check('sawmill', 'ROOM_417', 'walk-gate', 16);
+  check('pond', 'ROOM_416', 'walk-gate', 16);
+  check('pond', 'ROOM_418', 'walk-forest', 15);
+  const trail = JSON.parse(readFileSync(new URL('./walk-forest/renders/walk.json', import.meta.url), 'utf8'));
+  assert.equal(trail.frames * trail.ticks, 4 * trail.stepTicks);
+  assert.ok(trail.stepTicks >= 30);
 });

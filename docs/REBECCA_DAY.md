@@ -271,10 +271,12 @@ Built so far, beyond the list above:
   The rooms she has been in are lit, the rest dim once she has the map, and
   hers blinks. [REBECCA_MAPS.md](REBECCA_MAPS.md) has how RE1's works and
   how hers is built.
-- **Walks between outdoor rooms.** A door of the walk type plays a few
-  seconds of a dark forest path at her eye height, with her footsteps
-  crunching, where a door would open (`src/game/PathWalk.cpp`,
-  `day/walk-forest`, `tools/rebecca/footsteps.ts`).
+- **Walks between rooms.** On the forest path Rebecca takes four steps
+  over 5.33 seconds. At a timber gate the two leaves swing open, and at
+  the sawmill's yard entrance the doors slide apart. The first door byte
+  selects the picture sequence in `walks` in `day/rooms.ts`. Both directions
+  of a crossing share the same sequence (`src/game/PathWalk.cpp`,
+  `day/walk-forest`, `day/walk-gate`, `day/walk-mill`).
 
 ## Testing
 

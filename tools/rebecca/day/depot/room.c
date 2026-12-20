@@ -5,7 +5,7 @@
 if (ck(FG_LOCK, 41, 1)) {
     aot_set(0, 9010, 1190, 4080, 2040, SCE_MESSAGE, 129, 129, 0, 255, 0, 0, 0);
 } else {
-    door_aot_set(0, 9010, 1190, 4080, 2040, 0, 16, 48, 4, 0, ROOM_31E, 5950, 0, 23290, 1024, UNLOCKED, 193);
+    door_aot_set(0, 9010, 1190, 4080, 2040, 1, 16, 48, 4, 0, ROOM_31E, 5950, 0, 23290, 1024, UNLOCKED, 193);
 }
 // To tower-foot.
 if (ck(FG_COMMON, 144, 1)) {

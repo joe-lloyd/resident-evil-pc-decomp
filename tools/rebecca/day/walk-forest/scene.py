@@ -3,7 +3,7 @@ seen at her eye height as she walks it, a pool of grey morning light around
 her and darkness beyond. Plays where a door animation would
 (src/game/PathWalk.cpp), with her footsteps.
 
-Metres, real sizes. The path runs along +y; she walks 2.2 m of it in 4.8 s.
+Metres, real sizes. The path runs along +y; she walks 1.28 m of it in four measured steps.
 """
 import math
 import os
@@ -13,18 +13,23 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import reb  # noqa: E402
+import kit  # noqa: E402
 from mathutils import Vector, noise  # noqa: E402
 
 OUT = os.environ.get("RE1_OUT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "renders"))
-FRAMES = 72          # at 2 game frames each: 4.8 s
+FRAMES = 80
 TICKS = 2
-STEP_TICKS = 24      # a step every 0.8 s: slow and careful
+STEP_TICKS = 40
 EYE = 1.5
-WALKED = 2.2
+WALKED = 1.28
+
+
+def centre(y):
+    return 0.23 * math.sin(y * 0.84) - 0.13 * math.sin(y * 1.32)
 
 
 def height(x, y):
-    side = abs(x)
+    side = abs(x - centre(y))
     bank = max(0.0, side - 0.7) * 0.35
     return bank + 0.05 * noise.noise(Vector((x * 1.5, y * 1.5, 0))) + 0.25 * noise.noise(Vector((x * 0.3, y * 0.3, 4))) * min(1.0, side / 2)
 
@@ -33,7 +38,6 @@ def build():
     rng = random.Random(77)
     reb.clear_scene()
     dirt = reb.mat_surface("Path dirt", [(0.0, (0.05, 0.04, 0.03)), (0.35, (0.12, 0.09, 0.06)), (0.6, (0.17, 0.13, 0.09)), (1.0, (0.22, 0.18, 0.13))], scale=14, detail=14, bump=1.0)
-    ground = reb.mat_surface("Forest floor", [(0.0, (0.02, 0.02, 0.015)), (0.5, (0.05, 0.05, 0.03)), (1.0, (0.08, 0.07, 0.05))], scale=3, bump=0.6)
     blades = reb.mat_cards("Grass", (0.05, 0.07, 0.025), (0.16, 0.18, 0.07))
     ferns = reb.mat_cards("Fern", (0.03, 0.07, 0.025), (0.08, 0.14, 0.04))
     needles = reb.mat_cards("Needles", (0.015, 0.035, 0.02), (0.05, 0.09, 0.04))
@@ -41,28 +45,40 @@ def build():
     bark = reb.mat_surface("Bark", [(0.0, (0.03, 0.022, 0.016)), (1.0, (0.09, 0.065, 0.045))], scale=10, bump=0.9)
     rock = reb.mat_surface("Rock", [(0.0, (0.05, 0.05, 0.045)), (1.0, (0.16, 0.15, 0.13))], scale=3, bump=0.9)
 
-    reb.terrain("Ground", ground, (-8, 8), (-3, 16), height, step=0.15)
-    # The path: worn dirt a metre and a half wide, wandering a little.
-    v, f = [], []
-    for i in range(80):
-        y0, y1 = -2 + 17 * i / 80, -2 + 17 * (i + 1) / 80
-        c0, c1 = 0.15 * math.sin(y0 * 0.5), 0.15 * math.sin(y1 * 0.5)
-        w0 = 0.7 + 0.12 * noise.noise(Vector((0, y0, 2)))
-        w1 = 0.7 + 0.12 * noise.noise(Vector((0, y1, 2)))
-        k = len(v)
-        for x, y in ((c0 - w0, y0), (c0 + w0, y0), (c1 + w1, y1), (c1 - w1, y1)):
-            v.append((x, y, height(x, y) + 0.006))
-        f.append((k, k + 1, k + 2, k + 3))
-    reb.mesh_object("Path", v, f, dirt)
+    # One unbroken ground surface. Feather the margins with an interpolated
+    # dirt mask so neither overlapping geometry nor the grid shows through.
+    floor = reb.terrain("Ground", dirt, (-8, 8), (-3, 16), height, step=0.075)
+    worn = floor.data.attributes.new("Trail", "FLOAT", "POINT")
+    for v in floor.data.vertices:
+        x, y, _ = v.co
+        width = 0.69 + 0.18*noise.noise(Vector((x*2, y*2, 2)))
+        worn.data[v.index].value = max(0, min(1, (width - abs(x - centre(y)))/0.38 + 0.4))
+    nodes, links = dirt.node_tree.nodes, dirt.node_tree.links
+    blend = nodes.new("ShaderNodeMixRGB")
+    attr = nodes.new("ShaderNodeAttribute")
+    attr.attribute_name = "Trail"
+    base = nodes["Principled BSDF"].inputs["Base Color"]
+    links.new(attr.outputs["Fac"], blend.inputs[0])
+    blend.inputs[1].default_value = (0.038, 0.033, 0.018, 1)
+    links.new(base.links[0].from_socket, blend.inputs[2])
+    links.new(blend.outputs[0], base)
     # Stones, roots and needles on it.
     sv, sf = [], []
     for _ in range(90):
         x, y = rng.uniform(-0.8, 0.8), rng.uniform(-1, 15)
         reb.boulder(rng, (x, y, height(x, y)), rng.uniform(0.015, 0.05), sv, sf, squash=0.5)
     reb.mesh_object("Stones", sv, sf, rock)
-    for _ in range(6):
+    for k in range(8):
         y = rng.uniform(1, 14)
-        reb.prim("cyl", "Root", bark, (0, y, 0.015), (0.045, 0.045, 2.2), rot=(0, math.pi / 2, rng.uniform(-0.5, 0.5)), segments=8)
+        side = 1 if k % 2 else -1
+        last = None
+        for j in range(10):
+            x = centre(y) + side*(1.12 - j*0.105)
+            y += rng.uniform(-0.09, 0.075)
+            z = height(x, y) - 0.016 + 0.01*math.sin(0.7*j)
+            if last:
+                kit.rod("Exposed root", bark, last, (x, y, z), 0.047 - j*0.0035, 6)
+            last = (x, y, z)
     dv, df = [], []
     for _ in range(1600):
         x, y = rng.uniform(-3, 3), rng.uniform(-1, 15)
@@ -73,7 +89,7 @@ def build():
     def edges(rr):
         while True:
             x, y = rr.uniform(-4, 4), rr.uniform(-1, 15)
-            if abs(x - 0.15 * math.sin(y * 0.5)) > 0.8:
+            if abs(x - centre(y)) > rr.uniform(0.54, 0.93):
                 return x, y
     reb.grass_tufts(rng, 2600, edges, height, gv, gf)
     for i in range(2, len(gv), 3):
@@ -81,9 +97,9 @@ def build():
         gv[i] = tuple(b + (Vector(gv[i]) - b) * 1.3)
     reb.mesh_object("Grass", gv, gf, blades, smooth=False)
     fv, ff = [], []
-    for _ in range(40):
+    for _ in range(64):
         side = rng.choice((-1, 1))
-        x, y = side * rng.uniform(0.9, 3.5), rng.uniform(-1, 15)
+        x, y = side * rng.uniform(0.8, 2.4), rng.uniform(-1, 15)
         reb.fern(rng, (x, y, height(x, y)), rng.uniform(0.4, 0.9), fv, ff)
     reb.mesh_object("Ferns", fv, ff, ferns)
     # Spruces close on both sides, their trunks lit as she passes.
@@ -122,14 +138,12 @@ def build():
     reb.point("Grey from above", (0, 5, 6), 120, (0.6, 0.65, 0.75), 3.0)
 
     def pose(k):
-        t = k * TICKS / 30.0
-        y = WALKED * k / (FRAMES - 1)
-        steps = t * 30.0 / STEP_TICKS
-        bob = 0.025 * abs(math.sin(math.pi * steps))
-        sway = 0.02 * math.sin(math.pi * steps)
-        x = 0.15 * math.sin(y * 0.5) + sway
-        eye = (x, y, height(x, y) + EYE - 0.025 + bob)
-        at = (0.15 * math.sin((y + 4) * 0.5), y + 4, height(0, y + 4) + 0.6)
+        steps = k * TICKS / STEP_TICKS
+        phase = math.pi * steps
+        y = WALKED * (steps + 0.055 * math.sin(2 * phase)) / (FRAMES * TICKS / STEP_TICKS)
+        x = 0.15 * math.sin(y * 0.5) + 0.012 * math.cos(phase)
+        eye = (x, y, EYE + 0.008 * math.cos(2 * phase))
+        at = (0.15 * math.sin((y + 4) * 0.5), y + 4, 0.64)
         return eye, at
 
     reb.export_walk(pose, FRAMES, OUT, samples=128, ticks=TICKS, step_ticks=STEP_TICKS, light=lamp)
