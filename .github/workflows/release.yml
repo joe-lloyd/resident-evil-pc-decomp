@@ -35,6 +35,9 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@v4
         id: release
+        # The fork does not let Actions open pull requests, so release-please
+        # fails once there are releasable commits. Keep the build jobs running.
+        continue-on-error: true
         with:
           # release-type lives in the config file rather than here: the
           # inline input takes no extra-files, and src/Version.h has to be
