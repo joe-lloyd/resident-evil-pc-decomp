@@ -1099,7 +1099,7 @@ void LoadShadowMaskTexture(void* imageBuffer, int slotBase)
 // NOTE: the object handle this produces (g_VideoDriverArray_068[slot], via
 // FUN_0046c230) is what AddFadePoly requires to be non-zero; it returns 0 early
 // otherwise. While the viewport calls below are stubbed, ground shadows cannot
-// draw no matter what the fade-sprite queue contains. See docs/SCD_WORK_PLAN.md.
+// draw no matter what the fade-sprite queue contains.
 //
 // Sub-functions (Marni viewport API, stubbed until full implementation):
 //   FUN_0046c280(handle)              - release old execute buffer

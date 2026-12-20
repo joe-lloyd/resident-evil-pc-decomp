@@ -13,7 +13,8 @@ works (see `DC_PORT.md`), so the original game never changes.
 ## Story
 
 See `REBECCA_DAY.md`. An earlier plan remixed Chris's game chapter by
-chapter; that work is on the `chapters-2-6` branch.
+chapter; that work was removed in commit 6df3636, and its last state is
+523af87.
 
 ## What the engine already does
 

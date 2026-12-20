@@ -10,8 +10,9 @@ original's quirks are preserved rather than cleaned up.
 
 ## Current state
 
-- **USA port: function-complete and playable.** 1800 of 1801 in-scope game
-  functions are implemented; the single remainder
+- **USA port: function-complete and playable.** 1800 of 1801 in-scope
+  functions are implemented (1716 of 1717 game logic, 84 of 84 Marni System
+  internals; README.md has the full table); the single remainder
   (`ent_setanim_walkto_helper`, `0x0040c3d0`) is documented. The Release build
   has been play-tested end to end by the user. Remaining work is bug fixes and
   new features — not finding missing functions.
