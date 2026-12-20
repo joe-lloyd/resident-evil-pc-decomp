@@ -23,6 +23,7 @@ generator (day/scripts.ts) pairs each door with the neighbour's door back.
 Outdoor-to-outdoor doors walk (the dark path); doors into or out of a
 building open, and are used with the action button.
 """
+import json
 import math
 import os
 import random
@@ -3768,3 +3769,107 @@ def skidder(name, at, heading=0.0, paint=None, chokers=None):
         c, s_ = math.cos(heading), math.sin(heading)
         chokers.append(Vector((at[0] + (x0 + 0.1) * c, at[1] + (x0 + 0.1) * s_, at[2] + 1.75)))
     return ob
+
+
+def summit_view():
+    """Both ends of the crest look down into the same forest and cloud bank."""
+    time_light("afternoon", sun_heading=235, sun_energy=2.65,
+               sky=((0.48, 0.46, 0.52), (0.18, 0.22, 0.34), 0.65))
+    overcast_sky(glow=(0.8, -0.65), brightness=0.85)
+    backdrop((9, 8, 3), spread=360, below=-125, near=65, forest_to=690, trees=19000, mist=68, seed=27)
+
+
+def cairn(name, at, height, radius, seed):
+    """Split shale. Each slab has two flat bearing faces, and the next
+    course sits on the last one. The cap is centred for the birds' feet."""
+    rng = random.Random(seed)
+    x, y, base = at
+    z = base - 0.085
+    height *= 0.81
+    count = max(3, round(height / 0.19))
+    weights = [(1 - 0.48*i/count)*rng.uniform(0.82, 1.17) for i in range(count)]
+    verts, faces = [], []
+    for i, weight in enumerate(weights):
+        h = (height + 0.085)*weight/sum(weights)
+        r = radius*(1.17 - 0.69*i/count)
+        yaw = rng.uniform(-0.75, 0.75)
+        dx = rng.uniform(-0.035, 0.035) if i < count - 1 else 0
+        dy = rng.uniform(-0.03, 0.03) if i < count - 1 else 0
+        start = len(verts)
+        outline = []
+        for j in range(9):
+            a = math.tau*(j + rng.uniform(-0.21, 0.21))/9
+            u, v = r*math.cos(a)*rng.uniform(0.86, 1.1), r*math.sin(a)*rng.uniform(0.72, 0.96)
+            outline.append((u*math.cos(yaw) - v*math.sin(yaw), u*math.sin(yaw) + v*math.cos(yaw)))
+        for layer, (width, level) in enumerate(((0.79, 0), (1, 0.38), (0.95, 0.76), (0.76, 1))):
+            for j, (u, v) in enumerate(outline):
+                w = width*rng.uniform(0.91, 1.06)
+                dz = rng.uniform(-0.13, 0.13) if layer in (1, 2) else 0
+                verts.append((x + dx + w*u, y + dy + w*v, z + (level + dz)*h))
+                if layer:
+                    a = start + 9*layer + j
+                    b = start + 9*layer + (j + 1)%9
+                    faces.append((a - 9, b - 9, b, a))
+        faces.append(tuple(reversed(range(start, start + 9))))
+        faces.append(tuple(range(start + 27, start + 36)))
+        z += h - 0.002
+    stone = reb.mat_surface(name + " slate", [(0, (0.038, 0.035, 0.034)), (0.53, (0.14, 0.135, 0.12)),
+                                             (1, (0.28, 0.265, 0.245))], scale=6, bump=0.78)
+    return reb.mesh_object(name, verts, faces, stone, smooth=False), z + 0.002
+
+
+def summit_crow(name, at, heading, perched=True):
+    """CHAR enemy 05 from npc/crow.ts. The flight pose keeps both wing
+    chains separate and rotates each about its own shoulder."""
+    with open(os.path.join(os.path.dirname(__file__), "crow.json")) as f:
+        data = json.load(f)
+    parts = data["perched" if perched else "flying"]
+    width, height = data["width"], data["height"]
+    m = bpy.data.materials.get("EM1005")
+    if not m:
+        m = bpy.data.materials.new("EM1005")
+        m.use_nodes = True
+        nodes, links = m.node_tree.nodes, m.node_tree.links
+        img = bpy.data.images.new("Crow TIM", width, height, alpha=True)
+        palette = [[v/255 for v in colour] for colour in data["palette"]]
+        img.pixels = [v for y in reversed(range(height)) for x in range(width)
+                      for v in palette[data["pixels"][y*width + x]]]
+        img.pack()
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = img
+        tex.interpolation = "Closest"
+        shader = nodes["Principled BSDF"]
+        shader.inputs["Roughness"].default_value = 0.88
+        links.new(tex.outputs["Color"], shader.inputs["Base Color"])
+        links.new(tex.outputs["Alpha"], shader.inputs["Alpha"])
+
+    floor = max(v[1] for part in parts for v in part["vertices"]) if perched else 0
+
+    def xyz(v):
+        return Vector((v[0], v[2], floor - v[1])) / 1840
+
+    def group(label, indices, pivot):
+        verts, faces, coords = [], [], []
+        for j in indices:
+            offset = len(verts)
+            verts.extend(xyz(v) - pivot for v in parts[j]["vertices"])
+            for tri in data["triangles"][j]:
+                faces.append(tuple(offset + i for i in tri["vertices"]))
+                coords.extend(((u + 0.5)/width, 1 - (v + 0.5)/height) for u, v in tri["uv"])
+        ob = reb.mesh_object(label, verts, faces, m, smooth=False)
+        uv = ob.data.uv_layers.new(name="Crow UV")
+        for loop, co in zip(uv.data, coords):
+            loop.uv = co
+        ob.location = pivot
+        return ob
+
+    body = group(name, range(13) if perched else (0, 1, 2, 9, 10, 11, 12), Vector())
+    wings = []
+    if not perched:
+        for j in (3, 6):
+            wing = group(name + " wing", range(j, j + 3), xyz(parts[j]["pivot"]))
+            wing.parent = body
+            wings.append(wing)
+    body.location = at
+    body.rotation_euler.z = heading
+    return body, wings

@@ -172,7 +172,7 @@
    "shape": "box",
    "x0": 17610,
    "z0": 3072,
-   "x1": 18430,
+   "x1": 18175,
    "z1": 3133,
    "name": "Probe: Cairn 3"
   },
@@ -194,17 +194,33 @@
   },
   {
    "shape": "box",
-   "x0": 17355,
-   "z0": 3330,
+   "x0": 17610,
+   "z0": 3327,
    "x1": 18685,
-   "z1": 3895,
+   "z1": 3388,
+   "name": "Probe: Cairn 3"
+  },
+  {
+   "shape": "box",
+   "x0": 17355,
+   "z0": 3582,
+   "x1": 18685,
+   "z1": 3643,
    "name": "Probe: Cairn 3"
   },
   {
    "shape": "box",
    "x0": 17610,
-   "z0": 4092,
+   "z0": 3837,
    "x1": 18430,
+   "z1": 3898,
+   "name": "Probe: Cairn 3"
+  },
+  {
+   "shape": "box",
+   "x0": 17865,
+   "z0": 4092,
+   "x1": 18175,
    "z1": 4153,
    "name": "Probe: Cairn 3"
   },
@@ -298,9 +314,9 @@
   },
   {
    "shape": "box",
-   "x0": 18630,
+   "x0": 18885,
    "z0": 7917,
-   "x1": 19450,
+   "x1": 19195,
    "z1": 7978,
    "name": "Probe: Cairn 1"
   },
@@ -330,15 +346,23 @@
   },
   {
    "shape": "box",
-   "x0": 18375,
+   "x0": 18630,
    "z0": 8175,
    "x1": 19705,
-   "z1": 8740,
+   "z1": 8485,
    "name": "Probe: Cairn 1"
   },
   {
    "shape": "box",
    "x0": 18630,
+   "z0": 8682,
+   "x1": 19960,
+   "z1": 8743,
+   "name": "Probe: Cairn 1"
+  },
+  {
+   "shape": "box",
+   "x0": 18885,
    "z0": 8937,
    "x1": 19705,
    "z1": 8998,
@@ -458,42 +482,58 @@
   },
   {
    "shape": "box",
-   "x0": 19140,
+   "x0": 18882,
    "z0": 12762,
-   "x1": 19450,
+   "x1": 18943,
+   "z1": 12823,
+   "name": "Probe: Crow on the deer"
+  },
+  {
+   "shape": "box",
+   "x0": 19392,
+   "z0": 12762,
+   "x1": 19453,
    "z1": 12823,
    "name": "Probe: Crow on the deer"
   },
   {
    "shape": "box",
    "x0": 19140,
-   "z0": 13020,
+   "z0": 13017,
    "x1": 19705,
-   "z1": 13330,
+   "z1": 13078,
+   "name": "Probe: Crow on the deer"
+  },
+  {
+   "shape": "box",
+   "x0": 19140,
+   "z0": 13272,
+   "x1": 19960,
+   "z1": 13333,
    "name": "Probe: Crow on the deer"
   },
   {
    "shape": "box",
    "x0": 12510,
    "z0": 13782,
-   "x1": 13330,
+   "x1": 13075,
    "z1": 13843,
    "name": "Probe: Cairn 0"
   },
   {
    "shape": "box",
-   "x0": 12255,
-   "z0": 14040,
-   "x1": 13585,
-   "z1": 14350,
+   "x0": 12510,
+   "z0": 14037,
+   "x1": 13330,
+   "z1": 14098,
    "name": "Probe: Cairn 0"
   },
   {
    "shape": "box",
    "x0": 12255,
-   "z0": 14547,
+   "z0": 14295,
    "x1": 13330,
-   "z1": 14608,
+   "z1": 14605,
    "name": "Probe: Cairn 0"
   },
   {
@@ -514,7 +554,7 @@
   },
   {
    "shape": "box",
-   "x0": 20925,
+   "x0": 21180,
    "z0": 15822,
    "x1": 21745,
    "z1": 15883,
@@ -530,27 +570,11 @@
   },
   {
    "shape": "box",
-   "x0": 20925,
-   "z0": 16077,
-   "x1": 22000,
-   "z1": 16138,
-   "name": "Probe: Cairn 2"
-  },
-  {
-   "shape": "box",
    "x0": 3330,
    "z0": 16332,
    "x1": 4915,
    "z1": 16393,
    "name": "Probe: Outcrop.003"
-  },
-  {
-   "shape": "box",
-   "x0": 20670,
-   "z0": 16332,
-   "x1": 22000,
-   "z1": 16393,
-   "name": "Probe: Cairn 2"
   },
   {
    "shape": "box",
@@ -563,9 +587,9 @@
   {
    "shape": "box",
    "x0": 20925,
-   "z0": 16587,
+   "z0": 16080,
    "x1": 22000,
-   "z1": 16648,
+   "z1": 16645,
    "name": "Probe: Cairn 2"
   },
   {
@@ -578,7 +602,7 @@
   },
   {
    "shape": "box",
-   "x0": 20925,
+   "x0": 21180,
    "z0": 16842,
    "x1": 21745,
    "z1": 16903,
@@ -846,7 +870,7 @@
   "ticks": 3
  },
  "probe": {
-  "Hut inside": 379,
+  "Hut inside": 382,
   "Boulders": 124,
   "Outcrop": 114,
   "Head house inside": 111,
@@ -857,48 +881,44 @@
   "Head house wall e": 47,
   "Hut wall w": 41,
   "Head house wall s": 31,
-  "Cairn 1": 27,
-  "Cairn 3": 24,
-  "Cairn 2": 24,
   "Instrument screen": 22,
+  "Cairn 1": 22,
   "Head house wall n.002": 22,
-  "Cairn 0": 21,
+  "Cairn 2": 21,
   "Crate by the head house": 21,
   "Hut wall s": 19,
   "Hut wall s.002": 19,
+  "Cairn 3": 18,
   "Hut wall e.001": 18,
   "Drum by the head house": 18,
-  "Hut wall n.003": 17,
   "Hut wall n.001": 16,
+  "Cairn 0": 16,
   "Head house wall n": 16,
-  "Head house wall w.003": 16,
+  "Head house wall w.003": 15,
+  "Hut wall n.003": 14,
   "Head house wall w.001": 14,
   "Hut wall e.003": 12,
   "Hut wall e": 10,
+  "Head house wall w": 10,
   "Hut wall n": 9,
-  "Head house wall w": 9,
+  "Crow on the deer": 9,
   "Gas bottle": 8,
   "Hut door": 8,
   "Head house door": 8,
   "Sign board 2": 7,
   "Screen door, open": 5,
   "Hut wall s.001": 5,
-  "Crow on the deer": 5,
   "Pole stay": 4,
+  "Crow on a cairn": 4,
   "Lift sign": 4,
   "Pole stay.001": 3,
   "Louvre": 3,
   "Anemometer pole": 2,
+  "Crow on the cairn north": 2,
   "Radio dial seen through the window": 2,
   "Signpost": 2,
-  "Crow on the deer wing.001": 2,
-  "Crow on a cairn": 2,
-  "Crow on the cairn north wing.001": 1,
-  "Crow on the cairn north wing": 1,
   "Screen leg": 1,
-  "Screen leg.002": 1,
-  "Crow on the deer wing": 1,
-  "Crow on a cairn wing.001": 1
+  "Screen leg.002": 1
  },
  "bounds": {
   "x0": 1700,

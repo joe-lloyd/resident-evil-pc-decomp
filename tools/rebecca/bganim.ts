@@ -19,7 +19,7 @@ const TILE_PIXELS = 3;
 
 const SWING = new Set([
   'lookout', 'bridge', 'platform', 'booth', 'bunkhouse', 'woods', 'logging-road', 'camp-gate', 'camp-yard',
-  'depot', 'sawmill', 'road', 'washout', 'generator', 'tower-foot', 'tower-stairs',
+  'depot', 'sawmill', 'summit-trail', 'mast', 'road', 'washout', 'generator', 'tower-foot', 'tower-stairs',
   'tower-top', 'line-track', 'quarry', 'quarry-office', 'mine-entrance', 'tunnel',
   'mine-lift', 'car', 'pylon', 'valley-path', 'crash', 'kennels', 'garden-shed',
 ]);

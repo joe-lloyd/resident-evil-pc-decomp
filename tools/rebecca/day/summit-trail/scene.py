@@ -1,4 +1,4 @@
-"""The summit trail, afternoon: bare granite above the trees, under blowing cloud.
+"""The summit trail, afternoon: bare granite above the trees, under low cloud.
 
 What it tells: the mine lift comes up into a timber head house at the south
 end of the ridge, and from there a trail of cairns runs north along the
@@ -19,8 +19,7 @@ at x 14.9-15.9, a headframe and sheave above it. The trail leaves north off
 the floor's edge at x 8-12 toward the mast, which stands far off along the
 ridge.
 
-Moving: cloud wisps drifting over the ridge, the anemometer's cups
-spinning, a crow pecking at the deer and another circling overhead, the
+Moving: the anemometer's cups spinning, a crow pecking at the deer and another circling overhead, the
 clipboard's sheet lifting in the wind, the mast's far red light blinking,
 dead grass in the wind.
 """
@@ -79,54 +78,6 @@ def struts(name, m, segs, r, sides=4):
         for s in range(sides):
             faces.append((k + s, k + (s + 1) % sides, k + sides + (s + 1) % sides, k + sides + s))
     return reb.mesh_object(name, verts, faces, m, smooth=False)
-
-
-def mist_mat(name, rgb, density, scale, lo=0.4, hi=0.72):
-    """Cloud on a card: noise thinned to nothing at the card's edges."""
-    m, nodes, links, bsdf = reb.nodes_material(name)
-    bsdf.inputs["Base Color"].default_value = (*rgb, 1)
-    bsdf.inputs["Roughness"].default_value = 1.0
-    out = nodes["Material Output"]
-    tr = nodes.new("ShaderNodeBsdfTransparent")
-    mix = nodes.new("ShaderNodeMixShader")
-    n = reb.noise_tex(nodes, links, scale, 5, 0.6)
-    r = reb.ramp(nodes, links, n.outputs["Fac"], [(lo, (0, 0, 0)), (hi, (density,) * 3)])
-    tc = nodes.new("ShaderNodeTexCoord")
-    sub = nodes.new("ShaderNodeVectorMath")
-    sub.operation = "SUBTRACT"
-    sub.inputs[1].default_value = (0.5, 0.5, 0.5)
-    links.new(tc.outputs["Generated"], sub.inputs[0])
-    mul = nodes.new("ShaderNodeVectorMath")
-    mul.operation = "MULTIPLY"
-    mul.inputs[1].default_value = (2, 2, 0)
-    links.new(sub.outputs[0], mul.inputs[0])
-    ln = nodes.new("ShaderNodeVectorMath")
-    ln.operation = "LENGTH"
-    links.new(mul.outputs[0], ln.inputs[0])
-    edge = nodes.new("ShaderNodeMapRange")
-    edge.inputs["From Min"].default_value = 1.0
-    edge.inputs["From Max"].default_value = 0.4
-    links.new(ln.outputs["Value"], edge.inputs["Value"])
-    prod = nodes.new("ShaderNodeMath")
-    prod.operation = "MULTIPLY"
-    links.new(r.outputs["Color"], prod.inputs[0])
-    links.new(edge.outputs["Result"], prod.inputs[1])
-    links.new(prod.outputs[0], mix.inputs["Fac"])
-    links.new(tr.outputs[0], mix.inputs[1])
-    links.new(bsdf.outputs[0], mix.inputs[2])
-    links.new(mix.outputs[0], out.inputs["Surface"])
-    return m
-
-
-def cairn(rng, at, high, rv, rf):
-    """Flat stones stacked to mark the trail. Returns the top's height."""
-    x, y = at
-    z = height(x, y) - 0.05
-    for i in range(high):
-        r = 0.34 - i * 0.04
-        reb.boulder(rng, (x + rng.uniform(-0.04, 0.04), y + rng.uniform(-0.04, 0.04), z + r * 0.4), r, rv, rf, squash=0.45)
-        z += r * 0.8
-    return z
 
 
 def deer(name, at, heading):
@@ -195,9 +146,9 @@ def build():
         reb.wall(reb.mesh_object("Outcrop", brv, brf, rock), "circle")
     tops = []
     for i, (x, y, n) in enumerate(((7.6, 8.4, 5), (11.3, 5.0, 4), (12.6, 9.6, 5), (10.6, 2.1, 6))):
-        cv, cf = [], []
-        tops.append(cairn(rng, (x, y), n, cv, cf))
-        reb.wall(reb.mesh_object(f"Cairn {i}", cv, cf, mat("rock")), "circle")
+        pile, top = kit.cairn(f"Cairn {i}", (x, y, height(x, y)), n*0.2, 0.36, i + 4)
+        tops.append(top)
+        reb.wall(pile, "circle")
     scree = []
     for _ in range(400):
         x, y = rng.uniform(X0, X1), rng.uniform(Y0, Y1)
@@ -284,13 +235,13 @@ def build():
     kit.drag_trail("Deer drag", mat("old blood"), [(14.0, 9.4), (13.0, 8.6), (11.9, 7.8)], width=0.35, seed=3, height=height)
     kit.splat("Deer blood", mat("blood"), (11.7, 7.4, height(11.7, 7.4)), 0.55, seed=12, stretch=(1.5, 1.0))
     kit.bones("Picked bones", (12.5, 6.8, height(12.5, 6.8)), spread=0.4, seed=4, skull=False)
-    pecker, _ = kit.crow("Crow at the deer", (11.55, 7.0, height(11.55, 7.0)), heading=1.8)
-    kit.crow("Crow on the deer", (11.4, 7.7, height(11.4, 7.7) + 0.5), heading=3.6)
-    kit.crow("Crow by the deer", (12.4, 8.1, height(12.4, 8.1)), heading=2.6)
-    kit.crow("Crow on a cairn", (7.6, 8.4, tops[0] - 0.02), heading=-1.2)
-    kit.crow("Crow on the cairn north", (10.6, 2.1, tops[3] - 0.02), heading=1.5)
-    kit.crow("Crow on the hut", (4.6, 4.0, 2.72), heading=-0.6)
-    flyer, flyer_wings = kit.crow("Crow circling", (9.0, 8.0, 7.5), heading=0.0, perched=False)
+    pecker, _ = kit.summit_crow("Crow at the deer", (11.55, 7.0, height(11.55, 7.0)), heading=1.8)
+    kit.summit_crow("Crow on the deer", (11.4, 7.7, height(11.4, 7.7) + 0.5), heading=3.6)
+    kit.summit_crow("Crow by the deer", (12.4, 8.1, height(12.4, 8.1)), heading=2.6)
+    kit.summit_crow("Crow on a cairn", (7.6, 8.4, tops[0] - 0.02), heading=-1.2)
+    kit.summit_crow("Crow on the cairn north", (10.6, 2.1, tops[3] - 0.02), heading=1.5)
+    kit.summit_crow("Crow on the hut", (4.6, 4.0, 2.72), heading=-0.6)
+    flyer, flyer_wings = kit.summit_crow("Crow circling", (9.0, 8.0, 7.5), heading=0.0, perched=False)
 
     # ---- The mine lift's head house: a timber shed, its headframe and sheave over it.
     ex0, ex1, ey0, ey1 = HEAD
@@ -350,45 +301,16 @@ def build():
     for lx, ly in ((mx - 14, my + 6), (mx + 14, my + 6), (mx, my - 14)):
         kit.rod("Far guy wire", mat("iron"), (lx, ly, height(lx, ly)), (mx, my, mz + 26), 0.03, 4)
 
-    # ---- Cloud: wisps blowing over the ridge, a bank below on both sides.
-    cloud = mist_mat("Cloud", (0.8, 0.8, 0.82), 0.75, 0.12)
-    thin = mist_mat("Thin cloud", (0.75, 0.76, 0.8), 0.45, 0.25)
-    wisps = []
-    for i, (x, y, z, w, d, m) in enumerate((
-        (-6.0, 8.0, -3.0, 30, 40, cloud), (26.0, 8.0, -4.0, 30, 40, cloud), (10.0, 30.0, -8.0, 50, 20, cloud),
-        (10.0, -14.0, 2.5, 30, 14, thin), (10.0, -32.0, 8.0, 36, 14, cloud),
-    )):
-        ob = reb.prim("plane", f"Cloud wisp {i}", m, (x, y, z), (w, d, 1), rot=(0, 0, rng.uniform(-0.2, 0.2)))
-        wisps.append((ob, ob.location.copy(), rng.uniform(0, 6.3), 4.0))
-    # Cloud standing off the ridge's flanks, blowing past below the crest.
-    for i, (x, y, z, yaw) in enumerate(((-4.0, 4.0, -1.0, math.pi / 2), (-5.0, 13.0, 0.0, math.pi / 2), (24.0, 5.0, -1.5, math.pi / 2), (23.0, 14.0, 0.5, math.pi / 2), (12.0, 21.0, -2.0, 0.0), (2.0, -8.0, 1.0, 0.0))):
-        ob = reb.prim("plane", f"Cloud bank {i}", thin, (x, y, z), (16, 7, 1), rot=(math.pi / 2, 0, yaw))
-        wisps.append((ob, ob.location.copy(), rng.uniform(0, 6.3), 3.0))
-    # The deck overhead, broken: the sun comes through.
-    deck = reb.prim("plane", "Cloud deck", mist_mat("Cloud deck", (0.5, 0.5, 0.53), 0.9, 0.03, lo=0.52, hi=0.66), (-6.0, 20.0, 34.0), (320, 320, 1))
-    deck.visible_shadow = False
-    wisps.append((deck, deck.location.copy(), 0.0, 9.0))
-
-    # ---- Light: the afternoon sun in the south-west, raking across the rock.
-    kit.time_light("afternoon", sun_heading=235, sun_energy=4.2, sky=((0.52, 0.5, 0.48), (0.2, 0.25, 0.34), 0.6))
-    kit.vista(rng, (10.0, 8.0), (1.0, 0.0), below=-170.0)
-    kit.vista(rng, (10.0, 8.0), (-1.0, 0.0), below=-170.0)
-    kit.vista(rng, (10.0, 8.0), (0.0, 1.0), below=-170.0)
-    kit.vista(rng, (10.0, -40.0), (0.0, -1.0), below=-170.0, ridges=2)
+    kit.summit_view()
 
     anim = kit.Anim(16)
-    for ob, rest, ph, amp in wisps:
-        def drift(k, ob=ob, rest=rest, ph=ph, amp=amp):
-            a = anim.phase(k) + ph
-            ob.location = rest + Vector((amp * math.sin(a), 0.4 * amp * math.cos(a), 0))
-        anim.custom(drift)
     anim.spin(hub, axis=2, turns=1, symmetry=3)
-    anim.custom(lambda k: setattr(pecker, "rotation_euler", (0, 0.5 * max(0.0, math.sin(anim.phase(k, 3))), 1.8)))
-    anim.flap(flyer_wings, degrees=35)
+    anim.custom(lambda k: setattr(pecker, "rotation_euler", (0, 0.22 * max(0.0, math.sin(anim.phase(k))), 1.8)))
+    anim.flap(flyer_wings, degrees=12)
 
     def circle(k):
         a = anim.phase(k)
-        flyer.location = (9.0 + 4.0 * math.cos(a), 8.0 + 3.0 * math.sin(a), 7.5 + 0.4 * math.sin(2 * a))
+        flyer.location = (9.0 + 2.1 * math.cos(a), 8.0 + 1.7 * math.sin(a), 7.5 + 0.15 * math.sin(2 * a))
         flyer.rotation_euler = (0, 0.25, a + math.pi / 2)
     anim.custom(circle)
     anim.custom(lambda k: setattr(sheet, "rotation_euler", (0.2 + 0.25 * max(0.0, math.sin(anim.phase(k, 2))), 0, 0.5)))
@@ -407,7 +329,7 @@ def build():
     room.check((9.1, 7.2, 10.1, 7.8), "SUMMIT 2104 M. WEATHER STATION. MAST, NO ENTRY.")
     room.check((HEAD_DOOR[0] - 1.2, ey0 - 0.6, HEAD_DOOR[0], ey0), "MINE LIFT. NO RIDERS.\nI rode it anyway.")
     room.check((hx1 - 0.8, hy1, hx1, hy1 + 0.6), "ARKLAY SUMMIT WEATHER STATION. There's a light on inside.")
-    room.export(anim)
+    room.export(anim, samples=64)
 
 
 build()

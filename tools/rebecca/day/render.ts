@@ -27,9 +27,11 @@
 // (slots.ts) and waits while they are all taken. A render that runs past its
 // time limit is stopped on the Blender machine.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { takeSlot } from './slots.ts';
 import path from 'node:path';
+import { tmpdir } from 'node:os';
+import { crowModel } from '../npc/crow.ts';
 import { fileURLToPath } from 'node:url';
 import { exe, host, remote, remoteTail, root, ssh, stopRemote } from './blender-host.ts';
 
@@ -48,6 +50,16 @@ for (const slug of slugs) {
   const out = `${work}\\renders`;
   ssh(`powershell -NoProfile -Command "if (Test-Path '${out}') { Remove-Item -Recurse -Force '${out}' }; New-Item -ItemType Directory -Force '${out}' | Out-Null"`);
   execFileSync('scp', ['-q', '-o', 'BatchMode=yes', path.join(dir, 'scene.py'), path.join(here, '..', 'blender', 'reb.py'), path.join(here, '..', 'blender', 'kit.py'), `${host}:${remote(work)}/`]);
+  if (slug === 'summit-trail' || slug === 'mast') {
+    const tmp = mkdtempSync(path.join(tmpdir(), 'reb-crow-'));
+    try {
+      const file = path.join(tmp, 'crow.json');
+      writeFileSync(file, JSON.stringify(crowModel()));
+      execFileSync('scp', ['-q', '-o', 'BatchMode=yes', file, `${host}:${remote(work)}/`]);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }
   const slot = takeSlot(slug);
   const started = Date.now();
   const limit = (records || zall || (preview && !states) ? 10 : Number(process.env.RE1_RENDER_MINUTES ?? 30)) * 60_000;

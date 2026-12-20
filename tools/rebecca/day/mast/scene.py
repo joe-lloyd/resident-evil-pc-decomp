@@ -171,24 +171,11 @@ def steep(base, name):
     return m
 
 
-def cairn(rng, name, at, tall, verts, faces, r=0.42):
-    """A pile of stones, broad at the foot, a slab or two on top."""
-    x, y = at
-    z = height(x, y)
-    while r > 0.12 and z < height(x, y) + tall:
-        reb.boulder(rng, (x + rng.uniform(-0.05, 0.05), y + rng.uniform(-0.05, 0.05), z + r * 0.5), r, verts, faces, squash=0.55)
-        z += r * 0.75
-        r *= 0.8
-
-
-def ridge_walk(rng, rock):
+def ridge_walk(rng):
     """The knife-edge south to the summit: cairns, his blood up the crest, his
     hand on a cairn, and the crows hanging on the wind. Returns the crows."""
-    stone = kit.dirtied(rock, 0.4, name="Cairn stone")
     for k, (x, y, tall) in enumerate(((7.45, 13.9, 0.8), (7.95, 15.7, 1.0), (10.0, 16.9, 0.8), (7.4, 18.3, 0.9), (7.6, 21.0, 1.1), (9.6, 24.0, 1.3), (7.4, 27.0, 1.2))):
-        cv, cf = [], []
-        cairn(rng, f"Cairn {k}", (x, y), tall, cv, cf, r=0.3 if y < Y_END else 0.42)
-        c = reb.mesh_object(f"Cairn {k}", cv, cf, stone)
+        c, _ = kit.cairn(f"Cairn {k}", (x, y, height(x, y)), tall, 0.32 if y < Y_END else 0.4, k)
         if y < Y_END:
             reb.wall(c, "circle")
     kit.splat("Hand on the cairn", mat("old blood"), (8.2, 15.7, height(7.95, 15.7) + 0.5), 0.07, rot=(0, math.pi / 2, 0), seed=31)
@@ -208,9 +195,8 @@ def ridge_walk(rng, rock):
     reb.prim("cube", "Torch lens", mat("white paint"), (9.0, 18.0, height(8.9, 17.9) + 0.03), (0.012, 0.06, 0.06), rot=(0, 0, 0.9))
     # Crows on the wind, level with her, either side of the crest.
     gliders = []
-    for i, (x, y, z, hd) in enumerate(((5.6, 15.2, 1.3, 1.1), (12.0, 17.4, 0.9, 2.3), (5.9, 18.6, 2.1, 0.9), (11.4, 14.2, 1.8, 2.0))):
-        b, w = kit.crow(f"Crow on the wind {i}", (x, y, z), heading=hd, perched=False)
-        b.scale = (1.7, 1.7, 1.7)
+    for i, (x, y, z, hd) in enumerate(((5.6, 15.2, 1.3, 1.1), (11.45, 16.8, 1.46, 2.55), (6.8, 18.1, 2.28, 0.35), (11.4, 14.2, 1.8, 2.0))):
+        b, w = kit.summit_crow(f"Crow on the wind {i}", (x, y, z), heading=hd, perched=False)
         b.rotation_euler = (0.15 if x < 8 else -0.15, -0.08, hd)
         gliders.append((b, w))
     return gliders
@@ -354,7 +340,7 @@ def build():
     b = Vector((mx, my, 12.0))
     snag = a.lerp(b, 0.16)
     crow_pivot = reb.prim("sphere", "Snag", mat("iron"), snag, (0.03, 0.03, 0.03))
-    crow, wings = kit.crow("Dead crow on the wire", (0, 0, -0.32), heading=0.0, perched=False)
+    crow, wings = kit.summit_crow("Dead crow on the wire", (0, 0, -0.32), heading=0.0, perched=False)
     crow.rotation_euler = (math.pi, 0.4, 0.0)
     for w, side in zip(wings, (-1, 1)):
         w.rotation_euler = (side * 0.9, 0.3, 0)
@@ -438,9 +424,9 @@ def build():
     # ---- Below the brink: the ledge, and him on it.
     lx0, lx1, ly0, ly1, lz = LEDGE
     kit.body("The observer", (20.2, 7.4, lz + 0.02), heading=2.6, pose="front", top=reb.mat_plain("Fleece", (0.12, 0.2, 0.32), 0.95), legs=mat("khaki"), bloody=1.0, seed=8)
-    body_crow, _ = kit.crow("Crow on him", (20.7, 7.0, lz + 0.28), heading=2.0)
-    kit.crow("Crow by him", (21.3, 7.9, lz + 0.02), heading=3.4)
-    kit.crow("Crow on the brink", (17.2, 9.6, height(17.2, 9.6)), heading=0.3)
+    body_crow, _ = kit.summit_crow("Crow on him", (20.7, 7.0, lz + 0.28), heading=2.0)
+    kit.summit_crow("Crow by him", (21.3, 7.9, lz + 0.02), heading=3.4)
+    kit.summit_crow("Crow on the brink", (17.2, 9.6, height(17.2, 9.6)), heading=0.3)
     rv, rf = [], []
     for _ in range(14):
         x, y = rng.uniform(lx0, lx1), rng.uniform(ly0, ly1)
@@ -461,32 +447,24 @@ def build():
     struts("Far headframe", mat("dark wood"), [((15 + dx, 59 + dy, 3.0), (15 + dx * 0.25, 59 + dy * 0.25, 8.0)) for dx in (-1.4, 1.4) for dy in (-1.2, 1.2)], 0.09)
 
     # ---- Light: the afternoon sun south-west; the valley falling away east and north.
-    kit.time_light("afternoon", sun_heading=235, sun_energy=4.0, sky=((0.55, 0.5, 0.46), (0.2, 0.25, 0.34), 0.65))
-    vb = set(bpy.data.objects)
-    kit.vista(rng, (9.0, 7.0), (1.0, 0.0), below=-240.0, far=(320, 650), haze=(0.36, 0.38, 0.45))
-    kit.vista(rng, (9.0, 7.0), (0.0, -1.0), below=-240.0, far=(320, 650), haze=(0.36, 0.38, 0.45))
-    kit.vista(rng, (9.0, 7.0), (-1.0, 0.0), below=-240.0, far=(320, 650), ridges=2, haze=(0.36, 0.38, 0.45))
-    # The afternoon sun washes the ridges out: darken them so they sit back in the haze.
-    for ob in set(bpy.data.objects) - vb:
-        ob.visible_shadow = False
-        for m in ob.data.materials:
-            for nd in m.node_tree.nodes:
-                if nd.type == "VALTORGB":
-                    for el in nd.color_ramp.elements:
-                        el.color = (el.color[0] * 0.45, el.color[1] * 0.45, el.color[2] * 0.5, 1)
+    kit.summit_view()
     reb.spot("Sun on the ledge", (26.0, 14.0, 6.0), (20.4, 7.4, lz), 700, (1.0, 0.85, 0.65), 25, 0.6, 0.3)
 
-    gliders = ridge_walk(rng, rock)
+    gliders = ridge_walk(rng)
 
     anim = kit.Anim(16)
-    for i, (b, w) in enumerate(gliders):
-        anim.flap(w, degrees=14)
-        anim.bob(b, height=0.18, speed=1 + i % 2)
+    for i, (bird, wings) in enumerate(gliders):
+        def glide(k, bird=bird, wings=wings, start=bird.location.copy(), phase=i * 1.9):
+            a = anim.phase(k) + phase
+            bird.location = start + Vector((0.12*math.sin(a), 0.18*math.cos(a), 0.08*math.sin(a)))
+            for wing, side in zip(wings, (-1, 1)):
+                wing.rotation_euler.x = side*0.15*math.sin(2*a)
+        anim.custom(glide)
     anim.blink(beacons[0], beacon_m, on=(0, 6))
     anim.blink(beacons[1], None, on=(0, 6))
-    anim.custom(lambda k: setattr(crow_pivot, "rotation_euler", (0.15 * math.sin(anim.phase(k)), 0.1 * math.cos(anim.phase(k)), 0.8 * math.sin(anim.phase(k)))))
-    anim.custom(lambda k: setattr(corner_pivot, "rotation_euler", (0, -0.6 * max(0.0, math.sin(anim.phase(k, 2))), 0)))
-    anim.custom(lambda k: setattr(body_crow, "rotation_euler", (0, 0.5 * max(0.0, math.sin(anim.phase(k, 3))), 2.0)))
+    anim.custom(lambda k: setattr(crow_pivot, "rotation_euler", (0.15 * math.sin(anim.phase(k)), 0.1 * math.cos(anim.phase(k)), 0.21 * math.sin(anim.phase(k)))))
+    anim.custom(lambda k: setattr(corner_pivot, "rotation_euler", (0, -0.22 * max(0.0, math.sin(anim.phase(k))), 0)))
+    anim.custom(lambda k: setattr(body_crow, "rotation_euler", (0, 0.22 * max(0.0, math.sin(anim.phase(k))), 2.0)))
     anim.sway(grass, amount=0.05)
 
     # ---- What the game needs.
@@ -506,7 +484,7 @@ def build():
     room.check((CABIN[0] + 0.6, CABIN[3], CABIN[0] + 3.2, CABIN[3] + 0.6), "ARKLAY TELECOM. AUTHORISED STAFF.\nPadlocked.")
     room.check((8.3, 15.3, 8.9, 16.1), "A cairn. There's a hand on it, in blood.\nHe came along here, holding himself up.")
     room.check((9.0, 17.2, 9.6, 18.2), "Straight down, both sides. The crows just hang there in the wind, watching me.")
-    room.export(anim)
+    room.export(anim, samples=64)
 
 
 build()
