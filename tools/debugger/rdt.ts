@@ -4,7 +4,9 @@
 // the floor: where the player's centre can stand, split into the separate
 // areas the collision leaves.
 import { readFileSync } from 'node:fs';
-import { blocked, collisionShapes, roomFile, type Shape } from '../harness/room-map.ts';
+import { blocked, collisionShapes, type Shape } from '../harness/room-map.ts';
+import { collisionOutline } from './public/collision.js';
+import { sceneRoomFile } from './scene.ts';
 
 export interface Camera {
   x: number;
@@ -37,6 +39,7 @@ export interface Floor {
 export interface RoomMap {
   file: string;
   shapes: Shape[];
+  outline: number[][];
   cameras: Camera[];
   zones: Zone[];
   floor: Floor;
@@ -62,12 +65,18 @@ export function floor(shapes: Shape[], cell = 200): Floor {
     label[start] = id;
     while (stack.length) {
       const i = stack.pop()!;
-      const r = Math.floor(i / w), c = i % w;
+      const r = Math.floor(i / w),
+        c = i % w;
       area.x0 = Math.min(area.x0, x0 + c * cell);
       area.x1 = Math.max(area.x1, x0 + (c + 1) * cell);
       area.z0 = Math.min(area.z0, z0 + r * cell);
       area.z1 = Math.max(area.z1, z0 + (r + 1) * cell);
-      for (const [nr, nc] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+      for (const [nr, nc] of [
+        [r - 1, c],
+        [r + 1, c],
+        [r, c - 1],
+        [r, c + 1],
+      ]) {
         if (nr < 0 || nc < 0 || nr >= h || nc >= w || label[nr * w + nc] !== 0) continue;
         label[nr * w + nc] = id;
         stack.push(nr * w + nc);
@@ -77,7 +86,7 @@ export function floor(shapes: Shape[], cell = 200): Floor {
   }
   const runs: Floor['runs'] = [];
   for (let r = 0; r < h; r++) {
-    for (let c = 0; c < w; ) {
+    for (let c = 0; c < w;) {
       const id = label[r * w + c];
       let end = c;
       while (end + 1 < w && label[r * w + end + 1] === id) end++;
@@ -128,11 +137,18 @@ function zones(view: DataView, cameraCount: number): Zone[] {
   return out;
 }
 
-export function loadRoomMap(dirs: string[], stage: number, room: number, collisionFlags?: number): RoomMap {
-  const file = roomFile(dirs, stage, room);
+export function loadRoomMap(dirs: string[], stage: number, room: number, collisionFlags?: number, variant = 0): RoomMap {
+  const file = sceneRoomFile(dirs, stage, room, variant);
   const rdt = new Uint8Array(readFileSync(file));
   const view = new DataView(rdt.buffer, rdt.byteOffset, rdt.byteLength);
   const cams = cameras(view);
   const shapes = collisionShapes(rdt, collisionFlags);
-  return { file, shapes, cameras: cams, zones: zones(view, cams.length), floor: floor(shapes) };
+  return {
+    file,
+    shapes,
+    outline: collisionOutline(shapes),
+    cameras: cams,
+    zones: zones(view, cams.length),
+    floor: floor(shapes),
+  };
 }

@@ -14,13 +14,13 @@ static const DWORD kSendTimeoutMs = 2000;
 
 static SOCKET s_listen = INVALID_SOCKET;
 static SOCKET s_client = INVALID_SOCKET;
-static int    s_clientId = 0;     // bumped for every accepted client
+static int    s_clientId = 0;     // connection generation, bumped on accept and disconnect
 static char   s_inbuf[4096];
 static int    s_inlen = 0;
 
 static void drop_client(void)
 {
-    if (s_client != INVALID_SOCKET) closesocket(s_client);
+    if (s_client != INVALID_SOCKET) { closesocket(s_client); s_clientId++; }
     s_client = INVALID_SOCKET;
     s_inlen = 0;
 }
@@ -87,6 +87,8 @@ void plat_test_link_poll(void (*on_line)(const char* line))
         s_clientId++;
         u_long nonblocking = 1;
         ioctlsocket(s_client, FIONBIO, &nonblocking);
+        // Let TestMode_Tick reset per-client state before delivering commands.
+        return;
     }
 
     while (s_client != INVALID_SOCKET) {

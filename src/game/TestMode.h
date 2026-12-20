@@ -45,3 +45,24 @@ int  DevBoot_StartRoom(int* stage, int* room);
 // Port addition: complete state JSON shared by the test link and feedback.
 // Valid until the next call, including a TestMode_Tick. NULL on overflow.
 const char* GameState_Json(void);
+
+// Port addition: invalidate inspector edit tokens after camera sprites reload.
+void TestMode_CameraLoaded(void);
+
+// Port additions: debug overlays drawn by the game, never original game data.
+// Disabled without a connected inspector; camera loads clear only selection.
+enum InspectorLayer {
+    INSPECT_MASKS = 1, INSPECT_ACTIONS = 2, INSPECT_COLLISION = 4,
+    INSPECT_BOUNDS = 8, INSPECT_BACKGROUND = 16, INSPECT_RAW_COLLISION = 32
+};
+struct InspectorOverlay {
+    unsigned int layers;
+    int opacity; // percent, 0..80
+    int colors;  // 0 cyan, 1 per section, 2 depth
+    int mask, action; // selected runtime slots, -1 none
+};
+const InspectorOverlay& TestMode_Overlay(void);
+void TestMode_DrawOverlay(void);
+void TestMode_ClearOverlayCache(void);
+// Immediate ASCII label, using the existing font and pending-sprite renderer.
+void RenderInspectorText(int x, int y, const char* text);

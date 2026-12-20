@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>RE1 debugger</title>
   <link rel="icon" href="icon.png">
@@ -15,11 +16,48 @@
     <span id="camera"></span>
     <span id="frame" class="muted"></span>
     <span class="spacer"></span>
+    <label>Workspace <select id="workspace-layout"><option value="native">In-game controls</option><option value="scene">Capture view</option><option value="map">Map</option><option value="split">Scene + map</option></select></label>
+    <button id="open-tutorial">How to read this</button>
     <label><input type="checkbox" id="god"> god</label>
     <label><input type="checkbox" id="keyboard" checked> keyboard</label>
   </header>
+  <div id="welcome" class="welcome">New to the inspector? The short tour explains what each overlay means. <button id="welcome-tour">Start tour</button><button id="dismiss-welcome" aria-label="Dismiss welcome">Dismiss</button></div>
+  <section id="tutorial" hidden aria-label="Inspector tutorial" aria-live="polite">
+    <div><strong id="tour-title"></strong><button id="tour-close">Close tour</button></div>
+    <p id="tour-text"></p>
+    <div><span id="tour-step" class="muted"></span><button id="tour-back">Back</button><button id="tour-next">Next</button></div>
+  </section>
   <main>
+    <div id="visual-workspace" data-layout="native">
+    <section id="scene-panel">
+      <div class="toolbar">
+        <strong>Scene inspector</strong>
+        <label>Draw overlays <select id="overlay-target"><option value="game">In game</option><option value="capture">On captured picture</option></select></label>
+        <span id="overlay-status" role="status" class="muted">Waiting for game overlay support…</span>
+        <button id="live-toggle">Freeze view</button>
+        <button id="capture-frame">Capture now</button>
+        <label>Preview <select id="capture-rate"><option value="1000">1 fps</option><option value="500">2 fps</option><option value="200">5 fps</option><option value="0" selected>Manual</option></select></label>
+        <label>View <select id="scene-source"><option value="live">Game screen</option><option value="background">Background only</option></select></label>
+        <span id="capture-status" role="status" class="muted">Connecting to capture…</span>
+      </div>
+      <div class="toolbar layers">
+        <label>Inspect <select id="layer-preset"><option value="clean">Clean picture</option><option value="masks">Foreground masks</option><option value="actions">Interactions</option><option value="collision">Collision</option><option value="custom">Custom layers</option></select></label>
+        <label><input id="show-masks" type="checkbox"> Masks</label>
+        <label>Colors <select id="mask-colors"><option value="uniform">Cyan</option><option value="section">Sections</option><option value="depth">Depth</option></select></label>
+        <label>Opacity <input id="mask-opacity" type="range" min="0" max="0.8" step="0.05" value="0.3"></label>
+        <label><input id="show-background" type="checkbox"> Tint background</label>
+        <label><input id="show-mask-boxes" type="checkbox"> Sprite bounds</label>
+        <label><input id="show-actions" type="checkbox"> Interaction areas</label>
+        <label><input id="show-collision" type="checkbox"> Collision outlines</label>
+      </div>
+      <div id="ingame-help"><strong>Watch the game window.</strong><p>These switches draw directly in the game at its normal frame rate. No video feed is running. Select a mask or area from the list to highlight it in-game; its ID matches the game label.</p><p><strong>Capture now</strong> takes one picture for a closer look or feedback. <strong>All off</strong> clears the overlays.</p><button id="all-overlays-off">All off</button></div>
+      <div id="scene-stage"><canvas id="scene" width="960" height="720" aria-label="Game scene with selectable mask sprites and interaction zones"></canvas></div>
+      <div class="scene-footer"><span id="scene-stamp" class="muted">Waiting for a captured frame</span><span class="muted">Click to select · click again to cycle overlaps</span></div>
+      <div class="scene-footer muted">Cyan = foreground mask pixels · coral outline = collision · dashed area = action button · white dot = reach probe. Scene areas are projected at player height; check the map for exact X/Z bounds.</div>
+      <div id="scene-error" role="status" class="error"></div>
+    </section>
     <section id="map-panel">
+      <div class="toolbar"><strong>Room map</strong><label>Collision <select id="collision-style"><option value="outline">Merged outlines</option><option value="raw">Individual records</option></select></label><span class="muted">Live X/Z positions · green arrow = player · red dots = enemies</span></div>
       <canvas id="map"></canvas>
       <div id="map-legend" class="muted">
         <span><i class="sw floor"></i>floor</span>
@@ -31,7 +69,28 @@
       </div>
       <div id="map-error" class="error"></div>
     </section>
+    </div>
     <aside>
+      <section id="selection-panel">
+        <h2>Selection</h2>
+        <p id="selection-help" class="muted">Select a live mask or interaction area below to highlight it in the game. Capture a picture to select visually.</p>
+        <select id="pick-part" aria-label="Select scene part"><option value="">Select a part…</option></select>
+        <dl id="selection-details"></dl>
+        <div id="mask-controls" hidden>
+          <label>Mask depth <input id="mask-depth" type="number" min="0" max="65535" step="1"></label>
+          <div class="button-row"><button id="apply-depth">Apply depth</button><button id="to-background">Send to background</button><button id="to-foreground">Show foreground</button></div>
+          <p class="muted">Depth is view Z / 16. Larger values sort farther away. Each selection edits one sprite section.</p>
+        </div>
+        <div class="button-row"><button id="reset-masks">Reset camera edits</button><button id="export-masks">Export mask RDT</button></div>
+        <p class="muted">Preview edits reset on camera load. Export writes a separate room file for an asset overlay.</p>
+        <div id="edit-status" role="status"></div>
+      </section>
+      <section>
+        <h2>Polish feedback</h2>
+        <textarea id="feedback-note" rows="3" placeholder="What clips, what should move, and what should happen?" aria-label="Feedback note"></textarea>
+        <div class="button-row"><button id="save-feedback">Save feedback</button><button id="download-view">Download view PNG</button></div>
+        <div id="feedback-status" role="status" class="muted">Includes captured screen, annotation, frame, camera, position and selection.</div>
+      </section>
       <section>
         <h2>Player</h2>
         <div class="hp"><div id="hp-bar"></div><span id="hp-text"></span></div>
@@ -60,6 +119,6 @@
       <form id="cmd"><input id="cmd-line" placeholder="protocol line, e.g. room 0 6 or give 68 1 (docs/TEST_MODE.md)" autocomplete="off"></form>
     </section>
   </main>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

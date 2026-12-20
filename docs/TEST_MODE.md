@@ -67,6 +67,8 @@ reports raw values; `tools/harness/state.ts` turns them into meanings.
 | `enemies` | `[type, status, x, y, z, hp]` for each occupied slot of `g_EnemiesList` (status not 0) |
 | `msg` | `choice` (`g_menu_choice_id`; 0x80 means a message is open), `id` (the last message shown), `flags` (`g_message_flags`) and `menu` (`g_openMenuFlag`) |
 | `banks` | script flag banks 0-9 as hex bytes, numbered like `cmd_bit_test` |
+| `overlay` | game-rendered inspector capability (`version: 1`) and current `layers`, `opacity`, `colors`, selected `mask`/`action`; absent on older builds |
+| `visual` | optional, enabled by `inspect 1`: effective `fileStage`/`variant`, camera-load `view` token, camera from/to/FOV/roll, runtime mask sprites, active AOT zones and room props; see `tools/harness/state.ts` for record layouts |
 | `bgm` | `state` (`g_BGM_STATE`, 255 for silence) and `ch`: for each of the three BGM channels, `[file, playing, volume]`: the WAV it loaded (`""` for none), `getSndStat` (1 while it plays) and `getSndVol` (-1 is full, -9999 silent) |
 
 Flag `n` of a bank is in 32-bit word `n / 32`, counting from the top bit:
@@ -90,7 +92,27 @@ One per line. Each is answered with `{"t":"ack","cmd":...,"ok":0|1}`.
 | `unequip` | nothing in her hands |
 | `equip <slot>` | equip the 1-based bag slot, or 0 for none |
 | `keyboard <0\|1>` | 1 gives the physical keyboard control, 0 returns to scripted keys |
-| `shot <path>` | save the next frame's back buffer as a BMP on the game machine |
+| `shot <path>` | save the next frame's back buffer as a BMP on the game machine; a fresh state is sent immediately before the ack, stamped at that present |
+| `inspect <0\|1>` | opt in/out of runtime visual geometry; turning it off restores temporary mask edits |
+| `overlay <layers> <opacity> <colors> <view> <mask> <action>` | draw debug layers in-game; layer bits 1 masks, 2 interactions, 4 collision, 8 sprite bounds, 16 background tint, 32 individual collision records; opacity 0..80 percent, colors 0 cyan/1 sections/2 depth, selections -1 for none. Selections require the current view token. |
+| `mask-edit <view> <slot> <active> <depth>` | preview a mask sprite's visibility (`0\|1`) and raw depth (`0..65535`); rejects an old camera-load token |
+| `mask-reset <view>` | restore values from the first edit in this camera load |
+
+Overlays require inspector mode. The layers draw after the scene at the game’s
+frame rate, before screenshots and feedback capture. Mask tint uses a cached
+alpha-only copy of the loaded mask page, so transparent pixels stay clear.
+Collision uses live boundaries filtered for the player’s flags; adjoining boxes
+are outlined as a union, with circles separate. Interaction labels `#0..23` and
+prop labels `P0..7` match the tool’s selection list. World outlines lie on the
+floor plane (`[Debug] CollisionY`, default 0); no height is inferred from art.
+Layers persist through camera cuts, while selection clears on each camera load.
+Disconnecting or `inspect 0` clears the overlays and temporary mask edits.
+They stay hidden in menus, movies, door transitions and the feedback editor.
+
+Mask edits require inspector mode, reset on camera load or a new client, and
+do not change room files. The dashboard adds connection identity checks and
+exports reviewed changes to a separate asset overlay. See
+[the scene inspector workflow](../tools/debugger/README.md#scene-inspector-and-polish-workflow).
 
 The shot is the whole 640x480 frame, background included.
 `tools/harness/snapshot.ts` fetches it and saves it as a PNG.

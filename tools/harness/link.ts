@@ -254,6 +254,25 @@ export class GameLink {
     return this.command(`flag ${bank} ${index} ${on ? 1 : 0}`, 'flag');
   }
 
+  /** Acknowledged tooling commands; callers serialize commands of the same name. */
+  inspectorCommand(line: string, cmd: string): Promise<void> { return this.command(line, cmd); }
+
+  /** Inspector capture, with the state stamped immediately before present. */
+  async capture(path: string): Promise<{ frame: number; state: GameState }> {
+    let stamped: GameState | undefined;
+    const pending = this.next(r => {
+      if (r.t !== 'ack' || r.cmd !== 'shot') return false;
+      // TCP can deliver the next frame in the same chunk. Latch here, before
+      // onData parses those later lines and advances this.latest again.
+      stamped = this.latest;
+      return true;
+    }, 5000, 'capture');
+    this.raw(`shot ${path}`);
+    const ack = await pending;
+    if (ack.t !== 'ack' || !ack.ok || !stamped) throw new Error('game capture failed');
+    return { frame: ack.frame, state: stamped };
+  }
+
   /** Save the frame as a BMP on the game machine. */
   shot(path: string): Promise<void> {
     return this.command(`shot ${path}`, 'shot');

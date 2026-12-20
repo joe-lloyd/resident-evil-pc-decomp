@@ -56,7 +56,24 @@ export interface Sound {
   recent: string[];
 }
 
+/** Opt-in debug geometry (TestMode.cpp inspect 1), raw runtime records. */
+export interface VisualState {
+  fileStage?: number;
+  variant?: number;
+  view: number;
+  camera: { from: [number, number, number]; to: [number, number, number]; fov: number; roll: number };
+  /** [slot, active, group, x, y, u, v, w, h, depth, renderFlags, edited] */
+  masks: number[][];
+  /** [slot, handler, flags, x, z, width, depth, param2, param4, param6, itemId] */
+  actions: number[][];
+  /** [slot, flags, x, y, z, halfX, halfY, halfZ, yaw] for live room props. */
+  objects?: number[][];
+}
+
 export interface GameState {
+  /** Port-only overlays rendered in the game. Absent on older builds. */
+  overlay?: { version: number; layers: number; opacity: number; colors: number; mask: number; action: number };
+  visual?: VisualState;
   frame: number;
   /** game_loop's inner loop ran this frame: the game is in a room, not a menu screen. */
   play: boolean;
@@ -148,6 +165,8 @@ function parseGameState(o: Record<string, unknown>): GameState {
     throw new ParseError('items, enemies and banks must be arrays');
   }
   return {
+    overlay: o.overlay === undefined ? undefined : parseOverlay(obj(o.overlay, 'overlay')),
+    visual: o.visual === undefined ? undefined : parseVisual(obj(o.visual, 'visual')),
     frame: num(o, 'frame'),
     play: num(o, 'play') !== 0,
     god: num(o, 'god') === 1,
@@ -199,10 +218,47 @@ function parseGameState(o: Record<string, unknown>): GameState {
   };
 }
 
+function parseOverlay(o: Record<string, unknown>): NonNullable<GameState['overlay']> {
+  return {
+    version: num(o, 'version'),
+    layers: num(o, 'layers'),
+    opacity: num(o, 'opacity'),
+    colors: num(o, 'colors'),
+    mask: num(o, 'mask'),
+    action: num(o, 'action'),
+  };
+}
+
+function parseVisual(o: Record<string, unknown>): VisualState {
+  const cam = obj(o.camera, 'visual.camera');
+  if (!Array.isArray(o.masks) || !Array.isArray(o.actions)) throw new ParseError('visual tables must be arrays');
+  if (o.objects !== undefined && !Array.isArray(o.objects)) throw new ParseError('objects must be an array');
+  const objects =
+    o.objects === undefined
+      ? {}
+      : {
+          objects: (o.objects as unknown[]).map((o, i) => numbers(o, `object ${i}`, 9)),
+        };
+  return {
+    ...objects,
+    ...(o.fileStage === undefined ? {} : { fileStage: num(o, 'fileStage'), variant: num(o, 'variant') }),
+    view: num(o, 'view'),
+    camera: {
+      from: numbers(cam.from, 'camera.from', 3) as [number, number, number],
+      to: numbers(cam.to, 'camera.to', 3) as [number, number, number],
+      fov: num(cam, 'fov'),
+      roll: num(cam, 'roll'),
+    },
+    masks: o.masks.map((m, i) => numbers(m, `mask ${i}`, 12)),
+    actions: o.actions.map((a, i) => numbers(a, `action ${i}`, 11)),
+  };
+}
+
 function parseSound(o: Record<string, unknown>): Sound {
   const room: unknown[] = Array.isArray(o.room) ? o.room : [];
   const [open, close] = room;
-  if (room.length !== 2 || typeof open !== 'string' || typeof close !== 'string') throw new ParseError('snd.room: expected 2 files');
+  if (room.length !== 2 || typeof open !== 'string' || typeof close !== 'string')
+    throw new ParseError('snd.room: expected 2 files');
   return {
     set: num(o, 'set'),
     walk: str(o, 'walk'),
@@ -221,7 +277,13 @@ function parseBgm(o: Record<string, unknown>): Bgm {
   return {
     state: num(o, 'state'),
     channels: o.ch.map((c, i) => {
-      if (!Array.isArray(c) || c.length !== 3 || typeof c[0] !== 'string' || typeof c[1] !== 'number' || typeof c[2] !== 'number') {
+      if (
+        !Array.isArray(c) ||
+        c.length !== 3 ||
+        typeof c[0] !== 'string' ||
+        typeof c[1] !== 'number' ||
+        typeof c[2] !== 'number'
+      ) {
         throw new ParseError(`bgm.ch[${i}]: expected [file, playing, volume]`);
       }
       return { file: c[0], playing: c[1] !== 0, volume: c[2] };

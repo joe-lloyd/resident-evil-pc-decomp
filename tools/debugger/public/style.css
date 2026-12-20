@@ -60,3 +60,72 @@ summary { cursor: pointer; color: var(--muted); }
 #cmd-line { width: 100%; margin-top: 6px; padding: 5px 8px; background: #0a0c0e; color: var(--text); border: 1px solid var(--line); border-radius: 3px; font: inherit; }
 button { background: var(--line); color: var(--text); border: 0; padding: 2px 10px; border-radius: 3px; font: inherit; cursor: pointer; }
 input[type=checkbox] { accent-color: var(--accent); }
+
+/* Visual workspace: room map stays beside the captured camera view. */
+main { grid-template-rows: minmax(0, 1fr) 170px; grid-template-columns: minmax(0, 1fr) 330px; }
+#visual-workspace { display: grid; grid-template-rows: minmax(300px, 1.7fr) minmax(180px, 1fr); min-height: 0; overflow: auto; }
+#scene-panel { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.toolbar label { display: inline-flex; align-items: center; gap: 4px; }
+.toolbar input[type=range] { width: 75px; }
+#scene-stage { flex: 1; min-height: 100px; background: #080a0c; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#scene { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 4 / 3; object-fit: contain; image-rendering: pixelated; cursor: crosshair; }
+.scene-footer { display: flex; justify-content: space-between; gap: 8px; padding: 5px 12px; flex-wrap: wrap; font-size: 11px; }
+#scene-error { padding: 0 12px; font-size: 11px; }
+#map-panel { display: flex; flex-direction: column; }
+#map { flex: 1; height: 0; min-height: 80px; }
+#map-legend { flex-wrap: wrap; height: auto; gap: 8px; font-size: 11px; }
+#map-error { top: 38px; font-size: 11px; }
+select, input[type=number], textarea { background: #0a0c0e; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px; font: inherit; }
+select, textarea { width: 100%; }
+.toolbar select { width: auto; }
+textarea { resize: vertical; }
+#mask-depth { width: 100px; }
+.button-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+button { padding: 5px 8px; }
+button:disabled { opacity: .4; cursor: default; }
+button:hover:enabled { background: #354354; }
+#selection-details { overflow-wrap: anywhere; }
+#selection-panel p { font-size: 11px; }
+#feedback-status, #edit-status { font-size: 11px; overflow-wrap: anywhere; }
+@media (min-width: 1600px) {
+  #visual-workspace { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: 1fr; }
+}
+@media (max-width: 900px) {
+  body { height: auto; min-height: 100vh; }
+  header { flex-wrap: wrap; gap: 8px; }
+  main { display: flex; flex-direction: column; }
+  #visual-workspace { display: flex; flex-direction: column; overflow: visible; }
+  #scene-panel { height: 520px; }
+  #map-panel { height: 330px; }
+  aside { overflow: visible; }
+  #log-panel { height: 220px; }
+}
+
+header label { display: inline-flex; align-items: center; gap: 5px; }
+header select { width: auto; }
+#visual-workspace[data-layout=scene], #visual-workspace[data-layout=map] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+#visual-workspace[data-layout=scene] #map-panel, #visual-workspace[data-layout=map] #scene-panel { display: none; }
+
+[hidden] { display: none !important; }
+.welcome { padding: 8px 14px; background: #1b2b38; font-size: 12px; }
+.welcome button { margin-left: 8px; }
+#tutorial { padding: 12px 18px; background: #172a36; border-bottom: 2px solid var(--accent); flex-shrink: 0; }
+#tutorial > div { display: flex; align-items: center; gap: 8px; }
+#tour-title, #tour-step { flex: 1; }
+#tour-text { margin: 8px 0 12px; max-width: 1100px; line-height: 1.6; }
+.tour-highlight { box-shadow: inset 0 0 0 2px var(--accent); }
+.sw.wall { background: transparent; border: 1px solid #ff7777; }
+
+#ingame-help { display: none; padding: 18px; color: var(--muted); max-width: 760px; line-height: 1.7; }
+#ingame-help strong { color: var(--text); }
+#visual-workspace[data-layout=native] { grid-template-columns: 1fr; grid-template-rows: auto minmax(220px,1fr); }
+#visual-workspace[data-layout=native] #ingame-help { display: block; }
+#visual-workspace[data-layout=native] #scene-stage,
+#visual-workspace[data-layout=native] #scene-panel > .scene-footer,
+#visual-workspace[data-layout=native] #scene-error,
+#visual-workspace[data-layout=native] #live-toggle,
+#visual-workspace[data-layout=native] .toolbar label:has(#capture-rate),
+#visual-workspace[data-layout=native] .toolbar label:has(#scene-source),
+#visual-workspace[data-layout=native] #capture-status { display: none; }
+#visual-workspace[data-layout=native] #scene-panel { min-height: auto; }

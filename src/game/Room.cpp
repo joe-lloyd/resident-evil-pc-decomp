@@ -1,6 +1,7 @@
 // Room.cpp - Room sprite, camera, and background management
 // Decompiled from Ghidra
 #include "../Globals.h"
+#include "TestMode.h"
 #include "FileLoader.h"
 #include "SpriteRenderer.h"
 #include <cstdio>
@@ -282,6 +283,7 @@ void Room_LoadCameraSprites(void) // 0x004757c0
         } while (grpIdx < (unsigned int)(*spriteGroupBase));
     }
     g_RdtPointer->sprites_count = totalCount;
+    TestMode_CameraLoaded(); // Port addition: inspector edits belong to this load only.
 }
 
 // ============================================================================

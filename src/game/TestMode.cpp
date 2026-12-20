@@ -7,6 +7,7 @@
 #include "../platform/platform.h"
 #include "TestMode.h"
 #include "Feedback.h"
+#include "dc/ArrangeStages.h"
 #include "../marni/MarniSystem.h"
 #include "../marni/MarniSound.h"
 #include <cstdarg>
@@ -32,8 +33,34 @@ static int          s_pendingRoom = -1;
 static char         s_shotPath[260];
 static int          s_shotPending = 0;
 static int          s_clientSeen = 0;      // plat_test_link_client_id at the last tick
-static char         s_body[8192];
-static char         s_lastBody[8192];
+static char         s_body[32768];
+static char         s_lastBody[32768];
+
+// Port additions: inspector state has no original address. All mask edits are
+// temporary; camera loads and a new test client discard them.
+static int s_inspect = 0;
+// Port-only state, outside the original reset/save blocks; no original address.
+static InspectorOverlay s_overlay = { 0, 30, 0, -1, -1 };
+const InspectorOverlay& TestMode_Overlay(void) { return s_overlay; }
+static unsigned int s_view = 0;
+static unsigned char s_maskEdited[128];
+static RoomSprEntry s_maskOriginal[128];
+
+void TestMode_CameraLoaded(void)
+{
+    s_view++;
+    s_overlay.mask = s_overlay.action = -1;
+    TestMode_ClearOverlayCache();
+    memset(s_maskEdited, 0, sizeof(s_maskEdited));
+}
+
+static void reset_mask_edits(void)
+{
+    for (int i = 0; i < 128; i++) {
+        if (s_maskEdited[i]) g_RoomSprEntries[i] = s_maskOriginal[i];
+    }
+    memset(s_maskEdited, 0, sizeof(s_maskEdited));
+}
 
 static int          s_port = 0;
 static int          s_god = 0;
@@ -125,6 +152,9 @@ static void capture_before_present(void)
     g_MarniBeforePresent = NULL;
     s_shotPending = 0;
     int ok = g_MarniFrameBuffer.SaveBitmapToFile(s_shotPath);
+    // Port addition: stamp the captured image with the state at this present.
+    const char* state = GameState_Json();
+    if (state) { plat_test_link_send(state); plat_test_link_send("\n"); }
     reply("{\"t\":\"ack\",\"cmd\":\"shot\",\"ok\":%d,\"frame\":%u}\n", ok ? 1 : 0, s_frame);
 }
 
@@ -174,6 +204,47 @@ static void on_command(const char* line)
         s_shotPending = 1;
         g_MarniBeforePresent = capture_before_present;
         return;
+    } else if (strcmp(cmd, "inspect") == 0 && (a == 0 || a == 1)) {
+        s_inspect = a;
+        if (!a) {
+            reset_mask_edits();
+            s_overlay.layers = 0;
+            s_overlay.mask = s_overlay.action = -1;
+            TestMode_ClearOverlayCache();
+        }
+        s_forceState = 1;
+    } else if (strcmp(cmd, "overlay") == 0) {
+        unsigned int view = 0;
+        int layers = -1, opacity = -1, colors = -1, mask = -2, action = -2;
+        char extra;
+        const int n = sscanf(rest, "%i %i %i %u %i %i %c", &layers, &opacity, &colors, &view, &mask, &action, &extra);
+        if (!s_inspect || n != 6 || layers < 0 || layers > 63 || opacity < 0 || opacity > 80 ||
+            colors < 0 || colors > 2 || mask < -1 || mask >= 128 || action < -1 || action >= 32 ||
+            ((mask >= 0 || action >= 0) && (view != s_view || !g_RdtPointer)) ||
+            (mask >= 0 && mask >= g_RdtPointer->sprites_count)) {
+            reply("{\"t\":\"ack\",\"cmd\":\"overlay\",\"ok\":0,\"frame\":%u}\n", s_frame);
+            return;
+        }
+        s_overlay = { (unsigned int)layers, opacity, colors, mask, action };
+        s_forceState = 1;
+    } else if (strcmp(cmd, "mask-edit") == 0) {
+        unsigned int view = 0;
+        int slot = -1, active = -1, depth = -1;
+        const int n = sscanf(rest, "%u %i %i %i", &view, &slot, &active, &depth);
+        if (!s_inspect || n != 4 || view != s_view || !g_RdtPointer ||
+            slot < 0 || slot >= 128 || slot >= g_RdtPointer->sprites_count ||
+            (active != 0 && active != 1) || depth < 0 || depth > 65535) {
+            reply("{\"t\":\"ack\",\"cmd\":\"mask-edit\",\"ok\":0,\"frame\":%u}\n", s_frame);
+            return;
+        }
+        if (!s_maskEdited[slot]) s_maskOriginal[slot] = g_RoomSprEntries[slot];
+        s_maskEdited[slot] = 1;
+        g_RoomSprEntries[slot].active = (unsigned char)active;
+        g_RoomSprEntries[slot].posData = (unsigned short)depth;
+        s_forceState = 1;
+    } else if (strcmp(cmd, "mask-reset") == 0 && s_inspect && (unsigned int)a == s_view) {
+        reset_mask_edits();
+        s_forceState = 1;
     } else if (strcmp(cmd, "room") == 0 && a >= 0 && b >= 0) {
         s_pendingStage = a;
         s_pendingRoom = b;
@@ -423,9 +494,62 @@ const char* GameState_Json(void)
         put("%s\"%s\"", i ? "," : "", f ? f : "");
     }
     put("]}");
+    put(",\"overlay\":{\"version\":1,\"layers\":%u,\"opacity\":%d,\"colors\":%d,\"mask\":%d,\"action\":%d}",
+        s_overlay.layers, s_overlay.opacity, s_overlay.colors, s_overlay.mask, s_overlay.action);
+    // Port addition: opt-in live geometry. These are the runtime tables, so
+    // script-disabled pickups and masks are represented as the game sees them.
+    if (s_inspect && g_RdtPointer && g_roomCameraId < g_RdtPointer->cameras_count) {
+        const RDT_Camera* cams = (const RDT_Camera*)((const char*)g_RdtPointer + sizeof(RDT));
+        const RDT_Camera& cam = cams[g_roomCameraId];
+        const unsigned char fileStage = room_file_stage();
+        int variant = (g_main_state_flags & MSF_CHAR_VARIANT) ? 1 : 0;
+        if (g_bDcMode && !dc_room_has_char_variant(fileStage, g_roomId)) variant = 0;
+        put(",\"visual\":{\"fileStage\":%d,\"variant\":%d,\"view\":%u,\"camera\":{\"from\":[%d,%d,%d],\"to\":[%d,%d,%d],\"fov\":%d,\"roll\":%d},\"masks\":[",
+            (int)fileStage, variant, s_view, cam.cam_from_x, cam.cam_from_y, cam.cam_from_z,
+            cam.cam_to_x, cam.cam_to_y, cam.cam_to_z, cam.fov, cam.roll);
+        for (int i = 0; i < g_RdtPointer->sprites_count && i < 128; i++) {
+            const RoomSprEntry& e = g_RoomSprEntries[i];
+            const TextureDesc& t = e.texDesc;
+            put("%s[%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%u,%d]", i ? "," : "",
+                i, (int)e.active, (int)e.id, (int)t.screenX + 160, (int)t.screenY + 120,
+                (int)t.texU, (int)t.texV, (int)t.width, (int)t.height, (int)e.posData,
+                (unsigned int)t.flags, (int)s_maskEdited[i]);
+        }
+        put("],\"actions\":[");
+        bool firstAction = true;
+        for (int i = 0; i < 24; i++) {
+            const unsigned char* e = g_RoomActionTable + i * 12;
+            if (!e[0]) continue; // inactive slots may contain stale pointers
+            const unsigned short* zone = *(const unsigned short* const*)(e + 8);
+            if (!zone) continue;
+            const unsigned char* record = (const unsigned char*)zone;
+            const bool pickup = record[-2] == 0x18; // item_model_set; generic AOTs have a handler at +8
+            put("%s[%d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%d]", firstAction ? "" : ",",
+                i, (int)e[0], (int)e[1], (unsigned int)zone[0], (unsigned int)zone[1],
+                (unsigned int)zone[2], (unsigned int)zone[3],
+                (unsigned int)*(const unsigned short*)(e + 2),
+                (unsigned int)*(const unsigned short*)(e + 4),
+                (unsigned int)*(const unsigned short*)(e + 6), pickup ? (int)record[8] : -1);
+            firstAction = false;
+        }
+        put("],\"objects\":[");
+        bool firstObject = true;
+        for (int i = 0; i < g_RdtPointer->omodel_slot_count && i < 8; i++) {
+            const unsigned char* obj = (const unsigned char*)g_omodel_table[i];
+            if (!obj || !(obj[0] & 1)) continue;
+            // Runtime omodel layout: update_room_objects (0x00474090),
+            // CmdFunctions.cpp cmd_omodel_set (0x00461ac0).
+            put("%s[%d,%u,%d,%d,%d,%d,%d,%d,%d]", firstObject ? "" : ",", i, (unsigned int)obj[0],
+                *(const int*)(obj + 0x34), *(const int*)(obj + 0x38), *(const int*)(obj + 0x3c),
+                (int)*(const short*)(obj + 0x8a), (int)*(const short*)(obj + 0x8c),
+                (int)*(const short*)(obj + 0x8e), (int)*(const short*)(obj + 0x74));
+            firstObject = false;
+        }
+        put("]}");
+    }
     // Do not persist or send a truncated JSON document.
     if (s_len >= (int)sizeof(s_body)) return NULL;
-    static char json[8500]; // Port addition: includes the shared body and test-link envelope.
+    static char json[33000]; // Port addition: includes the shared body and test-link envelope.
     snprintf(json, sizeof(json), "{\"t\":\"state\",\"frame\":%u,%s}", s_frame, s_body);
     return json;
 }
@@ -441,6 +565,10 @@ void TestMode_Tick(int gameFrame)
     // line straight away even if the game is idle.
     if (plat_test_link_client_id() != s_clientSeen) {
         s_clientSeen = plat_test_link_client_id();
+        reset_mask_edits();
+        s_inspect = 0;
+        s_overlay = { 0, 30, 0, -1, -1 };
+        TestMode_ClearOverlayCache();
         memset(s_heldUntil, 0, sizeof(s_heldUntil));
         s_forceState = 1;
     }

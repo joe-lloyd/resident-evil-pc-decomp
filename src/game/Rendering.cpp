@@ -3,6 +3,7 @@
 #include "../Globals.h"
 #include "RebFiles.h"
 #include "Feedback.h"
+#include "TestMode.h"
 #include "../platform/platform.h"
 #include "../DebugPrint.h"
 #include "../marni/MarniSystem.h"
@@ -77,6 +78,25 @@ void RenderFeedbackFrame(MarniHandle frozen, const char* const* lines, int count
     }
     g_pendingSpriteCount = 0;
     dx->Present();
+}
+
+// Port addition: flush only the label sprites appended here. Preserve the
+// scene's queues and shared text buffer; this runs after the ordinary 2D pass.
+void RenderInspectorText(int x, int y, const char* text)
+{
+    MarniDX* dx = Marni_DX();
+    if (!dx) return;
+    const int first = g_pendingSpriteCount;
+    char saved[sizeof(PRINT_TEXT_BUFFER)];
+    memcpy(saved, PRINT_TEXT_BUFFER, sizeof(saved));
+    snprintf(PRINT_TEXT_BUFFER, sizeof(PRINT_TEXT_BUFFER), "%s", text);
+    PrintText8x8((short)x, (short)y, 0, 0);
+    for (int i = first; i < g_pendingSpriteCount; i++) {
+        const PendingSprite& p = g_pendingSprites[i];
+        if (p.valid) dx->DrawSprite(p.x,p.y,p.w,p.h,p.u0,p.v0,p.u1,p.v1,p.color,p.tex);
+    }
+    g_pendingSpriteCount = first;
+    memcpy(PRINT_TEXT_BUFFER, saved, sizeof(saved));
 }
 
 // ============================================================================
@@ -543,6 +563,7 @@ void FrameRateGovernor(void)
             }
 
             if (!g_DisablePad) {
+                TestMode_DrawOverlay(); // Port addition: after scene, before captures/present.
                 MarniPresent();
             }
             g_numFramesPresented++;
