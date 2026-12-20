@@ -98,7 +98,8 @@ export const yard: DayRoom = {
     [],
     [],
     { x0: 7200, x1: 8800, z0: 17000, z1: 20740 },
-    [],
+    // At the crank she must see the whole pull. Camera 4 cuts off the pine.
+    { x0: 18400, x1: 21700, z0: 16300, z1: 20400, fixed: true },
     { x0: 9700, x1: 14200, z0: 6300, z1: 8800 },
     { x0: 3400, x1: 9000, z0: 14500, z1: 20740 },
   ],

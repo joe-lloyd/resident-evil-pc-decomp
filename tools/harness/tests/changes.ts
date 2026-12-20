@@ -168,6 +168,18 @@ function floorOf(c: Change) {
  * cage, the camera the change fills may show no floor of its own.
  */
 async function onCamera(link: GameLink, c: Change): Promise<GameState> {
+  // Watch the winch from the crank. A view of the cleared trail alone
+  // can pass the before/after check without ever showing the pull.
+  if (c.cause.kind === 'use') {
+    await stand(link, c, c.cause.zone);
+    const s = await link.frames(20);
+    const view = c.views.find((v) => v.camera === s.camera);
+    if (!view || !existsSync(path.join(day, c.room.slug, 'renders', `cam${s.camera}.m-${c.name}.1.png`))) {
+      throw new Error(`camera ${s.camera} at the winch has no motion frames`);
+    }
+    Object.assign(c, { camera: view.camera, rects: view.rects });
+    return s;
+  }
   const json = floorOf(c);
   const touch = (json.doors ?? []).filter((d) => d.to && !opens(c.room.slug, d.zone)).map((d) => d.zone);
   const cells = walkable(json, touch);

@@ -445,6 +445,7 @@ def build():
     kit.rod("Drum lead", steel, drum, guide, 0.022, 10)
     reb.prim("cube", "Fairlead", iron, guide, (0.08, 0.15, 0.1), bevel=0.02)
     cable = reb.prim("cyl", "Winch line", steel, guide, (0.044, 0.044, 1.0))
+    cable["re_no_mask"] = True  # A static mask would put the old line back over the pull.
     collar = Vector((0.65, 0.03, 0.44))
     bpy.ops.mesh.primitive_torus_add(major_radius=0.41, minor_radius=0.035, rotation=(0, math.pi / 2, 0))
     sling = bpy.context.active_object
