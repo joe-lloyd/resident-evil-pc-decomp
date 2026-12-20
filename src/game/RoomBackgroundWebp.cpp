@@ -512,7 +512,9 @@ void room_hd_prefetch_early(void)
     for (int t = 0; t < 2; t++) {
         if (tables[t].table == NULL) continue;
         for (unsigned int i = 0; i < tables[t].count; i++) {
-            const unsigned char* tim = *(const unsigned char* const*)(tables[t].table + (int)(i * 8) + 4);
+            // A 4-byte guest slot in the room file, not a native pointer.
+            const unsigned int timAddr = *(const unsigned int*)(tables[t].table + (int)(i * 8) + 4);
+            const unsigned char* tim = (const unsigned char*)Addr32Ptr(timAddr);
             if (tim == NULL) continue;
             char key[ROOM_HD_KEY_LEN + 32];
             if (room_hd_model_key(tim, key, sizeof(key))[0] == '\0') continue;
