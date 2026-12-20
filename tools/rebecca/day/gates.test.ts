@@ -240,4 +240,8 @@ test('the mill uses the same entrance in both directions and the forest keeps it
   const trail = JSON.parse(readFileSync(new URL('./walk-forest/renders/walk.json', import.meta.url), 'utf8'));
   assert.equal(trail.frames * trail.ticks, 4 * trail.stepTicks);
   assert.ok(trail.stepTicks >= 30);
+  for (const slug of ['walk-gate', 'walk-mill']) {
+    const door = JSON.parse(readFileSync(new URL(`./${slug}/renders/walk.json`, import.meta.url), 'utf8'));
+    assert.ok(Math.floor(door.stepTicks / 2) >= door.frames * door.ticks, `${slug} would play a footstep`);
+  }
 });

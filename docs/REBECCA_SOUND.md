@@ -159,17 +159,17 @@ with the sound byte RE1's own rooms give it.
 | Ladders and the crawl's hatch | 11 | `Ladder01` |
 | The lifts | 14 | `Ev_ftn01`, `Ev_ftn02`, as RE1's lift animation does |
 | Walks between outdoor rooms | 15 | `St_path01`, `St_path02`, her steps |
-| Timber gates and sliding mill doors | 16 | the path's steps, with `Dr_gat01` and `Dr_gat02` |
+| Timber gates and sliding mill doors | 16 | `Dr_gat01` and `Dr_gat02` |
 
 Every door record in her rooms names a sound set, and none is silent.
 
 The road, the line, the estate wall and the depot use the timber gate
 (`GATES` in `scripts.ts`). The sawmill has a timber gate to the pond and
 sliding doors to the camp yard (`DOOR_STYLE`). `src/game/PathWalk.cpp` plays
-`Dr_gat01` as the walk starts. The steps wait 30 frames for the gate to
-swing, and the gate shuts with `Dr_gat02` after two steps. Pressing action or
-run after the walk's first ten pictures skips the rest, as at a door. A walk
-skipped before the gate shut plays the shut as she comes out.
+`Dr_gat01` as the door opens. The first footfall would land at half the
+stride period, so these two sequences set it just beyond the last picture.
+The gate shuts with `Dr_gat02` on exit, even if the player skips the sequence
+by pressing action or run after the first ten pictures.
 
 The pad word holds a key only on the frame it goes down. The walk checks it
 every frame, as `DoorSystem` does, so it catches every press.

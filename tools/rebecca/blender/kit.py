@@ -3805,32 +3805,22 @@ def mill_wheel(wall, y=4.6, z=2.8):
 
 def threshold(out, *, mill):
     """The camp gate swings inward. The heavier mill boards slide on a rail.
-    PathWalk plays the latch first and starts the walk one second later."""
+    Only the door and its hardware are lit. A steady push ends in black."""
     reb.clear_scene()
     scene = bpy.context.scene
     scene.world = bpy.data.worlds.new("Beyond the threshold")
     scene.world.use_nodes = True
-    scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.001, 0.0015, 0.002, 1)
+    scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0, 0, 0, 1)
     oak = reb.mat_wood("Split oak", (0.24, 0.13, 0.066))
     pine = reb.mat_wood("Old pine", (0.13, 0.084, 0.045))
     iron = mat("iron")
     rust = mat("rust")
-    gravel = reb.mat_surface("Road bed", [(0, (0.022, 0.017, 0.012)), (1, (0.16, 0.13, 0.09))], scale=22, bump=1)
-    reb.prim("cube", "Road", gravel, (0, 3, -0.08), (12, 18, 0.14))
     width = 1.16 if mill else 0.9
     height = 2.64 if mill else 1.55
     doors = []
     for side in (-1, 1):
         post = side * (width + 0.13)
         reb.prim("cube", "Post", pine, (post, 0.12, height/2), (0.24, 0.27, height + 0.38), bevel=0.012)
-        if mill:
-            reb.prim("cube", "Mill siding", boards("Wall", (0.16, 0.11, 0.065)), (post + side*2, 0.21, 1.6), (4, 0.22, 3.2))
-        else:
-            for z in (0.43, 1.2):
-                reb.prim("cube", "Fence rail", pine, (post + side*2, 0, z), (4, 0.13, 0.17))
-            for k in range(10):
-                x = side*(1.55 + (k*1.7 % 3.0))
-                rod("Spruce", pine, (x, k*0.68, 0), (x + 0.24, k*0.68, 8), 0.13 + k%3*0.06)
         hinge = bpy.data.objects.new("Door", None)
         scene.collection.objects.link(hinge)
         doors.append((side, hinge))
@@ -3868,50 +3858,29 @@ def threshold(out, *, mill):
             board("Pull foot", rust, width - 0.09, -0.18, z, (0.037, 0.09, 0.04))
         board("Pull", rust, width - 0.09, -0.224, 1.11, (0.04, 0.04, 0.24))
     if mill:
-        reb.prim("cube", "Lintel", pine, (0, 0.19, height + 0.27), (7, 0.35, 0.5))
-        reb.prim("cube", "Track", iron, (0, 0, height + 0.06), (5, 0.1, 0.08))
-        for y in (1.3, 3.8, 6.3):
-            reb.prim("cube", "Cross beam", pine, (0, y, 2.8), (6.2, 0.24, 0.25))
-            for side in (-1, 1):
-                reb.prim("cube", "Bent", pine, (side*1.72, y, 1.4), (0.22, 0.22, 2.8))
-                for k in range(7):
-                    reb.prim("cube", "Stacked lumber", oak, (side*2.15, y, k*0.115 + 0.06), (1.44, 2.44, 0.09))
-        plank_floor(-1.43, 0.02, 1.43, 7, oak)
-        lantern("Left on the stack", (-1.59, 2.14, 0.799), energy=10)
-        for k in range(3):
-            crate("Delivery", pine, (1.05, 3.9 + k*0.63, 0.002), rot=0.06*k)
-        rod("Joist brace", pine, (-1.7, 3.8, 1.65), (-0.68, 3.8, 2.8), 0.11, 6)
-        reb.point("Light on the joists", (-1.6, 3.5, 2.35), 26, (1, 0.49, 0.21), 0.65)
-    else:
-        rng = random.Random(147)
-        grass_ground(rng, (-5, 0.2, 5, 12), lambda x, y: 0, keep_out=lambda x, y: abs(x - 0.7*math.sin(0.7*y)) < 0.72 and y < 8)
-        bases = [(Vector((rng.uniform(-7, 7), rng.uniform(7, 24), -0.5)), rng.uniform(7, 13)) for _ in range(42)]
-        reb.trunks("Forest", pine, bases)
-        fv, ff = [], []
-        for k in range(28):
-            fern_x = rng.choice((-1, 1))*rng.uniform(0.8, 2.1)
-            reb.fern(rng, (fern_x, rng.uniform(0.8, 7), 0), rng.uniform(0.6, 1.1), fv, ff)
-        reb.mesh_object("Understory", fv, ff, mat("blades"))
-        reb.point("Rim light", (-2.2, 11.6, 3.2), 145, (0.56, 0.66, 0.88), 1.1)
-        reb.point("Light through the trees", (-1, 7, 3.2), 82, (0.42, 0.53, 0.7), 2)
+        reb.prim("cube", "Track", iron, (0, 0, height + 0.06), (3*width, 0.1, 0.08))
     wear(1.05)
-    reb.point("Light at the latch", (-0.8, -1.26, 1.94), 85, (1, 0.78, 0.52) if mill else (0.76, 0.82, 1), 0.56)
-    reb.point("Light beyond", (1.1, 1.5, 2.7), 60 if mill else 110, (0.51, 0.64, 0.83), 0.96)
+    reb.point("Latch light", (-0.8, -1.65, 1.94), 118, (1, 0.78, 0.52) if mill else (0.76, 0.82, 1), 0.56)
+    reb.point("Edge light", (1.3, -0.75, 0.95), 35, (0.65, 0.72, 0.9), 0.7)
+
+    def smooth(t):
+        u = min(1, max(0, t))
+        return u*u*(3 - 2*u)
 
     def pose(k):
-        t = 2*k
-        u = min(1, max(0, (t - 4)/39))
-        opened = u*u*(3 - 2*u)
+        opened = smooth((k - 5)/28)
         for side, hinge in doors:
             hinge.location.x = side*width*(1 + opened if mill else 1)
             if not mill:
-                hinge.rotation_euler.z = -side*opened*1.45
-        steps = max(0, (t - 36)/36)
-        phase = steps*math.pi
-        eye = (0.016*math.sin(phase), -1.48 + steps*0.81, 1.43 + 0.01*math.cos(2*phase))
-        return eye, (0, eye[1] + 3, 0.78 if mill else 0.46)
+                hinge.rotation_euler.z = -side*opened*1.50
+        distance = 2.85 if mill else 1.97
+        eye = (0, -distance + (distance + 0.18)*smooth((k - 18)/31), height/2)
+        return eye, (0, eye[1] + 3, eye[2])
 
-    reb.export_walk(pose, 72, out, samples=64, ticks=2, step_ticks=36)
+    # PathWalk schedules the first footfall at half the stride period and
+    # closes the gate on exit if its closing cue hasn't played yet.
+    frames, ticks = 52, 2
+    reb.export_walk(pose, frames, out, samples=64, ticks=ticks, step_ticks=2*frames*ticks)
 
 
 def summit_view():

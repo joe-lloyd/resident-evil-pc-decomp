@@ -273,7 +273,8 @@ Built so far, beyond the list above:
   how hers is built.
 - **Walks between rooms.** On the forest path Rebecca takes four steps
   over 5.33 seconds. At a timber gate the two leaves swing open, and at
-  the sawmill's yard entrance the doors slide apart. The first door byte
+  the sawmill's yard entrance the doors slide apart. Both open onto black,
+  with no scenery or footsteps. The first door byte
   selects the picture sequence in `walks` in `day/rooms.ts`. Both directions
   of a crossing share the same sequence (`src/game/PathWalk.cpp`,
   `day/walk-forest`, `day/walk-gate`, `day/walk-mill`).
