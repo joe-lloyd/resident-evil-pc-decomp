@@ -223,7 +223,7 @@ const SURFACE_DEPTH_ROOMS: ReadonlySet<string> = new Set([
   'logging-road', 'mess', 'sawmill',
   'tower-foot', 'tower-stairs', 'tower-top',
   'quarry', 'mine-entrance', 'summit-trail', 'mast',
-  'lower-yard', 'crash', 'estate-wall', 'kennels', 'cellar',
+  'lower-yard', 'crash', 'estate-wall', 'kennels', 'cellar', 'crawl',
 ]);
 
 /** Areas a camera is given by hand, by room (camera-zones.ts CameraFloor). */

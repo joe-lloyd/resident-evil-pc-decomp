@@ -99,7 +99,7 @@ const HIDING_SPOTS: readonly (readonly [slug: string, points: readonly (readonly
   ['east-path', [[26775, 7395], [5355, 11815]]],
   ['den', [[7905, 15555], [23375, 9265]]],
   ['camp-yard', [[10795, 25075], [11815, 16405]]],
-  ['crawl', [[12155, 5695]]],
+  ['crawl', [[3740, 8840], [12155, 7225], [12155, 5695]]],
   ['cellar', [[14705, 5865], [9605, 3655]]],
 ];
 
