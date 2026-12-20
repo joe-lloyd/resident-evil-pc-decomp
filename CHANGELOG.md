@@ -1,25 +1,15 @@
 # Changelog
 
-## [1.5.0](https://github.com/joe-lloyd/resident-evil-pc-decomp/compare/residentevil-v1.4.3...residentevil-v1.5.0) (2026-12-20)
+## [1.5.0](https://github.com/joe-lloyd/resident-evil-pc-decomp/compare/residentevil-v1.3.0...residentevil-v1.5.0) (2026-12-20)
 
+The first release of this fork since 1.3.0. It includes upstream's 1.4.0 to 1.4.3, whose entries follow this one.
 
 ### Features
 
-* **bump:** version bump ([7aa7a0d](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/7aa7a0d159cd41e5deafabecceb2cffad81fe804))
-
-
-### Bug Fixes
-
-* crash when a death by a zombie ocurrs in a room with a mirror ([c2b7840](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/c2b7840d1153277cdace8b8a038d975e80e86311))
-* game crash when head shooting many enemies in a row ([8217c50](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/8217c50e24579d6c35e41f74111ac341c278baac))
-* migrated ps1 and saturn bgms starts with the loops end ([324e9e9](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/324e9e96c3f628c9d3a9242353ce136ba1adecdc))
-* **saturn:** glitched rooms backgrounds in some rooms ([c694bb8](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/c694bb87e4f36f76503349d22cf33b00431f44bc))
-* **saturn:** imported saturn outfit renders the custom beretta yellow… ([e7decd7](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/e7decd74a3bcd8abe8c2fcba07a7020d12272c7a))
-* some custom emd models have transparent colors instead of solid ([ce4a316](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/ce4a316a3d5fb9c2ac3b7b9ee5d7dca57f5495b5))
-* **texture:** non dc outfits render bad texture on custom beretta ([2272c37](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/2272c379ca8f135b2f486dba0638da04f361ca3a))
-* **textures:** missing hd textures and hd tex load errors in dc and saturn modes ([4cd74b0](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/4cd74b04cdc1bbabb820c1b71b18e1687222a4f4))
-* white dot appearing in dining room main door ([ff1ceb8](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/ff1ceb8eb693ecaeae881fceef43fe5b772a09f2))
-* yawn2 floor smash effects looks like an explosion ([5820046](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/58200461ade10efba5c413791772f0f3625df961))
+* **Rebecca's Day:** a new scenario, Rebecca's day on the mountain before Chris finds her in the mansion's save room. New Game deals a third card, and choosing her starts her day; Chris's and Jill's games are unchanged. It has its own rooms, music, documents and weapons, and two people, Hal and Dana. The `REB/` overlay is not distributed: build it from the scenario's patch, `reb.rbp`, and your own USA PC files, with the asset migrator's new **Rebecca's Day** tab or `tools/rebecca/patch/apply.ts`. See the README's "Rebecca's Day" section. ([#3](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/3), [#43](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/43), [#62](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/62)–[#65](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/65))
+* **macOS:** a native 64-bit build for Apple Silicon and Intel, built from source, and a one-command update of a Mac game folder. This release has no macOS download. ([#55](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/55), [#57](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/57), [#60](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/60))
+* **Upstream 1.4.3:** the Saturn mode and its Battle Game, Western difficulty, the title OPTIONS menu, HD textures and fonts, save timestamps, and upstream's fixes to 4 November. ([#67](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/67))
+* **Developer tools:** a test mode and dev boot, a debug dashboard that streams live game state to a web page, and the hung thread's stack written to `crash.log`. ([#2](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/2), [#34](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/34), [#39](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/39))
 
 ## [1.4.3](https://github.com/ecruells/resident-evil-pc-decomp/compare/residentevil-v1.4.2...residentevil-v1.4.3) (2026-11-04)
 
