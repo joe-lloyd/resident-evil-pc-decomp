@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.5.0](https://github.com/joe-lloyd/resident-evil-pc-decomp/compare/residentevil-v1.4.3...residentevil-v1.5.0) (2026-12-20)
+
+
+### Features
+
+* **bump:** version bump ([7aa7a0d](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/7aa7a0d159cd41e5deafabecceb2cffad81fe804))
+
+
+### Bug Fixes
+
+* crash when a death by a zombie ocurrs in a room with a mirror ([c2b7840](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/c2b7840d1153277cdace8b8a038d975e80e86311))
+* game crash when head shooting many enemies in a row ([8217c50](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/8217c50e24579d6c35e41f74111ac341c278baac))
+* migrated ps1 and saturn bgms starts with the loops end ([324e9e9](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/324e9e96c3f628c9d3a9242353ce136ba1adecdc))
+* **saturn:** glitched rooms backgrounds in some rooms ([c694bb8](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/c694bb87e4f36f76503349d22cf33b00431f44bc))
+* **saturn:** imported saturn outfit renders the custom beretta yellow… ([e7decd7](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/e7decd74a3bcd8abe8c2fcba07a7020d12272c7a))
+* some custom emd models have transparent colors instead of solid ([ce4a316](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/ce4a316a3d5fb9c2ac3b7b9ee5d7dca57f5495b5))
+* **texture:** non dc outfits render bad texture on custom beretta ([2272c37](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/2272c379ca8f135b2f486dba0638da04f361ca3a))
+* **textures:** missing hd textures and hd tex load errors in dc and saturn modes ([4cd74b0](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/4cd74b04cdc1bbabb820c1b71b18e1687222a4f4))
+* white dot appearing in dining room main door ([ff1ceb8](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/ff1ceb8eb693ecaeae881fceef43fe5b772a09f2))
+* yawn2 floor smash effects looks like an explosion ([5820046](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/58200461ade10efba5c413791772f0f3625df961))
+
 ## [1.4.3](https://github.com/ecruells/resident-evil-pc-decomp/compare/residentevil-v1.4.2...residentevil-v1.4.3) (2026-11-04)
 
 
