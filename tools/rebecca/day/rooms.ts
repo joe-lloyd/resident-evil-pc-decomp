@@ -220,7 +220,7 @@ const KIT_ROOMS: readonly (readonly [slug: string, stage: number, room: number, 
  */
 const SURFACE_DEPTH_ROOMS: ReadonlySet<string> = new Set([
   'platform', 'depot',
-  'logging-road', 'mess', 'sawmill',
+  'logging-road', 'mess', 'sawmill', 'pond', 'flume',
   'tower-foot', 'tower-stairs', 'tower-top',
   'quarry', 'mine-entrance', 'summit-trail', 'mast',
   'lower-yard', 'crash', 'estate-wall', 'kennels', 'cellar', 'crawl',

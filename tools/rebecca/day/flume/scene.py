@@ -142,7 +142,7 @@ def build():
     rope_m = reb.mat_plain("Rope", (0.32, 0.27, 0.18), 0.9)
 
     # ---- Ground: the clearing and the mountain falling away north into the valley.
-    reb.terrain("Mountainside", floor_m, (-20, 40), (-40, 30), height, step=0.5)
+    reb.terrain("Mountainside", floor_m, (-20, 40), (-40, 46), height, step=0.5)
     reb.terrain("Far slope", floor_m, (-60, 80), (-90, 70), lambda x, y: height(x, y) - 0.5, step=4.0)
     kit.path_strip("Path from the pond", reb.mat_plain("Trodden", (0.06, 0.045, 0.03), 0.9), [(6.4, 22.0), (6.5, 16.0), (6.5, 13.4), (6.8, 11.8)], height, width=0.55)
     rv, rf = [], []
@@ -262,7 +262,6 @@ def build():
     kit.text("Flume sign words 2", "NO RIDING", mat("red paint"), (7.2, 11.555, 1.6), size=0.14, rot=(math.pi / 2, 0, math.pi))
 
     # ---- The view down: the valley, its ridges in the haze, the forest round the clearing.
-    kit.vista(rng, (TX, Y0 - 20), (0.0, -1.0), below=-80.0)
     cams = ((3.0, 12.6), (13.6, 5.6), (12.8, 14.6))
 
     def keep_out(x, y):
@@ -275,7 +274,10 @@ def build():
         if abs(x - TX) < 3 and y > Y1 and y < Y1 + 8:
             return True
         return any((x - cx) ** 2 + (y - cy) ** 2 < 9 for cx, cy in cams)
-    kit.forest(rng, height, keep_out, (-20, -40, 40, 30), count=230, spacing=1.8, tall=(13, 22), ferns=90, needles=700, dead=0.1)
+    kit.forest(rng, height, keep_out, (-20, -40, 40, 30), count=380, spacing=1.7, tall=(13, 22), ferns=160, needles=700, dead=0.08)
+    kit.forest(random.Random(28), height, lambda x, y: False, (-16, 31, 18, 44),
+               count=96, spacing=1.6, tall=(12, 20), ferns=0, needles=0)
+    kit.grass_ground(rng, (-10, 5, 28, 24), height, keep_out=keep_out, per_m2=16)
     fv, ff = [], []
     for _ in range(70):
         x, y = rng.choice((rng.uniform(X0 - 4, DECK[0]), rng.uniform(DECK[1], X1 + 5))), rng.uniform(EDGE_Y + 0.5, Y1 + 5)
@@ -294,6 +296,11 @@ def build():
                          sky=((0.6, 0.62, 0.63), (0.4, 0.42, 0.45), 1.15))
     sun.data.angle = math.radians(18)
     sun.rotation_euler[0] = math.radians(30)
+    kit.overcast_sky(glow=(0.6, -1.0))
+    crest = [(-85, 2), (-42, -9), (-14, 1), (12, -12), (47, 2)]
+    ranges = [{"at": 310, "depth": 155, "rise": crest, "roll": 2}, *kit.RANGES]
+    kit.backdrop((TX, 10, 4), toward=(0, -1), spread=200, ranges=ranges, below=-105,
+                 near=48, forest_to=1800, trees=110000, mist=28, rng=random.Random(14))
 
     anim = kit.Anim(16)
     anim.ripple(water, speed=2)

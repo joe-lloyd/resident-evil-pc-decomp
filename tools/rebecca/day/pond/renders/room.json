@@ -204,7 +204,7 @@
    "z0": 11402,
    "x1": 2110,
    "z1": 11463,
-   "name": "Probe: Mill wall"
+   "name": "Probe: Water wheel"
   },
   {
    "shape": "box",
@@ -236,7 +236,7 @@
    "z0": 12170,
    "x1": 2110,
    "z1": 12480,
-   "name": "Probe: Mill wall"
+   "name": "Probe: Water wheel"
   },
   {
    "shape": "box",

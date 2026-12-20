@@ -159,7 +159,7 @@ def build():
         if RACE_EW[0] - 0.1 < x < DAM[1] and RACE_EW[2] - 3 < y < RACE_EW[3]:
             return -1.2
         return h
-    reb.terrain("Bank", bank, (-14, 40), (-20, 32), ground_h, step=0.35)
+    reb.terrain("Bank", bank, (-41, 67), (-33, 45), ground_h, step=0.35)
     reb.prim("cube", "Pond", water, (20.0, (SHORE_Y - 14) / 2 + 0.1, POND_Z), (28.0, SHORE_Y + 14 + 0.2, 0.02))
     race = [reb.prim("cube", "Race water", water, ((RACE_NS[0] + RACE_NS[1]) / 2, (RACE_NS[2] - 3 + RACE_NS[3]) / 2, RACE_Z), (RACE_NS[1] - RACE_NS[0], RACE_NS[3] - RACE_NS[2] + 3, 0.02)),
             reb.prim("cube", "Race water, east leg", water, ((RACE_EW[0] + RACE_EW[1]) / 2, (RACE_EW[2] - 3 + RACE_EW[3]) / 2, RACE_Z + 0.04), (RACE_EW[1] - RACE_EW[0], RACE_EW[3] - RACE_EW[2] + 3, 0.02))]
@@ -343,18 +343,21 @@ def build():
             return True
         if DAM[0] - 0.5 < x < 34 and -14 < y < SHORE_Y + 0.4:
             return True
-        if x < MILL_X + 0.5 and y > -8:
+        if -10 < x < MILL_X + 0.5 and -8 < y < 14:
             return True
         if abs(x - 4.3) < 1.5 and y < Y0 + 0.5 or abs(x - 8.2) < 1.5 and y < 0:
             return True
         return any((x - cx) ** 2 + (y - cy) ** 2 < 9 for cx, cy in cams)
-    kit.forest(rng, height, keep_out, (-16, -24, 46, 32), count=120, spacing=1.8, tall=(13, 22), ferns=100, needles=700, dead=0.1)
+
+    kit.forest(rng, height, keep_out, (-21, -28, 48, 36), count=530, spacing=1.7, tall=(12, 23), ferns=280, needles=700, dead=0.06)
+    kit.grass_ground(rng, (-6, -19, 38, 22), height, keep_out=keep_out, per_m2=12)
 
     # ---- Light: noon under cloud, mist lying on the water.
     sun = kit.time_light("noon", sun_heading=200, sun_energy=3.2, mist=((14.0, 0.0, 0.2), (60.0, 50.0, 2.2), 0.012),
-                         sky=((0.52, 0.55, 0.56), (0.36, 0.39, 0.42), 0.95))
+                         sky=((0.6, 0.62, 0.63), (0.4, 0.42, 0.45), 1.35))
     sun.data.angle = math.radians(18)
     sun.rotation_euler[0] = math.radians(30)
+    kit.overcast_sky(glow=(0.6, -1.0))
 
     anim = kit.Anim(16)
     anim.ripple(water)
