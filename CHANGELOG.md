@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.5.0](https://github.com/joe-lloyd/resident-evil-pc-decomp/compare/residentevil-v1.3.0...residentevil-v1.5.0) (2026-12-20)
+
+The first release of this fork since 1.3.0. It includes upstream's 1.4.0 to 1.4.3, whose entries follow this one.
+
+### Features
+
+* **Rebecca's Day:** a new scenario, Rebecca's day on the mountain before Chris finds her in the mansion's save room. New Game deals a third card, and choosing her starts her day; Chris's and Jill's games are unchanged. It has its own rooms, music, documents and weapons, and two people, Hal and Dana. The `REB/` overlay is not distributed: build it from the scenario's patch, `reb.rbp`, and your own USA PC files, with the asset migrator's new **Rebecca's Day** tab or `tools/rebecca/patch/apply.ts`. See the README's "Rebecca's Day" section. ([#3](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/3), [#43](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/43), [#62](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/62)–[#65](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/65))
+* **macOS:** a native 64-bit build for Apple Silicon and Intel, built from source, and a one-command update of a Mac game folder. This release has no macOS download. ([#55](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/55), [#57](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/57), [#60](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/60))
+* **Upstream 1.4.3:** the Saturn mode and its Battle Game, Western difficulty, the title OPTIONS menu, HD textures and fonts, save timestamps, and upstream's fixes to 4 November. ([#67](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/67))
+* **Developer tools:** a test mode and dev boot, a debug dashboard that streams live game state to a web page, and the hung thread's stack written to `crash.log`. ([#2](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/2), [#34](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/34), [#39](https://github.com/joe-lloyd/resident-evil-pc-decomp/pull/39))
+
 ## [1.4.3](https://github.com/ecruells/resident-evil-pc-decomp/compare/residentevil-v1.4.2...residentevil-v1.4.3) (2026-11-04)
 
 
