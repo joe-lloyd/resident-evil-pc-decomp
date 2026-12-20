@@ -29,3 +29,16 @@ SoundProbe test-mode sound probe g_soundProbe, typed access only
 SoundProbeBank member of SoundProbe, typed access only
 TextureCLUTCache g_CLUTCache[256] in src/game/TextureLoader.cpp, typed access only
 VRAMPage s_vramPages in src/game/TextureLoader.cpp, typed access and memset of its own sizeof
+BonusModel bonus outfit lookup result (row, overlay name), src/game/Bonus.h, typed access only
+Found local list of HD icon pictures in ComposeHdIconPage, src/game/TextureLoader.cpp, a std::vector
+HdFont TrueType font slots s_fonts, src/game/HdText.cpp, typed access only
+HdIconRegion HD icon regions in a std::vector, src/game/TextureLoader.cpp, typed access only
+HdPending HD texture decode queue, src/marni/MarniSystem.cpp, host renderer state
+OptFunction const options-menu binding table kFunctions, src/game/GameOptions.cpp, typed access only
+OptRow options-menu row table s_rows, src/game/GameOptions.cpp, typed access only
+OutfitDef const bonus outfit table kOutfits, src/game/Bonus.cpp, typed access only
+OutfitSource member of OutfitDef, typed access only
+Tim8 local TIM view in the HD skin check, src/game/EntityModelLoader.cpp, typed access only
+TitleGlyph title-menu font glyph table s_glyphs, src/game/TitleMenuFont.cpp, typed access only
+TitleSheet const title sheet table kTitleSheets, src/game/TitleMenuFont.cpp, typed access only
+TitleSheetLine const title sheet line tables, src/game/TitleMenuFont.cpp, typed access only

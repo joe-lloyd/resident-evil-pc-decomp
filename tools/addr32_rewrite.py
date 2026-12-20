@@ -402,8 +402,11 @@ def apply(rw, dry):
     for (f, off), items in rw.edits.items():
         by_file.setdefault(os.path.normpath(f), {}).setdefault(off, set()).update(items)
     root = os.path.join(os.getcwd(), 'src')
+    vendored = os.path.join(root, 'third_party')
     for f, offs in sorted(by_file.items()):
-        if not os.path.abspath(f).startswith(root):
+        # Vendored libraries (stb_truetype, Khronos headers) are ordinary host
+        # code with no guest addresses in them: leave them as shipped.
+        if not os.path.abspath(f).startswith(root) or os.path.abspath(f).startswith(vendored):
             continue
         data = source(f)
         for off, items in list(offs.items()):

@@ -5,6 +5,20 @@
 
 #include <string.h>
 
+#include "platform/platform.h"
+
+// The title options menu's platform hooks live in the app's main.cpp, which
+// re1_tests does not link. Nothing here opens a window or restarts.
+void plat_display_request_apply(void) {}
+void plat_request_quit(void) {}
+void plat_request_restart(void) {}
+BOOL plat_display_desktop_size(int* width, int* height)
+{
+    if (width)  *width = 0;
+    if (height) *height = 0;
+    return FALSE;
+}
+
 namespace {
 
 struct Entry { const char* name; TestFn fn; };
