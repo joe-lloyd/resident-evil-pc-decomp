@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <mach-o/dyld.h>
 
 #include "Globals.h"
 #include "game/Feedback.h"
@@ -72,6 +73,44 @@ static void GuestCall(void (*fn)(void))
 // Game entry points, each run through GuestCall.
 // ---------------------------------------------------------------------------
 static SDL_Window* s_window = NULL;
+
+// ---------------------------------------------------------------------------
+// The title options menu's platform hooks (platform.h), as the Linux build
+// has them: display changes are applied by the loop between two frames, and a
+// restart ends the loop and re-executes the binary after the teardown.
+// ---------------------------------------------------------------------------
+static BOOL s_displayApplyPending = FALSE;
+static BOOL s_restartRequested = FALSE;
+extern void plat_single_instance_release(void);   // linux/config.cpp
+
+void plat_display_request_apply(void)
+{
+    s_displayApplyPending = TRUE;
+}
+
+void plat_request_restart(void)
+{
+    s_restartRequested = TRUE;
+    g_bQuitFlag = TRUE;
+}
+
+void plat_request_quit(void)
+{
+    g_bQuitFlag = TRUE;
+}
+
+BOOL plat_display_desktop_size(int* width, int* height)
+{
+    SDL_DisplayMode mode;
+    if (SDL_GetDesktopDisplayMode(0, &mode) != 0) {
+        if (width)  *width = 0;
+        if (height) *height = 0;
+        return FALSE;
+    }
+    if (width)  *width = mode.w;
+    if (height) *height = mode.h;
+    return TRUE;
+}
 static int s_loopResult = 1;
 static BOOL s_graphicsReady = FALSE;
 
@@ -311,9 +350,23 @@ int main(int argc, char** argv)
                 running = 0;
                 break;
             case SDL_WINDOWEVENT:
-                if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) g_bWindowFocused = TRUE;
-                else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) g_bWindowFocused = FALSE;
+                // 0x004411e2 (WM_ACTIVATE): the focus flag, and the sounds
+                // paused with the game.
+                if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) {
+                    g_bWindowFocused = TRUE;
+                    GuestCall(ResumePausedSounds);
+                }
+                else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
+                    g_bWindowFocused = FALSE;
+                    GuestCall(PauseSounds);
+                }
                 else if (e.window.event == SDL_WINDOWEVENT_CLOSE) running = 0;
+                else if (e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+                    // A fullscreen switch lands asynchronously; let the
+                    // backend re-read the drawable size.
+                    MarniDX* dx = Marni_DX();
+                    if (dx != NULL) dx->HandleWindowMessage(NULL, WM_SIZE, 0, 0);
+                }
                 break;
             case SDL_KEYDOWN:
                 plat_key_event(e.key.keysym.scancode, TRUE);
@@ -337,6 +390,21 @@ int main(int argc, char** argv)
         }
 
         if (!running || g_bQuitFlag) break;
+
+        // Display settings changed in the title screen's options menu
+        // (platform.h): applied here, between two frames.
+        if (s_displayApplyPending) {
+            s_displayApplyPending = FALSE;
+            MarniDX* dx = Marni_DX();
+            if (dx != NULL) {
+                dx->ChangeDisplayMode(g_dwScreenWidth, g_dwScreenHeight, g_bFullScreen);
+            }
+            if (!g_bFullScreen) {
+                SDL_SetWindowPosition(s_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+            }
+            SDL_ShowCursor(g_bFullScreen ? SDL_DISABLE : SDL_ENABLE);
+            SDL_GL_SetSwapInterval(g_bVSync ? 1 : 0);
+        }
         // Losing focus pauses the game, as in the original. Test mode and
         // capture runs keep advancing so they work in the background.
         if (!g_bWindowFocused && capturePath == NULL && !TestMode_Active()) {
@@ -410,5 +478,16 @@ int main(int argc, char** argv)
     SDL_GL_DeleteContext(ctx);
     SDL_DestroyWindow(s_window);
     SDL_Quit();
+
+    if (s_restartRequested) {
+        // The single-instance lock is an flock on an open descriptor, which
+        // exec would carry into the new image, so release it first.
+        plat_single_instance_release();
+        char self[PATH_MAX];
+        uint32_t size = sizeof(self);
+        if (_NSGetExecutablePath(self, &size) == 0) execv(self, argv);
+        perror("[RE1] restart failed");
+        return 1;
+    }
     return 0;
 }

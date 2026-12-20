@@ -257,9 +257,15 @@ BOOL plat_dir_list(const char* path, PlatDirVisit visit, void* user)
     DIR* d = opendir(dirPath);
     if (d == NULL) return FALSE;
     // readdir64 / stat64 for the reason given in plat_file_mtime: the plain
-    // calls fail on 64-bit inode numbers in this 32-bit binary.
+    // calls fail on 64-bit inode numbers in this 32-bit binary. macOS has no
+    // readdir64; its plain readdir already carries 64-bit inodes.
+#if defined(__APPLE__)
+    struct dirent* e;
+    while ((e = readdir(d)) != NULL) {
+#else
     struct dirent64* e;
     while ((e = readdir64(d)) != NULL) {
+#endif
         if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
         BOOL isDir = (e->d_type == DT_DIR) ? TRUE : FALSE;
         if (e->d_type == DT_UNKNOWN || e->d_type == DT_LNK) {
