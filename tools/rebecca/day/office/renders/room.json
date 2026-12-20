@@ -51,14 +51,6 @@
   },
   {
    "shape": "box",
-   "x0": 4605,
-   "z0": 2052,
-   "x1": 7720,
-   "z1": 2113,
-   "name": "Probe: The foreman"
-  },
-  {
-   "shape": "box",
    "x0": 1797,
    "z0": 2055,
    "x1": 1858,
@@ -67,8 +59,16 @@
   },
   {
    "shape": "box",
+   "x0": 4605,
+   "z0": 2055,
+   "x1": 7720,
+   "z1": 2365,
+   "name": "Probe: Filing cabinet"
+  },
+  {
+   "shape": "box",
    "x0": 4860,
-   "z0": 2310,
+   "z0": 2565,
    "x1": 7720,
    "z1": 3130,
    "name": "Probe: Ceiling"
@@ -183,7 +183,7 @@
    "z0": 6642,
    "x1": 7720,
    "z1": 6703,
-   "name": "Probe: Door ledge.001"
+   "name": "Probe: South sill"
   }
  ],
  "anim": {
@@ -191,15 +191,15 @@
   "ticks": 3
  },
  "probe": {
-  "Ceiling": 31,
+  "Ceiling": 28,
   "Foreman's desk": 25,
   "Box stove": 21,
   "Jacket over the safe": 20,
   "Item box": 19,
   "Filing cabinet": 18,
+  "Wall n": 16,
   "Typing stand": 15,
-  "Wall n": 14,
-  "The foreman": 12,
+  "The foreman": 14,
   "Wall w": 11,
   "Desk front": 10,
   "Drawer pulled out": 9,
