@@ -43,6 +43,13 @@ test('every area map is a 128 x 128 8-bit TIM the size of RE1s, with every room 
   assert.deepEqual(bad, []);
 });
 
+test("each area's picture is the file the engine loads for that area (MainMenu.cpp g_MapFileNames)", () => {
+  const source = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'src', 'game', 'MainMenu.cpp'), 'utf8');
+  const table = /g_MapFileNames\[11\] = \{([^}]*)\}/.exec(source)![1]!;
+  const loads = [...table.matchAll(/"item_m2\/(map[0-9a-f]{2})\.tim"/g)].map((m) => `${m[1]!.toUpperCase()}.TIM`);
+  assert.deepEqual(AREAS.map((_, i) => areaFile(i)), loads.slice(0, AREAS.length));
+});
+
 test('no two rooms of an area are drawn over each other', () => {
   assert.deepEqual(
     AREAS.flatMap((a) => planArea(a.id).overlaps.map((o) => `${a.id}: ${o}`)),
