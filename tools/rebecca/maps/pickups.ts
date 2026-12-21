@@ -51,11 +51,11 @@ const SMALL = 1200;
 const word = (n: number) => `${n & 0xff}, ${(n >> 8) & 0xff}`;
 
 /**
- * A kit room's map pickup, if it has one: on free floor by a wall, clear of
- * the room's other zones (`avoid`), its model in item model slot `slot`.
- * The aot id is `id`.
+ * A kit room's map pickup, if it has one: on free floor by a wall that she
+ * can walk to (`stand`), clear of the room's other zones (`avoid`), its
+ * model in item model slot `slot`. The aot id is `id`.
  */
-export function mapLines(slug: string, floor: Floor, avoid: readonly Floor['bounds'][], id: number, slot: number): string[] {
+export function mapLines(slug: string, floor: Floor, avoid: readonly Floor['bounds'][], id: number, slot: number, stand: (x: number, z: number) => boolean = () => true): string[] {
   const m = mapIn(slug);
   if (!m) return [];
   // In a small room full of things, a smaller zone on the free floor least
@@ -71,9 +71,11 @@ export function mapLines(slug: string, floor: Floor, avoid: readonly Floor['boun
       }
     return free / all;
   };
-  const clear = spots(floor, 1, avoid)[0];
+  // Free floor walled off by furniture is no use: the mine survey once lay
+  // behind the mine office's desk and cot, which only a reach from one corner got to.
+  const clear = spots(floor, 1, avoid, stand)[0];
   // Up to a door's zone, too: the door comes first in the table and keeps its own.
-  const tight = freeFloor(floor, WALL_GAP, SMALL / 2).sort((a, b) => own(b, SMALL) - own(a, SMALL))[0];
+  const tight = freeFloor(floor, WALL_GAP, SMALL / 2).filter((q) => stand(q.x, q.z)).sort((a, b) => own(b, SMALL) - own(a, SMALL))[0];
   const [p, size] = clear ? [clear, ZONE] : tight && own(tight, SMALL) >= 0.25 ? [tight, SMALL] : [undefined, 0];
   if (!p) throw new Error(`${slug}: no free floor for the ${m.name}`);
   return [

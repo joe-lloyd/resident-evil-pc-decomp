@@ -33,6 +33,18 @@ test('each pickup has its own flag, kept while the item is there, and the model 
   assert.match(lines[7]!, /^ {4}item_aot_set\(9, \d+, \d+, 1200, 1200, 47, 3, 2, 255, .*, 182, 129, 0, 0\);$/);
 });
 
+test('a pickup lies only on floor she can walk to, not in a corner furniture walls off', () => {
+  // As the mine office's desk and cot once shut its map and the lodge's ribbons away.
+  const reachable = (x: number) => x < 7000;
+  const lines = supplyLines('lodge', floor, [180, 181, 182], 7, (x) => reachable(x));
+  const xs = lines.flatMap((l) => {
+    const m = /item_aot_set\(\d+, (\d+), \d+, (\d+),/.exec(l);
+    return m ? [Number(m[1]) + Number(m[2]) / 2] : [];
+  });
+  assert.equal(xs.length, 3);
+  assert.deepEqual(xs.filter((x) => !reachable(x)), []);
+});
+
 test('the flags stay clear of the rest of her day: 230-247, and the save room\'s 22', () => {
   assert.ok(ITEM_FLAGS.every((f) => f < 230 && f !== 22));
 });
