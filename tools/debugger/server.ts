@@ -40,7 +40,7 @@ interface LogEntry {
 }
 
 /** ITEM_* names from src/game/Types.h, so the page shows names, not ids. */
-function itemNames(root: string): Record<number, string> {
+export function itemNames(root: string): Record<number, string> {
   const names: Record<number, string> = {};
   const header = readFileSync(path.join(root, '../../src/game/Types.h'), 'utf8');
   for (const m of header.matchAll(/^#define ITEM_(\w+)\s+0x([0-9A-Fa-f]+)/gm)) {
@@ -104,7 +104,7 @@ export function changes(a: GameState, b: GameState, names: Record<number, string
 }
 
 /** The parsed state as plain JSON: the flag banks go out as hex. */
-function wire(s: GameState): unknown {
+export function wire(s: GameState): unknown {
   return { ...s, banks: s.banks.map((b) => Buffer.from(b).toString('hex')), screen: screen(s), label: roomLabel(s) };
 }
 
