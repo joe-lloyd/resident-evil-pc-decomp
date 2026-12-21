@@ -405,9 +405,10 @@ const char* GameState_Json(void)
         if (e.status_flags == 0) continue;
         // Where the model is drawn: localMatrix.t. A person's scripted walk
         // (npc_scd_02) moves only that, and `position` stays where pos_set put them.
+        // As 16 bits, like `position`: a slot parked out of the room reads -30000.
         const int* t = e.scaMatrixData.localMatrix.t;
         put("%s[%d,%d,%d,%d,%d,%d]", first ? "" : ",", (int)e.id, (int)e.status_flags,
-            t[0], t[1], t[2], (int)e.health);
+            (int)(short)t[0], (int)(short)t[1], (int)(short)t[2], (int)e.health);
         first = false;
     }
     int selFront = -1;
