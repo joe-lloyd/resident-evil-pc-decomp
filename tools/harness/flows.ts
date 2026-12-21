@@ -66,9 +66,14 @@ export async function settle(
 ): Promise<GameState> {
   const deadline = Date.now() + timeoutMs;
   let calm = 0;
+  /** What is up (a message, a menu) and the frame it came up or was last pressed on. */
+  let shown = { what: '', since: 0 };
+  /** A file read: its pickup flag stays up through the "has been filed" line after the reader closes. */
+  let read = false;
   for (;;) {
     if (Date.now() > deadline) throw new Error('the player never got control');
     const s = await link.frames(15);
+    if ((s.msf & PICKUP_SCREEN) === 0) read = false;
     if (where(s) && inControl(s) && !messageOnScreen(s)) {
       // Three calm looks (45 frames): a room script opens its arrival
       // message a moment after the room starts playing.
@@ -76,10 +81,47 @@ export async function settle(
       continue;
     }
     calm = 0;
+    if (reading && !read && (s.msf & PICKUP_SCREEN) !== 0) {
+      await readFile(link, reading.pages(s));
+      read = true;
+      continue;
+    }
+    const what = messageOnScreen(s) ? `message ${s.messageId}` : screen(s);
+    if (what !== shown.what) shown = { what, since: s.frame };
+    // Filmed, each stays up long enough to read; a page of the same message counts from the press.
+    if (reading && s.frame - shown.since < reading.frames) continue;
+    shown.since = s.frame;
     if (messageOnScreen(s)) await link.tap(Key.action, 3);
     // An item pickup or the status screen: back out with cancel.
     else if (screen(s) === 'menu') await link.tap(Key.run, 3);
   }
+}
+
+/** MSF_PICKUP_SCREEN (src/Globals.h): the file reader a file's pickup opens. */
+const PICKUP_SCREEN = 0x100;
+
+/**
+ * Filmed runs read at a viewer's pace: each message and menu held `frames`
+ * before she presses on, and a file she picks up read page by page; `pages`
+ * says how many the file in the reader has (0 when it is not known).
+ */
+let reading: { frames: number; pages: (s: GameState) => number } | undefined;
+
+export function useReading(r: { frames: number; pages: (s: GameState) => number } | undefined): void {
+  reading = r;
+}
+
+/** Turn the reader's pages, holding each; past the last lights EXIT, and action closes it (tests/files.ts). */
+async function readFile(link: GameLink, pages: number): Promise<void> {
+  const hold = reading?.frames ?? 0;
+  for (let i = 0; i < pages; i++) {
+    await link.frames(hold);
+    await link.tap(Key.right, 3);
+  }
+  if (!pages) await link.frames(hold);
+  await link.frames(20);
+  await link.tap(pages ? Key.action : Key.run, 3);
+  await link.frames(40);
 }
 
 /**
@@ -91,6 +133,16 @@ let roomDataDirs: string[] = [process.env.RE1_DATA ?? '/tmp/re1-pc'];
 export function useRoomData(dirs: string[]): void {
   roomDataDirs = dirs;
 }
+
+/** The door zones of the room she is in: a step back in a fight must not take her through one. */
+let doorZones: (s: GameState) => readonly Zone[] = () => [];
+
+export function useDoorZones(zones: (s: GameState) => readonly Zone[]): void {
+  doorZones = zones;
+}
+
+/** How far a point is from a zone's edge, 0 inside it. */
+const fromZone = (z: Zone, x: number, zz: number) => Math.hypot(Math.max(z.x - x, 0, x - (z.x + z.w)), Math.max(z.z - zz, 0, zz - (z.z + z.d)));
 
 /** When on, walking stops to shoot any live enemy that comes within this range. */
 let fightBackRange = 0;
@@ -111,6 +163,12 @@ const spared: { stage: number; room: number; type: number; x: number; z: number;
 /** Shots in a row without harm before she leaves an enemy be. */
 const FRUITLESS = 5;
 const SPARE_MS = 60_000;
+/**
+ * Damage (god mode gives it back, the hurt counter keeps it) she takes in a
+ * fight with none of her shots landing before she breaks off: about five
+ * zombie bites. At the camp she took 200 between two loggers and the skidder.
+ */
+const BREAK_OFF = 80;
 const isSpared = (s: GameState, e: { type: number; x: number; z: number }) =>
   spared.some((p) => p.until > Date.now() && p.stage === s.stage && p.room === s.room && p.type === e.type && Math.hypot(p.x - e.x, p.z - e.z) < 3000);
 /** A wall or furniture between her and it: no shot she fires can land. */
@@ -650,6 +708,8 @@ export async function fight(
   };
   fighting = true;
   const room = await link.state();
+  // Damage taken since her shots last hurt anything: past BREAK_OFF she leaves the fight.
+  let hurtAtProgress = room.hurt;
   try {
     for (;;) {
       const s = await link.state();
@@ -703,7 +763,18 @@ export async function fight(
       blindSince = undefined;
       // Out of rounds: leave the rest standing and walk on.
       if (rounds(s) === 0) return shots;
-      if (!LEAPERS.includes(target.type) && d < 1800 && backed < 3) {
+      if (s.hurt - hurtAtProgress >= BREAK_OFF) {
+        // Hit again and again while nothing she fires lands: she is pinned
+        // (between two loggers and a skidder at the camp). Leave them for now and get on.
+        for (const { e } of live) spared.push({ stage: s.stage, room: s.room, type: e.type, x: e.x, z: e.z, until: Date.now() + SPARE_MS });
+        if (process.env.HARNESS_TRACE) console.log(`    fight: hurt ${s.hurt - hurtAtProgress} with nothing hit; breaking off`);
+        return shots;
+      }
+      // Stepping back from one that would grab her, unless that walks her into another.
+      const back = { x: s.player.x - ((target.x - s.player.x) / Math.max(d, 1)) * 700, z: s.player.z - ((target.z - s.player.z) / Math.max(d, 1)) * 700 };
+      // A hit throws her back too, about 600: at the kennels a step back and a dog's hit put her through the gate.
+      const behind = live.some(({ e }) => e !== target && Math.hypot(e.x - back.x, e.z - back.z) < 1500) || doorZones(s).some((z) => fromZone(z, back.x, back.z) < 900);
+      if (!LEAPERS.includes(target.type) && d < 1800 && backed < 3 && !behind) {
         // Close enough to grab her: step back before the next shot.
         await release();
         await faceTowards(link, target.x, target.z).catch(() => undefined);
@@ -727,12 +798,16 @@ export async function fight(
         await link.frames(wantLow ? 12 : 6);
       }
       const before = target.hp;
+      const loaded = rounds(s);
       await link.tap(Key.action, 3);
-      shots++;
       const after = await link.frames(16);
+      // A tap while she staggers from a hit fires nothing: count the rounds that left the gun.
+      const fired = rounds(after) < loaded;
+      if (fired) shots++;
       const same = after.enemies.find((e) => e.type === target.type && Math.hypot(e.x - target.x, e.z - target.z) < 2500);
+      if (!same || same.hp < before) hurtAtProgress = after.hurt;
       misses = same && same.hp === before ? misses + 1 : 0;
-      fruitless = same && same.hp === before ? fruitless + 1 : 0;
+      if (fired) fruitless = same && same.hp === before ? fruitless + 1 : 0;
       if (fruitless >= FRUITLESS) {
         // Nothing she fires reaches it: leave it be and get on.
         spared.push({ stage: s.stage, room: s.room, type: target.type, x: target.x, z: target.z, until: Date.now() + SPARE_MS });

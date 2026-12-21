@@ -20,12 +20,22 @@ export function traceNote(note: object): void {
 
 const QUIET_IN = /^\{"t":"(pong"|ack","cmd":"state")/;
 const QUIET_OUT = /^(ping|state)\b/;
+/** Longer than this with nothing from the game is noted in the trace. */
+const QUIET_MS = 2000;
 
 /** Start tracing `link` and this process's console to `file`; returns the stop. */
 export function trace(link: GameLink, file: string): () => void {
   const fd = openSync(file, 'w');
   const put = (record: object) => writeSync(fd, `${JSON.stringify({ m: now(), ...record })}\n`);
-  const fromGame = (line: string) => QUIET_IN.test(line) || put({ game: line });
+  // The game sends a line a frame: a wait of seconds means its lines were
+  // held up on the way (the link, the tunnel) or the harness did not read.
+  let heard: number | undefined;
+  const fromGame = (line: string) => {
+    const at = now();
+    if (heard !== undefined && at - heard > QUIET_MS) put({ note: { quiet: Math.round(at - heard) } });
+    heard = at;
+    return QUIET_IN.test(line) || put({ game: line });
+  };
   const toGame = (line: string) => QUIET_OUT.test(line) || put({ sent: line });
   link.lines.add(fromGame);
   link.sent.add(toGame);

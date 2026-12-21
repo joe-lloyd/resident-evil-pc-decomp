@@ -29,7 +29,7 @@
 // records the window.
 import path from 'node:path';
 import { fetch, open, startRecording, stopRecording } from '../lab.ts';
-import { DiedError, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useFightBack, useItem } from '../flows.ts';
+import { DiedError, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useDoorZones, useFightBack, useItem, useReading } from '../flows.ts';
 import { choice } from '../jev.ts';
 import { Key, type GameLink } from '../link.ts';
 import { Bank, flag, screen, type GameState } from '../state.ts';
@@ -38,8 +38,9 @@ import { Run } from '../scenario.ts';
 import { load, restore, save, take, type Checkpoint } from '../checkpoint.ts';
 import { existsSync, mkdirSync } from 'node:fs';
 import { doorTarget, loadWorld, route, slugAt, type Door, type Pickup, type Slug, type Zone } from '../world.ts';
-import { CUT_FLAGS } from '../../rebecca/day/cutscenes.ts';
-import { EVENT_FLAGS, MARK_FLAGS } from '../../rebecca/day/events.ts';
+import { CUT_FLAGS, scenesIn } from '../../rebecca/day/cutscenes.ts';
+import { EVENTS, EVENT_FLAGS, MARK_FLAGS } from '../../rebecca/day/events.ts';
+import { DOCUMENTS } from '../../rebecca/files/documents.ts';
 import { GEAR } from '../../rebecca/day/gear.ts';
 import { read } from './floor.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
@@ -52,6 +53,19 @@ const dayRoomOf = (slug: string) => {
 };
 
 const world = loadWorld();
+/**
+ * The ways a worked thing opens (events.ts `opens`): shut until its flag is
+ * raised, and from the far side too where it is worked from one side only
+ * (`behind`: the line gate's release, the skid road's chain, the adit's
+ * boards). The room scripts keep a door there all along and show the
+ * blocked line instead (day/scripts.ts), so world.ts reads them as open.
+ */
+const EVENT_WAYS = EVENTS.flatMap((e) => {
+  if (!e.opens) return [];
+  const from = e.opens.from ?? e.room;
+  const flag = EVENT_FLAGS.get(e.step)!;
+  return [{ from, to: e.opens.to, flag }, ...(e.opens.behind ? [{ from: e.opens.to, to: from, flag }] : [])];
+});
 const ADDER = 10;
 /**
  * She stops to fight only what comes this close: god mode keeps her alive, and
@@ -204,6 +218,10 @@ const WAYS: Record<string, Way> = {
 /** Faster than this, in game units a frame, is no walk or run: running is about 110. */
 const JUMP = 400;
 
+/** A scene put her here by hand (a cutscene's place beat for her in this room): that jump is meant. */
+const placedThere = (slug: Slug | undefined, x: number, z: number) =>
+  slug !== undefined && scenesIn(slug).some((c) => c.beats.some((b) => b.kind === 'place' && b.who === 'her' && Math.hypot(b.at.x - x, b.at.z - z) < 300));
+
 /** Reads every state line since the last look for jumps within a room and room changes no door explains. */
 class Watch {
   private seen = 0;
@@ -245,7 +263,7 @@ class Watch {
       if (moved / frames > JUMP && moved > 1500) {
         const what = `jumped ${Math.round(moved)} units in ${frames} frames, (${a.player.x}, ${a.player.z}) to (${b.player.x}, ${b.player.z})`;
         if (inControl(a) && inControl(b)) this.note(b, what);
-        else this.sceneCuts.push(`${from} f${b.frame}: ${what}`);
+        else if (!placedThere(from, b.player.x, b.player.z)) this.sceneCuts.push(`${from} f${b.frame}: ${what}`);
       }
     }
     this.seen = h.length;
@@ -303,7 +321,15 @@ class Player {
   /** The way from where she is to `to`, through `via` last when given; undefined when every way is shut. */
   way(s: GameState, to: Slug, via?: Slug): Door[] | undefined {
     this.reopen(s);
-    const shut = (d: Door) => this.closed.has(d) || (d.lock !== undefined && !flag(s, Bank.locks, d.lock.flag) && !has(s, d.lock.item));
+    const shut = (d: Door) => {
+      if (this.closed.has(d)) return true;
+      // A key turns as she tries the door; a tool (cutters, crowbar) is a job of its own first.
+      if (d.lock && !flag(s, Bank.locks, d.lock.flag) && (d.lock.use || !has(s, d.lock.item))) return true;
+      // The far side of a tool's lock is shut until it is opened (scripts.ts USE_LOCKS behind).
+      const far = world.doors.find((x) => x.lock?.use && x.from === d.to && x.to === d.from);
+      if (far && !flag(s, Bank.locks, far.lock!.flag)) return true;
+      return EVENT_WAYS.some((w) => w.from === d.from && w.to === d.to && !flag(s, Bank.common, w.flag));
+    };
     if (!via) return route(world, here(s), to, shut);
     const last = world.doors.find((d) => d.from === via && d.to === to);
     if (!last) return undefined;
@@ -491,6 +517,17 @@ async function stash(p: Player, reached: Set<string>, keep: readonly number[]): 
   s = await swapAtBox(p, s.items.findIndex((i) => i.id === id), empty);
   if (has(s, id)) throw new StuckError(`item ${id} is still in her bag after the box`, s);
   p.run.log(s, `put item ${id} in the box`);
+  // While she is at the box, everything else the day no longer needs goes in
+  // too: a slot kept free now saves the next trip back (the switch key, the fuses).
+  for (;;) {
+    const more = s.items.findIndex((i) => i.id !== 0 && i.id !== BERETTA && i.id !== CLIP && !later.has(i.id));
+    const room = s.box.findIndex((b) => b.id === 0);
+    if (more < 0 || room < 0) break;
+    const moreId = s.items[more]!.id;
+    s = await swapAtBox(p, more, room);
+    if (has(s, moreId)) break;
+    p.run.log(s, `put item ${moreId} in the box as well`);
+  }
 }
 
 /** Take item `id` back out of the item box, making room first if her bag is full. */
@@ -624,6 +661,14 @@ async function work(p: Player, g: Goal, reached: Set<string>): Promise<void> {
       if (!spot) throw new StuckError(`${g.room} has no spot for ${g.id}`, s);
       for (let i = 0; i < 3 && !done(s, g, reached); i++) {
         s = await approach(link, zoneOf(spot));
+        if (here(s) !== g.room) {
+          // Knocked out through a door on the way (a dog's hit at the
+          // kennels' gate): back in before using anything, not here.
+          run.log(s, `knocked out of ${g.room} into ${here(s)}: back in`);
+          if (!(await p.goTo(g.room))) break;
+          s = await settle(link);
+          continue;
+        }
         if (g.use !== undefined) {
           if (!has(s, g.use)) throw new StuckError(`${g.id} needs item ${g.use}, and she has none`, s);
           await useItem(link, g.use);
@@ -748,10 +793,13 @@ const goals: Goal[] = way ? [...GOALS.filter((g) => !way.goals.some((w) => w.id 
 const presses: Press[] = [];
 const arrivals = new Map<string, number[]>();
 useFightBack(FIGHT_BACK, spared);
+useDoorZones((st) => world.doors.filter((d) => d.from === slugAt(st.stage, st.room)).map((d) => d.zone));
 const session = await open(Number(process.env.PORT ?? 7811), `--mode REB --god --boot rebecca`);
 const record = process.env.RECORD;
 const remoteVideo = record ? `${process.env.RE1_LAB_GAME_DIR ?? 'D:\\Games\\RE1-decomp'}\\${record}.mp4` : undefined;
 if (remoteVideo) startRecording(remoteVideo, session.port);
+// Filmed, every line and page stays up for three seconds, so the film can be read.
+if (record) useReading({ frames: 90, pages: (st) => DOCUMENTS.find((d) => d.room === slugAt(st.stage, st.room))?.pages.length ?? 0 });
 const run = new Run(session.link, overlay);
 const snaps = process.env.SNAPS ?? path.join(run.out, 'snaps');
 mkdirSync(snaps, { recursive: true });
@@ -759,6 +807,8 @@ const watch = new Watch(session.link);
 const player = new Player(run, watch);
 const reached = new Set<string>();
 const failed = new Map<string, number>();
+/** Every try at each goal, never reset: the log's try numbers and the pictures' names. */
+const tries = new Map<string, number>();
 /** Fresh starts on the goals she gave up on, once nothing else is left: a door a zombie held may open later. */
 let secondWinds = 3;
 /** The jobs this run plays: a quarter's, or the whole day's. */
@@ -818,6 +868,8 @@ try {
       break;
     }
     const g = await next(player, s, ready);
+    const attempt = (tries.get(g.id) ?? 0) + 1;
+    tries.set(g.id, attempt);
     run.log(s, `goal: ${g.id} (${g.kind} in ${roomFor(g)})`);
     try {
       await work(player, g, reached);
@@ -828,14 +880,14 @@ try {
         snapshot(`after-${g.id}`, await settle(session.link));
       } else {
         failed.set(g.id, (failed.get(g.id) ?? 0) + 1);
-        run.log(s, `not done: ${g.id} (try ${failed.get(g.id)}); carrying ${s.items.map((i) => i.id).join(', ')}`);
-        await run.picture(`play-${g.id}-${failed.get(g.id)}`);
+        run.log(s, `not done: ${g.id} (try ${attempt}); carrying ${s.items.map((i) => i.id).join(', ')}`);
+        await run.picture(`play-${g.id}-${attempt}`);
       }
     } catch (err) {
       if (!(err instanceof StuckError) || err instanceof DiedError) throw err;
       failed.set(g.id, (failed.get(g.id) ?? 0) + 1);
-      run.log(err.state, `stuck on ${g.id}: ${err.message}`);
-      await run.picture(`play-${g.id}-stuck-${failed.get(g.id)}`);
+      run.log(err.state, `stuck on ${g.id} (try ${attempt}): ${err.message}`);
+      await run.picture(`play-${g.id}-stuck-${attempt}`);
     }
   }
   // Done by her, done in the game another way (a second way the plan
