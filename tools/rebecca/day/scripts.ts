@@ -24,7 +24,7 @@ import { CUES } from '../plan/music.ts';
 import { musicSwitches, musicTable, type StateWrite } from '../music/table.ts';
 import { compileScene, type Compiled, type Cutscene } from './cutscene.ts';
 import { CUT_FLAGS, scenesIn } from './cutscenes.ts';
-import { walkableBy, type RoomJson } from './walkable.ts';
+import { reachableFloor, walkableBy, type RoomJson } from './walkable.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -798,7 +798,9 @@ function main(): void {
       ...(drawn.spots ?? []).map((sp) => sp.zone),
       ...(kit.items ?? []).map((it) => ({ x0: it.x - 900, z0: it.z - 900, x1: it.x + 900, z1: it.z + 900 })),
     ];
-    const mapLine = mapLines(slug, floor, others, id, supplyModels(slug).length);
+    // Only where she can walk to from the room's doors.
+    const stand = reachableFloor(drawn as unknown as RoomJson, { arrivals: floor.doors.map((d) => ({ from: '', x: d.arrive.x, z: d.arrive.z })), zones: [] });
+    const mapLine = mapLines(slug, floor, others, id, supplyModels(slug).length, stand);
     lines.push(...mapLine);
     if (mapLine.length) id++;
     const mapZone = (() => {
@@ -832,7 +834,7 @@ function main(): void {
     // them, and a pickup comes first where they meet, while it lies there.
     // They keep off the map's floor: a wall to them.
     const mapWall = mapZone ? [{ ...mapZone, shape: 'box' as const }] : [];
-    lines.push(...supplyLines(slug, { ...floor, walls: [...floor.walls, ...mapWall] }, itemFlags, id));
+    lines.push(...supplyLines(slug, { ...floor, walls: [...floor.walls, ...mapWall] }, itemFlags, id, stand));
     id += SUPPLIES[slug]?.length ?? 0;
     // Scenes own the room action for their trigger or reminder.
     const scenes = scenesIn(slug);

@@ -94,11 +94,12 @@ const DOOR_GAP = 600;
  * as far from her arrivals as that allows, and apart from the others and
  * from any zone in `avoid`.
  */
-export function spots(floor: Floor, count: number, avoid: readonly Floor['bounds'][] = []): { x: number; z: number }[] {
+export function spots(floor: Floor, count: number, avoid: readonly Floor['bounds'][] = [], stand: (x: number, z: number) => boolean = () => true): { x: number; z: number }[] {
   const b = floor.bounds;
   const clear = (p: { x: number; z: number }) =>
     avoid.every((r) => Math.max(r.x0 - p.x, p.x - r.x1, r.z0 - p.z, p.z - r.z1) >= ZONE / 2 + 200);
-  const free = freeFloor(floor, WALL_GAP, DOOR_GAP).filter(clear);
+  // Free floor walled off by furniture is no use: only where she can walk to (`stand`).
+  const free = freeFloor(floor, WALL_GAP, DOOR_GAP).filter((p) => clear(p) && stand(p.x, p.z));
   const edge = (p: { x: number; z: number }) =>
     Math.min(p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z, ...floor.walls.map((w) => Math.hypot(Math.max(w.x0 - p.x, 0, p.x - w.x1), Math.max(w.z0 - p.z, 0, p.z - w.z1))));
   const arrivals = floor.doors.map((d) => d.arrive);
@@ -118,10 +119,10 @@ export function spots(floor: Floor, count: number, avoid: readonly Floor['bounds
 const word = (n: number) => `${n & 0xff}, ${(n >> 8) & 0xff}`;
 
 /** The room's pickups, each kept once taken by its own flag; `flags` is consumed. aot ids count up from `id`. */
-export function supplyLines(slug: string, floor: Floor, flags: number[], id: number): string[] {
+export function supplyLines(slug: string, floor: Floor, flags: number[], id: number, stand: (x: number, z: number) => boolean = () => true): string[] {
   const kinds = SUPPLIES[slug] ?? [];
   const models = supplyModels(slug);
-  const at = spots(floor, kinds.length);
+  const at = spots(floor, kinds.length, [], stand);
   if (at.length < kinds.length) throw new Error(`${slug}: room for ${at.length} of ${kinds.length} supplies`);
   return kinds.flatMap((kind, i) => {
     const k = SUPPLY_KINDS[kind];

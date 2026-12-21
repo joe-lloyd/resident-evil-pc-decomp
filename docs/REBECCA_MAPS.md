@@ -34,7 +34,10 @@ the area's map.
 ### The area maps
 
 The display zooms in on `item_m2/map01.tim` to `map0b.tim`, one per area
-(`g_MapFileNames`). It shows them over `Map_blue.tim`, a grid drawn at half
+(`g_MapFileNames`). They are not in number order: areas 5 and 6 load
+`map0a` and `map0b`, and areas 7-10 load `map06` to `map09`.
+`maps/files.ts` writes each of her areas to the file of RE1's area with the
+same index, and `maps.test.ts` checks that against `MainMenu.cpp`. It shows them over `Map_blue.tim`, a grid drawn at half
 strength on top. An area map is a 128 x 128 8-bit TIM: an 8-byte header, a
 CLUT block of 256 colours and the pixels. The file is 16928 bytes. The
 screen shows the top 100 rows at (48, 28), one pixel to one pixel.

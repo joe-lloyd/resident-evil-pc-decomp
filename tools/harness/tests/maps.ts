@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fetch, open } from '../lab.ts';
 import { Key, type GameLink } from '../link.ts';
-import { approach, settle, useRoomData } from '../flows.ts';
+import { settle, useRoomData } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
 import { readBmp, readPng, writePng, type Image } from '../image.ts';
 import type { GameState } from '../state.ts';
@@ -293,7 +293,11 @@ try {
       const z = new RegExp(`item_aot_set\\(\\d+, (\\d+), (\\d+), (\\d+), (\\d+), ${item.id}\\b`).exec(script);
       if (!z) throw new Error(`${slug}/room.c has no pickup for item ${item.id}`);
       const [x, zz, w, d] = z.slice(1).map(Number) as [number, number, number, number];
-      await approach(link, { x, z: zz, w, d });
+      // She stands on the map. scripts.ts lays it only where she can walk to
+      // (walkable.ts reachableFloor); walking there is playthrough.ts's to show,
+      // and the harness's own path finder stops short in the lodge.
+      await link.place(Math.round(x + w / 2), Math.round(zz + d / 2));
+      await link.frames(10);
       await shoot(link, sec, `pickup-${m.id}-room`, `At the ${m.name.toLowerCase()} in ${step.at}`);
       // Her line on taking it, which the room's main script says.
       const line = new RegExp(`ck\\(FG_ITEM, ${item.flag}, 1\\)\\) \\{\\s*set\\(FG_ROOM, \\d+, 1\\);\\s*message\\((\\d+)`).exec(script);
