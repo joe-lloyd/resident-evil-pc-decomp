@@ -89,6 +89,9 @@ export const yard: DayRoom = {
     { x: 19550, y: -1700, z: 18360, rgb: [60, 35, 10], radius: 5100 },
   ],
   cameraFloor: 'auto',
+  // Rocking back and forth on the border of views 0 and 4, her shorter
+  // backward steps drift her about 500 units: the default 400 let it flip.
+  cameraGap: 600,
   // The low view from the west edge is for the corner behind the truck. Left
   // to the fit, it takes the shed path as well, where the truck hides her.
   // The pocket south of the shed is camera 2's: camera 5 is behind the shed
@@ -98,7 +101,8 @@ export const yard: DayRoom = {
     [],
     [],
     { x0: 7200, x1: 8800, z0: 17000, z1: 20740 },
-    [],
+    // At the crank she must see the whole pull. Camera 4 cuts off the pine.
+    { x0: 18400, x1: 21700, z0: 16300, z1: 20400, fixed: true },
     { x0: 9700, x1: 14200, z0: 6300, z1: 8800 },
     { x0: 3400, x1: 9000, z0: 14500, z1: 20740 },
   ],

@@ -118,7 +118,7 @@
    "z0": 5537,
    "x1": 11715,
    "z1": 5598,
-   "name": "Probe: Sign post.001"
+   "name": "Probe: Text"
   },
   {
    "shape": "box",
@@ -334,7 +334,7 @@
    "z0": 15227,
    "x1": 14775,
    "z1": 15288,
-   "name": "Probe: Truck door"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -342,7 +342,7 @@
    "z0": 15482,
    "x1": 15030,
    "z1": 15543,
-   "name": "Probe: Truck door"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -350,7 +350,7 @@
    "z0": 15737,
    "x1": 15285,
    "z1": 15798,
-   "name": "Probe: Truck door"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -358,7 +358,7 @@
    "z0": 15992,
    "x1": 15540,
    "z1": 16053,
-   "name": "Probe: Truck door"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -366,7 +366,7 @@
    "z0": 16247,
    "x1": 16050,
    "z1": 16308,
-   "name": "Probe: Truck"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -382,7 +382,7 @@
    "z0": 16502,
    "x1": 16050,
    "z1": 16563,
-   "name": "Probe: Truck"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -402,15 +402,15 @@
   },
   {
    "shape": "box",
-   "x0": 5030,
+   "x0": 5540,
    "z0": 17777,
-   "x1": 6360,
+   "x1": 6615,
    "z1": 17838,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 4775,
+   "x0": 4010,
    "z0": 18032,
    "x1": 6615,
    "z1": 18093,
@@ -418,27 +418,35 @@
   },
   {
    "shape": "box",
-   "x0": 28745,
+   "x0": 28742,
    "z0": 18032,
-   "x1": 30500,
+   "x1": 28803,
    "z1": 18093,
    "name": "Probe: Rocks south-east"
   },
   {
    "shape": "box",
-   "x0": 4520,
+   "x0": 30020,
+   "z0": 18032,
+   "x1": 30330,
+   "z1": 18093,
+   "name": "Probe: Rocks south-east"
+  },
+  {
+   "shape": "box",
+   "x0": 3500,
    "z0": 18287,
-   "x1": 6615,
+   "x1": 6870,
    "z1": 18348,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 4010,
-   "z0": 18542,
-   "x1": 6615,
-   "z1": 18603,
-   "name": "Probe: Rocks south-west"
+   "x0": 9110,
+   "z0": 17780,
+   "x1": 19365,
+   "z1": 18600,
+   "name": "Probe: Truck"
   },
   {
    "shape": "box",
@@ -450,58 +458,50 @@
   },
   {
    "shape": "box",
-   "x0": 3755,
-   "z0": 18797,
-   "x1": 6870,
-   "z1": 18858,
-   "name": "Probe: Rocks south-west"
-  },
-  {
-   "shape": "box",
    "x0": 9110,
-   "z0": 17780,
-   "x1": 19365,
-   "z1": 18855,
+   "z0": 18797,
+   "x1": 19620,
+   "z1": 18858,
    "name": "Probe: Truck"
   },
   {
    "shape": "box",
-   "x0": 28235,
-   "z0": 18797,
-   "x1": 30500,
-   "z1": 18858,
-   "name": "Probe: Rocks south-east"
-  },
-  {
-   "shape": "box",
-   "x0": 3755,
-   "z0": 19052,
+   "x0": 3500,
+   "z0": 18545,
    "x1": 7125,
-   "z1": 19113,
+   "z1": 19110,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 3755,
+   "x0": 19562,
+   "z0": 19052,
+   "x1": 19623,
+   "z1": 19113,
+   "name": "Probe: Winch line"
+  },
+  {
+   "shape": "box",
+   "x0": 28745,
+   "z0": 18800,
+   "x1": 30500,
+   "z1": 19110,
+   "name": "Probe: Rocks south-east"
+  },
+  {
+   "shape": "box",
+   "x0": 3500,
    "z0": 19307,
-   "x1": 7380,
+   "x1": 7635,
    "z1": 19368,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 4010,
-   "z0": 19562,
-   "x1": 7380,
-   "z1": 19623,
-   "name": "Probe: Rocks south-west"
-  },
-  {
-   "shape": "box",
-   "x0": 4265,
-   "z0": 19817,
+   "x0": 3500,
+   "z0": 19565,
    "x1": 7890,
-   "z1": 19878,
+   "z1": 19875,
    "name": "Probe: Rocks south-west"
   },
   {
@@ -514,17 +514,9 @@
   },
   {
    "shape": "box",
-   "x0": 28490,
-   "z0": 19055,
-   "x1": 30500,
-   "z1": 19875,
-   "name": "Probe: Rocks south-east"
-  },
-  {
-   "shape": "box",
-   "x0": 4775,
+   "x0": 4010,
    "z0": 20072,
-   "x1": 8145,
+   "x1": 7890,
    "z1": 20133,
    "name": "Probe: Rocks south-west"
   },
@@ -594,17 +586,25 @@
   },
   {
    "shape": "box",
-   "x0": 28745,
-   "z0": 20072,
+   "x0": 28490,
+   "z0": 19310,
    "x1": 30500,
-   "z1": 20133,
+   "z1": 20130,
    "name": "Probe: Rocks south-east"
   },
   {
    "shape": "box",
-   "x0": 5030,
+   "x0": 4520,
    "z0": 20327,
-   "x1": 8145,
+   "x1": 6105,
+   "z1": 20388,
+   "name": "Probe: Rocks south-west"
+  },
+  {
+   "shape": "box",
+   "x0": 6560,
+   "z0": 20327,
+   "x1": 6870,
    "z1": 20388,
    "name": "Probe: Rocks south-west"
   },
@@ -618,7 +618,7 @@
   },
   {
    "shape": "box",
-   "x0": 29000,
+   "x0": 28745,
    "z0": 20327,
    "x1": 30500,
    "z1": 20388,
@@ -626,25 +626,33 @@
   },
   {
    "shape": "box",
-   "x0": 5795,
+   "x0": 4775,
    "z0": 20582,
-   "x1": 6105,
+   "x1": 5595,
    "z1": 20643,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 6560,
+   "x0": 6812,
    "z0": 20582,
-   "x1": 7890,
+   "x1": 6873,
    "z1": 20643,
    "name": "Probe: Rocks south-west"
   },
   {
    "shape": "box",
-   "x0": 29510,
+   "x0": 28745,
    "z0": 20582,
-   "x1": 30500,
+   "x1": 29565,
+   "z1": 20643,
+   "name": "Probe: Rocks south-east"
+  },
+  {
+   "shape": "box",
+   "x0": 30485,
+   "z0": 20582,
+   "x1": 30545,
    "z1": 20643,
    "name": "Probe: Rocks south-east"
   }
@@ -659,8 +667,8 @@
    "bank": 1,
    "bit": 205,
    "motion": {
-    "frames": 12,
-    "ticks": 5
+    "frames": 20,
+    "ticks": 3
    },
    "cameras": [
     3
@@ -669,9 +677,9 @@
  ],
  "probe": {
   "Truck": 471,
-  "Rocks south-west": 140,
-  "Rocks south-east": 92,
+  "Rocks south-west": 158,
   "Cabin body": 91,
+  "Rocks south-east": 86,
   "Shed walls": 82,
   "Shed roof": 64,
   "Shed roof.001": 64,
@@ -697,7 +705,6 @@
   "Split log.035": 8,
   "Split log.022": 7,
   "Split log.033": 7,
-  "Winch cable": 7,
   "Cabin log.021": 6,
   "Cabin log.027": 6,
   "Cabin door": 6,
@@ -705,6 +712,7 @@
   "Shed window frame": 6,
   "Truck door": 6,
   "Truck door inside": 6,
+  "Winch cable": 6,
   "Blood under the window": 5,
   "Split log.021": 5,
   "Cabin log.029": 5,
@@ -727,6 +735,7 @@
   "Door jamb.001": 2,
   "Jerrycan": 2,
   "Winch drum": 2,
+  "Winch line": 2,
   "Rope coil.003": 2,
   "Broken window": 1,
   "Sign post": 1,
@@ -738,6 +747,7 @@
   "Shed corner post.003": 1,
   "Winch frame": 1,
   "Toolbox stencil U.S. FOREST SERVICE": 1,
+  "Fairlead": 1,
   "Crank socket": 1
  },
  "bounds": {

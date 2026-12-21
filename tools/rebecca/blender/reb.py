@@ -1188,6 +1188,9 @@ def export(cameras, out_dir, samples=512, extra=None, anim=None, states=()):
     # Foreground depth: tagged objects emit their depth, the rest hold out, so
     # they still hide what is behind them.
     masked = [ob for ob in scene.objects if ob.get("re_mask") and ob.type == "MESH"]
+    for ob in scene.objects:
+        if ob.get("re_no_mask"):
+            ob.hide_render = True
     # Every surface's depth first: the tagged pass below takes the materials away.
     _all_depth(cams, out_dir)
     if zall_only:

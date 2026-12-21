@@ -66,7 +66,7 @@ function roomViews(slug: string) {
   const renders = `${dayDir}${slug}/renders/`;
   const room = JSON.parse(readFileSync(renders + 'room.json', 'utf8')) as Scene;
   const surfaces = cameraDepths(renders, room.cameras, 'zall');
-  const zones = roomZones({ ...room, walls: [...room.walls, ...(room.voids ?? [])] }, surfaces, spec.cameraHints);
+  const zones = roomZones({ ...room, walls: [...room.walls, ...(room.voids ?? [])] }, surfaces, spec.cameraHints, spec.cameraGap);
   const standable = standableIn(room);
   const cells: [x: number, z: number][] = [];
   for (let z = room.bounds.z0 + 85; z < room.bounds.z1; z += 340) {

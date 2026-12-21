@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { open } from '../lab.ts';
 import { settle } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
-import { inQuad, roomZones } from '../../rebecca/day/camera-zones.ts';
+import { inQuad, specZones } from '../../rebecca/day/camera-zones.ts';
 import { badness, cameraDepths, type FloorScene } from '../../rebecca/day/floors.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
 import { LOST, seenFloor, type Spot } from '../../rebecca/day/seen.ts';
@@ -65,7 +65,7 @@ try {
     const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as FloorScene & { voids?: FloorScene['walls'] };
     const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
     const zall = cameraDepths(renders, scene.cameras, 'zall');
-    const zones = roomZones(scene, cameraDepths(renders, scene.cameras, spec.cameraDepth), spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
+    const zones = specZones(spec, scene, cameraDepths(renders, scene.cameras, spec.cameraDepth));
     const seen = seenFloor(spec.slug);
     await link.room(spec.stage, spec.room);
     await settle(link);

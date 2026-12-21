@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import reb  # noqa: E402
 import kit  # noqa: E402
-from mathutils import Euler, Matrix, Vector, noise  # noqa: E402
+from mathutils import Vector, noise  # noqa: E402
 
 OUT = os.environ.get("RE1_OUT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "renders"))
 FRAMES = 16
@@ -52,7 +52,7 @@ STOVEPIPE = (11.37, 4.7)
 FLAGPOLE = (8.2, 5.2)
 RIFLE = (15.9, 8.4)
 SIGN = (6.2, 3.4)
-STUMP = (12.25, 13.15)                # where the pine snapped; the trunk lies east from it
+STUMP = (11.4, 14.8)                  # where the pine snapped; the trunk lies east from it
 
 # The ways out, as the paths run on past the cameras into the trees.
 TRAIL_IN = [(1.2, -14.0), (2.2, -6.0), (3.0, -1.0), (3.6, 2.5), (5.6, 5.0), (8.0, 6.6), (10.5, 7.5), (13.0, 7.7)]
@@ -87,15 +87,17 @@ AIMS = [(reb.game_to_blender(c["to"]) - e).xy.normalized() for c, e in zip(CAMER
 def ground_height(x, y):
     """Flat where she walks; the mountain rises behind and falls away to the south."""
     h = 0.02 * noise.noise(Vector((x * 0.7, y * 0.7, 0)))
+    # The trail has a level shoulder under the whole sweep of the pine.
+    shoulder = max(0.0, min(1.0, (x - 8) / 2, (23 - x) / 2, (21 - y) / 2))
     if y > Y1 + 0.3:
-        h -= (y - Y1 - 0.3) * 0.38
+        h -= (y - Y1 - 0.3) * 0.38 * (1 - shoulder)
     if y < Y0 - 0.5:
         h += (Y0 - 0.5 - y) * 0.45
     if x < X0 - 0.5:
         h += (X0 - 0.5 - x) * 0.25 * max(0.0, 1.0 - max(0.0, y - 8.0) / 4.0)   # the road keeps level going west
     if x > X1 + 0.5:
-        h += (x - X1 - 0.5) * 0.15
-    return h + 0.4 * noise.noise(Vector((x * 0.15, y * 0.15, 3))) * (0 if X0 - 0.5 < x < X1 + 0.5 and Y0 - 0.5 < y < Y1 + 0.3 else 1)
+        h += (x - X1 - 0.5) * 0.15 * (1 - shoulder)
+    return h + (1 - shoulder) * 0.4 * noise.noise(Vector((x * 0.15, y * 0.15, 3))) * (0 if X0 - 0.5 < x < X1 + 0.5 and Y0 - 0.5 < y < Y1 + 0.3 else 1)
 
 
 def far_land(x, y, z):
@@ -191,18 +193,19 @@ def shed(planks, iron, tin):
 
 def broken_pine(bark, wood, needles):
     """The pine the storm snapped: the trunk from its splintered break east
-    along the trail, built round (0, 0, 0) to swing on its pivot when the
-    winch drags it. Not a felled log: a ragged break, the top's branches
+    along the trail, with the break at the local origin and the branches
     crushed flat where they hit the ground."""
     prng = random.Random(4)
-    length, r0 = 9.0, 0.4
-    trunk = kit.rough_log("Pine trunk", (0.0, 0.0, r0 * 0.8), (length, 0.15, 0.08), r0, m=bark, seed=11, stubs=10)
+    length, r0 = 5.4, 0.4
+    trunk = kit.rough_log("Pine trunk", (0.0, 0.0, 0.45), (length, 0.15, 0.32), r0, m=bark, seed=11, stubs=10)
+    for vertex in trunk.data.vertices:
+        vertex.co.z = max(0.015, vertex.co.z)
     # Splinters standing out of the break, long on one side where it tore.
     v, f = [], []
     for j in range(16):
         a = 2 * math.pi * j / 16 + prng.uniform(-0.1, 0.1)
         rr = r0 * prng.uniform(0.35, 0.95)
-        base = Vector((0.12, math.cos(a) * rr, r0 * 0.8 + math.sin(a) * rr))
+        base = Vector((0.12, math.cos(a) * rr, 0.45 + math.sin(a) * rr))
         tip = base + Vector((-prng.uniform(0.08, 0.25 + (0.45 if math.cos(a) > 0.3 else 0.0)), math.cos(a) * 0.04, math.sin(a) * 0.04))
         k = len(v)
         w = 0.035
@@ -217,13 +220,15 @@ def broken_pine(bark, wood, needles):
     for _ in range(7000):
         t = prng.uniform(0.35, 1.0)
         x = t * length
-        reach = (1.0 - t) * 2.0 + 0.4
+        reach = (1.0 - t) * 1.15 + 0.32
         a = prng.uniform(0, 2 * math.pi)
         out = Vector((0.3, math.cos(a), math.sin(a))).normalized()
         base = Vector((x, 0.15 * t, r0 * (1 - 0.7 * t))) + out * prng.uniform(0.0, reach)
         if base.z < 0.03:
             base.z = 0.03 + prng.uniform(0, 0.05)
         reb.card(nv, nf, base, out, up, prng.uniform(0.05, 0.1), prng.uniform(0.15, 0.32), prng.uniform(0.2, 0.7))
+    for vtx in nv:
+        vtx.z = max(0.025, vtx.z)
     cards = reb.mesh_object("Pine needles", nv, nf, needles)
     bpy.ops.object.empty_add(location=(0, 0, 0))
     pivot = bpy.context.active_object
@@ -420,12 +425,12 @@ def build():
             reb.prim("cube", "Hazard light", amber, (x, y, z), (0.04, 0.12, 0.07))
     hazard = reb.point("Hazard glow", (tx1 + 0.3, tym, 1.0), 6, (1.0, 0.5, 0.1), 0.3)
     hazard_rear = reb.point("Hazard glow rear", (tx0 - 0.3, tym, 1.1), 4, (1.0, 0.5, 0.1), 0.3)
-    # The winch: a drum on the bumper, the cable wound on, the hook hanging.
+    # The winch: a drum on the bumper, the cable wound on, the line made fast round the pine.
     reb.prim("cyl", "Winch drum", rust, WINCH, (0.22, 0.22, 0.6), rot=(math.pi / 2, 0, 0), segments=18)
     reb.prim("cyl", "Winch cable", reb.mat_metal("Cable", (0.25, 0.24, 0.22), 0.5), WINCH, (0.26, 0.26, 0.5), rot=(math.pi / 2, 0, 0), segments=18)
     reb.prim("cube", "Winch frame", iron, (WINCH[0], WINCH[1], WINCH[2] - 0.05), (0.2, 0.75, 0.3))
     reb.prim("cube", "Crank socket", iron, (WINCH[0] + 0.02, WINCH[1] + 0.36, WINCH[2]), (0.06, 0.06, 0.06))
-    hook = reb.prim("cube", "Winch hook", iron, (WINCH[0] + 0.15, WINCH[1], 0.32), (0.04, 0.08, 0.14))
+
     # Its footprint, with the open door and the winch.
     truck_box = reb.prim("cube", "Truck footprint", None, ((TRUCK[0] + tx1) / 2 + 0.15, tym - 0.4, 0.8), (tx1 - TRUCK[0] + 0.4, ty1 - ty0 + 0.8, 1.6))
     reb.wall(truck_box).hide_render = True
@@ -434,33 +439,37 @@ def build():
     # ---- The pine across the trail, snapped off its stump at the west end.
     pine = broken_pine(bark, wood, browning)
     stump(bark, wood)
-    pine_rest = ((STUMP[0] + 0.35, STUMP[1] - 0.15, ground_height(*STUMP) - 0.05), (0, 0, -0.04))
-    pine_moved = ((13.0, 12.8, 0.0), (0, 0, 1.55))
-    pine.location, pine.rotation_euler = pine_rest
-    cable = reb.prim("cyl", "Winch line", reb.mat_plain("Cable line", (0.12, 0.11, 0.1), 0.6), (0, 0, 0), (0.05, 0.05, 1.0))
-    cable.hide_render = True
-
-    # Where the winch line is made fast round the trunk, in the dragged
-    # pine's place: it rides with the trunk as it swings round.
-    tied = Vector((13.0, 13.1, 0.35))
-    moved_matrix = Matrix.Translation(pine_moved[0]) @ Euler(pine_moved[1]).to_matrix().to_4x4()
-    tied_local = moved_matrix.inverted() @ tied
+    steel = reb.mat_metal("Winch rope", (0.44, 0.42, 0.37), 0.4)
+    drum = Vector(WINCH) + Vector((0, 0.18, 0.13))
+    guide = Vector(WINCH) + Vector((0.18, 0.18, 0.13))
+    kit.rod("Drum lead", steel, drum, guide, 0.022, 10)
+    reb.prim("cube", "Fairlead", iron, guide, (0.08, 0.15, 0.1), bevel=0.02)
+    cable = reb.prim("cyl", "Winch line", steel, guide, (0.044, 0.044, 1.0))
+    cable["re_no_mask"] = True  # A static mask would put the old line back over the pull.
+    collar = Vector((0.65, 0.03, 0.44))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.41, minor_radius=0.035, rotation=(0, math.pi / 2, 0))
+    sling = bpy.context.active_object
+    sling.name = "Choker"
+    sling.data.materials.append(steel)
+    sling.parent = pine
+    sling.location = collar
+    eye = collar + Vector((0, -0.29, 0.29))
+    reb.prim("sphere", "Cable eye", chrome, eye, (0.14, 0.12, 0.13)).parent = pine
+    # Masks are cut from the blocked picture, so the pine would be drawn back after the pull.
+    for part in pine.children_recursive:
+        part["re_no_mask"] = True
 
     def place_pine(t):
-        """t 0: across the trail; 1: dragged clear; between, part way, the line taut."""
-        t = float(t)
-        e = t * t * (3 - 2 * t)   # the winch takes up the slack, drags, and slows as it comes clear
-        (l0, r0), (l1, r1) = pine_rest, pine_moved
-        pine.location = Vector(l0).lerp(Vector(l1), e)
-        pine.rotation_euler = Euler([a + (b - a) * e for a, b in zip(r0, r1)])
-        hook.hide_render = t > 0
-        cable.hide_render = t == 0
-        if t > 0:
-            a = Vector(WINCH) + Vector((0.12, 0, -0.1))
-            b = (Matrix.Translation(pine.location) @ pine.rotation_euler.to_matrix().to_4x4()) @ tied_local
-            cable.location = (a + b) / 2
-            cable.scale = (1, 1, (b - a).length)
-            cable.rotation_euler = (b - a).to_track_quat("Z", "Y").to_euler()
+        # Pull the choker first. The crown trails behind as the butt comes round.
+        # At rest the trunk crosses the trail just past the yard's edge, where camera 4 sees it.
+        pull = t * t * (3 - 2 * t)
+        end = Vector((13.52, 12.78, eye.z)).lerp(Vector((12.25, 13.02, eye.z)), pull)
+        pine.rotation_euler.z = -0.09 + 0.99 * pull
+        pine.location = end - pine.rotation_euler.to_matrix() @ eye
+        line = end - guide
+        cable.location = guide + line / 2
+        cable.scale.z = line.length
+        cable.rotation_euler = line.to_track_quat("Z", "Y").to_euler()
 
     # ---- The station sign at the trail's mouth.
     for x in (SIGN[0] - 0.7, SIGN[0] + 0.7):
@@ -513,7 +522,7 @@ def build():
             return True
         if 8.0 < x < 18.0 and Y0 - 4.5 < y < Y0:
             return True     # behind the cabin, where a crown would hang over its roof
-        if inside(x, y, (STUMP[0] - 1.0, STUMP[0] + 10.5, STUMP[1] - 1.6, STUMP[1] + 1.8)):
+        if inside(x, y, (9.0, 22.5, 11.5, 20.0)):
             return True     # the fallen pine and the ground it swings over
         if inside(x, y, (TRUCK[0] - 1.5, TRUCK[1] + 1.0, TRUCK[3], TRUCK[3] + 4.5)):
             return True     # behind the truck, where a low bough would hang over its bed
@@ -529,7 +538,7 @@ def build():
                 or inside(x, y, SHED, 0.05) or inside(x, y, (TRUCK[0] - 0.3, tx1 + 0.1, ty0 + 0.1, ty1 - 0.1)))
     kit.grass_ground(rng, (-2, -5, 22, 16), ground_height, keep_out=no_grass, per_m2=30)
     grass_far = kit.grass_ground(rng, (-16, -16, 36, 30), ground_height, keep_out=lambda x, y: no_grass(x, y) or (-2 < x < 22 and -5 < y < 16), per_m2=7)
-    kit.rocks("Rocks", rng, [(1.0, 6.2, 0.55), (19.4, 4.0, 0.6), (13.6, 14.6, 0.5), (19.2, 14.0, 0.55), (7.0, 13.6, 0.75), (0.6, 13.6, 0.5)], ground_height, rock)
+    kit.rocks("Rocks", rng, [(1.0, 6.2, 0.55), (19.4, 4.0, 0.6), (10.2, 15.6, 0.5), (21.5, 14.0, 0.55), (7.0, 13.6, 0.75), (0.6, 13.6, 0.5)], ground_height, rock)
     # Rocks and brush fill the corners no camera sees well, so she cannot stand there.
     for name, (x, y, rr) in (("Rocks south-west", (3.2, 11.3, 1.0)), ("Rocks south-east", (17.6, 11.4, 0.9))):
         bv, bf = [], []
@@ -590,6 +599,7 @@ def build():
     place_pine(0)
     # The kit's worn, bitty surfaces, as every kit room has.
     kit.wear(float(os.environ.get("RE1_WEAR", "1.3")))
+    bpy.context.scene.render.use_persistent_data = True
     reb.export(
         CAMERAS,
         OUT,
@@ -604,9 +614,9 @@ def build():
             ],
         },
         anim={"frames": FRAMES, "ticks": 3, "set": pose},
-        # The pine drags clear as she watches from the winch (camera 3): 12
-        # pictures, 5 game frames each, two seconds behind her line.
-        states=[{"name": "pine", "bank": 1, "bit": PINE_FLAG, "set": place_pine, "motion": {"frames": 12, "ticks": 5}, "cameras": [3]}],
+        # The pine drags clear as she watches from the winch (camera 3): 20
+        # pictures, 3 game frames each, two seconds behind her line.
+        states=[{"name": "pine", "bank": 1, "bit": PINE_FLAG, "set": place_pine, "motion": {"frames": 20, "ticks": 3}, "cameras": [3]}],
     )
 
 
