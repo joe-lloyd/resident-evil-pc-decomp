@@ -30,8 +30,12 @@ window.feed = async ({ items, panel }) => {
     $('clock').textContent = panel.clock;
     $('where').textContent = panel.where;
     $('gframe').textContent = panel.frame;
+    $('status').textContent = panel.status;
     $('goal').textContent = panel.goal;
-    for (const k of KEYS) $(`key-${k}`).classList.toggle('on', panel.keys.includes(k));
+    for (const k of KEYS) {
+      $(`key-${k}`).classList.toggle('on', panel.keys.includes(k));
+      $(`key-${k}`).classList.toggle('tap', panel.taps.includes(k));
+    }
     $('said').replaceChildren(...panel.said.map(([cls, text]) => Object.assign(document.createElement('li'), { className: cls, textContent: text })));
   }
   for (let i = 0; i < 500 && mapPending(cw); i++) await new Promise((r) => setTimeout(r, 10));

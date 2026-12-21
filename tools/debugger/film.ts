@@ -22,7 +22,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Key } from '../harness/link.ts';
-import { roomLabel, type GameState } from '../harness/state.ts';
+import { handgunRounds, roomLabel, type GameState } from '../harness/state.ts';
 import { dayRooms } from '../rebecca/day/rooms.ts';
 import { fitCuts, type Fit } from './align.ts';
 import { PROBLEM, records, scan, stateOf, type TraceRecord, type Scan } from './replay.ts';
@@ -178,8 +178,12 @@ interface Panel {
   clock: string;
   where: string;
   frame: string;
+  /** Her health, the damage god mode gave back and her rounds, from the latest state. */
+  status: string;
   goal: string;
+  /** Keys held down, and keys tapped since the last frame drawn: a tap can start and end between two. */
   keys: string[];
+  taps: string[];
   said: [string, string][];
 }
 const KEY_NAMES = new Map<number, string>(Object.entries(Key).map(([name, vk]) => [vk, name]));
@@ -190,9 +194,11 @@ class Feeder {
   private prev: GameState | undefined;
   private where = '';
   private frame = 0;
+  private status = '';
   private goal = '';
   private readonly held = new Set<string>();
   private readonly taps = new Map<string, number>();
+  private readonly tapped = new Set<string>();
   private readonly said: [string, string][] = [];
 
   take(r: TraceRecord, items: Item[]): void {
@@ -204,6 +210,7 @@ class Feeder {
       this.prev = s;
       this.frame = s.frame;
       this.where = `${roomLabel(s)} ${slugOf(s)}`;
+      this.status = `hp ${s.player.hp}/${s.player.maxHp}   hurt ${s.hurt}   rounds ${handgunRounds(s)}`;
     } else if (r.game && /"t":"ack"/.test(r.game) && /"ok":0/.test(r.game)) {
       items.push({ log: { at, frame: this.frame, level: 'error', text: `game rejected command: ${/"cmd":"([^"]*)"/.exec(r.game)?.[1]}` } });
     }
@@ -212,7 +219,8 @@ class Feeder {
         const text = line.trim();
         if (!text) continue;
         const cls = PROBLEM.test(text) ? 'bad' : /\bgoal: /.test(text) ? 'goal' : /\bdone: /.test(text) ? 'done' : '';
-        if (cls === 'goal') this.goal = text.replace(/^\[\d+s\]\s*/, '');
+        // The goal line also gives her health and room as they were when it was set: the status has them live.
+        if (cls === 'goal') this.goal = text.replace(/^.*?\bgoal: /, '');
         this.said.push([cls, text]);
       }
       if (this.said.length > 40) this.said.splice(0, this.said.length - 40);
@@ -220,22 +228,38 @@ class Feeder {
     if (r.sent) {
       const [cmd, vk, frames] = r.sent.split(/\s+/);
       const key = KEY_NAMES.get(Number(vk));
-      if (cmd === 'tap' && key) this.taps.set(key, r.m + (Number(frames ?? 2) * 1000) / 30);
+      if (cmd === 'tap' && key) {
+        this.taps.set(key, r.m + (Number(frames ?? 2) * 1000) / 30);
+        this.tapped.add(key);
+      }
       else if (cmd === 'down' && key) this.held.add(key);
       else if (cmd === 'up' && key) this.held.delete(key);
       else if (cmd === 'release') {
         this.held.clear();
         this.taps.clear();
+        this.tapped.clear();
       } else {
         this.said.push(['cmd', `> ${r.sent}`]);
       }
     }
   }
 
+  /** The panel for a frame drawn at video second `t`, trace time `m`; it shows each tap made since the last at least once. */
   panel(t: number, m: number): Panel {
-    const keys = new Set(this.held);
-    for (const [k, until] of this.taps) if (until > m) keys.add(k);
-    return { clock: `run ${mmss(t)}`, where: this.where, frame: `frame ${this.frame}`, goal: this.goal, keys: [...keys].sort(), said: this.said.slice(-14) };
+    const taps = new Set(this.tapped);
+    for (const [k, until] of this.taps) if (until > m) taps.add(k);
+    this.tapped.clear();
+    for (const k of this.held) taps.delete(k);
+    return {
+      clock: `run ${mmss(t)}`,
+      where: this.where,
+      frame: `frame ${this.frame}`,
+      status: this.status,
+      goal: this.goal,
+      keys: [...this.held].sort(),
+      taps: [...taps].sort(),
+      said: this.said.slice(-14),
+    };
   }
 }
 
@@ -261,7 +285,7 @@ async function draw(index: number, a: number, b: number): Promise<string> {
   await page.evaluate(() => (window as any).ready());
   const feed = (batch: { items: Item[]; panel?: Panel }) => page.evaluate((x) => (window as any).feed(x), batch);
   const feeder = new Feeder();
-  const trace = records(tracePath)[Symbol.asyncIterator]();
+  const trace = records(tracePath, sc.when)[Symbol.asyncIterator]();
   let next = (await trace.next()).value as TraceRecord | undefined;
   /** Everything up to trace time `m`, in chunks small enough to send. */
   async function* upTo(m: number): AsyncGenerator<Item[]> {
@@ -277,6 +301,8 @@ async function draw(index: number, a: number, b: number): Promise<string> {
     if (items.length) yield items;
   }
   for await (const items of upTo(traceAt((a - 0.5) / fps))) await feed({ items });
+  // The keys tapped while fast-forwarding are not this part's to show.
+  feeder.panel(a / fps, traceAt((a - 0.5) / fps));
   const encoder = encode(file);
   const done = once(encoder, 'exit');
   let last: Buffer | undefined;
