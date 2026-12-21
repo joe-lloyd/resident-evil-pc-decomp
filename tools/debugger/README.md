@@ -115,10 +115,26 @@ the harness's goal, the keys it holds and what it printed. `chapters.json`
 has the rooms, goals and problems at video time. `--from`/`--to` draw a
 stretch, and `--preview` lays the game over it with ffmpeg to check.
 
+The trace stamps each line from the game as the harness reads it. While the
+harness is busy with something that does not yield, the game's lines wait
+and are read in a bunch: the whole-day run once waited 25 seconds. `replay.ts`
+puts each state read after a wait of a second or more back where its game
+frame says it was sent, so the dashboard keeps moving with the picture.
+Shorter bunches are the game catching up after a slow frame, and stay as read.
+
 In Neon Video Studio, put `dashboard.mp4` on V1 and the game on V2, both at
 0, then place the game in its box: `neon-cli timeline update <clip> --pos
 0.25,0.3333333 --scale 0.6666667`. The two stay in step at any speed set on
 both clips with `neon-cli timeline speed`.
+
+`film-page.ts` writes the page the cut film is watched on, into a folder
+that holds the film, `game.mp4` and `dashboard.mp4`: the rooms, goals and
+problems as buttons that seek it, a job's failed tries on one row, each try
+where it began.
+
+```
+node <repo>/tools/debugger/film-page.ts run/film <page folder> --speed 2 --film film-2x.mp4
+```
 
 In her day the bag shows her items' names (`rebecca/items/items.ts`): her
 key items reuse RE1's ids. The live server does the same when `RE1_ARGS`
