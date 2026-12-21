@@ -4,6 +4,8 @@
 const $ = (id) => document.getElementById(id);
 const hex = (n) => n.toString(16).toUpperCase();
 const u16 = (v) => (v < 0 ? v + 65536 : v);
+/** Types from 0x20 are people (Chris, Dana, Hal), not enemies: flows.ts FIRST_NPC_TYPE. */
+const isNpc = (e) => e.type >= 0x20;
 
 let items = {};
 let state;
@@ -87,13 +89,15 @@ function renderPanels(s) {
   row(dl, 'character', `id ${p.id}, model ${s.charModel}`);
   row(dl, 'collision flags', `0x${hex(p.cf)}`);
   row(dl, 'msf', `0x${hex(s.msf)} / 0x${hex(s.msf2)}`);
-  row(dl, 'message', s.messageId >= 0 ? `${s.messageId} (choice ${s.messageChoice})` : 'none');
+  // The game reports the last message shown until another comes up; bit 0x80 of the choice is set while one is on screen.
+  row(dl, 'message', s.messageId < 0 ? 'none' : s.messageChoice & 0x80 ? `${s.messageId} on screen (choice ${s.messageChoice & 0x7f})` : `last ${s.messageId}, closed`);
 
   $('enemies').tBodies[0].replaceChildren(
     ...s.enemies.map((e, i) => {
       const tr = document.createElement('tr');
-      if (e.hp <= 0) tr.className = 'down';
-      for (const v of [i, hex(e.type), hex(e.status), e.hp, u16(e.x), u16(e.z)]) {
+      if (isNpc(e)) tr.className = 'npc';
+      else if (e.hp <= 0) tr.className = 'down';
+      for (const v of [i, hex(e.type), hex(e.status), isNpc(e) ? 'npc' : e.hp, u16(e.x), u16(e.z)]) {
         const td = document.createElement('td');
         td.textContent = v;
         tr.append(td);
@@ -302,15 +306,16 @@ function draw() {
   ctx.stroke();
 
   // Enemies. Slots a room is not using sit at (-30000, -30000) with hp -1 (seen in 100 and 21A).
+  // People (Chris, Dana) are no enemies: blue, and their hp of -1 means nothing.
   for (const e of state.enemies) {
     if (e.x === -30000 && e.z === -30000) continue;
-    const down = e.hp <= 0;
-    ctx.fillStyle = down ? '#5b3a3a' : '#ef6461';
+    const npc = isNpc(e);
+    ctx.fillStyle = npc ? '#6fb3ff' : e.hp <= 0 ? '#5b3a3a' : '#ef6461';
     ctx.beginPath();
     ctx.arc(X(u16(e.x)), Y(u16(e.z)), 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#d7dce2';
-    ctx.fillText(`${hex(e.type)} ${e.hp}`, X(u16(e.x)) + 9, Y(u16(e.z)) + 4);
+    ctx.fillText(npc ? `${hex(e.type)} npc` : `${hex(e.type)} ${e.hp}`, X(u16(e.x)) + 9, Y(u16(e.z)) + 4);
   }
 
   // Player: an arrow along (cos a, -sin a) in X/Z, which is (cos a, sin a) on screen with Z up.

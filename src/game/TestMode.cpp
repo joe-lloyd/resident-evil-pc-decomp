@@ -403,8 +403,12 @@ const char* GameState_Json(void)
     for (int i = 0; i < 30; i++) {
         const Entity& e = g_EnemiesList[i];
         if (e.status_flags == 0) continue;
+        // Where the model is drawn: localMatrix.t. A person's scripted walk
+        // (npc_scd_02) moves only that, and `position` stays where pos_set put them.
+        // As 16 bits, like `position`: a slot parked out of the room reads -30000.
+        const int* t = e.scaMatrixData.localMatrix.t;
         put("%s[%d,%d,%d,%d,%d,%d]", first ? "" : ",", (int)e.id, (int)e.status_flags,
-            (int)e.position.x, (int)e.position.y, (int)e.position.z, (int)e.health);
+            (int)(short)t[0], (int)(short)t[1], (int)(short)t[2], (int)e.health);
         first = false;
     }
     int selFront = -1;
