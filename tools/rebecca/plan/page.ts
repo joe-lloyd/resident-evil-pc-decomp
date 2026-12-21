@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ambientTicks } from '../bganim.ts';
 import { day, MANSION } from './day.ts';
 import { doorsToSave, RE1, SAVES } from './saves.ts';
 import { check, type ActInfo, type Place, type Plan, type Report, type Step, type StepKind } from './plan.ts';
@@ -238,7 +239,7 @@ function sceneFacts(p: Place, out: string): SceneFacts | undefined {
   const paras = doc.split(/\n\s*\n/).map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const loops = new Set<string>();
   if (json.anim && json.anim.frames > 1) {
-    const made = execFileSync('python3', [join(HERE, 'loops.py'), dir, out, slug, String(json.anim.frames), String(json.anim.ticks)], { encoding: 'utf8' });
+    const made = execFileSync('python3', [join(HERE, 'loops.py'), dir, out, slug, String(json.anim.frames), String(ambientTicks(slug, json.anim))], { encoding: 'utf8' });
     for (const name of made.split('\n').filter(Boolean)) loops.add(name);
   }
   const shots = readdirSync(dir).filter((f) => /^cam\d+\.png$/.test(f)).sort((a, b) => Number(a.slice(3, -4)) - Number(b.slice(3, -4)));

@@ -14,6 +14,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { findFile } from './find-file.ts';
 import { fileURLToPath } from 'node:url';
 import { buildDayRoom } from './day/room.ts';
 import { buildCardSheet } from './card.ts';
@@ -67,12 +68,6 @@ function setFlag(card: Uint8Array, bankOffset: number, index: number): void {
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const roomsDir = path.join(here, 'rooms');
-
-function findFile(dir: string, name: string): string {
-  const hit = readdirSync(dir).find((f) => f.toLowerCase() === name.toLowerCase());
-  if (!hit) throw new Error(`${name} not found in ${dir}`);
-  return path.join(dir, hit);
-}
 
 export function build(baseDir: string, outDir: string, raeCli: string): string[] {
   const reb = path.join(outDir, 'REB');

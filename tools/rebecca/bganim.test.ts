@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Image } from '../harness/image.ts';
-import { animFileName, buildAnim } from './bganim.ts';
+import { ambientTicks, animFileName, buildAnim } from './bganim.ts';
 
 const W = 320;
 const H = 240;
@@ -51,6 +51,16 @@ function parse(file: Uint8Array) {
   assert.equal(p, file.length, 'the file ends after its last layer');
   return { magic: String.fromCharCode(...file.subarray(0, 4)), layers };
 }
+
+test('a swing keeps the same period inside a longer light cycle and respects a slower authored pace', () => {
+  const door = ambientTicks('kennels', { frames: 16, ticks: 3 });
+  const handset = ambientTicks('booth', { frames: 64, ticks: 3 });
+  assert.equal(16 * door, (64 / 4) * handset);
+  assert.ok(16 * door / 30 >= 4);
+  assert.equal(ambientTicks('kennels', { frames: 16, ticks: 12 }), 12);
+  assert.ok(ambientTicks('creek', { frames: 16, ticks: 3 }) < door);
+  assert.equal(ambientTicks('pond', { frames: 16, ticks: 3 }), ambientTicks('sawmill', { frames: 16, ticks: 3 }));
+});
 
 test('a looping animation stores only the tiles that move, and nothing for a frame like the base', () => {
   const file = buildAnim(flame(0), [{ frames: [flame(0), flame(1), flame(2)], ticks: 4 }])!;

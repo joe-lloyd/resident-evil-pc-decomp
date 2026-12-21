@@ -35,7 +35,7 @@ PARTS = ["upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand
 _FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 
 FIGURES = {
-    "man": {"macros": {"gender": 1.0, "age": 0.6, "muscle": 0.55, "weight": 0.6},
+    "man": {"macros": {"gender": 1.0, "age": 0.6, "muscle": 0.61, "weight": 0.46},
             "clothes": ["Male worksuit01", "Shoes02"], "hair": "Short02", "skin": "Middleage caucasian male"},
     "woman": {"macros": {"gender": 0.0, "age": 0.45, "muscle": 0.5, "weight": 0.5},
               "clothes": ["Female casualsuit01", "Shoes01"], "hair": "Bob01", "skin": "Young caucasian female"},
@@ -43,7 +43,7 @@ FIGURES = {
 
 # Which way the front of the body faces in each pose, and how far the head
 # has rolled onto one side.
-_FACING = {"back": ((0, 0, 1), 0.7), "front": ((0, 0, -1), 1.2), "slumped": ((1, 0, 0), 0.4)}
+_FACING = {"back": ((0, 0, 1), 0.7), "front": ((0, 0, -1), 1.2), "slumped": ((1, 0, 0), -0.52)}
 
 
 def _asset(kind, name, ext="mhclo"):
@@ -122,8 +122,21 @@ def _tag(ob, human, rig, hip_z, swapped):
         m = bpy.data.materials.new(slot)
         m.diffuse_color = (*colour, 1)
         me.materials.append(m)
+    belt = kit.reb.mat_plain("Leather belt", (0.038, 0.022, 0.013), 0.66)
+    me.materials.append(belt)
     for p in me.polygons:
-        p.material_index = 0 if (ob.matrix_world @ p.center).z > hip_z else 1
+        z = (ob.matrix_world @ p.center).z - hip_z
+        p.material_index = 2 if abs(z) < 0.032 else (0 if z > 0 else 1)
+    # Ease the uniform away from the torso and bunch the fabric at the
+    # waistband, elbows, knees and boot tops before the skeleton bends it.
+    for v in me.vertices:
+        x, y, z = ob.matrix_world @ v.co
+        dz = z - hip_z
+        seam = min(abs(dz - h) for h in (-0.79, -0.5, 0.075, 0.22))
+        fold = math.exp(-((seam / 0.11) ** 2)) * (0.5 + 0.5 * math.sin(69 * z + 15 * x + 7 * y))
+        ease = 0.009 if 0.04 < dz < 0.42 else 0.006
+        v.co += v.normal * (ease + fold * 0.009) / ob.matrix_world.to_scale().x
+    me.update()
     return kind
 
 
@@ -221,6 +234,11 @@ def _bake(figure, pose, rig, meshes):
         bpy.data.objects.remove(ob)
     out = kit.join(f"Corpse {figure} {pose}", obs, origin=(0, 0, 0))
     out.data.name = out.name
+    # Let the weight settle onto the ground instead of balancing on one heel.
+    for v in out.data.vertices:
+        z = v.co.z
+        v.co.z = max(0.001, z - 0.034 * math.exp(-max(z, 0) * 3))
+    out.data.update()
     return out
 
 
@@ -230,6 +248,10 @@ def sheet(corpses, path):
     grey = kit.reb.mat_plain("Floor", (0.3, 0.3, 0.3), 0.8)
     props = []
     for i, ob in enumerate(corpses):
+        for m in ob.data.materials:
+            if m.name.split(".")[0] in ("top", "legs"):
+                m.use_nodes = True
+                m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = m.diffuse_color
         at = Vector(((i % 3) * 3.2, (i // 3) * 3.6, 0))
         ob.location = at
         props.append(kit.reb.prim("cube", "Floor", grey, at + Vector((0.9, 0, -0.05)), (3.0, 3.4, 0.1)))

@@ -10,9 +10,10 @@
 // a mask pak per camera that has masks, under REB/Stage<stage + 1>/ and
 // REB/objspr/.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { findFile } from '../find-file.ts';
 import { fileURLToPath } from 'node:url';
 import { readPng } from '../../harness/image.ts';
 import { look } from './look.ts';
@@ -20,7 +21,7 @@ import { keyItemModels, type ItemSpot, type PickupModel } from '../items/items.t
 import { ownPickup } from '../items/tmd.ts';
 import { EVENT_FLAGS, itemModelSlots } from './events.ts';
 import { lockFlag } from './scripts.ts';
-import { animFileName, buildAnim, type AnimLayer } from '../bganim.ts';
+import { ambientTicks, animFileName, buildAnim, type AnimLayer } from '../bganim.ts';
 import { buildMasks, maskPakName } from '../masks.ts';
 import { cameraDepths, readDepth } from './floors.ts';
 import { roomZones, type CameraFloor, type Quad, type RoomZones } from './camera-zones.ts';
@@ -315,12 +316,6 @@ function footstepZones(floors: Floors): Uint8Array {
 /** A script section holding one procedure that only returns; `rae asm` writes the room's own. */
 const emptyScript = () => new Writer().u16(4).u8(0).u8(0).u16(0).out();
 
-function findFile(dir: string, name: string): string {
-  const hit = readdirSync(dir).find((f) => f.toLowerCase() === name.toLowerCase());
-  if (!hit) throw new Error(`${name} not found in ${dir}`);
-  return path.join(dir, hit);
-}
-
 /** Build the room into `<outDir>/REB/`. Returns the paths written, relative to REB/, and the room's floors. */
 export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, raeCli: string): { written: string[]; floors: Floors } {
   const dir = path.join(here, spec.slug);
@@ -369,10 +364,11 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
       written.push(`objspr/${name}`);
     }
     const layers: AnimLayer[] = [];
+    const ticks = json.anim ? ambientTicks(spec.slug, json.anim) : 0;
     if (json.anim && json.anim.frames > 1) {
       const frames = [background];
       for (let k = 1; k < json.anim.frames; k++) frames.push(look(readPng(path.join(renders, `cam${i}.a${k}.png`))));
-      layers.push({ frames, ticks: json.anim.ticks });
+      layers.push({ frames, ticks });
     }
     // Each state over the loop, then each one's motion over every state: as
     // it plays it shows the whole change, so nothing jumps ahead of it.
@@ -385,7 +381,7 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
       const animated = !st.cameras || st.cameras.includes(i);
       const loop = animated && st.loop && json.anim && existsSync(shot(`s-${st.name}.a1`));
       const frames = loop ? [after, ...Array.from({ length: json.anim!.frames - 1 }, (_, k) => look(readPng(shot(`s-${st.name}.a${k + 1}`))))] : [after];
-      layers.push({ frames, ticks: loop ? json.anim!.ticks : 0, when });
+      layers.push({ frames, ticks: loop ? ticks : 0, when });
       if (animated && st.motion && existsSync(shot(`m-${st.name}.1`))) {
         const between = Array.from({ length: st.motion.frames - 1 }, (_, k) => look(readPng(shot(`m-${st.name}.${k + 1}`))));
         motions.push({ frames: [...between, after], ticks: st.motion.ticks, when, once: true });
@@ -393,11 +389,13 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
     }
     layers.push(...motions);
     const anim = buildAnim(background, layers);
+    const name = animFileName(spec.stage, spec.room, i);
     if (anim) {
       mkdirSync(outMasks, { recursive: true });
-      const name = animFileName(spec.stage, spec.room, i);
       writeFileSync(path.join(outMasks, name), anim);
       written.push(`objspr/${name}`);
+    } else {
+      rmSync(path.join(outMasks, name), { force: true });
     }
     const v = (p: [number, number, number]): Vec3 => ({ x: p[0], y: p[1], z: p[2] });
     return { from: v(c.from), to: v(c.to), fov: c.fov, maskBlock: masks?.block };

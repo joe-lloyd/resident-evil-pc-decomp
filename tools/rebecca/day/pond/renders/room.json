@@ -57,18 +57,10 @@
   {
    "shape": "box",
    "x0": 9705,
-   "z0": 3497,
+   "z0": 3500,
    "x1": 10780,
-   "z1": 3558,
+   "z1": 3810,
    "name": "Probe: no floor"
-  },
-  {
-   "shape": "box",
-   "x0": 9705,
-   "z0": 3752,
-   "x1": 10015,
-   "z1": 3813,
-   "name": "Probe: Sluice post"
   },
   {
    "shape": "box",
@@ -80,6 +72,14 @@
   },
   {
    "shape": "box",
+   "x0": 10215,
+   "z0": 4007,
+   "x1": 10780,
+   "z1": 4068,
+   "name": "Probe: no floor"
+  },
+  {
+   "shape": "box",
    "x0": 9705,
    "z0": 4262,
    "x1": 10015,
@@ -88,18 +88,18 @@
   },
   {
    "shape": "box",
-   "x0": 3585,
+   "x0": 10470,
    "z0": 4265,
-   "x1": 4150,
+   "x1": 10780,
    "z1": 4575,
    "name": "Probe: no floor"
   },
   {
    "shape": "box",
-   "x0": 10470,
-   "z0": 3755,
-   "x1": 10780,
-   "z1": 4830,
+   "x0": 10722,
+   "z0": 4772,
+   "x1": 10783,
+   "z1": 4833,
    "name": "Probe: no floor"
   },
   {
@@ -136,14 +136,6 @@
   },
   {
    "shape": "box",
-   "x0": 3585,
-   "z0": 4775,
-   "x1": 3895,
-   "z1": 5595,
-   "name": "Probe: Water wheel"
-  },
-  {
-   "shape": "box",
    "x0": 9705,
    "z0": 4775,
    "x1": 10015,
@@ -153,73 +145,49 @@
   {
    "shape": "box",
    "x0": 3582,
-   "z0": 5795,
+   "z0": 7577,
    "x1": 3643,
-   "z1": 6360,
-   "name": "Probe: Water wheel"
-  },
-  {
-   "shape": "box",
-   "x0": 3585,
-   "z0": 7580,
-   "x1": 3895,
-   "z1": 7890,
-   "name": "Probe: Water wheel"
-  },
-  {
-   "shape": "box",
-   "x0": 4350,
-   "z0": 7325,
-   "x1": 5170,
-   "z1": 8400,
-   "name": "Probe: Bearing pier"
-  },
-  {
-   "shape": "box",
-   "x0": 3837,
-   "z0": 8090,
-   "x1": 3898,
-   "z1": 8655,
+   "z1": 7638,
    "name": "Probe: no floor"
   },
   {
    "shape": "box",
+   "x0": 4602,
+   "z0": 7580,
+   "x1": 4663,
+   "z1": 8145,
+   "name": "Probe: Bank"
+  },
+  {
+   "shape": "box",
    "x0": 3582,
-   "z0": 9365,
+   "z0": 8090,
    "x1": 3643,
-   "z1": 9675,
-   "name": "Probe: Water wheel"
+   "z1": 8400,
+   "name": "Probe: no floor"
   },
   {
    "shape": "box",
    "x0": 3585,
-   "z0": 9875,
+   "z0": 11147,
    "x1": 3895,
-   "z1": 10950,
+   "z1": 11208,
    "name": "Probe: Water wheel"
   },
   {
    "shape": "box",
-   "x0": 1800,
-   "z0": 11402,
-   "x1": 2110,
-   "z1": 11463,
-   "name": "Probe: Mill wall"
-  },
-  {
-   "shape": "box",
-   "x0": 3582,
-   "z0": 11150,
-   "x1": 3643,
-   "z1": 11460,
+   "x0": 2562,
+   "z0": 11657,
+   "x1": 2623,
+   "z1": 11718,
    "name": "Probe: Water wheel"
   },
   {
    "shape": "box",
-   "x0": 1800,
-   "z0": 11660,
-   "x1": 3640,
-   "z1": 11970,
+   "x0": 3840,
+   "z0": 11657,
+   "x1": 4150,
+   "z1": 11718,
    "name": "Probe: Water wheel"
   },
   {
@@ -232,18 +200,10 @@
   },
   {
    "shape": "box",
-   "x0": 1800,
-   "z0": 12170,
-   "x1": 2110,
-   "z1": 12480,
-   "name": "Probe: Mill wall"
-  },
-  {
-   "shape": "box",
-   "x0": 3582,
-   "z0": 12170,
-   "x1": 3643,
-   "z1": 12480,
+   "x0": 2565,
+   "z0": 11915,
+   "x1": 4150,
+   "z1": 12735,
    "name": "Probe: Water wheel"
   },
   {
@@ -256,6 +216,22 @@
   },
   {
    "shape": "box",
+   "x0": 2565,
+   "z0": 12932,
+   "x1": 2875,
+   "z1": 12993,
+   "name": "Probe: Water wheel"
+  },
+  {
+   "shape": "box",
+   "x0": 3840,
+   "z0": 12932,
+   "x1": 4150,
+   "z1": 12993,
+   "name": "Probe: Water wheel"
+  },
+  {
+   "shape": "box",
    "x0": 27977,
    "z0": 3500,
    "x1": 28038,
@@ -265,7 +241,7 @@
   {
    "shape": "box",
    "x0": 1797,
-   "z0": 12680,
+   "z0": 11405,
    "x1": 1858,
    "z1": 15795,
    "name": "Probe: Mill wall"
@@ -462,12 +438,11 @@
  ],
  "probe": {
   "Rowboat": 123,
-  "no floor": 73,
-  "Water wheel": 70,
+  "no floor": 68,
+  "Water wheel": 59,
   "Dam rail": 37,
   "Firewood.006": 22,
   "Firewood.007": 22,
-  "Bearing pier": 20,
   "Mill wall": 20,
   "Firewood.002": 13,
   "Back door": 9,
@@ -478,6 +453,7 @@
   "Sluice post": 4,
   "Cattails": 4,
   "Mill wall north": 3,
+  "Bank": 3,
   "Dam post.004": 3,
   "Gate rack": 2,
   "Bridge post.001": 2,

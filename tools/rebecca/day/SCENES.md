@@ -67,7 +67,10 @@ rules:
   detailed. No dead animals unless a note asks for one.
 - **Motion is subtle.** Lights do not swing, flicker is rare, smoke is a
   thin wisp and grass barely moves. No scratch-built crows: use the game's
-  crow, or none.
+  crow, or none. The mast and summit trail use `kit.summit_crow`. Set
+  `RE1_BASE` to the PC data folder containing `Enemy/EM1005.EMD` before
+  running `day/render.ts` (it defaults to `/tmp/re1-pc`). The renderer
+  stages the two poses and the bird's texture beside the remote scene.
 - **Buildings.** Doors are shown closed, and roofs sit on their walls.
   Signs carry no text that does not earn its place. The Spencer mansion is
   `kit.spencer_mansion`: a long two-storey house with a brown mansard roof,

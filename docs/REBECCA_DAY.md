@@ -237,7 +237,10 @@ Built so far, beyond the list above:
 - **Moving backgrounds** (`src/game/BgAnim.cpp`, `tools/rebecca/bganim.ts`):
   Blender renders a loop of frames and any changes of state; the builder keeps
   the 16-pixel tiles that differ from the background, and the engine patches
-  the background texture as the game runs. A change of state
+  the background texture as the game runs. The builder and planning page
+  use `ambientTicks` to pace each room's loop. For example, a 16-frame
+  swing holds each picture for 9 ticks at 30 Hz, taking 4.8 seconds.
+  The timing of a scripted action comes from its own motion. A change of state
   (`kit.Room.state`) is shown while its puzzle's or lock's flag is set; with
   `motion` it also plays once as it happens, from the moment the flag
   turns, and with `loop` the changed room moves on in the room's loop (a
@@ -268,10 +271,13 @@ Built so far, beyond the list above:
   The rooms she has been in are lit, the rest dim once she has the map, and
   hers blinks. [REBECCA_MAPS.md](REBECCA_MAPS.md) has how RE1's works and
   how hers is built.
-- **Walks between outdoor rooms.** A door of the walk type plays a few
-  seconds of a dark forest path at her eye height, with her footsteps
-  crunching, where a door would open (`src/game/PathWalk.cpp`,
-  `day/walk-forest`, `tools/rebecca/footsteps.ts`).
+- **Walks between rooms.** On the forest path Rebecca takes four steps
+  over 5.33 seconds. At a timber gate the two leaves swing open, and at
+  the sawmill's yard entrance the doors slide apart. Both open onto black,
+  with no scenery or footsteps. The first door byte
+  selects the picture sequence in `walks` in `day/rooms.ts`. Both directions
+  of a crossing share the same sequence (`src/game/PathWalk.cpp`,
+  `day/walk-forest`, `day/walk-gate`, `day/walk-mill`).
 
 ## Testing
 

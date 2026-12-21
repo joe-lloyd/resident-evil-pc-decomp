@@ -1,9 +1,9 @@
 // sawmill (416), written by day/scripts.ts from day/sawmill/scene.py: edit the scene, not this file.
 // init procedure 0
 // To camp-yard.
-door_aot_set(0, 1190, 9690, 2210, 6120, 1, 0, 7, 1, 0, ROOM_31E, 28730, 0, 12750, 2048, UNLOCKED, 193);
+door_aot_set(0, 1190, 9690, 2210, 6120, 2, 16, 48, 4, 0, ROOM_31E, 28730, 0, 12750, 2048, UNLOCKED, 193);
 // To pond.
-door_aot_set(1, 31280, 14960, 1530, 3060, 1, 0, 7, 1, 0, ROOM_417, 4420, 0, 17170, 0, UNLOCKED, 193);
+door_aot_set(1, 31280, 14960, 1530, 3060, 1, 16, 48, 4, 0, ROOM_417, 4420, 0, 17170, 0, UNLOCKED, 193);
 if (ck(FG_ITEM, 189, 0)) {  // clip
     item_aot_set(2, 17630, 4710, 1200, 1200, 11, 15, 0, 255, 54, 71, 0, 0, 190, 20, 0, 0, 189, 129, 0, 0);
 }

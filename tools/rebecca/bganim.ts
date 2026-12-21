@@ -17,6 +17,23 @@ const PIXEL_STEP = 2;
 /** A tile has changed when at least this many of its pixels have. */
 const TILE_PIXELS = 3;
 
+const SWING = new Set([
+  'lookout', 'bridge', 'platform', 'booth', 'bunkhouse', 'woods', 'logging-road', 'camp-gate', 'camp-yard',
+  'depot', 'sawmill', 'pond', 'summit-trail', 'mast', 'road', 'washout', 'generator', 'tower-foot', 'tower-stairs',
+  'tower-top', 'line-track', 'quarry', 'quarry-office', 'mine-entrance', 'tunnel',
+  'mine-lift', 'car', 'pylon', 'valley-path', 'crash', 'kennels', 'garden-shed',
+]);
+const WATER_OR_SPARKS = new Set(['workshop', 'switch', 'junction', 'gallery', 'creek', 'back-garden']);
+
+/** Minimum time per rendered frame at 30 Hz, shared by the game and room viewer.
+ * The handset and rag repeat every 16 frames even in their longer lighting loops.
+ * Scripted motions have their own clock and must finish in time for the script. */
+export function ambientTicks(slug: string, loop: { frames: number; ticks: number }): number {
+  if (SWING.has(slug)) return Math.max(loop.ticks, 9);
+  if (loop.frames > 16) return Math.max(loop.ticks, 4);
+  return Math.max(loop.ticks, WATER_OR_SPARKS.has(slug) ? 5 : 6);
+}
+
 export interface AnimLayer {
   /** Renders after the base, in order; one for a change of state. */
   readonly frames: readonly Image[];

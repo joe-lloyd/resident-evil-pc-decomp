@@ -104,11 +104,12 @@ def build():
     counter = kit.box("Counter", wood, ((cx0 + cx1) / 2, (cy0 + cy1) / 2, 0.0), (cx1 - cx0, cy1 - cy0, 1.0))
     reb.mask(reb.wall(counter))
     reb.prim("cube", "Counter top", mat("dark wood"), ((cx0 + cx1) / 2, (cy0 + cy1) / 2, 1.02), (cx1 - cx0 + 0.08, cy1 - cy0 + 0.08, 0.04))
-    kit.splat("Blood on the counter", mat("blood"), (2.6, 1.75, 1.04), 0.32, seed=5, stretch=(1.4, 0.7))
+    kit.blood_pool("Blood on the counter", (2.6, 1.75, 1.043), 0.32, seed=5, stretch=(1.4, 0.55))
     kit.splat("Hand on the counter's edge", mat("blood"), (3.1, cy1 + 0.04, 0.95), 0.06, rot=(math.pi / 2, 0, math.pi), seed=6)
-    for i in range(3):
-        reb.prim("cube", f"Run down the front {i}", mat("blood"), (2.3 + i * 0.25, cy1 + 0.045, 0.8 - i * 0.05), (0.02, 0.004, 0.35 + i * 0.1))
-    kit.splat("Pool under the counter", mat("blood"), (2.6, cy1 + 0.35, 0.0), 0.35, seed=7, stretch=(1.5, 0.9))
+    for i, (x, length) in enumerate(((2.36, 0.24), (2.5, 0.71), (2.54, 0.38), (2.65, 0.48), (2.82, 0.12))):
+        kit.splat(f"Run down the front {i}", mat("blood"), (x, cy1 + 0.003, 0.99 - length / 2),
+                  0.012, rot=(math.pi / 2, 0, 0), stretch=(1, length / 0.025), seed=i)
+    kit.blood_pool("Pool under the counter", (2.6, cy1 + 0.31, 0.002), 0.39, seed=7, stretch=(1.55, 0.78))
     reb.prim("cube", "Ticket machine", cream, (3.6, 1.7, 1.17), (0.32, 0.3, 0.26), bevel=0.02)
     reb.prim("cube", "Cash box, open", mat("steel"), (2.0, 1.75, 1.08), (0.3, 0.22, 0.08))
     reb.prim("cube", "Cash box lid", mat("steel"), (2.0, 1.62, 1.18), (0.3, 0.02, 0.2), rot=(0.4, 0, 0))
@@ -192,7 +193,9 @@ def build():
     kit.rod("Haul cable in", mat("iron"), wc + Vector((-2.5, 0, 0.1)), (X1 + 1.5, -2.4, 1.7), 0.03, 6)
     kit.rod("Haul cable in", mat("iron"), wc + Vector((2.5, 0, 0.1)), (X1 + 6.5, -2.4, 1.7), 0.03, 6)
     # The keeper, on his back under the wheel, dragged in by the feet.
-    kit.body("The keeper", (X1 + 0.75, 2.2, 0.0), 0.15, pose="back", top=reb.mat_plain("Keeper's sweater", (0.18, 0.2, 0.12), 0.95), legs=mat("denim"), bloody=1.5, seed=9)
+    sweater = kit.stained_cloth("Keeper's sweater", (0.18, 0.2, 0.12), (1.2, 0.1, 0.24), 0.25)
+    kit.body("The keeper", (X1 + 0.75, 2.2, 0.0), 0.15, pose="back", top=sweater, legs=mat("denim"), seed=9)
+    kit.blood_pool("Keeper's blood", (X1 + 1.93, 2.38, 0.002), 0.66, seed=9, rot=(0, 0, 0.15))
     kit.drag_trail("Dragged in", mat("old blood"), [(4.8, 3.6), (5.3, 2.6), (X1 + 0.4, 2.2), (X1 + 1.6, 2.25)], width=0.35, seed=10)
     reb.prim("cube", "Keeper's glasses", mat("black"), (4.9, 3.2, 0.01), (0.13, 0.04, 0.01), rot=(0, 0, 0.6))
     beacon_pivot = reb.prim("cyl", "Beacon", reb.mat_emit("Beacon red", (1.0, 0.05, 0.02), 8), (X1 + 2.0, -2.3, 3.4), (0.18, 0.18, 0.22), segments=12)
@@ -207,7 +210,7 @@ def build():
     reb.spot("Dusk through the windows", (X0 - 3.0, 2.0, 1.8), (3.5, 2.5, 0.0), 120, (0.9, 0.45, 0.3), 50, 0.8, 0.5)
 
     anim = kit.Anim(16)
-    anim.flicker(strip, tube_m, depth=0.55, dropouts=4)
+    anim.flicker(strip, tube_m, depth=0.12, dropouts=0)
 
     def turn(k):
         a = anim.phase(k)

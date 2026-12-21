@@ -312,8 +312,7 @@ def build():
     reb.point("Fill", (2.3, 2.1, 1.6), 6, (0.7, 0.75, 0.9), 0.8)
 
     # A bad connection: long steady stretches, then the bulb stutters for a
-    # few game frames, nearly out and back, then once more briefly. Frames last 2 game frames,
-    # so the loop is 6.4 seconds.
+    # few frames, nearly out and back, then once more briefly.
     flick = [1.0] * FRAMES
     for k, level in {37: 0.3, 38: 0.9, 39: 0.15, 40: 0.7, 41: 0.95, 77: 0.45, 78: 0.95}.items():
         flick[k] = level

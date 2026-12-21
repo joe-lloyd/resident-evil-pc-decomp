@@ -145,8 +145,9 @@ const BUILT_DOORS: Record<string, { to: string; id: number; zone: Zone; note: st
 const ANIMS = {
   /** The walk down a dark path between outdoor rooms (PathWalk.cpp). */
   walk: { type: 48, variant: 0, sfx: 15, handle: 4 },
-  /** The same walk through a gate: RE1's gate sounds open it and shut it behind her (ROOM_SFX_GATE_WALK). */
-  gateWalk: { type: 48, variant: 0, sfx: 16, handle: 4 },
+  /** The double timber gate: RE1's gate sounds open it and shut it behind her (ROOM_SFX_GATE_WALK). */
+  gateWalk: { type: 48, variant: 1, sfx: 16, handle: 4 },
+  millDoor: { type: 48, variant: 2, sfx: 16, handle: 4 },
   /** door00: the mansion's panelled door. */
   mansion: { type: 0, variant: 0, sfx: 0, handle: 4 },
   /** door07: a plank door with a Z brace. */
@@ -181,8 +182,8 @@ const DOOR_STYLE: Record<string, Anim> = {
   'camp-yard|mess': 'plank',
   'camp-yard|office': 'panel',
   'camp-yard|workshop': 'brace',
-  'camp-yard|sawmill': 'plank',
-  'pond|sawmill': 'plank',
+  'camp-yard|sawmill': 'millDoor',
+  'pond|sawmill': 'gateWalk',
   'car|platform': 'steel',
   'generator|washout': 'brace',
   'generator|switch': 'brace',

@@ -23,6 +23,7 @@ generator (day/scripts.ts) pairs each door with the neighbour's door back.
 Outdoor-to-outdoor doors walk (the dark path); doors into or out of a
 building open, and are used with the action button.
 """
+import json
 import math
 import os
 import random
@@ -1034,6 +1035,41 @@ def splat(name, m, at, r, rot=(0, 0, 0), lumps=0.35, seed=0, points=24, stretch=
     return ob
 
 
+def blood_pool(name, at, radius, seed, stretch=(1.4, 0.85), rot=(0, 0, 0)):
+    rng = random.Random(seed)
+    m = reb.mat_surface(name, [(0.25, (0.018, 0.004, 0.004)), (0.44, (0.046, 0.006, 0.005)),
+                               (0.58, (0.115, 0.014, 0.009)), (0.72, (0.055, 0.012, 0.007))],
+                        scale=5 / radius, detail=8, rough=0.77, bump=0.08)
+    verts, faces = [], []
+    _stain(verts, faces, rng, (0, 0, 0), radius * 0.81, 0, 0.62, stretch, seed, points=72, drops=False)
+    for i in range(110):
+        a = rng.uniform(0, math.tau)
+        d = radius * rng.uniform(0.58, 1.38)
+        size = radius * rng.uniform(0.015, 0.095) * (2 if d < radius * 0.8 else 0.65)
+        centre = (math.cos(a) * d * stretch[0], math.sin(a) * d * stretch[1], 0.00001 * (i + 1))
+        _stain(verts, faces, rng, centre, size, a, 0.6, (1.55, 0.75), seed + i, points=10, drops=False)
+    ob = reb.mesh_object(name, verts, faces, m, smooth=False)
+    ob.location = at
+    ob.rotation_euler = rot
+    return ob
+
+
+def stained_cloth(name, colour, centre, radius):
+    m, nodes, links, bsdf = reb.nodes_material(name)
+    dist = nodes.new("ShaderNodeVectorMath")
+    dist.operation = "DISTANCE"
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], dist.inputs[0])
+    dist.inputs[1].default_value = centre
+    grain = reb.noise_tex(nodes, links, 14, 6, 0.75).outputs["Fac"]
+    edge = _nmath(nodes, links, "ADD", dist.outputs["Value"], _nmath(nodes, links, "MULTIPLY", grain, radius * 1.6))
+    soak = _smooth(nodes, links, edge, radius * 1.45, radius * 1.95)
+    dye = _mix(nodes, links, grain, (0.024, 0.003, 0.002), (0.16, 0.019, 0.012))
+    links.new(_mix(nodes, links, soak, dye, colour), bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.94
+    reb.bumped(nodes, links, bsdf, grain, 0.16, 0.01)
+    return m
+
+
 def drag_trail(name, m, path, width=0.3, seed=0, z=0.0, height=None):
     """Smears along `path` [(x, y), ...]: something heavy pulled across the
     floor. Overlapping stains stretched along the way, thinning and breaking
@@ -1433,23 +1469,23 @@ _POSES = {
     "back": {
         "head": (1.62, 0.0, 0.11), "neck": (1.46, 0, 0.12), "chest": (1.22, 0, 0.13), "pelvis": (0.88, 0, 0.12),
         "l_shoulder": (1.4, 0.2, 0.12), "r_shoulder": (1.4, -0.2, 0.12),
-        "l_elbow": (1.22, 0.45, 0.06), "r_elbow": (1.55, -0.45, 0.06), "l_hand": (0.98, 0.58, 0.05), "r_hand": (1.78, -0.55, 0.05),
-        "l_hip": (0.86, 0.11, 0.12), "r_hip": (0.86, -0.11, 0.12), "l_knee": (0.45, 0.2, 0.1), "r_knee": (0.47, -0.12, 0.16),
-        "l_foot": (0.03, 0.28, 0.08), "r_foot": (0.06, -0.16, 0.08),
+        "l_elbow": (1.14, 0.36, 0.05), "r_elbow": (1.33, -0.49, 0.045), "l_hand": (0.89, 0.31, 0.035), "r_hand": (1.54, -0.64, 0.035),
+        "l_hip": (0.86, 0.11, 0.12), "r_hip": (0.86, -0.11, 0.12), "l_knee": (0.54, 0.32, 0.215), "r_knee": (0.47, -0.17, 0.085),
+        "l_foot": (0.18, 0.21, 0.08), "r_foot": (0.06, -0.25, 0.07),
     },
     "front": {
         "head": (1.6, 0.06, 0.12), "neck": (1.46, 0, 0.13), "chest": (1.22, 0, 0.14), "pelvis": (0.88, 0, 0.13),
         "l_shoulder": (1.4, 0.2, 0.13), "r_shoulder": (1.4, -0.2, 0.13),
-        "l_elbow": (1.66, 0.38, 0.06), "r_elbow": (1.2, -0.42, 0.06), "l_hand": (1.92, 0.3, 0.04), "r_hand": (1.0, -0.4, 0.04),
-        "l_hip": (0.86, 0.11, 0.12), "r_hip": (0.86, -0.11, 0.12), "l_knee": (0.45, 0.16, 0.08), "r_knee": (0.46, -0.2, 0.08),
-        "l_foot": (0.05, 0.18, 0.1), "r_foot": (0.08, -0.3, 0.1),
+        "l_elbow": (1.49, 0.48, 0.055), "r_elbow": (1.13, -0.33, 0.06), "l_hand": (1.73, 0.32, 0.035), "r_hand": (0.89, -0.46, 0.035),
+        "l_hip": (0.86, 0.11, 0.12), "r_hip": (0.86, -0.11, 0.12), "l_knee": (0.45, 0.16, 0.08), "r_knee": (0.55, -0.39, 0.085),
+        "l_foot": (0.05, 0.18, 0.1), "r_foot": (0.14, -0.33, 0.1),
     },
     "slumped": {
-        "head": (0.2, 0.05, 0.86), "neck": (0.1, 0, 0.78), "chest": (0.1, 0, 0.55), "pelvis": (0.2, 0, 0.14),
+        "head": (0.26, 0.12, 0.77), "neck": (0.16, 0.04, 0.72), "chest": (0.09, 0, 0.5), "pelvis": (0.2, 0, 0.14),
         "l_shoulder": (0.1, 0.2, 0.68), "r_shoulder": (0.1, -0.2, 0.68),
-        "l_elbow": (0.15, 0.3, 0.4), "r_elbow": (0.22, -0.3, 0.38), "l_hand": (0.42, 0.3, 0.1), "r_hand": (0.4, -0.32, 0.06),
-        "l_hip": (0.22, 0.11, 0.14), "r_hip": (0.22, -0.11, 0.14), "l_knee": (0.62, 0.18, 0.32), "r_knee": (0.66, -0.15, 0.14),
-        "l_foot": (0.95, 0.2, 0.08), "r_foot": (1.08, -0.16, 0.08),
+        "l_elbow": (0.15, 0.3, 0.4), "r_elbow": (0.32, -0.3, 0.45), "l_hand": (0.42, 0.3, 0.1), "r_hand": (0.5, -0.12, 0.22),
+        "l_hip": (0.22, 0.11, 0.14), "r_hip": (0.22, -0.11, 0.14), "l_knee": (0.57, 0.27, 0.37), "r_knee": (0.66, -0.15, 0.14),
+        "l_foot": (0.83, 0.34, 0.08), "r_foot": (1.08, -0.16, 0.08),
     },
 }
 
@@ -3733,3 +3769,219 @@ def skidder(name, at, heading=0.0, paint=None, chokers=None):
         c, s_ = math.cos(heading), math.sin(heading)
         chokers.append(Vector((at[0] + (x0 + 0.1) * c, at[1] + (x0 + 0.1) * s_, at[2] + 1.75)))
     return ob
+
+
+def mill_wheel(wall, y=4.6, z=2.8):
+    """The same undershot wheel on either side of the pond gate. The eight
+    identical bays give the room loop a continuous 45 degree repeat."""
+    x = wall + 0.95
+    oak = reb.mat_wood("Water oak", (0.19, 0.108, 0.052))
+    wet = reb.mat_wood("Soaked paddles", (0.09, 0.062, 0.037))
+    iron = mat("iron")
+    parts = [rod("Oak hub", oak, (-0.52, 0, 0), (0.52, 0, 0), 0.42, 16)]
+    for side in (-1, 1):
+        parts.append(rod("Hub band", iron, (side * 0.35, 0, 0), (side * 0.46, 0, 0), 0.44, 16))
+    for k in range(24):
+        a = math.tau * k / 24
+        c, s = math.cos(a), math.sin(a)
+        if k % 3 == 0:
+            parts.append(reb.prim("cube", "Spoke", oak, (0, 1.65*c, 1.65*s), (0.26, 3.08, 0.21), rot=(a, 0, 0)))
+            parts.append(rod("Through pin", iron, (-0.5, 3*c, 3*s), (0.5, 3*c, 3*s), 0.065))
+        parts.append(reb.prim("cube", "Float board", wet, (0, 3.19*c, 3.19*s), (0.86, 0.49, 0.085), rot=(a, 0, 0)))
+        for side in (-1, 1):
+            for r, depth, width, m in ((3.07, 0.38, 0.12, oak), (3.28, 0.055, 0.14, iron)):
+                parts.append(reb.prim("cube", "Felloe", m, (side*0.41, r*c, r*s),
+                                      (width, depth, 2*r*math.tan(math.pi/24)), rot=(a, 0, 0)))
+    wheel = join("Water wheel", parts, origin=(0, 0, 0))
+    wheel.location = (x, y, z)
+    rod("Mill axle", iron, (wall, y, z), (x + 1.18, y, z), 0.11, 16)
+    for bx in (wall + 0.13, x + 0.85):
+        reb.prim("cube", "Bearing cap", iron, (bx, y, z), (0.26, 0.42, 0.38), bevel=0.03)
+        reb.prim("cube", "Bearing timber", oak, (bx, y, z - 0.29), (0.32, 1.25, 0.23))
+        for side in (-1, 1):
+            rod("Trestle brace", oak, (bx, y + side*1.14, -0.5), (bx, y + side*0.32, z - 0.36), 0.13, 6)
+    return wheel
+
+
+def threshold(out, *, mill):
+    """The camp gate swings inward. The heavier mill boards slide on a rail.
+    Only the door and its hardware are lit. A steady push ends in black."""
+    reb.clear_scene()
+    scene = bpy.context.scene
+    scene.world = bpy.data.worlds.new("Beyond the threshold")
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0, 0, 0, 1)
+    oak = reb.mat_wood("Split oak", (0.24, 0.13, 0.066))
+    pine = reb.mat_wood("Old pine", (0.13, 0.084, 0.045))
+    iron = mat("iron")
+    rust = mat("rust")
+    width = 1.16 if mill else 0.9
+    height = 2.64 if mill else 1.55
+    doors = []
+    for side in (-1, 1):
+        post = side * (width + 0.13)
+        reb.prim("cube", "Post", pine, (post, 0.12, height/2), (0.24, 0.27, height + 0.38), bevel=0.012)
+        hinge = bpy.data.objects.new("Door", None)
+        scene.collection.objects.link(hinge)
+        doors.append((side, hinge))
+
+        def board(name, m, x, y, z, dims, angle=0):
+            ob = reb.prim("cube", name, m, (-side*x, y, z), dims, rot=(0, side*angle, 0), bevel=0.004)
+            ob.parent = hinge
+
+        if mill:
+            for k in range(7):
+                board("Plank", oak if k%3 else pine, width*(k + 0.5)/7, 0, height/2, (width/7 - 0.004, 0.068, height - 0.06))
+            for x in (0.2, width - 0.2):
+                board("Hanger", iron, x, -0.08, height - 0.08, (0.08, 0.06, 0.41))
+                rod("Roller", rust, (-side*x, -0.13, height + 0.1), (-side*x, -0.02, height + 0.1), 0.07).parent = hinge
+            plate = text("Works number", "NO." if side == -1 else "04", mat("white paint"),
+                         (-side*(width - 0.224), -0.041, 1.605), size=0.164)
+            plate.parent = hinge
+        else:
+            for x in (0.075, width - 0.075):
+                board("Stile", pine, x, 0.055, height/2, (0.13, 0.1, height))
+            for z in (0.59, 0.94):
+                board("Split rail", oak, width/2, -0.026, z, (width - 0.01, 0.07, 0.125))
+        rise = height - 0.46
+        board("Brace", pine, width/2, -0.095, height/2, (math.hypot(width - 0.22, rise), 0.07, 0.125),
+              math.atan2(rise, width - 0.22))
+        for z in (0.23, height - 0.23):
+            board("Cross rail", oak, width/2, -0.058, z, (width - 0.01, 0.12, 0.18))
+            board("Strap", iron, 0.21, -0.13, z, (0.42, 0.035, 0.092))
+            if not mill:
+                rod("Pintle", rust, (0, -0.12, z - 0.095), (0, -0.12, z + 0.095), 0.04).parent = hinge
+            for x in (0.07, 0.22, 0.36):
+                rod("Bolt", rust, (-side*x, -0.165, z), (-side*x, -0.14, z), 0.021).parent = hinge
+        board("Latch plate", iron, width - 0.09, -0.132, 1.11, (0.16, 0.045, 0.36))
+        for z in (1.01, 1.21):
+            board("Pull foot", rust, width - 0.09, -0.18, z, (0.037, 0.09, 0.04))
+        board("Pull", rust, width - 0.09, -0.224, 1.11, (0.04, 0.04, 0.24))
+    if mill:
+        reb.prim("cube", "Track", iron, (0, 0, height + 0.06), (3*width, 0.1, 0.08))
+    wear(1.05)
+    reb.point("Latch light", (-0.8, -1.65, 1.94), 118, (1, 0.78, 0.52) if mill else (0.76, 0.82, 1), 0.56)
+    reb.point("Edge light", (1.3, -0.75, 0.95), 35, (0.65, 0.72, 0.9), 0.7)
+
+    def smooth(t):
+        u = min(1, max(0, t))
+        return u*u*(3 - 2*u)
+
+    def pose(k):
+        opened = smooth((k - 5)/28)
+        for side, hinge in doors:
+            hinge.location.x = side*width*(1 + opened if mill else 1)
+            if not mill:
+                hinge.rotation_euler.z = -side*opened*1.50
+        distance = 2.85 if mill else 1.97
+        eye = (0, -distance + (distance + 0.18)*smooth((k - 18)/31), height/2)
+        return eye, (0, eye[1] + 3, eye[2])
+
+    # PathWalk schedules the first footfall at half the stride period and
+    # closes the gate on exit if its closing cue hasn't played yet.
+    frames, ticks = 52, 2
+    reb.export_walk(pose, frames, out, samples=64, ticks=ticks, step_ticks=2*frames*ticks)
+
+
+def summit_view():
+    """Both ends of the crest look down into the same forest and cloud bank."""
+    time_light("afternoon", sun_heading=235, sun_energy=2.65,
+               sky=((0.48, 0.46, 0.52), (0.18, 0.22, 0.34), 0.65))
+    overcast_sky(glow=(0.8, -0.65), brightness=0.85)
+    backdrop((9, 8, 3), spread=360, below=-125, near=65, forest_to=690, trees=19000, mist=68, seed=27)
+
+
+def cairn(name, at, height, radius, seed):
+    """Split shale. Each slab has two flat bearing faces, and the next
+    course sits on the last one. The cap is centred for the birds' feet."""
+    rng = random.Random(seed)
+    x, y, base = at
+    z = base - 0.085
+    height *= 0.81
+    count = max(3, round(height / 0.19))
+    weights = [(1 - 0.48*i/count)*rng.uniform(0.82, 1.17) for i in range(count)]
+    verts, faces = [], []
+    for i, weight in enumerate(weights):
+        h = (height + 0.085)*weight/sum(weights)
+        r = radius*(1.17 - 0.69*i/count)
+        yaw = rng.uniform(-0.75, 0.75)
+        dx = rng.uniform(-0.035, 0.035) if i < count - 1 else 0
+        dy = rng.uniform(-0.03, 0.03) if i < count - 1 else 0
+        start = len(verts)
+        outline = []
+        for j in range(9):
+            a = math.tau*(j + rng.uniform(-0.21, 0.21))/9
+            u, v = r*math.cos(a)*rng.uniform(0.86, 1.1), r*math.sin(a)*rng.uniform(0.72, 0.96)
+            outline.append((u*math.cos(yaw) - v*math.sin(yaw), u*math.sin(yaw) + v*math.cos(yaw)))
+        for layer, (width, level) in enumerate(((0.79, 0), (1, 0.38), (0.95, 0.76), (0.76, 1))):
+            for j, (u, v) in enumerate(outline):
+                w = width*rng.uniform(0.91, 1.06)
+                dz = rng.uniform(-0.13, 0.13) if layer in (1, 2) else 0
+                verts.append((x + dx + w*u, y + dy + w*v, z + (level + dz)*h))
+                if layer:
+                    a = start + 9*layer + j
+                    b = start + 9*layer + (j + 1)%9
+                    faces.append((a - 9, b - 9, b, a))
+        faces.append(tuple(reversed(range(start, start + 9))))
+        faces.append(tuple(range(start + 27, start + 36)))
+        z += h - 0.002
+    stone = reb.mat_surface(name + " slate", [(0, (0.038, 0.035, 0.034)), (0.53, (0.14, 0.135, 0.12)),
+                                             (1, (0.28, 0.265, 0.245))], scale=6, bump=0.78)
+    return reb.mesh_object(name, verts, faces, stone, smooth=False), z + 0.002
+
+
+def summit_crow(name, at, heading, perched=True):
+    """CHAR enemy 05 from npc/crow.ts. The flight pose keeps both wing
+    chains separate and rotates each about its own shoulder."""
+    with open(os.path.join(os.path.dirname(__file__), "crow.json")) as f:
+        data = json.load(f)
+    parts = data["perched" if perched else "flying"]
+    width, height = data["width"], data["height"]
+    m = bpy.data.materials.get("EM1005")
+    if not m:
+        m = bpy.data.materials.new("EM1005")
+        m.use_nodes = True
+        nodes, links = m.node_tree.nodes, m.node_tree.links
+        img = bpy.data.images.new("Crow TIM", width, height, alpha=True)
+        palette = [[v/255 for v in colour] for colour in data["palette"]]
+        img.pixels = [v for y in reversed(range(height)) for x in range(width)
+                      for v in palette[data["pixels"][y*width + x]]]
+        img.pack()
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = img
+        tex.interpolation = "Closest"
+        shader = nodes["Principled BSDF"]
+        shader.inputs["Roughness"].default_value = 0.88
+        links.new(tex.outputs["Color"], shader.inputs["Base Color"])
+        links.new(tex.outputs["Alpha"], shader.inputs["Alpha"])
+
+    floor = max(v[1] for part in parts for v in part["vertices"]) if perched else 0
+
+    def xyz(v):
+        return Vector((v[0], v[2], floor - v[1])) / 1840
+
+    def group(label, indices, pivot):
+        verts, faces, coords = [], [], []
+        for j in indices:
+            offset = len(verts)
+            verts.extend(xyz(v) - pivot for v in parts[j]["vertices"])
+            for tri in data["triangles"][j]:
+                faces.append(tuple(offset + i for i in tri["vertices"]))
+                coords.extend(((u + 0.5)/width, 1 - (v + 0.5)/height) for u, v in tri["uv"])
+        ob = reb.mesh_object(label, verts, faces, m, smooth=False)
+        uv = ob.data.uv_layers.new(name="Crow UV")
+        for loop, co in zip(uv.data, coords):
+            loop.uv = co
+        ob.location = pivot
+        return ob
+
+    body = group(name, range(13) if perched else (0, 1, 2, 9, 10, 11, 12), Vector())
+    wings = []
+    if not perched:
+        for j in (3, 6):
+            wing = group(name + " wing", range(j, j + 3), xyz(parts[j]["pivot"]))
+            wing.parent = body
+            wings.append(wing)
+    body.location = at
+    body.rotation_euler.z = heading
+    return body, wings

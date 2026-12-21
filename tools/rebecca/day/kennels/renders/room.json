@@ -140,8 +140,16 @@
    "x0": 3497,
    "z0": 6305,
    "x1": 3558,
-   "z1": 6870,
+   "z1": 6615,
    "name": "Probe: Run back"
+  },
+  {
+   "shape": "box",
+   "x0": 3500,
+   "z0": 6812,
+   "x1": 5340,
+   "z1": 6873,
+   "name": "Probe: Doghouse roof"
   },
   {
    "shape": "box",
@@ -189,7 +197,7 @@
    "z0": 7070,
    "x1": 5595,
    "z1": 8910,
-   "name": "Probe: Doghouse roof.001"
+   "name": "Probe: Doghouse roof"
   },
   {
    "shape": "box",
@@ -201,8 +209,16 @@
   },
   {
    "shape": "box",
+   "x0": 3500,
+   "z0": 9107,
+   "x1": 5340,
+   "z1": 9168,
+   "name": "Probe: Doghouse roof.001"
+  },
+  {
+   "shape": "box",
    "x0": 3497,
-   "z0": 9110,
+   "z0": 9365,
    "x1": 3558,
    "z1": 9675,
    "name": "Probe: Run back"
@@ -236,8 +252,16 @@
    "x0": 3497,
    "z0": 10385,
    "x1": 3558,
-   "z1": 10950,
+   "z1": 10695,
    "name": "Probe: Run back"
+  },
+  {
+   "shape": "box",
+   "x0": 3500,
+   "z0": 10892,
+   "x1": 5340,
+   "z1": 10953,
+   "name": "Probe: Doghouse roof.002"
   },
   {
    "shape": "box",
@@ -277,7 +301,7 @@
    "z0": 11150,
    "x1": 5595,
    "z1": 12990,
-   "name": "Probe: Doghouse roof.002"
+   "name": "Probe: Doghouse roof.003"
   },
   {
    "shape": "box",
@@ -289,8 +313,16 @@
   },
   {
    "shape": "box",
+   "x0": 3500,
+   "z0": 13187,
+   "x1": 5340,
+   "z1": 13248,
+   "name": "Probe: Doghouse roof.003"
+  },
+  {
+   "shape": "box",
    "x0": 3497,
-   "z0": 13190,
+   "z0": 13445,
    "x1": 3558,
    "z1": 13755,
    "name": "Probe: Run back"
@@ -316,8 +348,16 @@
    "x0": 3497,
    "z0": 14465,
    "x1": 3558,
-   "z1": 15030,
+   "z1": 14775,
    "name": "Probe: Run back"
+  },
+  {
+   "shape": "box",
+   "x0": 3500,
+   "z0": 14972,
+   "x1": 5340,
+   "z1": 15033,
+   "name": "Probe: Doghouse roof.004"
   },
   {
    "shape": "box",
@@ -377,8 +417,16 @@
   },
   {
    "shape": "box",
+   "x0": 3500,
+   "z0": 17267,
+   "x1": 5340,
+   "z1": 17328,
+   "name": "Probe: Doghouse roof.005"
+  },
+  {
+   "shape": "box",
    "x0": 3497,
-   "z0": 17270,
+   "z0": 17525,
    "x1": 3558,
    "z1": 17835,
    "name": "Probe: Run back"
@@ -404,8 +452,16 @@
    "x0": 3497,
    "z0": 18545,
    "x1": 3558,
-   "z1": 19110,
+   "z1": 18855,
    "name": "Probe: Run back"
+  },
+  {
+   "shape": "box",
+   "x0": 3500,
+   "z0": 19052,
+   "x1": 5340,
+   "z1": 19113,
+   "name": "Probe: Doghouse roof.006"
   },
   {
    "shape": "box",
@@ -433,6 +489,14 @@
   },
   {
    "shape": "box",
+   "x0": 3500,
+   "z0": 21347,
+   "x1": 5340,
+   "z1": 21408,
+   "name": "Probe: Doghouse roof.007"
+  },
+  {
+   "shape": "box",
    "x0": 22877,
    "z0": 21347,
    "x1": 22938,
@@ -453,12 +517,12 @@
    "z0": 21602,
    "x1": 23190,
    "z1": 21663,
-   "name": "Probe: Lock arm"
+   "name": "Probe: Control box"
   },
   {
    "shape": "box",
    "x0": 3497,
-   "z0": 21350,
+   "z0": 21605,
    "x1": 3558,
    "z1": 21915,
    "name": "Probe: Run back"
@@ -526,21 +590,21 @@
  "probe": {
   "Ceiling": 303,
   "Run divider.003": 60,
-  "Run divider.002": 59,
+  "Run divider.002": 58,
   "Run divider.004": 58,
   "Run divider.001": 57,
   "Hut roof": 53,
   "Water trough": 48,
-  "Hut wall s": 46,
+  "Hut wall s": 45,
+  "Doghouse roof": 43,
+  "Doghouse roof.001": 43,
+  "Doghouse roof.002": 43,
+  "Doghouse roof.003": 43,
+  "Doghouse roof.004": 43,
+  "Doghouse roof.005": 43,
+  "Doghouse roof.006": 43,
+  "Doghouse roof.007": 43,
   "Hut desk": 38,
-  "Doghouse roof": 36,
-  "Doghouse roof.001": 36,
-  "Doghouse roof.002": 36,
-  "Doghouse roof.003": 36,
-  "Doghouse roof.004": 36,
-  "Doghouse roof.005": 36,
-  "Doghouse roof.006": 36,
-  "Doghouse roof.007": 36,
   "Hoist cage": 32,
   "Run divider": 28,
   "Run back": 27,
@@ -557,20 +621,20 @@
   "Run gate 0": 8,
   "Run front.001": 8,
   "Run front.002": 8,
+  "Run front.003": 8,
   "Run front.007": 8,
   "Wound cable": 8,
-  "Run front.003": 7,
   "Run front.004": 7,
   "Run front.005": 7,
   "Run front.006": 7,
   "Hut door": 6,
   "Hut wall w.002": 6,
   "Logbook": 6,
+  "Hut wall w.005": 5,
   "Control box": 5,
   "Winch beam": 5,
   "Hut wall w.003": 4,
   "Hut wall w.004": 4,
-  "Hut wall w.005": 4,
   "Lamp post": 3,
   "Control lid lip": 3,
   "Gate post": 2,
@@ -785,7 +849,7 @@
  "entry": null,
  "notes": [
   "from inside the back gate: the runs torn open, the paw prints out across the yard",
-  "from the south-east: the yard, the hut's door banging, the runs beyond",
+  "from the south-east: the yard, the hut's loose door, the runs beyond",
   "from over the yews behind the last run: the length of the runs, the gate, the hut",
   "close on the third run: the handler in the straw, the snapped pole",
   "from inside the gate, east: the yard, the trough, the path south to the yews and the house",

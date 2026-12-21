@@ -275,7 +275,7 @@
    "z0": 11235,
    "x1": 6958,
    "z1": 11545,
-   "name": "Probe: Empty flare slot"
+   "name": "Probe: Flare case"
   },
   {
    "shape": "box",
@@ -292,6 +292,14 @@
    "x1": 18175,
    "z1": 11545,
    "name": "Probe: Mast red"
+  },
+  {
+   "shape": "box",
+   "x0": 5367,
+   "z0": 11490,
+   "x1": 5428,
+   "z1": 11800,
+   "name": "Probe: Dead crow on the wire wing.001"
   },
   {
    "shape": "box",
@@ -316,14 +324,6 @@
    "x1": 19450,
    "z1": 11800,
    "name": "Probe: Mast footing.002"
-  },
-  {
-   "shape": "box",
-   "x0": 5115,
-   "z0": 11997,
-   "x1": 5425,
-   "z1": 12058,
-   "name": "Probe: Dead crow on the wire wing.001"
   },
   {
    "shape": "box",
@@ -403,15 +403,7 @@
    "z0": 12762,
    "x1": 4405,
    "z1": 12823,
-   "name": "Probe: Guy wire"
-  },
-  {
-   "shape": "box",
-   "x0": 5112,
-   "z0": 12762,
-   "x1": 5173,
-   "z1": 12823,
-   "name": "Probe: Dead crow on the wire wing"
+   "name": "Probe: Guy anchor"
   },
   {
    "shape": "box",
@@ -428,6 +420,14 @@
    "x1": 19195,
    "z1": 12823,
    "name": "Probe: Gate, open"
+  },
+  {
+   "shape": "box",
+   "x0": 5367,
+   "z0": 12765,
+   "x1": 5428,
+   "z1": 13075,
+   "name": "Probe: Dead crow on the wire wing"
   },
   {
    "shape": "box",
@@ -615,26 +615,10 @@
   },
   {
    "shape": "box",
-   "x0": 12510,
-   "z0": 22962,
-   "x1": 13075,
-   "z1": 23023,
-   "name": "Probe: Cairn 0"
-  },
-  {
-   "shape": "box",
    "x0": 12255,
    "z0": 23220,
-   "x1": 13330,
-   "z1": 23785,
-   "name": "Probe: Cairn 0"
-  },
-  {
-   "shape": "box",
-   "x0": 12255,
-   "z0": 23982,
    "x1": 13075,
-   "z1": 24043,
+   "z1": 24040,
    "name": "Probe: Cairn 0"
   },
   {
@@ -648,24 +632,32 @@
   {
    "shape": "box",
    "x0": 13275,
-   "z0": 26280,
+   "z0": 26277,
+   "x1": 13840,
+   "z1": 26338,
+   "name": "Probe: Cairn 1"
+  },
+  {
+   "shape": "box",
+   "x0": 13275,
+   "z0": 26532,
    "x1": 14095,
+   "z1": 26593,
+   "name": "Probe: Cairn 1"
+  },
+  {
+   "shape": "box",
+   "x0": 13275,
+   "z0": 26790,
+   "x1": 13840,
    "z1": 27100,
    "name": "Probe: Cairn 1"
   },
   {
    "shape": "box",
    "x0": 16587,
-   "z0": 28317,
-   "x1": 16648,
-   "z1": 28378,
-   "name": "Probe: Cairn 2"
-  },
-  {
-   "shape": "box",
-   "x0": 16335,
    "z0": 28575,
-   "x1": 16645,
+   "x1": 16648,
    "z1": 28885,
    "name": "Probe: Cairn 2"
   },
@@ -698,15 +690,7 @@
    "x0": 12255,
    "z0": 30870,
    "x1": 13075,
-   "z1": 31180,
-   "name": "Probe: Cairn 3"
-  },
-  {
-   "shape": "box",
-   "x0": 12255,
-   "z0": 31377,
-   "x1": 12820,
-   "z1": 31438,
+   "z1": 31435,
    "name": "Probe: Cairn 3"
   },
   {
@@ -734,11 +718,11 @@
   "Guy anchor": 28,
   "Forced crate": 24,
   "Guy anchor.001": 22,
-  "Cairn 0": 22,
   "Tarp corner": 20,
-  "Cairn 1": 16,
   "Fence s": 15,
-  "Cairn 3": 14,
+  "Cairn 0": 15,
+  "Cairn 3": 15,
+  "Cairn 1": 13,
   "Fence s.001": 12,
   "Mast footing": 11,
   "Mast footing.001": 11,
@@ -750,21 +734,23 @@
   "Guy wire": 6,
   "Crate.001": 5,
   "First aid box lid": 5,
-  "Cairn 2": 5,
   "Guy wire.002": 4,
   "First aid box inside": 4,
   "Mast ladder": 4,
   "First aid box, torn open lid": 4,
   "Tray post": 2,
   "Tray post.001": 2,
+  "Dead crow on the wire wing.001": 2,
   "First aid box": 2,
   "Split slat": 2,
   "Forced lid": 2,
-  "Dead crow on the wire wing.001": 2,
   "Fence post.004": 2,
   "Fence post.005": 2,
+  "Dead crow on the wire wing": 2,
   "First aid box, torn open": 2,
   "First aid box, torn open inside": 2,
+  "Mountain near": 2,
+  "Cairn 2": 2,
   "Guy wire.003": 1,
   "Fence post": 1,
   "Fence post.001": 1,
@@ -780,9 +766,7 @@
   "Fence post.002": 1,
   "Broken padlock chain": 1,
   "Fence post.003": 1,
-  "Guy wire.001": 1,
-  "Dead crow on the wire wing": 1,
-  "Mountain near": 1
+  "Guy wire.001": 1
  },
  "bounds": {
   "x0": 1700,

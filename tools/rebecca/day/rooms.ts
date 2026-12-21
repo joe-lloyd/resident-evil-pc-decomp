@@ -220,10 +220,10 @@ const KIT_ROOMS: readonly (readonly [slug: string, stage: number, room: number, 
  */
 const SURFACE_DEPTH_ROOMS: ReadonlySet<string> = new Set([
   'platform', 'depot',
-  'logging-road', 'mess', 'sawmill',
+  'logging-road', 'mess', 'sawmill', 'pond', 'flume',
   'tower-foot', 'tower-stairs', 'tower-top',
   'quarry', 'mine-entrance', 'summit-trail', 'mast',
-  'lower-yard', 'crash', 'estate-wall', 'kennels', 'cellar',
+  'lower-yard', 'crash', 'estate-wall', 'kennels', 'cellar', 'crawl',
 ]);
 
 /** Areas a camera is given by hand, by room (camera-zones.ts CameraFloor). */
@@ -241,7 +241,7 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   // take that floor and the close view is never cut to.
   sawmill: [
     [], [], [], [],
-    { x0: 4500, x1: 11500, z0: 9500, z1: 11500 },
+    { x0: 4500, x1: 10000, z0: 9500, z1: 11500, fixed: true },
     [], [], [],
   ],
   // The close view of the third run now holds the handler and the run's
@@ -251,12 +251,14 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   kennels: [
     [], [],
     [
-      { x0: 3400, x1: 5600, z0: 18800, z1: 23800, fixed: true },
+      { x0: 3400, x1: 6200, z0: 18300, z1: 23800, fixed: true },
       // The yard before the last run's gate, where the high view over the
       // hoist shows her only at the edge of its frame.
-      { x0: 6800, x1: 11000, z0: 17000, z1: 20500, fixed: true },
+      { x0: 7050, x1: 11000, z0: 17000, z1: 20500, fixed: true },
     ],
-    [], [], [],
+    [], [], [], [],
+    // Inside the last run, look down from the hoist before the roof hides her.
+    { x0: 6200, x1: 8900, z0: 20500, z1: 22000, fixed: true },
   ],
   // The north catwalk east of the corner belongs to the view along it from
   // past the north-west corner. Left to the fit, the view inside the cab
@@ -349,4 +351,4 @@ export const dayRooms: readonly DayRoom[] = [ridge, trail, lookout, yard, shed, 
  * The walks between outdoor rooms, by number: a door whose door type is the
  * walk (0x30) plays walk number its first door byte gives (PathWalk.cpp).
  */
-export const walks: readonly string[] = ['walk-forest'];
+export const walks: readonly string[] = ['walk-forest', 'walk-gate', 'walk-mill'];
