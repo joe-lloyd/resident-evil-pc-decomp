@@ -197,7 +197,7 @@
    "z0": 7070,
    "x1": 5595,
    "z1": 8910,
-   "name": "Probe: Doghouse roof"
+   "name": "Probe: Doghouse roof.001"
   },
   {
    "shape": "box",
@@ -413,7 +413,7 @@
    "z0": 15230,
    "x1": 5595,
    "z1": 17070,
-   "name": "Probe: Doghouse roof.004"
+   "name": "Probe: Doghouse roof.005"
   },
   {
    "shape": "box",
@@ -485,7 +485,7 @@
    "z0": 19310,
    "x1": 5595,
    "z1": 21150,
-   "name": "Probe: Doghouse roof.006"
+   "name": "Probe: Doghouse roof.007"
   },
   {
    "shape": "box",
@@ -595,7 +595,7 @@
   "Run divider.001": 57,
   "Hut roof": 53,
   "Water trough": 48,
-  "Hut wall s": 45,
+  "Hut wall s": 46,
   "Doghouse roof": 43,
   "Doghouse roof.001": 43,
   "Doghouse roof.002": 43,
@@ -630,11 +630,11 @@
   "Hut door": 6,
   "Hut wall w.002": 6,
   "Logbook": 6,
-  "Hut wall w.005": 5,
   "Control box": 5,
   "Winch beam": 5,
   "Hut wall w.003": 4,
   "Hut wall w.004": 4,
+  "Hut wall w.005": 4,
   "Lamp post": 3,
   "Control lid lip": 3,
   "Gate post": 2,
@@ -736,7 +736,7 @@
    },
    "arrive": {
     "x": 17000,
-    "z": 21420,
+    "z": 20060,
     "angle": 1024
    },
    "walk": true,

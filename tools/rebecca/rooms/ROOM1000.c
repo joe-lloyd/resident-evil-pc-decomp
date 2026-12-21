@@ -18,6 +18,9 @@ tbl37_set(0, 0, 9);
 if (ck(FG_COMMON, 121, 1)) {
     enemy(32, 0, 255, 1, 2, 0, 0, 0, 0, 0, -30000, 0, -30000, 6, 0, 0, 0);  // Chris
 }
+if (ck(FG_COMMON, 121, 1)) {
+    enemy(35, 0, 255, 1, 2, 0, 0, 0, 0, 0, -30000, 0, -30000, 7, 48, 0, 0);  // Rebecca (her double)
+}
 // cut-credits (day/cutscenes.ts): its people, and what starts it. FG_COMMON 128 once it has run.
 // END CUTSCENES INIT
 return;
@@ -80,13 +83,32 @@ wait_voice();
 timer_setup(2, 0, 1, 7, 0);
 sleep(120);
 timer_setup(2, 0, 0, 7, 0);
-sleep(90);
-pos_set(6, 0, 0, 0, 3550, 0, 2700);  // Chris
-message(179, 0, 0);  // her
-wait_voice();
+dir_set(0, 0, 0, 0, -30000, 0, -30000);  // her
+pos_set(7, 0, 1024, 0, 7000, 0, 3850);  // Rebecca (her double)
+sleep(30);
 timer_setup(2, 0, 255, 7, 0);
 sleep(150);
 timer_setup(2, 0, 0, 7, 0);
+sleep(150);
+message(179, 0, 0);  // her
+wait_voice();
+pos_set(6, 0, 3890, 0, 3550, 0, 2700);  // Chris
+cutnext(2);
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(34, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+message(180, 0, 0);  // Chris
+wait_voice();
+set_entity(ENT_ENEMY, 6);
+anim_begin();
+    anim_play(0, 63, 0);
+    anim_flags(0, 16);
+anim_end();
+pos_set(7, 0, 0, 0, -30000, 0, -30000);  // Rebecca (her double) leaves
+dir_set(0, 0, 1788, 0, 7100, 0, 4200);  // her
+cutnext(0);
 // Chris walks to (5900, 4400).
 set_entity(ENT_ENEMY, 6);
 anim_begin();
@@ -102,18 +124,6 @@ anim_end_release();
 do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
-set_entity(ENT_ENEMY, 6);
-anim_begin();
-    anim_play(34, 63, 0);
-    anim_flags(0, 16);
-anim_end();
-message(180, 0, 0);  // Chris
-wait_voice();
-set_entity(ENT_ENEMY, 6);
-anim_begin();
-    anim_play(0, 63, 0);
-    anim_flags(0, 16);
-anim_end();
 set_entity(ENT_ENEMY, 6);
 anim_begin();
     anim_play(33, 63, 0);

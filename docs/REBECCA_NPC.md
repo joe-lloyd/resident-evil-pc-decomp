@@ -74,6 +74,17 @@ write back as the same bytes.
 | Hal | 34 | `EM1022.EMD` (Barry) | the heavy man's frame; no room of hers places Barry |
 | Dana, the ranger's partner | 33 | `EM1021.EMD` (Jill as an NPC) | a woman's frame, taller and slimmer than Rebecca's; no room of hers places Jill |
 
+**Her double.** In the save room, where her day ends, she sits down
+against the item box. Her own model (`CHAR13.EMD`) has no sitting
+animation, so in the dark the scene (`cut-sleep` in
+`tools/rebecca/day/cutscenes.ts`) stands RE1's own Rebecca, entity 35,
+`EM1023.EMD`, unchanged, in her place. That is her model as a person in
+Chris's game, where she waits in this same room. Its animation 48 is a still
+frame, sitting on the floor with the legs out and leaning back on one arm
+(48 to 52 are the same frame). In that pose the legs point away from the
+angle she is given. Its 61 and 62 kneel low with an arm held out, as by
+Richard; 55 to 57, at the piano, keep her hips at standing height.
+
 Her rooms place only an adder (10) and a Cerberus (2) so far:
 
 ```

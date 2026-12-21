@@ -1,7 +1,7 @@
 // back-garden (110), written by day/scripts.ts from day/back-garden/scene.py: edit the scene, not this file.
 // init procedure 0
 // To kennels.
-door_aot_set(0, 15300, 3400, 3400, 1020, 0, 15, 48, 4, 0, ROOM_21F, 17000, 0, 21420, 1024, UNLOCKED, 1);
+door_aot_set(0, 15300, 3400, 3400, 1020, 0, 15, 48, 4, 0, ROOM_21F, 17000, 0, 20060, 1024, UNLOCKED, 1);
 // To garden-shed.
 door_aot_set(1, 24310, 7310, 2040, 2380, 1, 0, 7, 1, 0, ROOM_119, 2975, 0, 4250, 0, UNLOCKED, 193);
 // To cellar.

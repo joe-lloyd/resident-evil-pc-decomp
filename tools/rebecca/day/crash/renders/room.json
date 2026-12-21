@@ -103,6 +103,19 @@
     15640
    ],
    "fov": 200
+  },
+  {
+   "from": [
+    8160,
+    -4590,
+    10200
+   ],
+   "to": [
+    1870,
+    -850,
+    4930
+   ],
+   "fov": 200
   }
  ],
  "walls": [
@@ -568,7 +581,7 @@
   "ticks": 3
  },
  "probe": {
-  "Cabin floor": 156,
+  "Cabin floor": 157,
   "Fuselage": 129,
   "Tail boom": 88,
   "Fallen spruce": 67,
@@ -579,14 +592,14 @@
   "Tail fin": 20,
   "Co-pilot seat": 12,
   "Case on end": 11,
-  "Kevin": 10,
   "Cargo door, slid back": 10,
   "Snapped trunk.015": 9,
+  "Kevin": 8,
   "Rocks": 7,
   "Flare box": 7,
   "Tail boom end": 6,
+  "Pilot seat back": 6,
   "Rope coil 3": 4,
-  "Pilot seat back": 4,
   "Tail rotor blade 2": 3,
   "Tail rotor blade": 3,
   "Boom lettering": 3,
@@ -595,13 +608,13 @@
   "Skid": 2,
   "Rope coil 0": 2,
   "Kevin's helmet": 2,
-  "Pilot seat": 2,
   "Crowbar": 2,
   "Snapped trunk.004": 1,
   "Rope coil 1": 1,
   "Cargo net.001": 1,
   "Cargo net": 1,
   "Torn wire.004": 1,
+  "Pilot seat": 1,
   "Cheat line fwd": 1,
   "Door pillar": 1
  },
@@ -768,6 +781,7 @@
   "from the south-east: the cargo bay, the cases, the flare, the smoke",
   "from the north-east by the tail: the bent rotor, the north side and the clearing south",
   "from the clearing's south-east: into the burnt swath, the snapped trunks, the blade sunk in one",
-  "from the swath's far end: back through the burnt trunks to the helicopter in the clearing"
+  "from the swath's far end: back through the burnt trunks to the helicopter in the clearing",
+  "close on the north-west corner: the fallen spruce, the snapped trunks, what was thrown clear"
  ]
 }

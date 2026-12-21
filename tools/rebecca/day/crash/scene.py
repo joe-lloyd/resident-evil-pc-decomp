@@ -206,6 +206,10 @@ def build():
     room.camera((13.8, 2.5, 3.6), (6.5, 11.0, 0.0), 200, "from the north-east by the tail: the bent rotor, the north side and the clearing south")
     room.camera((15.2, 12.8, 3.8), (20.6, 8.0, 0.0), 200, "from the clearing's south-east: into the burnt swath, the snapped trunks, the blade sunk in one")
     room.camera((23.4, 8.6, 3.4), (16.4, 9.2, 0.3), 200, "from the swath's far end: back through the burnt trunks to the helicopter in the clearing")
+    # The north-west corner, where the room's supplies lie (supplies.ts puts
+    # them far from the doors): camera 1 stands over it looking out, and she
+    # fell out of every view there but a sliver of the swath's.
+    room.camera((6.2, 6.0, 2.7), (2.5, 2.9, 0.5), 200, "close on the north-west corner: the fallen spruce, the snapped trunks, what was thrown clear")
 
     navy = reb.mat_surface("Bravo navy", [(0.0, (0.03, 0.038, 0.062)), (0.75, (0.06, 0.072, 0.11)), (1.0, (0.1, 0.09, 0.08))], scale=3, rough=0.4, bump=0.1)
     scorched = reb.mat_surface("Scorched paint", [(0.0, (0.01, 0.01, 0.01)), (0.7, (0.04, 0.035, 0.03)), (1.0, (0.1, 0.06, 0.03))], scale=6, rough=0.8, bump=0.4)

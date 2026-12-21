@@ -232,6 +232,9 @@ const SURFACE_DEPTH_ROOMS: ReadonlySet<string> = new Set([
 
 /** Areas a camera is given by hand, by room (camera-zones.ts CameraFloor). */
 const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
+  // The run from the pylon path to the lower station's door stays in the
+  // long view from the north-west: the corner view cut in and out for 30 frames.
+  'lower-yard': [{ x0: 24000, x1: 31280, z0: 9500, z1: 13500 }],
   // Entering along the fence, cut to the end of the tank before she turns
   // behind it. The gap is too narrow for the smoothed floor grid to keep.
   depot: [

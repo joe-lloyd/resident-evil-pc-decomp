@@ -175,12 +175,22 @@ export const CUTSCENES: readonly Cutscene[] = [
     // The mansion's 1F save room, RE1's own (rooms/ROOM1000.c): she comes up
     // through the hatch at (5200, 5600). Rebecca waits by the item box in
     // Chris's game, at (7280, 3920); she sits down there. Chris comes in by
-    // the door from the hall. Camera 0 has the item box and that door.
+    // the door from the hall. Camera 0 has the item box and that door;
+    // camera 2 is close on the door alone.
+    // Her own model cannot sit, so in the dark she gives way to her double
+    // (PEOPLE.double), RE1's Rebecca as a person, on the floor with her back
+    // to the item box in its sitting pose (EM1023 animation 48, a still:
+    // legs out, leaning back on one arm), and she herself is out of sight.
+    // She sleeps through the footsteps. While camera 2 holds Chris in the
+    // doorway she is on her feet again, and camera 0 finds her up.
     // The scene is both tracker rows, cut-sleep and cut-chris.
     id: 'cut-sleep',
     room: 'save',
     trigger: { on: 'enter', from: 'crawl' },
-    cast: [{ who: 'chris', at: { x: -30000, z: -30000 } }],
+    cast: [
+      { who: 'chris', at: { x: -30000, z: -30000 } },
+      { who: 'double', at: { x: -30000, z: -30000 }, pose: [48, 0] },
+    ],
     beats: [
       cut(0),
       say('A typewriter. Nothing in here wants me dead.'),
@@ -189,13 +199,21 @@ export const CUTSCENES: readonly Cutscene[] = [
       say("I can't go on. Not tonight."),
       say("I'll close my eyes. Just for a minute."),
       fade('black'),
-      wait(90),
-      place('chris', { x: 3550, z: 2700, angle: 0 }),
-      say('...Footsteps.'),
+      place('her', { x: -30000, z: -30000 }),
+      // Her back to the box's front (z 3438), her legs out towards camera 0.
+      place('double', { x: 7000, z: 3850, angle: 1024 }),
+      wait(30),
       fade('clear'),
+      wait(150),
+      say('...Footsteps.'),
+      place('chris', { x: 3550, z: 2700, angle: 3890 }),
+      cut(2),
+      line('chris', '"Freeze!"'),
+      gone('double'),
+      place('her', { x: 7100, z: 4200, angle: 1788 }),
+      cut(0),
       walk('chris', { x: 5900, z: 4400 }),
       face('her', { x: 5900, z: 4400 }),
-      line('chris', '"Freeze!"'),
       line('chris', '"...Wait. You\'re S.T.A.R.S.? Bravo team?"'),
       say('"Rebecca Chambers. I\'m the team\'s medic."'),
       line('chris', '"Chris Redfield, Alpha. Where\'s the rest of you?"'),
