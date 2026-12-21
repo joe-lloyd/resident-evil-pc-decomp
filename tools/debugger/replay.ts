@@ -31,7 +31,7 @@ export function stateOf(r: TraceRecord): GameState | undefined {
 }
 
 /** A harness line that says something went wrong. */
-export const PROBLEM = /FAILED|stuck|not done|glitch|Error|rejected|timed out|failed at/;
+export const PROBLEM = /FAILED|stuck|not done|glitch|scene cut|Error|rejected|timed out|failed at/;
 
 export interface Scan {
   /** The first record's time: trace seconds count from here. */
@@ -59,6 +59,8 @@ export async function scan(file: string): Promise<Scan> {
   const goals: Scan['goals'] = [];
   const problems: Scan['problems'] = [];
   let prev: GameState | undefined;
+  /** Game frame and trace seconds of each state, for lines that name a frame. */
+  const frames: [number, number][] = [];
   for await (const r of records(file)) {
     m0 ??= r.m;
     last = r.m;
@@ -72,10 +74,19 @@ export async function scan(file: string): Promise<Scan> {
     }
     const s = stateOf(r);
     if (!s) continue;
+    frames.push([s.frame, t]);
     if (prev && prev.play && s.play && prev.stage === s.stage && prev.room === s.room && prev.camera !== s.camera) switches.push(t);
     if (s.play && (!rooms.length || rooms.at(-1)!.stage !== s.stage || rooms.at(-1)!.room !== s.room)) rooms.push({ t, stage: s.stage, room: s.room });
     prev = s;
   }
   if (m0 === undefined) throw new Error(`${file} is empty`);
-  return { m0, last, recording, clocks, switches, rooms, goals, problems };
+  // The run reports its glitches and scene cuts at the end, by game frame
+  // ("glitch: ridge f443: ..."): put each at that frame.
+  const atFrame = (f: number) => frames.find(([frame]) => frame >= f)?.[1];
+  const placed = problems.map((p) => {
+    const f = / f(\d+):/.exec(p.text);
+    return { t: (f && atFrame(Number(f[1]))) ?? p.t, text: p.text };
+  });
+  placed.sort((a, b) => a.t - b.t);
+  return { m0, last, recording, clocks, switches, rooms, goals, problems: placed };
 }

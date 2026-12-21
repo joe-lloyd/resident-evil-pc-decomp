@@ -7,7 +7,7 @@
 //   cd <a folder with @playwright/test> && heavy browser node <repo>/tools/debugger/film.ts \
 //     --trace run/trace.jsonl --video run/reb-day.mp4 --recorder-log run/reb-day.mp4.log \
 //     --overlay /tmp/reb-film --out run/film [--fps 10] [--segments 3] [--host hasaki] \
-//     [--from 600 --to 660 --preview]
+//     [--from 600 --to 660 --preview] [--chapters-only]
 //
 // Writes into --out: align.json (the fit), dashboard.mp4 (1920x1080, as long
 // as the video, the game's 960x720 box at the top left black) and
@@ -27,7 +27,7 @@ import { dayRooms } from '../rebecca/day/rooms.ts';
 import { fitCuts } from './align.ts';
 import { PROBLEM, records, scan, stateOf, type TraceRecord, type Scan } from './replay.ts';
 import { loadRoomMap } from './rdt.ts';
-import { changes, itemNames, wire } from './server.ts';
+import { changes, rebeccaItemNames, wire } from './server.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -102,9 +102,12 @@ writeFileSync(
   )}\n`,
 );
 
+if (args.includes('--chapters-only')) process.exit(0);
+
 // ---- the replay server ---------------------------------------------------------
 
-const names = itemNames(here);
+// A film is of her day: --overlay is a REB build.
+const names = rebeccaItemNames(here);
 const STATIC: Record<string, string> = {
   '/': 'index.html',
   '/app.js': 'app.js',
