@@ -282,7 +282,7 @@ def low_sun(heading, elevation, energy, rgb=(1.0, 0.7, 0.42)):
     return sun
 
 
-def smoke_column(base, puffs=14, rise=150.0, lean=Vector((40.0, 10.0, 0.0))):
+def smoke_column(base, puffs=22, rise=150.0, lean=Vector((40.0, 10.0, 0.0))):
     """Smoke climbing out of the trees: puffs that rise and swell and loop.
     Returns the pose function for Anim.custom."""
     m, nodes, links, bsdf = reb.nodes_material("Smoke")
@@ -292,12 +292,30 @@ def smoke_column(base, puffs=14, rise=150.0, lean=Vector((40.0, 10.0, 0.0))):
     mix = nodes.new("ShaderNodeMixShader")
     n = reb.noise_tex(nodes, links, 0.08, 4, 0.6)
     r = reb.ramp(nodes, links, n.outputs["Fac"], [(0.3, (0.35, 0.35, 0.35)), (0.7, (0.75, 0.75, 0.75))])
-    links.new(r.outputs["Color"], mix.inputs["Fac"])
+    # Thin out to nothing at each puff's rim, so the column reads as one soft
+    # plume, not a stack of round discs (Astra's review of the day's film).
+    rim = nodes.new("ShaderNodeLayerWeight")
+    rim.inputs["Blend"].default_value = 0.5
+    core = nodes.new("ShaderNodeMath")
+    core.operation = "SUBTRACT"
+    core.inputs[0].default_value = 1.0
+    links.new(rim.outputs["Facing"], core.inputs[1])
+    soft = nodes.new("ShaderNodeMath")
+    soft.operation = "POWER"
+    soft.inputs[1].default_value = 2.5
+    links.new(core.outputs["Value"], soft.inputs[0])
+    dense = nodes.new("ShaderNodeMath")
+    dense.operation = "MULTIPLY"
+    links.new(r.outputs["Color"], dense.inputs[0])
+    links.new(soft.outputs["Value"], dense.inputs[1])
+    links.new(dense.outputs["Value"], mix.inputs["Fac"])
     links.new(clear.outputs["BSDF"], mix.inputs[1])
     links.new(bsdf.outputs["BSDF"], mix.inputs[2])
     links.new(mix.outputs["Shader"], nodes["Material Output"].inputs["Surface"])
     jr = random.Random(12)
     jit = [Vector((jr.uniform(-1, 1), jr.uniform(-1, 1), jr.uniform(-0.3, 0.3))) for _ in range(puffs)]
+    # Each puff its own size and squash, so no two stack as the same disc.
+    size = [(jr.uniform(0.7, 1.3), jr.uniform(0.7, 1.1), jr.uniform(0.55, 0.9)) for _ in range(puffs)]
     obs = []
     for i in range(puffs):
         ob = reb.prim("sphere", f"Smoke puff {i}", m, base, (1, 1, 1), segments=12)
@@ -311,7 +329,8 @@ def smoke_column(base, puffs=14, rise=150.0, lean=Vector((40.0, 10.0, 0.0))):
             u = ((i + k / frames) / puffs) % 1.0
             ob.location = Vector(base) + lean * (u ** 1.6) + Vector((0, 0, rise * u)) + jit[i] * (3 + 14 * u)
             s = 9 + 34 * u
-            ob.scale = (s, s * 0.9, s * 0.8)
+            a, b, c = size[i]
+            ob.scale = (s * a, s * b, s * c)
     pose(0)
     return pose
 
