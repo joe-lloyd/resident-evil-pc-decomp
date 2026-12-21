@@ -521,7 +521,7 @@ def build():
     # At the hoist's pendant, north of the pile (day/events.ts says what she sees and does here).
     room.spot("crane", (5.45, 4.2, 6.45, 4.72))
     room.item("cog", (cx + 0.1, cy + 0.05, 0.6))
-    room.check((5.05, 4.75, 6.55, 5.3), "A crate. ARKLAY SKYWAY - SPARE. DRIVE COG NO 2.\nThe gondola's spare cog, under a pile of logs.\nThey're too heavy to shift by hand. And the hoist above it is dead.")
+    room.check((5.05, 4.75, 6.55, 5.3), "A crate. ARKLAY SKYWAY - SPARE. DRIVE COG NO 2.\nThe gondola's spare cog.\nThe hoist controls are wired to the mill.")
     room.check((1.8, 5.1, 3.6, 5.7), "Someone slept here. Bandages, black with blood.\nA tally scratched in the tin: six days. And a note:\n\"Bit on the hand Tues. Can't stay. Don't come looking. Gus.\"")
     room.check((3.8, 1.9, 4.8, 2.7), "A power cable, cut off short. It's still live. I'm not touching that.")
     room.check((1.75, 2.3, 2.3, 3.2), "A vice, a bench, his tools. The lamp's still on.")

@@ -524,7 +524,7 @@ def build():
         room.void((x1, y0, X1, y1))
     room.door("creek", (STRIPS[-1][2], Y_N, STRIPS[-1][3], Y_N + 0.6), arrive=(12.8, -4.3), face=(0, 1))
     room.door("kennels", (GATE[0] + 0.1, Y1 - 0.6, GATE[1] - 0.1, Y1), arrive=(10.0, 10.9), face=(0, -1))
-    room.check((GATE[0] + 0.1, Y1 - 0.9, GATE[1] - 0.1, Y1), "The estate's back gate. A chain and a padlock.\nI'll need the key.")
+    room.check((GATE[0] + 0.1, Y1 - 0.9, GATE[1] - 0.1, Y1), "The estate's back gate.\nThe gardener lives by the creek. He'd have a key.")
     room.check((GATE[0] - 1.0, Y1 - 0.7, GATE[0], Y1), "NO TRESPASSING. UMBRELLA CORP.\nUmbrella. Out here?")
     room.check((mid - 1.0, Y1 - 1.6, mid + 0.6, Y1 - 0.9), "He tried to climb out over the gate.\nSomething on the other side got his leg first.")
     room.check((tx - 0.5, ty - 0.5, tx + 0.5, ty + 0.5), "His flashlight. It's still on.\nThe batteries are nearly gone.")

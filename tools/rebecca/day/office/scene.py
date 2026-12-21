@@ -306,7 +306,7 @@ def build():
     room.check((2.0, 1.2, 2.55, 2.4), "The foreman. He sat at his desk and put the shotgun under his chin.\nThe wall behind him is covered in it.")
     room.check((DESK[0] + 0.1, DESK[1] + 0.36, DESK[0] + 0.8, DESK[1] + 0.8), "Letters on Umbrella letterhead. \"The gondola contract is approved in full.\"\n\"The samples are to be kept cold and are not to be opened.\"\n\"Discretion is a condition of the contract.\"")
     room.check((DESK[0] - 0.7, DESK[1] + 0.36, DESK[0] + 0.1, DESK[1] + 0.8), "The payroll ledger. Twenty-one names, crossed out one by one.\nThe last ones aren't crossed out. There was nobody left to do it.")
-    room.check((1.1, 2.9, 2.0, 3.25), "A safe. It's locked.\nA combination dial: three numbers.")
+    room.check((1.1, 2.9, 2.0, 3.25), "A safe. Three numbers. A date?\nPAYDAY, scratched into the paint. The bunkhouse calendar...")
     room.check((X0, 2.4, X0 + 0.6, 3.3), "A map of the camp, drawn by hand. Somebody marked a red X by the workshop.")
     # The typewriter's zone leaves the safe's to it, and the box's leaves the
     # strip in front of the desk to the letters on it and the door to its own.

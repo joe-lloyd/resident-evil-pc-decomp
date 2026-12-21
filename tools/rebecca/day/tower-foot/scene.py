@@ -555,7 +555,7 @@ def build():
     room.door("depot", (8.1, Y0, 9.9, Y0 + 0.6), arrive=(9.0, 3.6), face=(0, 1), walk=True)
     room.door("tower-stairs", (cx0 - 0.6, cy0, cx0, cy1), arrive=(4.8, 7.05), face=(-1, 0), walk=False, touch=False)
     room.check((BODY[0] - 1.4, BODY[1] - 0.9, BODY[0] + 0.9, BODY[1] + 1.2), "A man in a ranger's shirt, smashed on the rocks.\nHe came off the top. Fell, or jumped.")
-    room.check((cx0 - 0.6, cy0 - 0.4, cx0, cy0), "The stair's in a cage. The door's open, the padlock hanging off the hasp.\nHe went up and never locked it behind him.")
+    room.check((cx0 - 0.6, cy0 - 0.4, cx0, cy0), "The stair's in a cage. A Forest Service padlock.\nThe ranger had a set of keys.")
     room.check((15.4, 8.8, 16.8, 10.0), "A bicycle. Its front wheel is still turning in the wind.")
     room.check((17.9, 3.6, 18.5, 5.2), "ARKLAY FIRE LOOKOUT. ELEV 1610. BUILT 1953.")
     room.check((14.6, 2.0, 15.8, 2.8), "FIRE DANGER TODAY: HIGH.")

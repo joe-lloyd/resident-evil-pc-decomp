@@ -34,7 +34,7 @@ if (ck(FG_COMMON, 124, 0)) {
 if (ck(FG_COMMON, 110, 1)) {
     aot_set(6, 12240, 6290, 2040, 1530, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
 } else {
-    aot_set(6, 12240, 6290, 2040, 1530, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
+    aot_set(6, 12240, 6290, 2040, 1530, SCE_MESSAGE, 129, 140, 0, 255, 0, 0, 0);
 }
 return;
 
@@ -68,6 +68,8 @@ message(137, 0, 0);  // her
 wait_voice();
 message(138, 0, 0);  // her
 wait_voice();
+message(139, 0, 0);  // her
+wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();
     anim_idle();
@@ -84,7 +86,7 @@ return;
 // cut-partner-radio (day/cutscenes.ts)
 scd {
     set(FG_COMMON, 110, 0);
-    aot_set(6, 12240, 6290, 2040, 1530, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
+    aot_set(6, 12240, 6290, 2040, 1530, SCE_MESSAGE, 129, 140, 0, 255, 0, 0, 0);
     set(FG_STATUS, 15, 0);
     set(FG_6, 23, 1);
     return;
@@ -92,17 +94,15 @@ scd {
 dir_set(0, 0, 3072, 0, 6970, 0, 11475);  // her, in from tower-stairs
 cutnext(1);
 dir_set(0, 0, 430, 0, 11500, 0, 8300);  // her
-message(140, 0, 0);  // her
+message(141, 0, 0);  // her
 wait_voice();
-message(141, 0, 0);  // Dana
+message(142, 0, 0);  // Dana
 wait_voice();
-message(142, 0, 0);  // her
+message(143, 0, 0);  // her
 wait_voice();
-message(143, 0, 0);  // Dana
+message(144, 0, 0);  // Dana
 wait_voice();
-message(144, 0, 0);  // her
-wait_voice();
-message(145, 0, 0);  // Dana
+message(145, 0, 0);  // her
 wait_voice();
 message(146, 0, 0);  // Dana
 wait_voice();
@@ -112,12 +112,14 @@ message(148, 0, 0);  // Dana
 wait_voice();
 message(149, 0, 0);  // Dana
 wait_voice();
-message(150, 0, 0);  // her
+message(150, 0, 0);  // Dana
 wait_voice();
-message(151, 0, 0);  // Dana
+message(151, 0, 0);  // her
+wait_voice();
+message(152, 0, 0);  // Dana
 wait_voice();
 sleep(20);
-message(152, 0, 0);  // her
+message(153, 0, 0);  // her
 wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();

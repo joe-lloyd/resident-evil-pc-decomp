@@ -268,7 +268,7 @@ def build():
     # (day/events.ts says what she sees and does at them).
     for i, y in enumerate(BREAKERS):
         room.spot(f"breaker-{i + 1}", (X0, y - 0.26, X0 + 0.8, y + 0.26))
-    room.check((X0 + 0.8, 1.6, X0 + 1.3, BREAKERS[-1] + 0.26), "The breakers. One for each pylon on the line, numbered 1 to 5.\nAll of them down.")
+    room.check((X0 + 0.8, 1.6, X0 + 1.3, BREAKERS[-1] + 0.26), "Five breakers, one for each pylon.\nThe numbers start down in the valley. Which end gets power first?")
     room.check((X0, BREAKERS[-1] + 0.26, X0 + 0.8, Y1), "A contactor, burnt black. It's still sparking off the batteries.\nThere's a scorched handprint beside it.")
     room.check((X0 + 0.8, BREAKERS[-1] + 0.26, X0 + 1.2, Y1), "A lineman's rubber glove. It's melted.")
     room.check((lx - 0.3, Y1 - 0.9, lx + 0.7, Y1), "MAIN ISOLATOR, SKYWAY LINE. Padlocked in the ON position.\nSo the power stops at the breakers.")

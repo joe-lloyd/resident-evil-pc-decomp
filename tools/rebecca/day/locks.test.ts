@@ -79,8 +79,16 @@ test('the hoist takes the cellar key the moment the pack is penned, not only onc
   assert.match(script('kennels'), /\nif \(ck\(FG_LOCK, 50, 1\) && ck\(FG_COMMON, 146, 0\) && ck\(FG_ROOM, \d+, 1\)\) \{\n\s+set\(FG_ROOM, \d+, 0\);\n\s+aot_set\(2, [^\n]+SCE_MESSAGE[^\n]+\n\s+aot_set\(3, [^\n]+SCE_USEITEM, 1, 9, 0, 26, /);
 });
 
-test("a key still turns as she tries the door, as RE1's do", () => {
-  assert.match(script('camp-yard'), /\ndoor_aot_set\(\d+, [^;]*ROOM_412[^;]*, 58, 193\);/);
+test("the locked office points to the cook until the key can turn in the door", () => {
+  const camp = script('camp-yard');
+  const [shut, open] = lockBlock(camp, 40)!.split('} else {');
+  const hint = /aot_set\((\d+), [^;]*SCE_MESSAGE, 129, (\d+),/.exec(shut!)!;
+  const messages = readFileSync(new URL('./camp-yard/room.msg.txt', import.meta.url), 'utf8');
+  assert.match(messages, new RegExp(`^${Number(hint[2]) - 128}: .*cook`, 'm'));
+  const door = /door_aot_set\(\d+, [^;]*ROOM_412[^;]*, 58, 193\);/.exec(open!)![0];
+  assert.ok(door.startsWith(`door_aot_set(${hint[1]},`));
+  const main = camp.split('// main procedure 0')[1]!;
+  assert.ok(main.split('&& item_ck(58) &&')[1]!.split('}')[0]!.includes(door));
 });
 
 test('action zones grow by GROW, on each side only half way to the next zone there, and walks she leaves by on touch not at all', () => {

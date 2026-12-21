@@ -25,8 +25,10 @@ if (ck(FG_COMMON, 140, 1)) {
 if (ck(FG_COMMON, 141, 1)) {
     if (ck(FG_COMMON, 139, 0) && ck(FG_COMMON, 140, 0) && ck(FG_COMMON, 132, 0)) {
         aot_set(12, 1190, 1360, 2040, 1360, SCE_USEITEM, 1, 9, 0, 29, 0, 1, 0);   // the operator key can be used here
+        aot_set(13, 1190, 1360, 2040, 1360, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
+    } else {
+        aot_set(13, 1190, 1360, 2040, 1360, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
     }
-    aot_set(13, 1190, 1360, 2040, 1360, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
 } else {
     aot_set(13, 1190, 1360, 2040, 1360, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
 }
@@ -35,13 +37,13 @@ if (ck(FG_COMMON, 119, 1)) {
     if (ck(FG_COMMON, 115, 1)) {
         aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
     } else {
-        aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
+        aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
     }
 } else {
     if (ck(FG_COMMON, 115, 1)) {
         aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
     } else {
-        aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
+        aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 143, 0, 255, 0, 0, 0);
     }
 }
 return;
@@ -66,6 +68,7 @@ if (ck(FG_COMMON, 141, 1)) {
     if (ck(FG_COMMON, 139, 0) && ck(FG_COMMON, 140, 0) && ck(FG_COMMON, 132, 0) && ck(FG_ROOM, 14, 1)) {
         set(FG_ROOM, 14, 0);
         aot_set(12, 1190, 1360, 2040, 1360, SCE_USEITEM, 1, 9, 0, 29, 0, 1, 0);   // the operator key can be used here
+        aot_set(13, 1190, 1360, 2040, 1360, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
     }
     if (ck(FG_ROOM, 13, 1) && testitem(56)) {
         set(FG_ROOM, 13, 0);
@@ -92,14 +95,14 @@ return;
 // cut-phone (day/cutscenes.ts)
 scd {
     set(FG_COMMON, 115, 0);
-    aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
+    aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
     set(FG_STATUS, 15, 0);
     set(FG_6, 23, 1);
     return;
 }
 dir_set(0, 0, 1024, 0, 5185, 0, 4930);  // her, in from platform
 cutnext(1);
-message(143, 0, 0);  // Hal
+message(144, 0, 0);  // Hal
 wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();
@@ -108,7 +111,7 @@ anim_end_release();
 do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
-message(144, 0, 0);  // her
+message(145, 0, 0);  // her
 wait_voice();
 // She walks to (6260, 4590).
 set_entity(ENT_PLAYER, 0);
@@ -125,18 +128,16 @@ anim_end_release();
 do {
     yield();
 } while (ck(FG_ROOM, 62, 1));
-message(145, 0, 0);  // her
+message(146, 0, 0);  // her
 wait_voice();
 sleep(20);
-message(146, 0, 0);  // Hal
+message(147, 0, 0);  // Hal
 wait_voice();
-message(147, 0, 0);  // her
+message(148, 0, 0);  // her
 wait_voice();
-message(148, 0, 0);  // Hal
+message(149, 0, 0);  // Hal
 wait_voice();
-message(149, 0, 0);  // her
-wait_voice();
-message(150, 0, 0);  // Hal
+message(150, 0, 0);  // her
 wait_voice();
 message(151, 0, 0);  // Hal
 wait_voice();
@@ -148,10 +149,14 @@ message(154, 0, 0);  // Hal
 wait_voice();
 message(155, 0, 0);  // Hal
 wait_voice();
-sleep(30);
-message(156, 0, 0);  // her
+message(156, 0, 0);  // Hal
 wait_voice();
-message(157, 0, 0);  // her
+message(157, 0, 0);  // Hal
+wait_voice();
+sleep(30);
+message(158, 0, 0);  // her
+wait_voice();
+message(159, 0, 0);  // her
 wait_voice();
 set_entity(ENT_PLAYER, 0);
 anim_begin();

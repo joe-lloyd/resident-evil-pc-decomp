@@ -9,17 +9,18 @@
 8: \nFrom up here I can see the\nwhole valley.
 9: \nSmoke in the trees. That's\nwhere we came down.
 10: \nPast it, a roof. A big old\nhouse in the forest.
-11: \nThe radio. Only static\nnow.\p{0}\nDana's gone down to the\nestate's kennels.
-12: \nThe radio's live.\nSomeone's calling.
-13: \n\o...lookout, come in. Is\nanyone up there?"
-14: \n\oDana? It's Rebecca. I'm\nin the tower."
-15: \n\oThe power came back. Was\nthat you?"
-16: \n\oThe line's live. The\ngondola's next."
-17: \n\oI'm back at the station.\nThe camp's gone."
-18: \n\oNobody left. I'm sorry."
-19: \n\oThe dogs came from the\nestate in the valley."
-20: \n\oIts kennels, by the back\nwall."
-21: \n\oI'm taking the old trail\ndown there."
-22: \n\oDana, wait. I'm on my way\ndown too."
-23: \n\oThen meet me at the\nkennels. Be careful."
-24: \nStatic.
+11: \nA key on the board inside.\nSWITCH HOUSE.
+12: \nThe radio. Only static\nnow.\p{0}\nDana's gone down to the\nestate's kennels.
+13: \nThe radio's live.\nSomeone's calling.
+14: \n\o...lookout, come in. Is\nanyone up there?"
+15: \n\oDana? It's Rebecca. I'm\nin the tower."
+16: \n\oThe power came back. Was\nthat you?"
+17: \n\oThe line's live. The\ngondola's next."
+18: \n\oI'm back at the station.\nThe camp's gone."
+19: \n\oNobody left. I'm sorry."
+20: \n\oThe dogs came from the\nestate in the valley."
+21: \n\oIts kennels, by the back\nwall."
+22: \n\oI'm taking the old trail\ndown there."
+23: \n\oDana, wait. I'm on my way\ndown too."
+24: \n\oThen meet me at the\nkennels. Be careful."
+25: \nStatic.

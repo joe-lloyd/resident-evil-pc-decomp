@@ -7,4 +7,4 @@
 6: \nHis tools. Kept clean,\noiled. Before.
 7: \nSeed trays. Everything in\nthem has died.
 8: \nThis is where it happened.\nSomeone called Scott.
-9: \nA plan of the estate\ngrounds. The wall, the\p{0}\nkennels, the garden, the\ncellar.
+9: \nA plan of the estate.\p{0}\nTwo ways into the cellar.\nThe kennel hoist and a\ncoal chute in the garden.

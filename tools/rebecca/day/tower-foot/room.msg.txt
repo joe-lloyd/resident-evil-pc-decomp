@@ -1,8 +1,9 @@
 0: \n...
 1: \nA gate at the top of the\nskid road. Chained from\nthe other side.
-2: \nA man in a ranger's shirt,\nsmashed on the rocks.\p{0}\nHe came off the top. Fell,\nor jumped.
-3: \nThe stair's in a cage. The\ndoor's open, the padlock\nhanging off the hasp.\p{0}\nHe went up and never\nlocked it behind him.
-4: \nA bicycle. Its front wheel\nis still turning in the\nwind.
-5: \nARKLAY FIRE LOOKOUT. ELEV\n1610. BUILT 1953.
-6: \nFIRE DANGER TODAY: HIGH.
-7: \nThe privy. Nobody in it.\nThank God.
+2: \nForest Service padlock.\p{0}\nI need the ranger's keys.
+3: \nA man in a ranger's shirt,\nsmashed on the rocks.\p{0}\nHe came off the top. Fell,\nor jumped.
+4: \nThe stair's in a cage. A\nForest Service padlock.\p{0}\nThe ranger had a set of\nkeys.
+5: \nA bicycle. Its front wheel\nis still turning in the\nwind.
+6: \nARKLAY FIRE LOOKOUT. ELEV\n1610. BUILT 1953.
+7: \nFIRE DANGER TODAY: HIGH.
+8: \nThe privy. Nobody in it.\nThank God.

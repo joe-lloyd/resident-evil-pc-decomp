@@ -6,8 +6,8 @@
 5: \nWater dripping off the\nrock into a puddle. The\npuddle's red.
 6: \nThe smell hits first. Then\nthe flies.
 7: \n\oIt's him."
-8: \n\oHis truck keys. It's\nparked by the station."
+8: \n\oHis keys. The truck and\nthe fire tower."
 9: \nNo room. I'll leave the\nkeys on his belt.
-10: \n\oTake it. Get help, if\nthere's any left."
+10: \n\oBolt cutters in the truck\nbed. Take them."
 11: \n\oCome with me."
 12: \n\oNot yet. I'm not leaving\nhim like this."

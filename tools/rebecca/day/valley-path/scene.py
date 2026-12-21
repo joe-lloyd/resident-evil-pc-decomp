@@ -365,7 +365,7 @@ def build():
     room.door("creek", (8.8, Y1 - 0.6, 11.2, Y1), arrive=(10.0, 15.4), face=(0, -1))
     room.check((hx - 1.6, hy - 0.8, hx - 0.3, hy + 0.8), "A hiker. He sat down against the tree and they tore his throat out.\nDogs. The tracks are everywhere.")
     room.check((px - 0.4, py - 0.3, px + 0.6, py + 0.6), "A strip of green sleeve on a broken branch. A S.T.A.R.S. patch.\nBravo. Someone came through here in the night, running.")
-    room.check((sx - 0.7, sy - 0.6, sx + 0.7, sy + 0.2), "ARKLAY TRAIL, west. LOWER STATION, east. CREEK, south.\nSomething's clawed the post.")
+    room.check((sx - 0.7, sy - 0.6, sx + 0.7, sy + 0.2), "ARKLAY TRAIL, west. LOWER STATION, east. CREEK, south.\nSmoke through the trees to the west. Our helicopter?")
     room.check((11.0, 10.4, 12.0, 12.0), "Paw prints. A lot of them. Big dogs, running south.")
     room.check((lx - 0.6, ly + 0.2, lx + 0.8, ly + 0.9), "The pylon's ladder. There's blood at the foot of it,\ndripping from somewhere up above.")
     room.export(anim)
