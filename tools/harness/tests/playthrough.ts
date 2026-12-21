@@ -29,7 +29,7 @@
 // records the window.
 import path from 'node:path';
 import { fetch, open, startRecording, stopRecording } from '../lab.ts';
-import { DiedError, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useDoorZones, useFightBack, useItem } from '../flows.ts';
+import { DiedError, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useDoorZones, useFightBack, useItem, useReading } from '../flows.ts';
 import { choice } from '../jev.ts';
 import { Key, type GameLink } from '../link.ts';
 import { Bank, flag, screen, type GameState } from '../state.ts';
@@ -40,6 +40,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { doorTarget, loadWorld, route, slugAt, type Door, type Pickup, type Slug, type Zone } from '../world.ts';
 import { CUT_FLAGS } from '../../rebecca/day/cutscenes.ts';
 import { EVENT_FLAGS, MARK_FLAGS } from '../../rebecca/day/events.ts';
+import { DOCUMENTS } from '../../rebecca/files/documents.ts';
 import { GEAR } from '../../rebecca/day/gear.ts';
 import { read } from './floor.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
@@ -761,6 +762,8 @@ const session = await open(Number(process.env.PORT ?? 7811), `--mode REB --god -
 const record = process.env.RECORD;
 const remoteVideo = record ? `${process.env.RE1_LAB_GAME_DIR ?? 'D:\\Games\\RE1-decomp'}\\${record}.mp4` : undefined;
 if (remoteVideo) startRecording(remoteVideo, session.port);
+// Filmed, every line and page stays up for three seconds, so the film can be read.
+if (record) useReading({ frames: 90, pages: (st) => DOCUMENTS.find((d) => d.room === slugAt(st.stage, st.room))?.pages.length ?? 0 });
 const run = new Run(session.link, overlay);
 const snaps = process.env.SNAPS ?? path.join(run.out, 'snaps');
 mkdirSync(snaps, { recursive: true });

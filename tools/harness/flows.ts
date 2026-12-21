@@ -66,6 +66,8 @@ export async function settle(
 ): Promise<GameState> {
   const deadline = Date.now() + timeoutMs;
   let calm = 0;
+  /** What is up (a message, a menu) and the frame it came up or was last pressed on. */
+  let shown = { what: '', since: 0 };
   for (;;) {
     if (Date.now() > deadline) throw new Error('the player never got control');
     const s = await link.frames(15);
@@ -76,10 +78,46 @@ export async function settle(
       continue;
     }
     calm = 0;
+    if (reading && (s.msf & PICKUP_SCREEN) !== 0) {
+      await readFile(link, reading.pages(s));
+      continue;
+    }
+    const what = messageOnScreen(s) ? `message ${s.messageId}` : screen(s);
+    if (what !== shown.what) shown = { what, since: s.frame };
+    // Filmed, each stays up long enough to read; a page of the same message counts from the press.
+    if (reading && s.frame - shown.since < reading.frames) continue;
+    shown.since = s.frame;
     if (messageOnScreen(s)) await link.tap(Key.action, 3);
     // An item pickup or the status screen: back out with cancel.
     else if (screen(s) === 'menu') await link.tap(Key.run, 3);
   }
+}
+
+/** MSF_PICKUP_SCREEN (src/Globals.h): the file reader a file's pickup opens. */
+const PICKUP_SCREEN = 0x100;
+
+/**
+ * Filmed runs read at a viewer's pace: each message and menu held `frames`
+ * before she presses on, and a file she picks up read page by page; `pages`
+ * says how many the file in the reader has (0 when it is not known).
+ */
+let reading: { frames: number; pages: (s: GameState) => number } | undefined;
+
+export function useReading(r: { frames: number; pages: (s: GameState) => number } | undefined): void {
+  reading = r;
+}
+
+/** Turn the reader's pages, holding each; past the last lights EXIT, and action closes it (tests/files.ts). */
+async function readFile(link: GameLink, pages: number): Promise<void> {
+  const hold = reading?.frames ?? 0;
+  for (let i = 0; i < pages; i++) {
+    await link.frames(hold);
+    await link.tap(Key.right, 3);
+  }
+  if (!pages) await link.frames(hold);
+  await link.frames(20);
+  await link.tap(pages ? Key.action : Key.run, 3);
+  await link.frames(40);
 }
 
 /**
