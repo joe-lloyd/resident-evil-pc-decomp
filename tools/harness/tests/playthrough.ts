@@ -29,7 +29,7 @@
 // records the window.
 import path from 'node:path';
 import { fetch, open, startRecording, stopRecording } from '../lab.ts';
-import { DiedError, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useFightBack, useItem } from '../flows.ts';
+import { DiedError, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useDoorZones, useFightBack, useItem } from '../flows.ts';
 import { choice } from '../jev.ts';
 import { Key, type GameLink } from '../link.ts';
 import { Bank, flag, screen, type GameState } from '../state.ts';
@@ -624,6 +624,14 @@ async function work(p: Player, g: Goal, reached: Set<string>): Promise<void> {
       if (!spot) throw new StuckError(`${g.room} has no spot for ${g.id}`, s);
       for (let i = 0; i < 3 && !done(s, g, reached); i++) {
         s = await approach(link, zoneOf(spot));
+        if (here(s) !== g.room) {
+          // Knocked out through a door on the way (a dog's hit at the
+          // kennels' gate): back in before using anything, not here.
+          run.log(s, `knocked out of ${g.room} into ${here(s)}: back in`);
+          if (!(await p.goTo(g.room))) break;
+          s = await settle(link);
+          continue;
+        }
         if (g.use !== undefined) {
           if (!has(s, g.use)) throw new StuckError(`${g.id} needs item ${g.use}, and she has none`, s);
           await useItem(link, g.use);
@@ -748,6 +756,7 @@ const goals: Goal[] = way ? [...GOALS.filter((g) => !way.goals.some((w) => w.id 
 const presses: Press[] = [];
 const arrivals = new Map<string, number[]>();
 useFightBack(FIGHT_BACK, spared);
+useDoorZones((st) => world.doors.filter((d) => d.from === slugAt(st.stage, st.room)).map((d) => d.zone));
 const session = await open(Number(process.env.PORT ?? 7811), `--mode REB --god --boot rebecca`);
 const record = process.env.RECORD;
 const remoteVideo = record ? `${process.env.RE1_LAB_GAME_DIR ?? 'D:\\Games\\RE1-decomp'}\\${record}.mp4` : undefined;
