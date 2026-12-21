@@ -198,7 +198,7 @@
    "z0": 10382,
    "x1": 21405,
    "z1": 10443,
-   "name": "Probe: Cabin log.028"
+   "name": "Probe: Cabin log.025"
   },
   {
    "shape": "box",
@@ -334,7 +334,7 @@
    "z0": 15227,
    "x1": 14775,
    "z1": 15288,
-   "name": "Probe: Truck door"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -342,7 +342,7 @@
    "z0": 15482,
    "x1": 15030,
    "z1": 15543,
-   "name": "Probe: Truck door"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -350,7 +350,7 @@
    "z0": 15737,
    "x1": 15285,
    "z1": 15798,
-   "name": "Probe: Truck door"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -358,7 +358,7 @@
    "z0": 15992,
    "x1": 15540,
    "z1": 16053,
-   "name": "Probe: Truck door"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -366,7 +366,7 @@
    "z0": 16247,
    "x1": 16050,
    "z1": 16308,
-   "name": "Probe: Truck"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -382,7 +382,7 @@
    "z0": 16502,
    "x1": 16050,
    "z1": 16563,
-   "name": "Probe: Truck"
+   "name": "Probe: Truck door inside"
   },
   {
    "shape": "box",
@@ -695,7 +695,7 @@
   "Sign board": 12,
   "Cabin log.018": 12,
   "Porch rail": 12,
-  "Cabin log.028": 10,
+  "Cabin log.025": 10,
   "Porch rail.001": 10,
   "Shed door": 9,
   "Cabin log.053": 8,
@@ -706,7 +706,7 @@
   "Split log.022": 7,
   "Split log.033": 7,
   "Cabin log.021": 6,
-  "Cabin log.030": 6,
+  "Cabin log.027": 6,
   "Cabin door": 6,
   "Window frame.002": 6,
   "Shed window frame": 6,
