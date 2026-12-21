@@ -19,6 +19,7 @@ import path from 'node:path';
 import { GameLink, Key } from '../harness/link.ts';
 import { Bank, flag, messageOnScreen, roomLabel, screen, type GameState } from '../harness/state.ts';
 import { loadRoomMap } from './rdt.ts';
+import { KEY_ITEMS } from '../rebecca/items/items.ts';
 
 export interface Options {
   gamePort: number;
@@ -46,6 +47,13 @@ export function itemNames(root: string): Record<number, string> {
   for (const m of header.matchAll(/^#define ITEM_(\w+)\s+0x([0-9A-Fa-f]+)/gm)) {
     names[parseInt(m[2], 16)] ??= m[1].toLowerCase().replace(/_/g, ' ');
   }
+  return names;
+}
+
+/** Rebecca's key items reuse RE1's ids for her own things (rebecca/items/items.ts): in her day, name them hers. */
+export function rebeccaItemNames(root: string): Record<number, string> {
+  const names = itemNames(root);
+  for (const item of KEY_ITEMS) names[item.id] = item.name.toLowerCase();
   return names;
 }
 
@@ -119,7 +127,7 @@ const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javas
 export async function start(o: Options): Promise<{ url: string; close: () => void }> {
   const clients = new Set<http.ServerResponse>();
   const log: LogEntry[] = [];
-  const names = itemNames(o.root);
+  const names = /--mode\s+REB\b/i.test(o.gameArgs) ? rebeccaItemNames(o.root) : itemNames(o.root);
   let link: GameLink | undefined;
   let latest: GameState | undefined;
   /** The script on the relay port, if one is connected. Like the game, the newest client wins. */
