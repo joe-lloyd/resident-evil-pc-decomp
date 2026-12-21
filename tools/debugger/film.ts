@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { Key } from '../harness/link.ts';
 import { roomLabel, type GameState } from '../harness/state.ts';
 import { dayRooms } from '../rebecca/day/rooms.ts';
-import { fitCuts } from './align.ts';
+import { fitCuts, type Fit } from './align.ts';
 import { PROBLEM, records, scan, stateOf, type TraceRecord, type Scan } from './replay.ts';
 import { loadRoomMap } from './rdt.ts';
 import { changes, rebeccaItemNames, wire } from './server.ts';
@@ -55,15 +55,19 @@ const say = (what: string) => console.log(`[film ${new Date().toISOString().slic
 
 // ---- line the trace up with the video -----------------------------------------
 
-/** The offset the clocks suggest: the recorder's start on the game machine's clock, or when the run asked for it. */
-function prior(sc: Scan): number {
+/**
+ * The offset the clocks suggest: the recorder's start on the game machine's
+ * clock (`clocked`, good to a few tenths of a second), or else when the run
+ * asked for the recording.
+ */
+function prior(sc: Scan): { offset: number; clocked: boolean } {
   const clock = sc.clocks[0];
   const start = recorderLog ? /start: (\d+\.\d+)/.exec(readFileSync(recorderLog, 'utf8'))?.[1] : undefined;
   if (clock && start) {
     const ahead = clock.remote - (clock.before + clock.after) / 2;
-    return (sc.m0 + ahead) / 1000 - Number(start);
+    return { offset: (sc.m0 + ahead) / 1000 - Number(start), clocked: true };
   }
-  return sc.recording === undefined ? 0 : (sc.m0 - sc.recording) / 1000 - 3;
+  return { offset: sc.recording === undefined ? 0 : (sc.m0 - sc.recording) / 1000 - 3, clocked: false };
 }
 
 say('reading the trace');
@@ -75,15 +79,28 @@ const duration = Number(ssh(`ffprobe -v error -show_entries format=duration -of 
 say(`video ${duration.toFixed(1)} s; finding its cuts`);
 const cuts = [...ssh(`ffmpeg -hide_banner -nostats -i ${remote}/game.mp4 -an -vf "select='gt(scene,0.1)',metadata=print:file=-" -f null - 2>/dev/null`).matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]));
 const guess = prior(sc);
-const fit = fitCuts(sc.switches, cuts, guess);
-const lined = { ...fit, prior: guess, cuts: cuts.length, duration, fps, m0: sc.m0 };
-writeFileSync(path.join(out, 'align.json'), `${JSON.stringify(lined, null, 2)}\n`);
-say(`fit: video = ${fit.rate.toFixed(6)} x trace + ${fit.offset.toFixed(3)} s (clocks said ${guess.toFixed(3)}); ${fit.matched} of ${fit.events} switches on a cut, median ${(fit.median * 1000).toFixed(0)} ms, 95% ${(fit.p95 * 1000).toFixed(0)} ms`);
+const fitted = sc.switches.length && cuts.length ? fitCuts(sc.switches, cuts, guess.offset) : undefined;
+if (fitted) say(`fit: video = ${fitted.rate.toFixed(6)} x trace + ${fitted.offset.toFixed(3)} s (clocks said ${guess.offset.toFixed(3)}); ${fitted.matched} of ${fitted.events} switches on a cut, median ${(fitted.median * 1000).toFixed(0)} ms, 95% ${(fitted.p95 * 1000).toFixed(0)} ms`);
 // Lined up: enough switches land on cuts, tightly, and where the clocks put them.
-const agrees = !sc.clocks.length || !recorderLog || Math.abs(fit.offset - guess) < 0.5;
-if (fit.matched < Math.max(5, fit.events * 0.3) || fit.median > 1 / 30 || !agrees) {
-  if (!args.includes('--force')) throw new Error('the trace does not line up with the video; see align.json (--force draws it anyway)');
+const good = fitted && fitted.matched >= Math.max(5, fitted.events * 0.3) && fitted.median <= 1 / 30 && (!guess.clocked || Math.abs(fitted.offset - guess.offset) < 0.5);
+let fit: Fit;
+let by: 'cuts' | 'clocks';
+if (good) {
+  fit = fitted;
+  by = 'cuts';
+} else if (guess.clocked && (!fitted || fitted.matched < 5)) {
+  // A short run (a new game to her first room) may switch camera too seldom to fit on.
+  fit = { rate: 1, offset: guess.offset, events: fitted?.events ?? 0, matched: 0, median: NaN, p95: NaN };
+  by = 'clocks';
+  say('too few camera switches to line up on: lined up by the clocks alone, to a few tenths of a second');
+} else if (fitted && args.includes('--force')) {
+  fit = fitted;
+  by = 'cuts';
+} else {
+  if (fitted) writeFileSync(path.join(out, 'align.json'), `${JSON.stringify({ ...fitted, prior: guess.offset, cuts: cuts.length, duration }, null, 2)}\n`);
+  throw new Error(`the trace does not line up with the video${fitted ? '; see align.json (--force draws it anyway)' : ': no camera switches to fit on, and no recorder log (--recorder-log) to go by'}`);
 }
+writeFileSync(path.join(out, 'align.json'), `${JSON.stringify({ ...fit, by, prior: guess.offset, cuts: cuts.length, duration, fps, m0: sc.m0 }, null, 2)}\n`);
 const videoAt = (m: number) => fit.rate * ((m - sc.m0) / 1000) + fit.offset;
 const traceAt = (t: number) => sc.m0 + ((t - fit.offset) / fit.rate) * 1000;
 
