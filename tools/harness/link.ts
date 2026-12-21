@@ -35,6 +35,8 @@ export class GameLink {
   readonly listeners = new Set<(r: Reply) => void>();
   /** Called with every line from the game as sent, parsed or not: the debugger's relay. */
   readonly lines = new Set<(line: string) => void>();
+  /** Called with every line sent to the game, pings included (trace.ts). */
+  readonly sent = new Set<(line: string) => void>();
   /** Settles when the game closes the connection or exits. */
   readonly closed: Promise<void>;
   /** Set when we close it ourselves, so only an unasked close is reported. */
@@ -89,6 +91,7 @@ export class GameLink {
 
   /** Send a protocol line as is (see docs/TEST_MODE.md); replies arrive as usual. */
   raw(line: string): void {
+    for (const listen of this.sent) listen(line);
     this.socket.write(`${line}\n`);
   }
 
@@ -152,7 +155,7 @@ export class GameLink {
 
   private async command(line: string, cmd: string): Promise<void> {
     const ack = this.next((r) => r.t === 'ack' && r.cmd === cmd, 10_000, `ack for ${line}`);
-    this.socket.write(`${line}\n`);
+    this.raw(line);
     const reply = await ack;
     if (reply.t === 'ack' && !reply.ok) throw new Error(`game rejected: ${line}`);
   }
@@ -160,7 +163,7 @@ export class GameLink {
   async ping(): Promise<number> {
     const token = Math.random().toString(36).slice(2);
     const pong = this.next((r) => r.t === 'pong' && r.token === token, 30_000, 'pong');
-    this.socket.write(`ping ${token}\n`);
+    this.raw(`ping ${token}`);
     const reply = await pong;
     return reply.t === 'pong' ? reply.frame : -1;
   }

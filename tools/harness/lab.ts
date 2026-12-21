@@ -7,11 +7,13 @@
 // RE1_LAB_USER      Windows user that owns the desktop session (default: joell)
 // RE1_LAB_REPO_DIR  clone of this fork on that machine, with a `fork` remote (default: C:\Users\joell\Tools\re1-decomp)
 // RE1_LAB_RELAY     connect through the debug dashboard's relay on this port instead (tools/debugger, RELAY_PORT)
+// RE1_TRACE         write the run's trace to this file (trace.ts), for tools/debugger/film.ts
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { GameLink } from './link.ts';
+import { now, trace, traceNote } from './trace.ts';
 
 const host = process.env.RE1_LAB_HOST ?? 'jellybingus';
 const gameDir = process.env.RE1_LAB_GAME_DIR ?? 'D:\\Games\\RE1-decomp';
@@ -61,6 +63,7 @@ const recorder = 'C:\\Users\\joell\\Tools\\re1-record.cmd';
  * has no loopback device.
  */
 export function startRecording(remoteFile: string, port: number): void {
+  traceNote({ recording: remoteFile, port });
   execFileSync('scp', ['-q', '-o', 'BatchMode=yes', new URL('./lab/re1-record.cmd', import.meta.url).pathname, `${host}:${recorder.replace(/\\/g, '/')}`]);
   powershell(`
     $p = New-ScheduledTaskPrincipal -UserId '${user}' -LogonType Interactive -RunLevel Limited
@@ -97,6 +100,17 @@ export function stopRecording(remoteFile: string): string {
     & $ff -y -hide_banner -loglevel error -i '${remoteFile}' -c copy -movflags +faststart '${final}'
   `);
   return final;
+}
+
+/**
+ * The game machine's clock against this one's: its time in ms since the
+ * epoch, read between `before` and `after` here. The recorder's log stamps
+ * the video's start in that clock.
+ */
+export function remoteClock(): { remote: number; before: number; after: number } {
+  const before = now();
+  const remote = Number(powershell('[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()').trim());
+  return { remote, before, after: now() };
 }
 
 /** Forward the game's localhost port to this machine. */
@@ -190,10 +204,15 @@ export async function open(port: number, extraArgs = ''): Promise<Session> {
   const ssh = tunnel(linkPort);
   try {
     const link = await GameLink.connect(linkPort, '127.0.0.1', 180_000);
+    const traceFile = process.env.RE1_TRACE;
+    const stopTrace = traceFile ? trace(link, traceFile) : () => undefined;
+    if (traceFile) traceNote({ clock: remoteClock(), port });
     return {
       link,
       port,
       end: (stopGame = true) => {
+        if (traceFile) traceNote({ clock: remoteClock() });
+        stopTrace();
         link.close();
         ssh.kill();
         if (stopGame) stop(port);
