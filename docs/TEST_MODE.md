@@ -64,7 +64,7 @@ reports raw values; `tools/harness/state.ts` turns them into meanings.
 | `player` | `id`, `x`, `y`, `z`, `angle`, `hp`, `maxHp`, `weapon` (the 1-based slot in hand), `cf` (byte 0xDC: the collision flags `check_room_collision` reads) |
 | `items` | `[id, qty]` for each slot: 6 for Chris and Rebecca, 8 for Jill |
 | `box` | `[id, qty]` for each of the item box's 48 slots |
-| `enemies` | `[type, status, x, y, z, hp]` for each occupied slot of `g_EnemiesList` (status not 0) |
+| `enemies` | `[type, status, x, y, z, hp]` for each occupied slot of `g_EnemiesList` (status not 0); x, y, z are where its model is drawn (`localMatrix.t`), which a person's scripted walk moves and `position` does not |
 | `msg` | `choice` (`g_menu_choice_id`; 0x80 means a message is open), `id` (the last message shown), `flags` (`g_message_flags`) and `menu` (`g_openMenuFlag`) |
 | `banks` | script flag banks 0-9 as hex bytes, numbered like `cmd_bit_test` |
 | `bgm` | `state` (`g_BGM_STATE`, 255 for silence) and `ch`: for each of the three BGM channels, `[file, playing, volume]`: the WAV it loaded (`""` for none), `getSndStat` (1 while it plays) and `getSndVol` (-1 is full, -9999 silent) |

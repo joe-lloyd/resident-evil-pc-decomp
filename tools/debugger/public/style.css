@@ -45,6 +45,7 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; color: var(--muted); font-weight: normal; }
 td, th { padding: 1px 4px; }
 tr.down td { color: var(--muted); text-decoration: line-through; }
+tr.npc td { color: var(--accent); }
 ol, ul { margin: 0; padding-left: 22px; }
 ol:empty::before { content: 'empty'; color: var(--muted); margin-left: -22px; }
 summary { cursor: pointer; color: var(--muted); }
