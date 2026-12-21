@@ -1,0 +1,31 @@
+:root {
+  color-scheme: dark;
+  --bg: #0e1013;
+  --panel: #161a1f;
+  --line: #262c34;
+  --text: #d7dce2;
+  --muted: #7d8793;
+  --ok: #4fc38a;
+  --warn: #e7b84b;
+  --bad: #ef6461;
+  --accent: #6fb3ff;
+  font: 15px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text); }
+#game { position: absolute; left: 0; top: 0; width: 960px; height: 720px; background: #000; color: #222; display: grid; place-items: center; }
+#harness { position: absolute; left: 0; top: 720px; width: 960px; height: 360px; padding: 10px 16px; background: var(--panel); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+#harness header { display: flex; gap: 18px; align-items: baseline; }
+#clock { font-size: 20px; }
+.muted { color: var(--muted); }
+#goal { color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#keys { display: flex; gap: 6px; }
+#keys span { padding: 1px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 13px; }
+#keys span.on { background: var(--warn); border-color: var(--warn); color: #111; }
+#said { flex: 1; margin: 0; padding: 0; list-style: none; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font-size: 13px; }
+#said li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+#said li.goal { color: var(--accent); }
+#said li.done { color: var(--ok); }
+#said li.cmd { color: var(--text); }
+#said li.bad { color: var(--bad); }
+#dash { position: absolute; left: 960px; top: 0; width: 960px; height: 1080px; border: 0; border-left: 1px solid var(--line); }

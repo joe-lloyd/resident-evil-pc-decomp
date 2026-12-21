@@ -87,6 +87,43 @@ node tools/debugger/cli.ts send room 0 6    # what the command box sends
 It talks to `http://127.0.0.1:7900`; set `DASHBOARD` for another address,
 for example a port tunnelled from the game machine.
 
+## Film a run beside the game
+
+`film.ts` replays a recorded harness run through this page, frame by frame
+on the recording's clock, so the game and the dashboard can be watched side
+by side with every moment lined up.
+
+1. Run a harness test with `RE1_TRACE=<file>` and `RECORD=<name>`. The trace
+   (`tools/harness/trace.ts`) has every line from the game, every command
+   sent to it and everything the run printed, stamped with the time.
+2. Fetch the recorder's log, `<game folder>\<name>.mp4.log`, next to the
+   video: it stamps the video's first frame on the game machine's clock.
+3. Draw the dashboard track, from a folder with `@playwright/test`:
+
+```
+heavy browser node <repo>/tools/debugger/film.ts --trace run/trace.jsonl \
+  --video run/<name>.mp4 --recorder-log run/<name>.mp4.log \
+  --overlay <REB build parent> --out run/film
+```
+
+`align.ts` lines the trace up with the video on the camera switches: each
+switch in the trace against the cuts ffmpeg finds in the picture. The
+whole-day run of 21 December 2026 put 355 of 375 switches on a cut, half of
+them within 11 ms. `dashboard.mp4` is 1920x1080 and exactly as long as the
+game's video, with a 960x720 box at the top left for the game; below it are
+the harness's goal, the keys it holds and what it printed. `chapters.json`
+has the rooms, goals and problems at video time. `--from`/`--to` draw a
+stretch, and `--preview` lays the game over it with ffmpeg to check.
+
+In Neon Video Studio, put `dashboard.mp4` on V1 and the game on V2, both at
+0, then place the game in its box: `neon-cli timeline update <clip> --pos
+0.25,0.3333333 --scale 0.6666667`. The two stay in step at any speed set on
+both clips with `neon-cli timeline speed`.
+
+In her day the bag shows her items' names (`rebecca/items/items.ts`): her
+key items reuse RE1's ids. The live server does the same when `RE1_ARGS`
+has `--mode REB`.
+
 ## Run it as a desktop app
 
 `app/` is an Electrobun 2 shell. It runs the same server in its Bun main
