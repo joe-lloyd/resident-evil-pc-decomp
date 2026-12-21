@@ -555,7 +555,9 @@ def build():
 
     # ---- What the game needs.
     room.door("estate-wall", (GATE[0] + 0.1, Y0, GATE[1] - 0.1, Y0 + 0.6), arrive=(10.0, 3.4), face=(0, 1))
-    room.door("back-garden", (SOUTH[0], Y1 - 0.6, SOUTH[1], Y1), arrive=(10.0, 12.6), face=(0, -1))
+    # In from the garden 1.6 m short of the way back out: the pack meets her
+    # here, and a dog's hit throws her back half a metre.
+    room.door("back-garden", (SOUTH[0], Y1 - 0.6, SOUTH[1], Y1), arrive=(10.0, 11.8), face=(0, -1))
     room.check((x1, RUN_Y[2] + 0.2, x1 + 0.8, RUN_Y[3] - 0.2), "The gate's been torn off its hinges. From the inside.")
     room.check((3.0, RUN_Y[2] + 0.2, 6.0, RUN_Y[3] - 0.2), "Their handler. What's left of him.\nHis catch-pole is snapped in two.")
     room.check((x1 - 1.2, RUN_Y[0] + 0.2, x1, RUN_Y[1] - 0.2), "A chain, snapped at the collar end.\nWhatever was on it pulled until it broke.")
