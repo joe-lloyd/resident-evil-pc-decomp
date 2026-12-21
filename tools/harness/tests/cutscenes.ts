@@ -39,7 +39,7 @@ const outAt = args.indexOf('--out');
 const outDir = outAt >= 0 ? args[outAt + 1]! : '/tmp/rebecca-cutscenes';
 const recordAt = args.indexOf('--record');
 const recordDir = recordAt >= 0 ? path.resolve(args[recordAt + 1]!) : undefined;
-const wanted = args.filter((a, i) => !a.startsWith('--') && i !== outAt + 1 && i !== recordAt + 1);
+const wanted = args.filter((a, i) => !a.startsWith('--') && !(outAt >= 0 && i === outAt + 1) && !(recordAt >= 0 && i === recordAt + 1));
 /** Frames a line stays up before the test presses on: long enough to read on a recording. */
 const DWELL = recordDir ? 100 : 30;
 const scenes = CUTSCENES.filter((c) => !wanted.length || wanted.includes(c.id));
