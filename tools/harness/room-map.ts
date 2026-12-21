@@ -119,21 +119,12 @@ export function planPath(shapes: Shape[], fromX: number, fromZ: number, toX: num
   const goal = cellOf(toX, toZ);
   const g = new Float64Array(w * h).fill(Infinity);
   const came = new Int32Array(w * h).fill(-1);
-  const open = new Set<number>([start]);
-  g[start] = 0;
   const hdist = (i: number) => Math.hypot(cx(i) - toX, cz(i) - toZ);
+  const open = new OpenCells(w * h);
+  g[start] = 0;
+  open.add(start, g[start] + hdist(start), g[start]);
   let best = start;
-  while (open.size) {
-    let cur = -1;
-    let curF = Infinity;
-    for (const i of open) {
-      const f = g[i] + hdist(i);
-      if (f < curF) {
-        curF = f;
-        cur = i;
-      }
-    }
-    open.delete(cur);
+  for (let cur = open.pop(g); cur >= 0; cur = open.pop(g)) {
     if (hdist(cur) < hdist(best)) best = cur;
     if (cur === goal) break;
     const x = cur % w;
@@ -148,7 +139,7 @@ export function planPath(shapes: Shape[], fromX: number, fromZ: number, toX: num
       if (cost < g[n]) {
         g[n] = cost;
         came[n] = cur;
-        open.add(n);
+        open.add(n, cost + hdist(n), cost);
       }
     }
   }
@@ -178,6 +169,78 @@ export function planPath(shapes: Shape[], fromX: number, fromZ: number, toX: num
   }
   points.push(g[goal] < Infinity ? { x: toX, z: toZ } : { x: cx(end), z: cz(end) });
   return points;
+}
+
+/**
+ * The search's open cells, taken least f first and, among equal f, the one
+ * that came into the set first. That is the order a scan of a Set of them
+ * gives, so paths are what they were when the search scanned one; a goal in
+ * a blocked cell made that scan visit every cell of the room, 25 s in the
+ * crash site. A cell whose cost drops while it is open keeps its place in
+ * that order, and the entry its old cost left behind is skipped.
+ */
+class OpenCells {
+  private readonly heap: { f: number; seq: number; cell: number; g: number }[] = [];
+  private readonly seq: Int32Array;
+  private readonly isOpen: Uint8Array;
+  private next = 0;
+
+  constructor(cells: number) {
+    this.seq = new Int32Array(cells);
+    this.isOpen = new Uint8Array(cells);
+  }
+
+  add(cell: number, f: number, g: number): void {
+    if (!this.isOpen[cell]) {
+      this.isOpen[cell] = 1;
+      this.seq[cell] = this.next++;
+    }
+    this.heap.push({ f, seq: this.seq[cell]!, cell, g });
+    for (let i = this.heap.length - 1; i > 0; ) {
+      const up = (i - 1) >> 1;
+      if (!this.before(i, up)) break;
+      this.swap(i, up);
+      i = up;
+    }
+  }
+
+  /** The next cell to expand, or -1 when none is open; `g` tells a cell's current cost. */
+  pop(g: Float64Array): number {
+    while (this.heap.length) {
+      const top = this.heap[0]!;
+      const last = this.heap.pop()!;
+      if (this.heap.length) {
+        this.heap[0] = last;
+        for (let i = 0; ; ) {
+          const l = 2 * i + 1;
+          const r = l + 1;
+          let m = i;
+          if (l < this.heap.length && this.before(l, m)) m = l;
+          if (r < this.heap.length && this.before(r, m)) m = r;
+          if (m === i) break;
+          this.swap(i, m);
+          i = m;
+        }
+      }
+      if (this.isOpen[top.cell] && top.g === g[top.cell]) {
+        this.isOpen[top.cell] = 0;
+        return top.cell;
+      }
+    }
+    return -1;
+  }
+
+  private before(a: number, b: number): boolean {
+    const x = this.heap[a]!;
+    const y = this.heap[b]!;
+    return x.f < y.f || (x.f === y.f && x.seq < y.seq);
+  }
+
+  private swap(a: number, b: number): void {
+    const t = this.heap[a]!;
+    this.heap[a] = this.heap[b]!;
+    this.heap[b] = t;
+  }
 }
 
 export function loadShapes(dirs: string[], stage: number, room: number, collisionFlags = NEW_GAME_COLLISION_FLAGS): Shape[] {
