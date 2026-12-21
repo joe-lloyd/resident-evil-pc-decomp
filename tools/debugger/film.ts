@@ -73,13 +73,15 @@ ssh(`mkdir -p ${remote}`);
 execFileSync('scp', ['-q', '-o', 'BatchMode=yes', videoPath, `${host}:${remote}/game.mp4`]);
 const duration = Number(ssh(`ffprobe -v error -show_entries format=duration -of csv=p=0 ${remote}/game.mp4`).trim());
 say(`video ${duration.toFixed(1)} s; finding its cuts`);
-const cuts = [...ssh(`ffmpeg -hide_banner -nostats -i ${remote}/game.mp4 -an -vf "select='gt(scene,0.2)',metadata=print:file=-" -f null - 2>/dev/null`).matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]));
+const cuts = [...ssh(`ffmpeg -hide_banner -nostats -i ${remote}/game.mp4 -an -vf "select='gt(scene,0.1)',metadata=print:file=-" -f null - 2>/dev/null`).matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]));
 const guess = prior(sc);
 const fit = fitCuts(sc.switches, cuts, guess);
 const lined = { ...fit, prior: guess, cuts: cuts.length, duration, fps, m0: sc.m0 };
 writeFileSync(path.join(out, 'align.json'), `${JSON.stringify(lined, null, 2)}\n`);
 say(`fit: video = ${fit.rate.toFixed(6)} x trace + ${fit.offset.toFixed(3)} s (clocks said ${guess.toFixed(3)}); ${fit.matched} of ${fit.events} switches on a cut, median ${(fit.median * 1000).toFixed(0)} ms, 95% ${(fit.p95 * 1000).toFixed(0)} ms`);
-if (fit.matched < fit.events / 2 || fit.median > 1 / 30) {
+// Lined up: enough switches land on cuts, tightly, and where the clocks put them.
+const agrees = !sc.clocks.length || !recorderLog || Math.abs(fit.offset - guess) < 0.5;
+if (fit.matched < Math.max(5, fit.events * 0.3) || fit.median > 1 / 30 || !agrees) {
   if (!args.includes('--force')) throw new Error('the trace does not line up with the video; see align.json (--force draws it anyway)');
 }
 const videoAt = (m: number) => fit.rate * ((m - sc.m0) / 1000) + fit.offset;

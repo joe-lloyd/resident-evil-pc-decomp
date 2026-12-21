@@ -63,6 +63,14 @@ export function fitCuts(events: readonly number[], cuts: readonly number[], prio
     });
     if (pairs.length < 2) break;
     const n = pairs.length;
+    // Drift is a few parts in 100,000: too little to measure over a short
+    // stretch, where a slope fitted to a handful of cuts is only noise.
+    if (n < 20 || pairs.at(-1)![0] - pairs[0]![0] < 600) {
+      const gaps = pairs.map(([e, c]) => c - e).sort((a, b) => a - b);
+      rate = 1;
+      offset = gaps[n >> 1]!;
+      continue;
+    }
     const mx = pairs.reduce((s, [e]) => s + e, 0) / n;
     const my = pairs.reduce((s, [, c]) => s + c, 0) / n;
     const sxx = pairs.reduce((s, [e]) => s + (e - mx) ** 2, 0);
