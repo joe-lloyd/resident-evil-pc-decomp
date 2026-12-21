@@ -89,6 +89,9 @@ export const yard: DayRoom = {
     { x: 19550, y: -1700, z: 18360, rgb: [60, 35, 10], radius: 5100 },
   ],
   cameraFloor: 'auto',
+  // Rocking back and forth on the border of views 0 and 4, her shorter
+  // backward steps drift her about 500 units: the default 400 let it flip.
+  cameraGap: 600,
   // The low view from the west edge is for the corner behind the truck. Left
   // to the fit, it takes the shed path as well, where the truck hides her.
   // The pocket south of the shed is camera 2's: camera 5 is behind the shed

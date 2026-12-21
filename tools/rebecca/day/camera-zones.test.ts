@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { badness, cameraDepths, type FloorScene, type Rect } from './floors.ts';
-import { GAP, inQuad, quadsOf, roomZones, type Quad } from './camera-zones.ts';
+import { GAP, inQuad, quadsOf, roomZones, specZones, type Quad } from './camera-zones.ts';
 import { dayRooms } from './rooms.ts';
 
 // A long room, a camera at each end looking in: each shows the half nearest it.
@@ -114,7 +114,7 @@ for (const [slug, points] of HIDING_SPOTS) {
     const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
     // Every surface, whatever the room's cuts were chosen from: that is what hides her in the game.
     const surfaces = cameraDepths(renders, scene.cameras, 'zall');
-    const { holds } = roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
+    const { holds } = specZones(spec, scene, depths);
     // Trace the turn from the drums into the narrow lane behind the tank.
     const samples: (readonly [number, number])[] = [...points];
     if (slug === 'depot') {

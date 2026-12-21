@@ -20,7 +20,7 @@ import { snapshot } from '../snapshot.ts';
 import { occluders, standableIn } from '../../rebecca/occluders.ts';
 import { autoFloors, cameraDepths, HEIGHT, project, readDepth, type Rect } from '../../rebecca/day/floors.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
-import { inQuad, roomZones, type RoomZones } from '../../rebecca/day/camera-zones.ts';
+import { inQuad, specZones, type RoomZones } from '../../rebecca/day/camera-zones.ts';
 import { FRAME_W } from '../../rebecca/masks.ts';
 
 const dayDir = path.join(import.meta.dirname, '..', '..', 'rebecca', 'day');
@@ -91,7 +91,7 @@ try {
     const floors = spec.cameraFloor === 'auto' ? autoFloors({ ...json, walls: [...json.walls, ...(json.voids ?? [])] }, depths) : spec.cameraFloor;
     const standable = standableIn(json);
     const scene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-    const zones = roomZones(scene, cameraDepths(renders, json.cameras, spec.cameraDepth), spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
+    const zones = specZones(spec, scene, cameraDepths(renders, json.cameras, spec.cameraDepth));
     await link.room(spec.stage, spec.room);
     await settle(link);
     for (const [i, cam] of (json.cameras as Cam[]).entries()) {

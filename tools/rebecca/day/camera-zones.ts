@@ -313,7 +313,7 @@ export function inQuad(q: Quad, x: number, z: number): boolean {
  * The room's trigger quads. `prefer` is a hand-drawn camera floor
  * (rooms.ts cameraFloor), which picks the camera where several would do.
  */
-export function roomZones(scene: FloorScene, depths: readonly (Float32Array | undefined)[], prefer?: CameraFloor): RoomZones {
+export function roomZones(scene: FloorScene, depths: readonly (Float32Array | undefined)[], prefer?: CameraFloor, gapUnits = GAP): RoomZones {
   const { bounds } = scene;
   const cx = (bounds.x0 + bounds.x1) / 2;
   const cz = (bounds.z0 + bounds.z1) / 2;
@@ -321,7 +321,7 @@ export function roomZones(scene: FloorScene, depths: readonly (Float32Array | un
   const norm = (x: number, z: number): [number, number] => [(x - cx) / s, (z - cz) / s];
   const grid = cellsOf(scene, depths, prefer);
   const sites = sitesOf(scene, grid, norm);
-  const gap = GAP / s;
+  const gap = gapUnits / s;
 
   // Fit: a perceptron that wants each cell's top site to be a camera that
   // shows her, GAP / 2 clear of the border with every site that does not.
@@ -440,6 +440,18 @@ export function roomZones(scene: FloorScene, depths: readonly (Float32Array | un
   return { zones, holds: holdsAt, misses, cells: cells.length };
 }
 
+/** What a room asks of its cameras (room.ts DayRoom). */
+export interface CameraSpec {
+  readonly cameraFloor: CameraFloor | 'auto';
+  readonly cameraHints?: CameraFloor;
+  readonly cameraGap?: number;
+}
+
+/** A room's zones as its spec asks: its own floor, or the automatic one with its hints. */
+export function specZones(spec: CameraSpec, scene: FloorScene, depths: readonly (Float32Array | undefined)[]): RoomZones {
+  return roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor, spec.cameraGap);
+}
+
 // node tools/rebecca/day/camera-zones.ts [slug ...]: every room's zones, quads per camera and where they lose her.
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const want = process.argv.slice(2);
@@ -450,7 +462,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as FloorScene & { voids?: Rect[] };
     const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
     const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
-    const z = roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
+    const z = specZones(spec, scene, depths);
     quads += z.zones.flat().length;
     cams += z.zones.length;
     const pct = ((100 * z.misses.length) / Math.max(1, z.cells)).toFixed(1);

@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { roomZones } from './camera-zones.ts';
+import { specZones } from './camera-zones.ts';
 import { badness, cameraDepths, type FloorScene } from './floors.ts';
 import { dayRooms } from './rooms.ts';
 import { CELL, reachableFloor, readScript, type RoomJson } from './walkable.ts';
@@ -55,7 +55,7 @@ export function seenFloor(slug: string, renders = path.join(here, slug, 'renders
   const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as RoomJson & FloorScene;
   const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
   const zall = cameraDepths(renders, scene.cameras, 'zall');
-  const zones = roomZones(scene, cameraDepths(renders, scene.cameras, spec.cameraDepth), spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
+  const zones = specZones(spec, scene, cameraDepths(renders, scene.cameras, spec.cameraDepth));
   const reach = reachableFloor(json, readScript(slug));
   const spots: Spot[] = [];
   const b = json.bounds;

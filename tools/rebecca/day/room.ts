@@ -24,7 +24,7 @@ import { lockFlag } from './scripts.ts';
 import { ambientTicks, animFileName, buildAnim, type AnimLayer } from '../bganim.ts';
 import { buildMasks, maskPakName } from '../masks.ts';
 import { cameraDepths, readDepth } from './floors.ts';
-import { roomZones, type CameraFloor, type Quad, type RoomZones } from './camera-zones.ts';
+import { specZones, type CameraFloor, type Quad, type RoomZones } from './camera-zones.ts';
 import { occluders, standableIn } from '../occluders.ts';
 import { makePak } from '../pak.ts';
 import { composeRoom, model, scaleModel, SLOT, type PointLight, type Vec3 } from '../rdt.ts';
@@ -63,6 +63,8 @@ interface DayRoomBase {
   readonly cameraHints?: CameraFloor;
   /** Use the full scene when untagged structures block a camera's view of the floor. */
   readonly cameraDepth?: 'depth' | 'zall';
+  /** The dead band between camera triggers, in game units, where the default (camera-zones.ts GAP) lets her back-and-forth flip a camera. */
+  readonly cameraGap?: number;
   /**
    * Floor a camera's masks also cover, by camera: where someone else can
    * stand behind scenery while it is live, though she is never held there
@@ -339,7 +341,7 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
 
   const depths = cameraDepths(renders, json.cameras, spec.cameraDepth);
   const scene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-  const zones = roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
+  const zones = specZones(spec, scene, depths);
   const standable = standableIn(json);
   let maskBytes = 0;
   const cameras = json.cameras.map((c, i) => {
