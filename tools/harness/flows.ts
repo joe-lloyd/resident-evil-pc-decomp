@@ -68,9 +68,12 @@ export async function settle(
   let calm = 0;
   /** What is up (a message, a menu) and the frame it came up or was last pressed on. */
   let shown = { what: '', since: 0 };
+  /** A file read: its pickup flag stays up through the "has been filed" line after the reader closes. */
+  let read = false;
   for (;;) {
     if (Date.now() > deadline) throw new Error('the player never got control');
     const s = await link.frames(15);
+    if ((s.msf & PICKUP_SCREEN) === 0) read = false;
     if (where(s) && inControl(s) && !messageOnScreen(s)) {
       // Three calm looks (45 frames): a room script opens its arrival
       // message a moment after the room starts playing.
@@ -78,8 +81,9 @@ export async function settle(
       continue;
     }
     calm = 0;
-    if (reading && (s.msf & PICKUP_SCREEN) !== 0) {
+    if (reading && !read && (s.msf & PICKUP_SCREEN) !== 0) {
       await readFile(link, reading.pages(s));
+      read = true;
       continue;
     }
     const what = messageOnScreen(s) ? `message ${s.messageId}` : screen(s);
