@@ -18,18 +18,21 @@
 // Needs the engine and the overlay deployed (see the brief in REBECCA_DAY.md).
 // Pictures go to <dir>/<scene id>/ (default /tmp/rebecca-cutscenes). Exits 1
 // if any scene fails.
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fetch, open, startRecording, stopRecording, waitForRecording } from '../lab.ts';
 import { Key, type GameLink } from '../link.ts';
 import { faceTowards, inControl, settle } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
-import { Bank, flag, messageOnScreen, type GameState } from '../state.ts';
+import { Bank, flag, messageOnScreen, playingMusic, type GameState } from '../state.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
 import { CUT_FLAGS, CUTSCENES } from '../../rebecca/day/cutscenes.ts';
 import type { Cutscene, Rect } from '../../rebecca/day/cutscene.ts';
 import { EVENT_FLAGS } from '../../rebecca/day/events.ts';
 import { inside, nearest, opens, read, walkable } from './floor.ts';
+import { musicTable, renderedName } from '../../rebecca/music/table.ts';
+import { CUES } from '../../rebecca/plan/music.ts';
+import { day } from '../../rebecca/plan/day.ts';
 
 const args = process.argv.slice(2);
 const outAt = args.indexOf('--out');
@@ -48,6 +51,23 @@ function roomOf(slug: string): { stage: number; room: number } {
   const r = dayRooms.find((d) => d.slug === slug);
   if (!r) throw new Error(`no room ${slug}`);
   return r;
+}
+
+/**
+ * The theme a scene plays over the room's music (music/table.ts themes), as
+ * the file the game reports, when the overlay has its render.
+ */
+const MUSIC = musicTable(CUES, day.places, dayRooms, () => true);
+function themeOf(c: Cutscene): string | undefined {
+  const theme = MUSIC.themes.get(c.id);
+  if (!theme) return undefined;
+  const file = renderedName(MUSIC.groups[theme.group]!.cue);
+  const overlay = process.env.OVERLAY;
+  if (overlay && !existsSync(path.join(overlay, 'REB', 'sound', `${file}.wav`))) {
+    console.log(`note  ${c.id}: the overlay has no ${file}.wav, so its theme is not checked`);
+    return undefined;
+  }
+  return file;
 }
 
 const MSF_LETTERBOX = 0x10000;
@@ -154,6 +174,9 @@ try {
         startRecording(remote, session.port);
         waitForRecording(remote);
       }
+      const theme = themeOf(c);
+      const before = c.trigger.on === 'enter' ? undefined : playingMusic(await link.state());
+      let themeHeard = false;
       await trigger(link, c, at);
       // Press on through it, a picture at each line and each cut.
       const seen = new Set<number>();
@@ -175,6 +198,7 @@ try {
           await snapshot(link, dir, name(`cam${camera}`));
         }
         if (messageOnScreen(s)) {
+          if (theme && playingMusic(s).includes(theme)) themeHeard = true;
           if (!seen.has(s.messageId)) {
             seen.add(s.messageId);
             await link.frames(DWELL); // let the text type out
@@ -193,6 +217,12 @@ try {
       if (!ran(s, c)) problems.push('its flag was never set');
       if (seen.size < lines(c)) problems.push(`showed ${seen.size} of its ${lines(c)} lines`);
       if (!here(s, at)) problems.push('left its room');
+      if (theme) {
+        const after = playingMusic(s);
+        if (!themeHeard) problems.push(`its theme, ${theme}, was not playing during its lines`);
+        if (after.includes(theme)) problems.push(`its theme, ${theme}, still plays after it`);
+        if (before && after.join(' ') !== before.join(' ')) problems.push(`the room played ${before.join(' ') || 'nothing'} before it and ${after.join(' ') || 'nothing'} after`);
+      }
       if (!(await moves(link))) problems.push("she doesn't move when pushed");
 
       // Back again: it doesn't run twice.

@@ -12,6 +12,7 @@
 // start, both back and the camera free at the end.
 import { EVENT_FLAGS } from './events.ts';
 import type { Floor } from './foes.ts';
+import type { Theme } from '../music/table.ts';
 import { BAG_SLOTS } from './gear.ts';
 
 /** The people of her day, and Chris at the end: RE1 character models (docs/REBECCA_NPC.md). */
@@ -156,6 +157,8 @@ export interface RoomContext {
   readonly arrival: (from: string) => Spot | undefined;
   /** The room's floor, which every walk must keep to; RE1's own rooms have no records of it. */
   readonly floor?: Floor;
+  /** The theme that scores the scene (music/table.ts themes), over the room's own music while it runs. */
+  readonly theme?: Theme;
 }
 
 /** How far a walker keeps from walls, gaps and doors: her body's reach. */
@@ -323,6 +326,8 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
   // 0x10000) and her controls off (FG_6 23: g_message_flags 0x100). A scene
   // a step starts waits for the step's own line to close first.
   if (t.on === 'step') ev.push('wait_voice();');
+  // Stage 7 is no stage: her mode plays the group now (CmdFunctions.cpp cmd_room_bgm_state_set).
+  if (room.theme) begin.push(`tbl37_set(7, ${room.theme.group}, ${room.theme.state});   // its theme`);
   ev.push('scd {', ...begin.map((l) => `    ${l}`), '    set(FG_STATUS, 15, 0);', '    set(FG_6, 23, 1);', '    return;', '}');
 
   // Where each walker is, as far as the scene knows, so each walk can be checked.
@@ -453,6 +458,7 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
     '    anim_idle();',
     'anim_end_release();',
     'scd {',
+    ...(room.theme ? ['    tbl37_set(7, 0, 255);   // the room\'s own music again'] : []),
     '    set(FG_STATUS, 15, 1);',
     '    cut_auto(0);',
     '    set(FG_6, 23, 0);',

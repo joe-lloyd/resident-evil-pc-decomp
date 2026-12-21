@@ -394,8 +394,16 @@ colour of its own. Nobody has listened to them yet.
 | The grounds | `estate` | Bb minor | a quiet pipe organ, low piano under it, a few organ notes on top |
 | Her credits | `credits` | | three minutes: the dawn chord, the station, the partner's phrase, Hal's piano, the dawn chord to end |
 
-The partner, Hal and the credits score cutscenes, which aren't built, so no
-room plays them. The station's piano alternates C and D flat, as the low
+The partner, Hal and the credits score cutscenes, not rooms. Each scene
+they list (`plan/music.ts` `cutscenes`) plays its theme from its first beat
+and gives the room its own music back as it ends: the scene compiler writes
+`tbl37_set(7, <theme>, <channels>)` and `tbl37_set(7, 0, 255)`, and in her
+mode the engine reads stage 7, which is no stage, as "play this theme now"
+(`CmdFunctions.cpp` `cmd_room_bgm_state_set`, `SoundSystem.cpp`
+`bgm_play_theme`). The themes are the music table's first groups and keep
+them whether rendered or not, so a build without a render plays nothing in
+that scene rather than another cue. `tools/harness/tests/cutscenes.ts`
+checks each one plays through the scene's lines and stops after. The station's piano alternates C and D flat, as the low
 piano of RE1's save room does. It is two notes a semitone apart, not a
 tune, but the owner may hear it.
 

@@ -68,9 +68,17 @@ export interface RoomMusic extends Slot {
   readonly state: number;
 }
 
+/** A cutscene's theme: the group a cue no room plays (plan/music.ts places []) and the channels it starts, as a state byte's bits. */
+export interface Theme {
+  readonly group: number;
+  readonly state: number;
+}
+
 export interface MusicTable {
   readonly groups: readonly Group[];
   readonly rooms: readonly RoomMusic[];
+  /** Each scored cutscene's theme, by cutscene id. */
+  readonly themes: ReadonlyMap<string, Theme>;
 }
 
 /** The file name a new cue's channel ships as. */
@@ -97,8 +105,7 @@ export function cueStep(c: Cue): string | undefined {
 export function musicTable(cues: readonly Cue[], places: readonly Place[], rooms: readonly Slot[], rendered: (sketch: string) => boolean): MusicTable {
   const groups: Group[] = [];
   const groupOf = new Map<string, number | null>();
-  const group = (c: Cue): number | null => {
-    if (groupOf.has(c.id)) return groupOf.get(c.id)!;
+  const channelsOf = (c: Cue): (GroupChannel | null)[] => {
     const channels: (GroupChannel | null)[] =
       c.kind === 'reuse' ? (c.file ? [{ file: c.file }] : [])
       : c.channels.map((ch, n) =>
@@ -106,10 +113,26 @@ export function musicTable(cues: readonly Cue[], places: readonly Place[], rooms
           : ch.sketch && rendered(ch.sketch) ? { file: renderedName(c.id, n), render: ch.sketch }
           : null);
     for (const ch of channels) if (ch && ch.file.length > NAME_MAX) throw new Error(`${c.id}: ${ch.file} is longer than ${NAME_MAX} characters`);
+    return channels;
+  };
+  const group = (c: Cue): number | null => {
+    if (groupOf.has(c.id)) return groupOf.get(c.id)!;
+    const channels = channelsOf(c);
     const n = channels.some(Boolean) ? groups.push({ cue: c.id, channels }) - 1 : null;
     groupOf.set(c.id, n);
     return n;
   };
+  // The themes come first and keep a group whether rendered or not: the room
+  // scripts name them by number (day/cutscene.ts), and a build without a
+  // render must not shift that number onto another cue's music.
+  const themes = new Map<string, Theme>();
+  for (const c of cues) {
+    if (c.places.length || c.takesOver || !c.cutscenes.length) continue;
+    const n = groups.push({ cue: c.id, channels: channelsOf(c) }) - 1;
+    groupOf.set(c.id, n);
+    const state = c.channels.reduce((bits, ch, k) => (ch.sketch ? bits | channelBit(k) : bits), 0);
+    for (const id of c.cutscenes) themes.set(id, { group: n, state });
+  }
   const takeoverOf = new Map<string, Cue>();
   for (const c of cues) for (const p of c.takesOver?.places ?? []) takeoverOf.set(p, c);
   const out: RoomMusic[] = [];
@@ -134,7 +157,7 @@ export function musicTable(cues: readonly Cue[], places: readonly Place[], rooms
   for (const r of rooms) {
     if (!out.some((m) => m.slug === r.slug)) throw new Error(`${r.slug}: no cue plays there, so it would keep RE1's row for stage ${r.stage} room ${r.room}`);
   }
-  return { groups, rooms: out };
+  return { groups, rooms: out, themes };
 }
 
 /** A room's state byte for its own cue: group 0 of its row and the channels on, or silence. */

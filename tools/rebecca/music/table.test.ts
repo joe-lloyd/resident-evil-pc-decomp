@@ -43,16 +43,32 @@ test('music.dat: the header, a group per cue with a file, and a row per room', (
   const t = musicTable(CUES, day.places, dayRooms, withYard);
   const bytes = musicFile(t);
   assert.equal(new TextDecoder().decode(bytes.subarray(0, 4)), 'RBM1');
-  // The station, the mine, the line down, the valley, the two quiet cues, the grounds the shed and the save rooms.
-  assert.deepEqual([bytes[4], bytes[5]], [9, dayRooms.length]);
-  assert.equal(bytes.length, 8 + 9 * 52 + dayRooms.length * 6);
+  // The three themes, then the station, the mine, the line down, the valley, the two quiet cues, the grounds the shed and the save rooms.
+  assert.deepEqual([bytes[4], bytes[5]], [12, dayRooms.length]);
+  assert.equal(bytes.length, 8 + 12 * 52 + dayRooms.length * 6);
   const name = (g: number, ch: number) => new TextDecoder().decode(bytes.subarray(8 + g * 52 + ch * 16, 8 + g * 52 + ch * 16 + 16)).replace(/\0+$/, '');
   const station = t.groups.findIndex((g) => g.cue === 'station');
   assert.deepEqual([name(station, 0), name(station, 1), name(station, 2)], ['Reb_station', '', 'Reb_amb_forest']);
   assert.deepEqual([...bytes.subarray(8 + station * 52 + 48, 8 + station * 52 + 51)], [1, 0, 1]);
-  const rows = bytes.subarray(8 + 9 * 52);
+  const rows = bytes.subarray(8 + 12 * 52);
   const yard = t.rooms.findIndex((r) => r.slug === 'yard');
   assert.deepEqual([...rows.subarray(yard * 6, yard * 6 + 6)], [2, 0x15, t.rooms[yard]!.group, 0xff, 0xff, 0xff]);
+});
+
+test('a theme keeps its group number whether rendered or not, so a scene never plays another cue', () => {
+  const themes = (rendered: (s: string) => boolean) => {
+    const t = musicTable(CUES, day.places, dayRooms, rendered);
+    return [...t.themes].map(([scene, { group, state }]) => `${scene} ${t.groups[group]!.cue} ${group} ${state}`);
+  };
+  const expected = [
+    'cut-partner partner 0 8', 'cut-den partner 0 8', 'cut-partner-camp partner 0 8', 'cut-partner-radio partner 0 8', 'cut-partner-death partner 0 8',
+    'cut-phone hal 1 8', 'cut-hal hal 1 8',
+    'cut-credits credits 2 8',
+  ];
+  assert.deepEqual(themes(() => true), expected);
+  assert.deepEqual(themes(() => false), expected);
+  const t = musicTable(CUES, day.places, dayRooms, (s) => s === 'hal');
+  assert.deepEqual(t.groups.slice(0, 3).map((g) => g.channels[0]?.file ?? ''), ['', 'Reb_hal', '']);
 });
 
 test("the card: a room with music starts its channel, a silent room is 0xFF, other rooms aren't touched", () => {
