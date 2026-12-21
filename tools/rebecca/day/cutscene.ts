@@ -15,11 +15,16 @@ import type { Floor } from './foes.ts';
 import type { Theme } from '../music/table.ts';
 import { BAG_SLOTS } from './gear.ts';
 
-/** The people of her day, and Chris at the end: RE1 character models (docs/REBECCA_NPC.md). */
+/**
+ * The people of her day, and Chris at the end: RE1 character models
+ * (docs/REBECCA_NPC.md). `double` is RE1's own Rebecca as a person, standing
+ * in for her where she must sit: her own model has no sitting animation.
+ */
 export const PEOPLE = {
   hal: { entity: 34, name: 'Hal' },
   dana: { entity: 33, name: 'Dana' },
   chris: { entity: 32, name: 'Chris' },
+  double: { entity: 35, name: 'Rebecca (her double)' },
 } as const;
 export type Person = keyof typeof PEOPLE;
 export type Who = 'her' | Person;
