@@ -597,6 +597,9 @@ const message = (n: number, text: string) => `${n}: ${pages(text).map((p) => `\\
 
 const size = (z: Zone) => `${z.x0}, ${z.z0}, ${z.x1 - z.x0}, ${z.z1 - z.z0}`;
 
+/** The theme each scored cutscene plays (music/table.ts), as if every sketch were rendered. */
+const THEMES = musicTable(CUES, day.places, dayRooms, () => true).themes;
+
 /** Opcode 0x37 for each write: a room's music state, which it plays on her next way in. */
 const stateLines = (writes: readonly StateWrite[]) => writes.map((w) => `tbl37_set(${w.stage}, ${w.room}, ${w.state});   // ${w.slug}`);
 
@@ -1074,7 +1077,7 @@ function main(): void {
       );
     }
     const compiled: Compiled[] = scenes.map((sc, n) =>
-      compileScene(sc, n, CUT_FLAGS.get(sc.id)!, { say, check: sceneChecks.get(sc.id), itemAction: (step) => keyItems.actions.get(step), freeAction: () => id++, freeBit: () => bit++, arrival: (from) => kit.doors?.find((d) => d.to === from)?.arrive, floor }),
+      compileScene(sc, n, CUT_FLAGS.get(sc.id)!, { say, check: sceneChecks.get(sc.id), itemAction: (step) => keyItems.actions.get(step), freeAction: () => id++, freeBit: () => bit++, arrival: (from) => kit.doors?.find((d) => d.to === from)?.arrive, floor, theme: THEMES.get(sc.id) }),
     );
     for (const c of compiled) lines.push(...c.init);
     main.push(...compiled.flatMap((c) => c.main));
@@ -1191,6 +1194,7 @@ function writeScriptedScenes(): void {
         itemAction: () => undefined,
         arrival: (from) => room.arrive[from],
         floor,
+        theme: THEMES.get(sc.id),
       }),
     );
     let text = readFileSync(script, 'utf8');

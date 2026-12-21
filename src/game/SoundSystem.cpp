@@ -886,6 +886,27 @@ void bgm_stop_group(void)
 }
 
 // ============================================================================
+// Port addition, her mode: a cutscene's theme (tools/rebecca/day/cutscene.ts).
+// Her group `theme` plays over the room's own music, on the channels `state`
+// names (bits 3-5, as a room's state byte); 0xFF gives the room its own music
+// back, loaded as on her way in. Her themes have one channel each.
+// ============================================================================
+void bgm_play_theme(unsigned char theme, unsigned char state)
+{
+    if (state == 0xFF) {
+        bgm_stop_group();
+        update_room_bgm();
+        return;
+    }
+    for (int ch = 0; ch < 3; ch++) {
+        if (state & (8 << ch)) {
+            bgm_play_group_channel((unsigned char)(REB_MUSIC_FIRST_GROUP + theme), ch);
+            return;
+        }
+    }
+}
+
+// ============================================================================
 // bgm_start_secondary_slots (0x0047f560)
 // Starts playing secondary sound slots if their bits are set in the target BGM state.
 // ============================================================================

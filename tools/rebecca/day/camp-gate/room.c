@@ -48,6 +48,7 @@ return;
 // cut-partner-camp (day/cutscenes.ts)
 scd {
     set(FG_COMMON, 109, 0);
+    tbl37_set(7, 0, 8);   // its theme
     set(FG_STATUS, 15, 0);
     set(FG_6, 23, 1);
     return;
@@ -135,6 +136,7 @@ anim_begin();
     anim_idle();
 anim_end_release();
 scd {
+    tbl37_set(7, 0, 255);   // the room's own music again
     set(FG_STATUS, 15, 1);
     cut_auto(0);
     set(FG_6, 23, 0);

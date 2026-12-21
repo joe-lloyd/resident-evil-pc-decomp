@@ -96,6 +96,7 @@ return;
 scd {
     set(FG_COMMON, 115, 0);
     aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
+    tbl37_set(7, 1, 8);   // its theme
     set(FG_STATUS, 15, 0);
     set(FG_6, 23, 1);
     return;
@@ -163,6 +164,7 @@ anim_begin();
     anim_idle();
 anim_end_release();
 scd {
+    tbl37_set(7, 0, 255);   // the room's own music again
     set(FG_STATUS, 15, 1);
     cut_auto(0);
     set(FG_6, 23, 0);

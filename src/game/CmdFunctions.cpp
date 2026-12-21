@@ -2038,6 +2038,13 @@ int cmd_room_bgm_state_set(void)
     // Original: AND ECX,0xffffff07 / SHR ECX,0x3 -> (op1 >> 8) * 32, a byte offset
     // into g_roomBgmState (BYTE[224] = 7 stages x 32 rooms). Transcribing the mask
     // literally as (op1 & 0x07) >> 3 is a constant 0, so every stage wrote row 0.
+    // Port addition, her mode: stage 7 is no stage (g_roomBgmState holds 0-6),
+    // so her cutscenes use it to start a theme now (op2's low byte her theme,
+    // the high byte the channels, 0xFF the room's own music back).
+    if (g_bRebMode && (op1 >> 8) == 7) {
+        bgm_play_theme((unsigned char)(op2 & 0xFF), (unsigned char)(op2 >> 8));
+        return 1;
+    }
     unsigned int idx = (((unsigned int)op1 & 0xFFFFFF07u) >> 3) + (op2 & 0xFF);
     g_roomBgmState[(int)(idx)] = (unsigned char)(op2 >> 8);
     return 1;

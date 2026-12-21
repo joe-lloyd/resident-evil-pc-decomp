@@ -2244,6 +2244,7 @@ extern SoundProbe g_soundProbe;
 void sound_probe_note(SoundProbeBank* b, const char* file);
 void bgm_play_group_channel(unsigned char group, int ch);  // port-added, SoundSystem.cpp
 void bgm_stop_group(void);                                 // port-added, SoundSystem.cpp
+void bgm_play_theme(unsigned char theme, unsigned char state); // port-added, SoundSystem.cpp
 void LoadHeldItemsImages(void);
 void load_room_bg(void);
 void load_room_bg_image(void);

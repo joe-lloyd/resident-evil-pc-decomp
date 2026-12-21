@@ -190,7 +190,7 @@ const STATUS: Record<string, Status> = {
   'music-station': 'done',
   'music-states': 'done',
   ...Object.fromEntries(['dawn', 'camp', 'road', 'quarry', 'mine', 'chase', 'summit', 'skyway', 'valley', 'estate'].map((c): [string, Status] => [`music-${c}`, 'done'])),
-  // Rendered, but they score cutscenes, and no cutscene is built to play them.
+  // Each plays over the scenes it scores (day/cutscene.ts themes); the owner's verdict on the sound is music-sketches.
   'music-partner': 'doing',
   'music-hal': 'doing',
   'music-credits': 'doing',
