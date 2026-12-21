@@ -455,11 +455,15 @@ def build():
     sling.location = collar
     eye = collar + Vector((0, -0.29, 0.29))
     reb.prim("sphere", "Cable eye", chrome, eye, (0.14, 0.12, 0.13)).parent = pine
+    # Masks are cut from the blocked picture, so the pine would be drawn back after the pull.
+    for part in pine.children_recursive:
+        part["re_no_mask"] = True
 
     def place_pine(t):
         # Pull the choker first. The crown trails behind as the butt comes round.
+        # At rest the trunk crosses the trail just past the yard's edge, where camera 4 sees it.
         pull = t * t * (3 - 2 * t)
-        end = Vector((14.6, 14.35, eye.z)).lerp(Vector((12.25, 13.02, eye.z)), pull)
+        end = Vector((13.52, 12.78, eye.z)).lerp(Vector((12.25, 13.02, eye.z)), pull)
         pine.rotation_euler.z = -0.09 + 0.99 * pull
         pine.location = end - pine.rotation_euler.to_matrix() @ eye
         line = end - guide
