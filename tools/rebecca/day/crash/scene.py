@@ -516,7 +516,8 @@ def build():
     def keep_out(x, y):
         return (X0 - 1.0 < x < X1 + 1.0 and Y0 - 1.0 < y < Y1 + 1.0) or (x > X1 - 1 and 6.5 < y < 10.5) or (x < 4 and y < 4.5) or any((x - cx) ** 2 + (y - cy) ** 2 < 6 for cx, cy in cams) or (15.5 < x < 25.5 and 3.8 < y < 13.0) or any((x - cx) ** 2 + (y - cy) ** 2 < 16 for cx, cy in ((15.2, 12.8), (23.4, 8.6)))
     def no_tree(x, y):
-        return keep_out(x, y) or lane(x, y) is not None
+        # Clear of the lane, and of the corner camera's view up it: no bough across the lens.
+        return keep_out(x, y) or lane(x, y) is not None or kit.path_distance(x, y, [[(6.2, 6.0), (0.5, 1.2)]]) < 5.2
 
     kit.forest(rng, height, no_tree, (-9, -8, 29, 25), count=170, spacing=1.35, tall=(13, 20), ferns=60, needles=700, dead=0.04)
     kit.spruce_stand(rng, height, lambda x, y: no_tree(x, y) or (-9 < x < 29 and -8 < y < 25), (-62, -60, 82, 76), count=1250, spacing=2.1, tall=(14, 23))
