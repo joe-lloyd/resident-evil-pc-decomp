@@ -89,6 +89,12 @@ def open_side(x, y):
     return x < 3.0 and abs(math.atan2(y - 8.0, 10.0 - x)) < math.radians(46)
 
 
+def ashy(x, y):
+    """How many metres inside the burnt strip (x, y) lies; less than 0 outside it."""
+    mid = 8.1 + 0.6 * min(1.0, max(0.0, (x - 18.4) / 1.2)) + max(0.0, x - 21.0) * 0.12
+    return 2.7 + 0.9 * noise.noise(Vector((x * 0.6, 4.0, 0.0))) - max(0.0, 16.8 - x) * 1.5 - abs(y - mid)
+
+
 def smoke_mat():
     """Smoke as a volume: each puff's density is its object colour's alpha,
     broken up by noise so it doesn't read as a ball."""
@@ -205,10 +211,6 @@ def burnt_swath(rng, m):
     smoulder's light."""
     char = reb.mat_surface("Charred bark", [(0.0, (0.008, 0.008, 0.008)), (0.65, (0.035, 0.03, 0.026)), (0.85, (0.08, 0.06, 0.045)), (1.0, (0.16, 0.07, 0.03))], scale=7, rough=0.85, bump=0.9)
 
-    def ashy(x, y):
-        """How many metres inside the burnt strip (x, y) lies; less than 0 outside it."""
-        mid = 8.1 + 0.6 * min(1.0, max(0.0, (x - 18.4) / 1.2)) + max(0.0, x - 21.0) * 0.12
-        return 2.7 + 0.9 * noise.noise(Vector((x * 0.6, 4.0, 0.0))) - max(0.0, 16.8 - x) * 1.5 - abs(y - mid)
     ground = reb.terrain("Burnt ground", ash_mat(), (14.5, 28.5), (3.0, 14.5), lambda x, y: height(x, y) + 0.03, step=0.25)
     inside = ground.data.attributes.new("ash", "FLOAT", "POINT")
     for i, p in enumerate(ground.data.vertices):
@@ -234,6 +236,7 @@ def burnt_swath(rng, m):
         reb.prim("sphere", f"Ember in the trunk {k}", ember_m, (x, y, height(x, y) + 0.32 + rng.uniform(-0.1, 0.1)), (0.1, 0.03, 0.025), rot=(0, 0, rng.uniform(-0.3, 0.3)), segments=6)
     # The evening comes down the strip from the clearing.
     reb.spot("Evening down the swath", (9.5, 11.5, 8.5), (20.6, 8.0, 0.8), 4600, (1.0, 0.66, 0.42), 42, 0.9, 1.2)
+    reb.spot("Sky over the swath", (20.5, 13.0, 12.0), (20.0, 8.4, 0.0), 1100, (0.62, 0.7, 0.95), 75, 1.0, 4.0)
     glow = reb.point("Smoulder light", (18.5, 10.5, 0.6), 30, (1.0, 0.35, 0.08), 0.2)
     # Their boot prints on east through the ash.
     trodden = reb.mat_plain("Trodden ash", (0.13, 0.125, 0.12), 0.95)
@@ -403,7 +406,7 @@ def build():
     def bare(x, y):
         """Where little grows: under her engine, on the path, in the ash."""
         a, b = own(x, y)
-        return (a - 1.9) ** 2 + (b - 1.1) ** 2 < 0.5 or (x > 15.6 and 5.6 < y < 11.0)
+        return (a - 1.9) ** 2 + (b - 1.1) ** 2 < 0.5 or ashy(x, y) > 0.1
     kit.grass_ground(rng, (X0 - 1, Y0 - 1, X1 + 1, Y1 + 1), height, keep_out=bare, per_m2=17)
     kit.grass_ground(rng, (-8, -5, 24, 21), height, keep_out=lambda x, y: bare(x, y) or (X0 - 1 < x < X1 + 1 and Y0 - 1 < y < Y1 + 1), per_m2=20)
     kit.grass_ground(rng, (-26, -20, 40, 36), height, keep_out=lambda x, y: -8 < x < 24 and -5 < y < 21, per_m2=4)
