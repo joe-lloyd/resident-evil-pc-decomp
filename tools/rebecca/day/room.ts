@@ -381,7 +381,7 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
       const shot = (suffix: string) => path.join(renders, `cam${i}.${suffix}.png`);
       const after = look(readPng(shot(`s-${st.name}`)));
       if (all && depth) {
-        if (!existsSync(shot(`s-${st.name}.zall`))) throw new Error(`${spec.slug}: no depth after ${st.name}; run node tools/rebecca/day/render.ts --zall ${spec.slug}`);
+        if (!existsSync(shot(`s-${st.name}.zall`))) throw new Error(`${spec.slug}: no depth after ${st.name}: run assets.ts pull, or day/render.ts --zall ${spec.slug} if its scene is new`);
         clears.push({ when, pixels: takenAway(depth, all, readDepth(shot(`s-${st.name}.zall`))) });
       }
       // A render cache may still hold frames for a camera that no longer sees the motion.
