@@ -63,9 +63,11 @@ int title_font_load(void)
     savedOverlay[sizeof(savedOverlay) - 1] = '\0';
     SetAssetMode("");
     int n = font_read();
-    // A tree migrated before the font moved has it in the SATURN overlay only.
-    if (n == 0 && AssetOverlayHasFile("SATURN", "Data/TITLEFNT.BIN")) {
-        SetAssetMode("SATURN");
+    // A tree migrated before the font moved has it in the SATURN overlay only,
+    // and Rebecca's overlay brings a copy for a tree that never had one.
+    for (const char* overlay : { "SATURN", "REB" }) {
+        if (n != 0 || !AssetOverlayHasFile(overlay, "Data/TITLEFNT.BIN")) continue;
+        SetAssetMode(overlay);
         const size_t got = LoadFile(GAME_DATA_ROOT "data\\titlefnt.bin", s_fontFile, 0x20);
         n = (got != (size_t)-1 && got >= 8 && got <= FONT_FILE_MAX) ? (int)got : 0;
     }

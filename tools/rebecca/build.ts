@@ -32,6 +32,7 @@ import { CAMP_STAGES, zombieModel, zombies } from './npc/zombies.ts';
 import { saveRoomFiles } from './saveroom/patch.ts';
 import { buildIconSheet, globalsCpp, iconRows } from './items/sheet.ts';
 import { itemView, itemViewFiles, menuDataCpp, readItemModel } from './items/tmd.ts';
+import { titleFont } from './title-font.ts';
 import { KEY_ITEMS } from './items/items.ts';
 import { CUES } from './plan/music.ts';
 import { day } from './plan/day.ts';
@@ -102,6 +103,11 @@ export function build(baseDir: string, outDir: string, raeCli: string): string[]
   );
   writeFileSync(path.join(reb, 'DATA', 'Select_b.tim'), sheet);
   written.push('DATA/Select_b.tim');
+
+  // The title menu's letters, for a player whose own files have none: without
+  // them the title has no OPTIONS, where her shotgun day is switched on.
+  writeFileSync(path.join(reb, 'DATA', 'TITLEFNT.BIN'), titleFont());
+  written.push('DATA/TITLEFNT.BIN');
 
   // Her knife, shotgun and Magnum: her own unused files, textured from the
   // player's Jill (arms.ts), saved under the names her weapon table loads

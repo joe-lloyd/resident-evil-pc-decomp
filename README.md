@@ -269,17 +269,19 @@ every mode:
 | Rocket launcher | earning it at the ending, in any mode |
 | Colt Python | the ADVANCED best ending of the Director's Cut |
 | Ingram (Jill) / Minimi (Chris) | earning it at the ending in the original mode |
+| Rebecca's shotgun | finishing Rebecca's day |
 
 An outfit other than DEFAULT is worn in every mode, in the campaign and in the
 Battle Game, and takes priority over the wardrobe. A bonus weapon that is
 switched on is put in the item box when a **new game** of the campaign starts;
+Rebecca's shotgun replaces her Beretta instead, for the whole of her day;
 the Battle Game never uses the bonus weapons (nor the Colt Python's infinite
 ammo). The Director's
 Cut and Saturn outfits need those releases migrated (see [Asset migration](INSTALLATION.md#asset-migration)).
 
 The menu needs the title font, `Data/TITLEFNT.BIN`, which the asset migrator's
-PC tab writes; without it the title keeps the art the release shipped with and
-has no OPTIONS item.
+PC tab writes and Rebecca's overlay carries; without it the title keeps the art
+the release shipped with and has no OPTIONS item.
 
 ### Options menu (in game)
 

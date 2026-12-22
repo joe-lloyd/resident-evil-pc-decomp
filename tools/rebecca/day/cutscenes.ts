@@ -362,7 +362,7 @@ export const CUTSCENES: readonly Cutscene[] = [
       say('A Resident Evil scenario.'),
       say('Original game by CAPCOM.'),
       say('Thank you for playing.'),
-      say('Now try it with a shotgun:\nOPTIONS, then BONUS.'),
+      say('Now try it with a shotgun: OPTIONS, then BONUS.'),
       // No theme, no channel: her day is finished (CmdFunctions.cpp cmd_room_bgm_state_set).
       scd('tbl37_set(7, 255, 0);'),
       wait(60),
