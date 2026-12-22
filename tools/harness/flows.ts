@@ -179,10 +179,15 @@ const outOfSight = (s: GameState, e: { x: number; z: number }) =>
 /** A fight is on: its own walks towards the enemy do not start another. */
 let fighting = false;
 
-/** Rounds for the gun in her hands, loaded and in clips; 0 with no gun. */
+/** Her guns, and the rounds each takes: the Beretta its clips, the shotgun of a shotgun day (day/supplies.ts) its shells. */
+export const ROUNDS_OF: ReadonlyMap<number, number> = new Map([[0x02, 0x0b], [0x03, 0x0c]]);
+
+/** Rounds for the gun in her hands, loaded and spare; 0 with no gun. */
 function rounds(s: GameState): number {
-  if (s.player.weapon <= 0) return 0;
-  return (s.items[s.player.weapon - 1]?.qty ?? 0) + s.items.filter((it) => it.id === CLIP).reduce((n, it) => n + it.qty, 0);
+  const gun = s.items[s.player.weapon - 1];
+  if (!gun) return 0;
+  const spare = ROUNDS_OF.get(gun.id);
+  return gun.qty + s.items.filter((it) => it.id === spare).reduce((n, it) => n + it.qty, 0);
 }
 
 export class StuckError extends Error {
@@ -678,7 +683,6 @@ function checkAlive(s: GameState): void {
  * Needs a gun equipped.
  */
 /** Item 0x0B, the Beretta's ammunition. */
-const CLIP = 0x0b;
 /** Enemies that leap about, so most shots at range miss: the dog (2) and the Hunter (6). */
 const LEAPERS = [2, 6];
 /** Types from 32 up are people (Chris 32, Rebecca 35, Wesker 36, Richard 39), not enemies. */

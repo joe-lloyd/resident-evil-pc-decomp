@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstring>
 #include "../DebugPrint.h"
+#include "Bonus.h"
 #include "dc/ArrangeStages.h"   // room_file_stage() - see cmd_state_word_set
 #include "../system/HdTextures.h"
 
@@ -2041,7 +2042,10 @@ int cmd_room_bgm_state_set(void)
     // Port addition, her mode: stage 7 is no stage (g_roomBgmState holds 0-6),
     // so her cutscenes use it to start a theme now (op2's low byte her theme,
     // the high byte the channels, 0xFF the room's own music back).
+    // Theme 255 with no channel plays nothing: her credits' word that her day
+    // is finished.
     if (g_bRebMode && (op1 >> 8) == 7) {
+        if (op2 == 0x00FF) bonus_on_rebecca_ending();
         bgm_play_theme((unsigned char)(op2 & 0xFF), (unsigned char)(op2 >> 8));
         return 1;
     }

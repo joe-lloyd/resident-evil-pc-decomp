@@ -13,7 +13,9 @@
 import { EVENT_FLAGS } from './events.ts';
 import type { Floor } from './foes.ts';
 import type { Theme } from '../music/table.ts';
-import { BAG_SLOTS } from './gear.ts';
+
+/** Her case's slots. */
+const BAG_SLOTS = 6;
 
 /**
  * The people of her day, and Chris at the end: RE1 character models
@@ -63,7 +65,7 @@ export type Beat =
   | { readonly kind: 'gone'; readonly who: Person }
   /** Hand her a key item lying in the room (by its plan step): the game's own pickup screen. */
   | { readonly kind: 'give'; readonly item: string; readonly full: string }
-  /** Raw SCD commands, run as the scene reaches them (the crawl's gear loss). */
+  /** Raw SCD commands, run as the scene reaches them (the yard's dog let go). */
   | { readonly kind: 'scd'; readonly lines: readonly string[] }
   /** Stand the next of the room's held enemies (a `holds` scene), in their slots' order, still held: a second pack stands the ones after the first's. */
   | { readonly kind: 'pack'; readonly at: readonly Spot[] }

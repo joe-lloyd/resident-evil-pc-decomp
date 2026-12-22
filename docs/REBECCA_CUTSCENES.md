@@ -171,8 +171,9 @@ first room action id and FG_ROOM bit its script leaves free.
 
 ## The scenes and their flags
 
-The scenes have FG_COMMON 115-129, which no shipped room script and no engine
-flag uses. They take them in the order of `CUTSCENES`.
+The scenes have FG_COMMON 115-128, which no shipped room script and no engine
+flag uses. They take them in the order of `CUTSCENES`. 129 marks a shotgun day
+([REBECCA_BALANCE.md](REBECCA_BALANCE.md)).
 
 | Flag | Scene | Room | Trigger |
 | --- | --- | --- | --- |
@@ -203,7 +204,8 @@ RE1's own "Chris met Rebecca", which `cut-sleep` sets as the old meeting did.
   the junction. The junction's existing spinners supply the playable
   run. There is no staged pursuit across room loads.
 - `cut-credits`, flag 128, follows Chris's departure in the save room.
-  These are brief message cards over a fade. A separate credits screen,
+  These are brief message cards over a fade. The last one says that her day
+  can now be played with a shotgun, and the scene unlocks it. A separate credits screen,
   scrolling names, a credits music transition and a return to the title
   still need support outside the current scene format.
 
@@ -211,12 +213,6 @@ Entry scenes may name `requires`, story flags that must have their requested
 state before the scene starts. They also wait until the letterbox from any
 previous scene clears. The credits use the meeting's completion flag 36,
 not its start flag 121, so they cannot interrupt Chris.
-
-- `cut-leave-gear`, flag 129, spans the north leg of the crawl before the
-  ladder. Camera 2 looks up the passage. She leaves her pack at the narrow
-  turn and walks to the hatch. Item 0x02 and its loaded count are untouched;
-  all other weapons, spare ammo and healing leave her six inventory slots.
-  Key items stay. The floor and door checks validate the short walk.
 
 ## Dana's end
 

@@ -29,7 +29,7 @@
 // records the window.
 import path from 'node:path';
 import { fetch, open, startRecording, stopRecording } from '../lab.ts';
-import { DiedError, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useDoorZones, useFightBack, useItem, useReading } from '../flows.ts';
+import { DiedError, ROUNDS_OF, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useDoorZones, useFightBack, useItem, useReading } from '../flows.ts';
 import { choice } from '../jev.ts';
 import { Key, type GameLink } from '../link.ts';
 import { Bank, flag, screen, type GameState } from '../state.ts';
@@ -41,7 +41,6 @@ import { doorTarget, loadWorld, route, slugAt, type Door, type Pickup, type Slug
 import { CUT_FLAGS, scenesIn } from '../../rebecca/day/cutscenes.ts';
 import { EVENTS, EVENT_FLAGS, MARK_FLAGS } from '../../rebecca/day/events.ts';
 import { DOCUMENTS } from '../../rebecca/files/documents.ts';
-import { GEAR } from '../../rebecca/day/gear.ts';
 import { read } from './floor.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
 import { DAY, GOALS, ITEM, quarterGoals, readyGoals, type Goal } from '../itinerary.ts';
@@ -396,9 +395,12 @@ class Player {
   /** Low on rounds with a slot free: take a clip lying in this room, as a player would. */
   async scavenge(): Promise<void> {
     let s = await this.link.state();
-    const ammo = s.items.filter((i) => i.id === CLIP).reduce((n, i) => n + i.qty, 0) + (s.items[s.player.weapon - 1]?.qty ?? 0);
-    if (s.player.weapon <= 0 || ammo >= 30 || freeSlots(s) === 0) return;
-    const clip = world.pickups.find((p) => p.room === here(s) && p.item === CLIP && flag(s, Bank.roomItems, p.flag));
+    const gun = s.items[s.player.weapon - 1];
+    if (!gun) return;
+    const spare = ROUNDS_OF.get(gun.id);
+    const ammo = s.items.filter((i) => i.id === spare).reduce((n, i) => n + i.qty, 0) + gun.qty;
+    if (ammo >= (spare === ITEM.shells ? 14 : 30) || freeSlots(s) === 0) return;
+    const clip = world.pickups.find((p) => p.room === here(s) && p.item === spare && flag(s, Bank.roomItems, p.flag));
     if (!clip) return;
     try {
       for (let i = 0; i < 3 && flag(s, Bank.roomItems, clip.flag); i++) s = await check(this.link, clip.zone);
@@ -444,12 +446,12 @@ function done(s: GameState, g: Goal, reached: Set<string>): boolean {
 // Her bag: six slots, three of them her gun, its clip and her knife at the start
 // ---------------------------------------------------------------------------
 
-const BERETTA = 0x02;
-const CLIP = 0x0b;
+/** Her guns and their rounds, which never go in the box. */
+const ARMS = new Set([...ROUNDS_OF].flat());
 
 /** What the rest of the day still needs from her bag: the items goals use, the keys of doors still locked, her gun. */
 function needed(s: GameState, reached: Set<string>): Set<number> {
-  const keep = new Set<number>([BERETTA, CLIP]);
+  const keep = new Set<number>(ARMS);
   for (const g of GOALS) {
     if (done(s, g, reached)) continue;
     if (g.kind === 'event' && g.use !== undefined) keep.add(g.use);
@@ -513,7 +515,7 @@ async function swapAtBox(p: Player, bag: number, box: number): Promise<GameState
     if (wrong) {
       p.run.log(s, `item ${wrong.id} went in the box by mistake: taking it back`);
       s = await pressAtBox(p, s.items.findIndex((it) => it.id === 0), s.box.findIndex((b) => b.id === wrong.id));
-      if (wrong.id === BERETTA && has(s, BERETTA)) s = await useItem(p.link, BERETTA);
+      if (ROUNDS_OF.has(wrong.id) && has(s, wrong.id)) s = await useItem(p.link, wrong.id);
     } else if (given ? !has(s, given) : has(s, taken)) {
       return s;
     } else {
@@ -530,7 +532,7 @@ async function swapAtBox(p: Player, bag: number, box: number): Promise<GameState
 async function stash(p: Player, reached: Set<string>, keep: readonly number[]): Promise<void> {
   let s = await p.link.state();
   const later = needed(s, reached);
-  const pick = (ok: (id: number) => boolean) => s.items.findIndex((i) => i.id !== 0 && i.id !== BERETTA && i.id !== CLIP && ok(i.id));
+  const pick = (ok: (id: number) => boolean) => s.items.findIndex((i) => i.id !== 0 && !ARMS.has(i.id) && ok(i.id));
   let spare = pick((id) => !later.has(id));
   if (spare < 0) spare = pick((id) => !keep.includes(id));
   if (spare < 0) throw new StuckError(`her bag is full of things this job needs: ${s.items.map((i) => i.id).join(', ')}`, s);
@@ -544,7 +546,7 @@ async function stash(p: Player, reached: Set<string>, keep: readonly number[]): 
   // While she is at the box, everything else the day no longer needs goes in
   // too: a slot kept free now saves the next trip back (the switch key, the fuses).
   for (;;) {
-    const more = s.items.findIndex((i) => i.id !== 0 && i.id !== BERETTA && i.id !== CLIP && !later.has(i.id));
+    const more = s.items.findIndex((i) => i.id !== 0 && !ARMS.has(i.id) && !later.has(i.id));
     const room = s.box.findIndex((b) => b.id === 0);
     if (more < 0 || room < 0) break;
     const moreId = s.items[more]!.id;
@@ -602,8 +604,6 @@ async function setUpAfter(p: Player, earlier: Goal[], reached: Set<string>): Pro
       case 'scene':
         await link.setFlag(Bank.common, CUT_FLAGS.get(g.cut)!, true);
         if (g.gets !== undefined) bag.push({ id: g.gets, qty: 1 });
-        // Under the mansion floor she leaves all gear except the pistol.
-        if (g.id === 'leave-gear') for (let i = bag.length - 1; i >= 0; i--) if (GEAR.includes(bag[i]!.id)) bag.splice(i, 1);
         break;
       case 'look':
         if (g.cut) await link.setFlag(Bank.common, CUT_FLAGS.get(g.cut)!, true);

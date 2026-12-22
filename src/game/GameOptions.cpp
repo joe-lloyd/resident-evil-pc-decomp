@@ -1142,9 +1142,11 @@ static const int kWeaponOwner[BONUS_WEAPON_COUNT] = {
     BONUS_CHAR_JILL,    // Colt Python
     BONUS_CHAR_JILL,    // Ingram
     BONUS_CHAR_CHRIS,   // Minimi
+    BONUS_CHAR_REBECCA, // her shotgun
 };
 static const int kWeaponItem[BONUS_WEAPON_COUNT] = {
     ITEM_ROCKET_LAUNCHER, ITEM_COLT_PYTHON_MAG, ITEM_INGRAM, ITEM_MINIMI,
+    0,  // Rebecca stands without it: only her own mode loads the shotgun made for her hands
 };
 
 // Camera for the outfit preview: on the +Z axis looking at the origin, which is
@@ -1305,7 +1307,9 @@ static void page_bonus(unsigned int nav)
     for (int w = 0; w < BONUS_WEAPON_COUNT; w++) {
         if (!bonus_weapon_unlocked(w)) continue;
         s_bonusWeapons[s_bonusWeaponCount++] = w;
-        OptRow* r = opt_row(bonus_weapon_name(w), "PUT IN THE ITEM BOX ON A NEW GAME");
+        OptRow* r = opt_row(bonus_weapon_name(w), w == BONUS_WEAPON_REB_SHOTGUN
+                                                      ? "REPLACES HER BERETTA IN A NEW GAME"
+                                                      : "PUT IN THE ITEM BOX ON A NEW GAME");
         opt_row_value(r, bonus_weapon_enabled(w) ? "ON" : "OFF", 1);
     }
     const int backRow = s_rowCount;
@@ -1365,7 +1369,7 @@ static void page_bonus(unsigned int nav)
     if (s_previewChar >= 0) {
         const char* who = bonus_character_name(s_previewChar);
         const char* what = bonus_outfit_name(s_previewOutfit);
-        if (s_previewWeaponItem != 0 && *cursor >= BONUS_CHAR_COUNT && *cursor < backRow) {
+        if (*cursor >= BONUS_CHAR_COUNT && *cursor < backRow) {
             what = bonus_weapon_name(s_bonusWeapons[*cursor - BONUS_CHAR_COUNT]);
         }
         opt_text_centre(PREVIEW_CENTER_X - (int)strlen(who) * 4, 30, COL_NORMAL, "%s", who);

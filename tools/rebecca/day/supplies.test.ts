@@ -33,6 +33,20 @@ test('each pickup has its own flag, kept while the item is there, and the model 
   assert.match(lines[7]!, /^ {4}item_aot_set\(9, \d+, \d+, 1200, 1200, 47, 3, 2, 255, .*, 182, 129, 0, 0\);$/);
 });
 
+test('on a shotgun day a box of shells lies where the clip would, under the same flag', () => {
+  assert.deepEqual(supplyModels('workshop').slice(-1), [{ from: 'Stage1/ROOM1020.RDT', index: 1 }]);
+  const lines = supplyLines('workshop', floor, [188], 2);
+  assert.deepEqual(lines.map((l) => l.replace(/\d+, \d+, 1200, 1200/, 'AT').replace(/255, .*, 188/, 'THERE, 188')), [
+    'if (ck(FG_ITEM, 188, 0)) {  // clip',
+    '    if (ck(FG_COMMON, 129, 0)) {  // a shotgun day',
+    '        item_aot_set(2, AT, 12, 7, 1, THERE, 188, 129, 0, 0);',
+    '    } else {',
+    '        item_aot_set(2, AT, 11, 15, 0, THERE, 188, 129, 0, 0);',
+    '    }',
+    '}',
+  ]);
+});
+
 test('a pickup lies only on floor she can walk to, not in a corner furniture walls off', () => {
   // As the mine office's desk and cot once shut its map and the lodge's ribbons away.
   const reachable = (x: number) => x < 7000;
@@ -50,13 +64,12 @@ test('the flags stay clear of the rest of her day: 230-247, and the save room\'s
 });
 
 
-test('the optional summit supply step offers the shotgun, ammunition and a first aid spray', () => {
+test('the optional summit supply step offers ammunition and a first aid spray', () => {
   const step = day.steps.find((s) => s.id === 'supplies')!;
   const slug = day.places.find((p) => p.id === step.at)!.room ?? step.at;
   assert.equal(step.kind, 'find');
   assert.ok(SUPPLIES[slug]!.includes('clip'));
   assert.ok(SUPPLIES[slug]!.includes('spray'));
-  assert.ok(SUPPLIES[slug]!.includes('shotgun'));
 });
 
 test('the generated budget is scarce but covers larger foes without paying for every bird and snake', () => {

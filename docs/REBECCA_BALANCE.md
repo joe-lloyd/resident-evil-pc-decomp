@@ -6,27 +6,41 @@ Enemy counts are the spawn totals in day/foes.ts and the hand-written rooms.
 `tools/rebecca/plan/storyboard.test.ts` holds this table to the game: change
 the supplies or the enemies, and the test says which number moved.
 
-| Act | Enemies | Larger, always there | Larger, brought by a step | Handgun rounds | Shotgun shells | Green herbs | Red herbs | Sprays |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 8 | 1 | 0 | 15 | 0 | 1 | 0 | 1 |
-| 2 | 46 | 18 | 10 | 90 | 7 | 5 | 1 | 2 |
-| 3 | 13 | 5 | 2 | 30 | 7 | 3 | 1 | 1 |
-| 4 | 1 | 1 | 0 | 5 | 0 | 1 | 0 | 0 |
+| Act | Enemies | Larger, always there | Larger, brought by a step | Handgun rounds | Green herbs | Red herbs | Sprays |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8 | 1 | 0 | 15 | 1 | 0 | 1 |
+| 2 | 46 | 18 | 10 | 90 | 5 | 1 | 2 |
+| 3 | 13 | 5 | 2 | 30 | 3 | 1 | 1 |
+| 4 | 1 | 1 | 0 | 5 | 1 | 0 | 0 |
 
 Act 1's 15 rounds are the ones loaded in her Beretta; it has no handgun
 pickups. "Larger" is every enemy but the crows and the adders, which she can
 mostly avoid.
 
-## The shotgun (19 December 2026)
+## The pistol, and a shotgun day (22 December 2026)
 
-Joe asked for a second gun as the reward for an optional act 2 detour. The
-summit mast, reached by the mine lift, already held the detour's clip and
-spray; it now holds RE1's shotgun too, loaded with seven shells. Bravo's
-helicopter in act 3 holds one box of seven more, the team's own. That is 14
-shells for the end of act 2 and the valley, and she leaves the shotgun with
-the rest of her pack at the crawl turn (day/gear.ts already takes every
-weapon but the Beretta). The handgun budget is unchanged. Her shotgun art in
-her hands is arms.ts's.
+Joe settled her weapons: the Beretta and the knife, from the ridge to the
+save room. The shotgun the summit held since 19 December is gone, with its
+shells in Bravo's helicopter, and so is the scene in the crawl where she left
+her pack behind. The summit keeps its clip, spray and herb.
+
+Finishing the day unlocks a second way to play it. OPTIONS > BONUS then has
+SHOTGUN, switched off until the player wants it. With it on, a new
+game puts the shotgun in her hands, loaded with seven shells, in place of the
+Beretta (`src/game/Bonus.cpp`), and raises `FG_COMMON` 129. Every room then
+lays shells where its rounds would lie, under the same item flag
+(`day/supplies.ts`): seven for a clip, three for the cellar's five loose
+rounds. A save keeps the kind of day it was started as.
+
+| Act | Larger, always there | Shells | Shells for each |
+| --- | --- | --- | --- |
+| 1 | 1 | 7 | 7 |
+| 2 | 18 | 42 | 2.3 |
+| 3 | 5 | 14 | 2.8 |
+| 4 | 1 | 3 | 3 |
+
+Whether that is fair has not been played by a person. Her shotgun art in her
+hands is arms.ts's.
 
 ## After the puzzle climb (December 2026)
 
@@ -68,9 +82,7 @@ entering the mine. There are no extra caches to recover from a gallery loss.
 
 The cellar's clip becomes five loose handgun rounds for its one zombie.
 The optional wine-store spray becomes one green herb and its plan step
-says so. The final approach stays sparse before she leaves her pack at the
-crawl turn. She keeps the Beretta and its loaded rounds, and key items.
-Spare rounds, other weapons and all carried healing go there once.
+says so. The final approach stays sparse.
 
 None of this balance has been played. Route choice, aim, damage taken,
 the number of enemies she can safely avoid, and rounds left at the final

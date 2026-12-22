@@ -16,7 +16,7 @@ const ITEM = { knife: 0x01, beretta: 0x02, shotgun: 0x03, magnum: 0x05 } as cons
 
 // The menu shows her slots two to a row and opens with the cursor on the
 // first. Each weapon's slot is read from her case after the gives: what she
-// starts with (day/gear.ts) decides where they land.
+// starts with (src/game/GameStart.cpp) decides where they land.
 const weapons = [
   { name: 'knife', item: ITEM.knife },
   { name: 'beretta', item: ITEM.beretta },

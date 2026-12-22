@@ -17,8 +17,8 @@
 // The text comes from the bitmap font the asset migrator writes into the BASE
 // tree as Data/TITLEFNT.BIN (tools/asset_migrator/src/core/TitleFont.h). The
 // PC tab writes it; the Saturn tab used to write it into the SATURN overlay
-// instead, and a tree migrated that way is still read. When neither file is
-// there nothing here is used: the title keeps the art the release shipped with
+// instead, and a tree migrated that way is still read, as is the copy in
+// Rebecca's overlay. When none is there nothing here is used: the title keeps the art the release shipped with
 // (NEW GAME / LOAD GAME, plus a BATTLE GAME row built from the 8x14 font) and
 // has no OPTIONS item.
 #pragma once

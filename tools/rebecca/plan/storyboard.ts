@@ -15,7 +15,6 @@ import { CUTSCENES } from '../day/cutscenes.ts';
 import type { Beat } from '../day/cutscene.ts';
 import { FOES, FOE_KINDS } from '../day/foes.ts';
 import { SUPPLIES, SUPPLY_KINDS, type Supply } from '../day/supplies.ts';
-import { GEAR } from '../day/gear.ts';
 import { EVENTS } from '../day/events.ts';
 import { KEY_ITEMS } from '../items/items.ts';
 import { DOCUMENTS, type Page } from '../files/documents.ts';
@@ -99,7 +98,7 @@ function numeric(s: string | undefined): number {
 
 export type ItemKind = 'ammo' | 'heal' | 'weapon' | 'key' | 'file' | 'map' | 'ribbons';
 export interface StoryItem {
-  id: string; room: string; act: number; name: string; kind: ItemKind; qty: number; rounds: number; shells: number;
+  id: string; room: string; act: number; name: string; kind: ItemKind; qty: number; rounds: number;
   placed: boolean; source: 'supplies' | 'script' | 'key' | 'file' | 'map' | 'start';
   step: string; detail: string;
 }
@@ -109,18 +108,15 @@ export interface Missing {
 
 function supplyKind(name: Supply): ItemKind {
   switch (name) {
-    case 'clip': case 'rounds': case 'shells': return 'ammo';
-    case 'shotgun': return 'weapon';
+    case 'clip': case 'rounds': return 'ammo';
     case 'greenHerb': case 'redHerb': case 'spray': return 'heal';
     case 'ribbons': return 'ribbons';
   }
 }
 const isSupply = (name: string): name is Supply => name in SUPPLY_KINDS;
 const isRounds = (kind: Supply) => kind === 'clip' || kind === 'rounds';
-const isShells = (kind: Supply) => kind === 'shotgun' || kind === 'shells';
 const supplyName: Record<Supply, string> = {
   clip: 'Handgun rounds', rounds: 'Loose handgun rounds', greenHerb: 'Green herb', redHerb: 'Red herb', spray: 'First aid spray', ribbons: 'Ink ribbons',
-  shotgun: 'Shotgun', shells: 'Shotgun shells',
 };
 
 function pickups(place: Place, script: string): StoryItem[] {
@@ -135,31 +131,31 @@ function pickups(place: Place, script: string): StoryItem[] {
     const spec = SUPPLY_KINDS[kind];
     const found = claim(spec.id);
     result.push({ id: `supply-${index}`, room: place.id, act: place.act, name: supplyName[kind], kind: supplyKind(kind), qty: spec.qty,
-      rounds: isRounds(kind) ? spec.qty : 0, shells: isShells(kind) ? spec.qty : 0, placed: found !== undefined, source: 'supplies', step: '', detail: `day/supplies.ts · ${kind}${found && found.qty !== spec.qty ? ` · script quantity differs: ${found.qty}` : ''}` });
+      rounds: isRounds(kind) ? spec.qty : 0, placed: found !== undefined, source: 'supplies', step: '', detail: `day/supplies.ts · ${kind}${found && found.qty !== spec.qty ? ` · script quantity differs: ${found.qty}` : ''}` });
   }
   for (const key of KEY_ITEMS) {
     const step = day.steps.find((s) => s.id === key.step);
     if (step?.at !== place.id) continue;
     const found = claim(key.id);
-    result.push({ id: key.step, room: place.id, act: place.act, name: key.name, kind: 'key', qty: found?.qty ?? 1, rounds: 0, shells: 0,
+    result.push({ id: key.step, room: place.id, act: place.act, name: key.name, kind: 'key', qty: found?.qty ?? 1, rounds: 0,
       placed: found !== undefined, source: 'key', step: key.step, detail: key.description });
   }
   for (const doc of DOCUMENTS.filter((d) => d.room === slug)) {
     const found = claim(0x5f + doc.slot);
-    result.push({ id: `file-${doc.id}`, room: place.id, act: place.act, name: doc.title, kind: 'file', qty: 1, rounds: 0, shells: 0,
+    result.push({ id: `file-${doc.id}`, room: place.id, act: place.act, name: doc.title, kind: 'file', qty: 1, rounds: 0,
       placed: found !== undefined, source: 'file', step: doc.id, detail: doc.where });
   }
   for (const [index, map] of MAP_ITEMS.entries()) {
     if (day.steps.find((s) => s.id === map.step)?.at !== place.id) continue;
     const found = claim(FIRST_MAP_ITEM + index);
-    result.push({ id: map.id, room: place.id, act: place.act, name: map.name, kind: 'map', qty: 1, rounds: 0, shells: 0,
+    result.push({ id: map.id, room: place.id, act: place.act, name: map.name, kind: 'map', qty: 1, rounds: 0,
       placed: found !== undefined, source: 'map', step: map.step, detail: mapIn(slug)?.found ?? '' });
   }
   for (const [flag, a] of actual) {
     const supply = Object.keys(SUPPLY_KINDS).filter(isSupply).find((kind) => SUPPLY_KINDS[kind].id === a.item);
     const label = script.match(new RegExp(`\\b${a.item}\\s*\\/\\*\\s*([^*]+)\\*\\/`))?.[1]?.trim();
     result.push({ id: `pickup-${flag}`, room: place.id, act: place.act, name: supply ? supplyName[supply] : label ?? `Item ${a.item}`, kind: supply ? supplyKind(supply) : 'key',
-      qty: a.qty, rounds: supply && isRounds(supply) ? a.qty : 0, shells: supply && isShells(supply) ? a.qty : 0,
+      qty: a.qty, rounds: supply && isRounds(supply) ? a.qty : 0,
       placed: true, source: 'script', step: '', detail: `Hand-written script · item ${a.item} · flag ${flag}` });
   }
   return result;
@@ -173,7 +169,7 @@ function startKit(): StoryItem[] {
     const name = text(m[1]);
     const qty = Number(m[2]);
     return { id: `start-${name.toLowerCase()}`, room: day.start, act: 1, name: name === 'CLIP' ? 'Handgun rounds' : name === 'BERETTA' ? 'Beretta' : 'Knife', kind: name === 'CLIP' ? 'ammo' : 'weapon', qty: qty || 1,
-      rounds: name === 'KNIFE' ? 0 : qty, shells: 0, placed: true, source: 'start', step: '', detail: 'Starting kit · src/game/GameStart.cpp' };
+      rounds: name === 'KNIFE' ? 0 : qty, placed: true, source: 'start', step: '', detail: 'Starting kit · src/game/GameStart.cpp' };
   });
 }
 
@@ -241,13 +237,12 @@ export function buildStoryboard() {
     const own = items.filter((i) => i.act === a.n && i.placed);
     const enemies = scenes.filter((s) => s.place.act === a.n).reduce((n, s) => n + s.enemies.reduce((m, e) => m + e.count, 0), 0);
     const rounds = own.reduce((n, i) => n + i.rounds, 0);
-    const shells = own.reduce((n, i) => n + i.shells, 0);
     const green = own.filter((i) => i.kind === 'heal' && /green/i.test(i.name)).reduce((n, i) => n + i.qty, 0);
     const red = own.filter((i) => i.kind === 'heal' && /red/i.test(i.name)).reduce((n, i) => n + i.qty, 0);
     const sprays = own.filter((i) => i.kind === 'heal' && /spray/i.test(i.name)).reduce((n, i) => n + i.qty, 0);
     const ratio = rounds / Math.max(1, enemies);
     const finding = ratio < 3 ? 'Looks starved if she fights everything' : ratio > 10 ? 'Looks flooded relative to placed enemies' : 'Needs a route test';
-    return { act: a.n, rounds, shells, green, red, sprays, enemies, finding };
+    return { act: a.n, rounds, green, red, sprays, enemies, finding };
   });
   const facts = new Map<string, RoomFacts>(scenes.filter((s) => s.images.length).map((s) => [s.slug, { doors: s.evidence.doors, checks: s.evidence.checks.length, entry: Boolean(s.entry) }]));
   const tracker = sections(day, { rooms: facts });
@@ -294,7 +289,7 @@ function dialogue(room: string, field: string, line: string, label: string): str
   return `<div class="dialogue"><small>${esc(label)}</small><p class="words">${esc(line)}</p>${edit(room, field, line)}</div>`;
 }
 function itemTable(items: StoryItem[], compact = false): string {
-  return `<div class="table-scroll"><table><thead><tr><th>Item</th><th>Kind</th><th>Quantity</th>${compact ? '' : '<th>Room and act</th>'}<th>Status and source</th><th>Your notes</th></tr></thead><tbody>${items.map((i) => `<tr data-item="${esc(`${i.room}/${i.id}`)}"><td>${esc(i.name)}</td><td>${i.kind}</td><td>${i.qty}${i.rounds ? ` · ${i.rounds} rounds` : ''}${i.shells ? ` · ${i.shells} shells` : ''}</td>${compact ? '' : `<td><a href="#scene-${i.room}">${esc(i.room)}</a> · ${i.act}</td>`}<td>${i.placed ? i.source === 'start' ? 'Starting kit' : 'Placed' : 'Missing placement'}<small>${esc(i.detail)}</small></td><td>${edit(i.room, `item ${i.id}`, `${i.name} · ${i.qty} · ${i.detail}`)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="table-scroll"><table><thead><tr><th>Item</th><th>Kind</th><th>Quantity</th>${compact ? '' : '<th>Room and act</th>'}<th>Status and source</th><th>Your notes</th></tr></thead><tbody>${items.map((i) => `<tr data-item="${esc(`${i.room}/${i.id}`)}"><td>${esc(i.name)}</td><td>${i.kind}</td><td>${i.qty}${i.rounds ? ` · ${i.rounds} rounds` : ''}</td>${compact ? '' : `<td><a href="#scene-${i.room}">${esc(i.room)}</a> · ${i.act}</td>`}<td>${i.placed ? i.source === 'start' ? 'Starting kit' : 'Placed' : 'Missing placement'}<small>${esc(i.detail)}</small></td><td>${edit(i.room, `item ${i.id}`, `${i.name} · ${i.qty} · ${i.detail}`)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function mapGraph(act: number, board: Storyboard): string {
@@ -339,7 +334,7 @@ export function renderStoryboard(board: Storyboard): string {
     <div class="scene-top"><div><div class="gallery">${s.images.length ? s.images.map((image, n) => `<figure><img src="img/${s.slug}-${image.replace('.png', '.jpg')}" alt="${esc(s.place.name)} · camera ${n + 1}" loading="lazy" width="640" height="480"><figcaption>Camera ${n + 1}</figcaption></figure>`).join('') : `<div class="placeholder"><h3>${s.place.existing ? 'Original mansion save room' : 'Planned scene'}</h3><p>${esc(s.place.there)}</p><p>${esc(s.place.story)}</p></div>`}</div><p class="hint">Swipe or scroll to see each camera.</p></div>
     <div class="goals">${edit(s.place.id, 'main goal', main, 'edit', 'Main goal')}${edit(s.place.id, 'secondary goal', secondary, 'edit', 'Secondary goal')}${sceneNotes(s.place.id)}<p class="hint">Edits save in this browser. Copy them when you are ready to send them back.</p></div></div>
     ${renderClips(s.clips, s.place.name)}
-    <div class="facts-grid"><section><h3>Rebecca here</h3><p>${esc(s.place.story || 'No new story beat planned.')}</p><p>${s.place.id === 'ridge' ? `Starts with ${board.items.filter((i) => i.source === 'start').map((i) => `${i.name}${i.rounds ? ` · ${i.rounds} rounds` : ''}`).join(', ')}.` : s.place.id === 'crawl' ? `She leaves her pack at the narrow turn and keeps only the pistol. Her keys stay. Removed item ids: ${GEAR.join(', ')}.` : s.place.id === 'save' ? 'She arrives with the pistol and her keys, which is all she has when the main game starts.' : 'She carries everything she has picked up until the crawl space under the mansion. The mountain branches can be visited in different orders.'}</p><p>Keys needed by local steps: ${esc(needs.map(stepLabel).join('; ') || 'None listed')}.</p><p>Knows from required clues: ${esc(known.map(stepLabel).join('; ') || 'No explicit learned prerequisite')}.</p><p class="hint">This is a plan state. Inventory and current HP depend on the route, pickups and combat. Her bag has six slots.</p></section>
+    <div class="facts-grid"><section><h3>Rebecca here</h3><p>${esc(s.place.story || 'No new story beat planned.')}</p><p>${s.place.id === 'ridge' ? `Starts with ${board.items.filter((i) => i.source === 'start').map((i) => `${i.name}${i.rounds ? ` · ${i.rounds} rounds` : ''}`).join(', ')}.` : 'She carries everything she has picked up. The mountain branches can be visited in different orders.'}</p><p>Keys needed by local steps: ${esc(needs.map(stepLabel).join('; ') || 'None listed')}.</p><p>Knows from required clues: ${esc(known.map(stepLabel).join('; ') || 'No explicit learned prerequisite')}.</p><p class="hint">This is a plan state. Inventory and current HP depend on the route, pickups and combat. Her bag has six slots.</p></section>
     <section><h3>Risk and rewards</h3><p>${s.enemies.length ? s.enemies.map((e) => `${e.count} ${e.kind}`).join(', ') : 'No enemy spawns listed'}. Enemy HP is not given in foes.ts.</p><p>Health risk: ${s.enemies.length ? `${s.enemies.reduce((n, e) => n + e.count, 0)} attackers can spend her health and ammunition` : 'no placed attackers'}. Current HP depends on earlier combat.</p><p>Planned threat: ${esc(s.place.enemies || 'None')}.</p><p>Moves: ${esc(s.place.moves || 'None listed')}.</p><p>${save ? esc(save.props) : s.place.id === 'save' ? 'Original typewriter and shared item box.' : 'No save point here.'}</p><p>Music: ${esc(cues.map((c) => `${c.title}: ${c.sound}`).join('\n') || 'No cue listed')}.</p></section></div>
     <section><h3>What is needed to leave</h3><p>Local prerequisites: ${esc(required.map(stepLabel).join('; ') || 'None')}.</p><ul class="exits">${day.links.filter((l) => l.from === s.place.id || l.to === s.place.id).map((l) => {
       const to = l.from === s.place.id ? l.to : l.from;
@@ -357,7 +352,7 @@ export function renderStoryboard(board: Storyboard): string {
   <nav class="toolbar" aria-label="Storyboard"><div class="views"><a href="#flow">Flow</a><a href="#audit">Dialogue audit <span>${board.audit.length}</span></a><a href="#items">Items and balance</a><a href="#missing">Missing <span>${board.missing.length}</span></a></div><div class="edit-tools"><button id="copy">Copy my edits</button><button id="clear">Clear edits</button><span id="save-status" role="status" aria-live="polite">Edits stay in this browser</span></div></nav>
   <main><section id="flow" class="view"><div class="section-title"><div><h2>The whole day</h2><p>Cards follow the plan's order. The mountain branches have no single play order. Open a scene, then use its exits to walk your own route.</p></div><div class="flow-tools"><label>Act <select id="act-filter"><option value="all">All acts</option>${day.acts.map((a) => `<option value="${a.n}">${a.n} · ${esc(a.title)}</option>`).join('')}</select></label><button id="map-toggle" aria-pressed="false">Show branches</button></div></div><p id="map-key" hidden>Solid lines are open paths. Gold lines need a step. Dotted purple lines are shortcuts. Faded cards belong to the next or previous act. Scroll the map to follow a spoke. Open a card for each exit's lock and key.</p>${cards}</section>
   <section id="audit" class="view" hidden><h2>Dialogue audit · ${board.audit.length} entry thoughts</h2><p>These messages pause Rebecca on her first visit without an entry cutscene. Leave a note to cut the line, move it to a check, or write it into a cutscene. Rooms greeted by an entry cutscene are excluded, as in scripts.ts.</p>${board.audit.map((a) => `<article class="audit-row" data-audit="${a.room}"><h3><a href="#scene-${a.room}">${esc(roomName(a.room))}</a> <small>${esc(a.room)}</small></h3>${dialogue(a.room, 'message 0', a.text, 'Standalone entry thought')}</article>`).join('')}</section>
-  <section id="items" class="view" hidden><h2>Items and balance</h2><p>${board.items.length} rows include starting kit, supplies, key items, files, maps and the original save room's pickup. Missing placements do not enter the act totals.</p><div class="table-scroll"><table><thead><tr><th>Act</th><th>Rounds</th><th>Shells</th><th>Green herbs</th><th>Red herbs</th><th>Sprays</th><th>Enemies</th><th>First check</th></tr></thead><tbody>${board.balance.map((b) => `<tr><td>${b.act}</td><td>${b.rounds}</td><td>${b.shells}</td><td>${b.green}</td><td>${b.red}</td><td>${b.sprays}</td><td>${b.enemies}</td><td>${esc(b.finding)}</td></tr>`).join('')}</tbody></table></div><p class="flag">She keeps her gear for the whole day and leaves all of it except the pistol in the crawl space under the mansion. Act totals cannot prove a route is survivable.</p><p>Counts include the hand-written trail, yard and bridge spawns. foes.ts has no HP values. A red herb cannot heal alone. Starved means fewer than 3 rounds per enemy; flooded means more than 10. These are review prompts, not damage estimates. Avoided enemies, herb mixing and route order change the result.</p>${itemTable(board.items)}</section>
+  <section id="items" class="view" hidden><h2>Items and balance</h2><p>${board.items.length} rows include starting kit, supplies, key items, files, maps and the original save room's pickup. Missing placements do not enter the act totals.</p><div class="table-scroll"><table><thead><tr><th>Act</th><th>Rounds</th><th>Green herbs</th><th>Red herbs</th><th>Sprays</th><th>Enemies</th><th>First check</th></tr></thead><tbody>${board.balance.map((b) => `<tr><td>${b.act}</td><td>${b.rounds}</td><td>${b.green}</td><td>${b.red}</td><td>${b.sprays}</td><td>${b.enemies}</td><td>${esc(b.finding)}</td></tr>`).join('')}</tbody></table></div><p class="flag">She keeps her gear for the whole day. On a shotgun day shells lie where the rounds would (day/supplies.ts). Act totals cannot prove a route is survivable.</p><p>Counts include the hand-written trail, yard and bridge spawns. foes.ts has no HP values. A red herb cannot heal alone. Starved means fewer than 3 rounds per enemy; flooded means more than 10. These are review prompts, not damage estimates. Avoided enemies, herb mixing and route order change the result.</p>${itemTable(board.items)}</section>
   <section id="missing" class="view" hidden><h2>Missing to finish the game · ${board.missing.length}</h2><p>Required placements and unbuilt rooms come first, then route work and the ending, unwritten scenes, polish and missing review renders. Tracker rows marked under way still need proof in the game. Plan labels alone do not mark a built room as missing.</p><ol class="missing-list">${board.missing.map((m) => `<li>${m.room ? `<a href="#scene-${m.room}">${esc(m.title)}</a>` : esc(m.title)}<small>${esc(m.detail)}</small></li>`).join('')}</ol></section>${scenes}</main>
   <dialog id="export-dialog"><h2>Your edits</h2><p id="copy-result">Copy this markdown and paste it back to the agent.</p><textarea id="export-text" readonly aria-label="Edits markdown" rows="14"></textarea><button id="close-export">Close</button></dialog><dialog id="clear-dialog"><h2>Clear saved edits?</h2><p>This removes the notes and goal edits saved by this storyboard in this browser.</p><button id="confirm-clear">Clear all edits</button><button id="cancel-clear">Keep edits</button></dialog>
   <script id="storyboard-data" type="application/json">${data}</script><script>${read(join(HERE, 'storyboard/client.js'))}</script></body></html>`;

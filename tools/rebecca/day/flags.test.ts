@@ -20,7 +20,9 @@ test('every item flag belongs to one pickup, in one room', () => {
     for (const m of readFileSync(file, 'utf8').matchAll(/item_aot_set\(([^;]*)\);/g)) {
       const a = m[1]!.replace(/\/\*.*?\*\//g, '').split(',').map((t) => Number(t.trim()));
       // Operands: id, x, z, w, d, item, count, model, 255, six position bytes, two turn bytes, flag, ...
-      const [item, flag] = [a[5]!, a[17]!];
+      const flag = a[17]!;
+      // The shells of a shotgun day (supplies.ts) are the rounds (11) they stand in for.
+      const item = a[5] === 12 ? 11 : a[5]!;
       const who = `item ${item} in ${slug}`;
       const was = owner.get(flag);
       if (was && was !== who) bad.push(`FG_ITEM ${flag}: ${was} and ${who}`);
