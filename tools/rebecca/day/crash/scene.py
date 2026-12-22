@@ -492,8 +492,8 @@ def build():
         return keep_out(x, y) or lane(x, y) is not None
 
     kit.forest(rng, height, no_tree, (-9, -8, 29, 25), count=170, spacing=1.35, tall=(13, 20), ferns=60, needles=700, dead=0.04)
-    kit.forest(rng, height, lambda x, y: no_tree(x, y) or (-9 < x < 29 and -8 < y < 25), (-30, -28, 50, 46), count=330, spacing=1.7, tall=(15, 23), ferns=0, needles=0)
-    kit.far_spruces(rng, height, keep_out=lambda x, y: -30 < x < 50 and -28 < y < 46 or lane(x, y) is not None, count=1100, area=(-66, -66, 86, 82))
+    kit.forest(rng, height, lambda x, y: no_tree(x, y) or (-9 < x < 29 and -8 < y < 25), (-20, -18, 40, 36), count=150, spacing=1.9, tall=(15, 23), ferns=0, needles=0)
+    kit.far_spruces(rng, height, keep_out=lambda x, y: -16 < x < 36 and -14 < y < 32 or lane(x, y) is not None, count=1300, area=(-66, -66, 86, 82))
 
     def bare(x, y):
         """Where no grass grows: under her, the ground she ploughed, the ash."""
@@ -517,7 +517,7 @@ def build():
     def far_land(x, y, z):
         w = max(0.0, min(1.0, (130.0 - math.hypot(x - 10.0, y - 8.0)) / 70.0))
         return z + (height(x, y) - z) * w * w * (3 - 2 * w)
-    kit.backdrop((10.0, 8.0, 3.0), spread=360, below=-30.0, near=62.0, forest_to=1500.0, trees=70000,
+    kit.backdrop((10.0, 8.0, 3.0), spread=360, below=-30.0, near=62.0, forest_to=1500.0, trees=30000,
                  keep_out=lambda x, y: math.hypot(x - 10.0, y - 8.0) < 66 or (lane(x, y) or 999) < 110, shape=far_land, mist=25.0, rng=random.Random(9))
     reb.spot("Last light", (-8.0, 6.0, 9.0), (10.0, 8.0, 0.0), 1800, (1.0, 0.42, 0.22), 45, 0.8, 1.5)
     reb.spot("Sky fill", (14.0, 18.0, 14.0), (9.0, 7.0, 0.0), 1400, (0.45, 0.5, 0.8), 70, 0.9, 3.0)

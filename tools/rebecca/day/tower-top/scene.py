@@ -571,16 +571,19 @@ def build():
     def clearing(x, y):
         return max(abs(x - C[0] - 3.0), abs(y - C[1] + 0.5)) < 11.5
     # Thick over the whole hill; younger where she looks out, so the crowns
-    # stay under the rail.
-    kit.forest(rng, height, lambda x, y: clearing(x, y) or in_view(x, y), (C[0] - 58, C[1] - 58, C[0] + 58, C[1] + 58), count=620, spacing=1.7, tall=(12, 18), ferns=40, needles=300, dead=0.02)
-    kit.forest(rng, height, lambda x, y: clearing(x, y) or not in_view(x, y), (C[0] - 10, C[1] - 50, C[0] + 60, C[1] + 40), count=130, spacing=1.7, tall=(7, 11), ferns=0, needles=0)
+    # stay under the rail. Full trees near the tower, cheaper ones past them.
+    def near(x, y):
+        return math.hypot(x - C[0], y - C[1]) < 31
+    kit.forest(rng, height, lambda x, y: clearing(x, y) or in_view(x, y) or not near(x, y), (C[0] - 31, C[1] - 31, C[0] + 31, C[1] + 31), count=260, spacing=1.7, tall=(12, 18), ferns=40, needles=300, dead=0.02)
+    kit.forest(rng, height, lambda x, y: clearing(x, y) or not in_view(x, y) or not near(x, y), (C[0] - 10, C[1] - 31, C[0] + 31, C[1] + 25), count=60, spacing=1.7, tall=(7, 11), ferns=0, needles=0)
+    kit.far_spruces(rng, height, lambda x, y: math.hypot(x - C[0], y - C[1]) < 29, count=950, area=(C[0] - 62, C[1] - 62, C[0] + 62, C[1] + 62))
 
     def no_pine(x, y):
         if max(abs(x - C[0]), abs(y - C[1])) < 56:
             return True
         # The scar where the helicopter came down, and the mansion's grounds.
         return math.hypot(x - SMOKE_AT.x, y - SMOKE_AT.y) < 9 or math.hypot(x - MANSION_AT.x, y - MANSION_AT.y) < 75
-    land = kit.backdrop(EYE, spread=360, ranges=RANGES, below=-150.0, near=58.0, forest_to=2200.0, trees=150000,
+    land = kit.backdrop(EYE, spread=360, ranges=RANGES, below=-150.0, near=58.0, forest_to=2200.0, trees=110000,
                         keep_out=no_pine, shape=hill_into_valley, terraces=[(MANSION_AT.x, MANSION_AT.y, 130.0)], mist=30.0, rng=random.Random(47))
     smoke = smoke_column(Vector((SMOKE_AT.x, SMOKE_AT.y, land(SMOKE_AT.x, SMOKE_AT.y))))
     # The Spencer mansion, its front turned toward the tower.
