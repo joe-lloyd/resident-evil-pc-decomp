@@ -485,7 +485,7 @@ async function toBox(p: Player): Promise<GameState> {
  * She picks the bag slot (an empty one takes from the box), steps the box's
  * cursor down to the slot, and action swaps them.
  */
-async function swapAtBox(p: Player, bag: number, box: number): Promise<GameState> {
+async function pressAtBox(p: Player, bag: number, box: number): Promise<GameState> {
   await p.link.tap(Key.action, 3);
   await p.link.waitFor((st) => screen(st) === 'menu', 'the box screen', 20_000);
   await p.link.frames(30);
@@ -496,6 +496,31 @@ async function swapAtBox(p: Player, bag: number, box: number): Promise<GameState
     await p.link.frames(22);
   }
   return settle(p.link);
+}
+
+/**
+ * Swap bag slot `bag` with box slot `box`, and see that they were the ones
+ * swapped: a stall of the game can swallow a step of a cursor, and what lies
+ * under it goes in the box instead (her gun, once, for the rest of the day).
+ */
+async function swapAtBox(p: Player, bag: number, box: number): Promise<GameState> {
+  const before = await p.link.state();
+  const given = before.items[bag]!.id;
+  const taken = before.box[box]!.id;
+  let s = before;
+  for (let i = 0; i < 6; i++) {
+    const wrong = before.items.find((it) => it.id !== 0 && it.id !== given && !has(s, it.id));
+    if (wrong) {
+      p.run.log(s, `item ${wrong.id} went in the box by mistake: taking it back`);
+      s = await pressAtBox(p, s.items.findIndex((it) => it.id === 0), s.box.findIndex((b) => b.id === wrong.id));
+      if (wrong.id === BERETTA && has(s, BERETTA)) s = await useItem(p.link, BERETTA);
+    } else if (given ? !has(s, given) : has(s, taken)) {
+      return s;
+    } else {
+      s = await pressAtBox(p, s.items.findIndex((it) => it.id === given), s.box.findIndex((b) => b.id === taken));
+    }
+  }
+  throw new StuckError(`could not swap item ${given} for ${taken} at the item box`, s);
 }
 
 /**
@@ -515,7 +540,6 @@ async function stash(p: Player, reached: Set<string>, keep: readonly number[]): 
   const empty = s.box.findIndex((b) => b.id === 0);
   if (empty < 0) throw new StuckError(s.box.length ? 'the item box is full' : 'the game does not report the item box: rebuild the exe', s);
   s = await swapAtBox(p, s.items.findIndex((i) => i.id === id), empty);
-  if (has(s, id)) throw new StuckError(`item ${id} is still in her bag after the box`, s);
   p.run.log(s, `put item ${id} in the box`);
   // While she is at the box, everything else the day no longer needs goes in
   // too: a slot kept free now saves the next trip back (the switch key, the fuses).
@@ -525,7 +549,6 @@ async function stash(p: Player, reached: Set<string>, keep: readonly number[]): 
     if (more < 0 || room < 0) break;
     const moreId = s.items[more]!.id;
     s = await swapAtBox(p, more, room);
-    if (has(s, moreId)) break;
     p.run.log(s, `put item ${moreId} in the box as well`);
   }
 }
@@ -539,7 +562,6 @@ async function fetchFromBox(p: Player, reached: Set<string>, id: number, keep: r
   const at = s.box.findIndex((b) => b.id === id);
   if (at < 0) throw new StuckError(`item ${id} is not in the item box`, s);
   s = await swapAtBox(p, s.items.findIndex((i) => i.id === 0), at);
-  if (!has(s, id)) throw new StuckError(`item ${id} is still in the box`, s);
   p.run.log(s, `took item ${id} from the box`);
 }
 
