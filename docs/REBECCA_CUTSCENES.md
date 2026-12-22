@@ -234,10 +234,11 @@ take FG_COMMON 109-111, the run the kit rooms' first thoughts once had.
 
 `cut-pen`, flag 112, plays the kennels' `pen-pack` step. Its trigger is
 `{ on: 'use', step }`: using the step's item starts the scene in place of the
-step, and the step happens at the scene's `happens`. Camera 7 looks down the
-last run. The live dogs run in from under the camera (`dash`), then the gate's
-shut picture, which follows the step's flag, comes with her line about it. If
-she has shot all three dogs the step happens without the scene.
+step, and the step happens at the scene's `happens`. Camera 7 has the throw.
+On camera 5 the live dogs cross the yard and run in through the sound gate
+(`dash`), out of the picture, then the gate's shut picture, which follows the
+step's flag, comes with her line about it. If she has shot all three dogs the
+step happens without the scene.
 
 The dogs' attack on Dana is the Cerberus's behaviour 13, which only a scene's
 script sets: it runs at the nearest person (entity ids 0x20-0x2F), never at

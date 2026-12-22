@@ -268,11 +268,11 @@ scd {
 scd {
     if (ck(FG_ENEMY, 242, 1)) {
         eml_state(0, 0, 0, 128, 0);
-        pos_set(0, 0, 2048, 0, 15300, 0, 20230);
+        pos_set(0, 0, 2048, 0, 15700, 0, 20230);
     }
     if (ck(FG_ENEMY, 243, 1)) {
         eml_state(0, 1, 0, 128, 0);
-        pos_set(1, 0, 2048, 0, 16300, 0, 20000);
+        pos_set(1, 0, 2048, 0, 16500, 0, 20000);
     }
     if (ck(FG_ENEMY, 244, 1)) {
         eml_state(0, 2, 0, 128, 0);
@@ -280,10 +280,11 @@ scd {
     }
     return;
 }
-dir_set(0, 0, 2560, 0, 12100, 0, 18500);  // her
+dir_set(0, 0, 1536, 0, 12400, 0, 21900);  // her
 cutnext(7);
 message(152, 0, 0);  // her
 wait_voice();
+cutnext(5);
 scd {
     if (ck(FG_ENEMY, 242, 1)) {
         eml_state(0, 0, 0, 14, 0);
@@ -296,7 +297,7 @@ scd {
     }
     return;
 }
-sleep(42);
+sleep(44);
 scd {
     if (ck(FG_ENEMY, 242, 1)) {
         eml_state(0, 0, 0, 128, 0);
@@ -319,7 +320,7 @@ scd {
 }
 message(141, 0, 0);  // her
 wait_voice();
-sleep(45);
+sleep(30);
 set_entity(ENT_PLAYER, 0);
 anim_begin();
     anim_idle();

@@ -491,23 +491,25 @@ export const CUTSCENES: readonly Cutscene[] = [
   {
     // The pack shut in (day/events.ts pen-pack), played as she uses the meat:
     // before, the dogs were gone the moment her line about them began.
-    // Camera 7 is high over the yard, looking west through the sound gate
-    // (z 19380-21080) down the last run. She stands clear of it by its north
-    // post, where the bolt shoots home. The dogs start under the camera, out
-    // of the picture, and run the straight line through the gate, which is
-    // clear from x 17000 to the dog house at x 6200. The run's shut picture
-    // follows the step's flag, so the gate closes at `happens`.
+    // Camera 7, down into the last run, has the throw, and covers the dogs
+    // being stood in the yard. Camera 5, by the yard lamp, has the rest: they
+    // cross it from the right and go in through the sound gate at its left
+    // (z 19380-21080), out of the picture, so nobody sees them leave the
+    // room. The line is clear from x 17000 to the dog house at x 6000. She is
+    // south of the gate, where its leaf hangs, and camera 5 keeps her there.
+    // The gate's shut picture follows the step's flag, so it closes at `happens`.
     id: 'cut-pen',
     room: 'kennels',
     trigger: { on: 'use', step: 'pen-pack' },
     beats: [
-      herd({ x: 15300, z: 20230, angle: 2048 }, { x: 16300, z: 20000, angle: 2048 }, { x: 17000, z: 20450, angle: 2048 }),
-      place('her', { x: 12100, z: 18500, angle: 2560 }),
+      herd({ x: 15700, z: 20230, angle: 2048 }, { x: 16500, z: 20000, angle: 2048 }, { x: 17000, z: 20450, angle: 2048 }),
+      place('her', { x: 12400, z: 21900, angle: 1536 }),
       cut(7),
       say('I throw the meat into the run.'),
-      dash(42),
+      cut(5),
+      dash(44),
       happens(),
-      wait(45),
+      wait(30),
     ],
   },
 ];

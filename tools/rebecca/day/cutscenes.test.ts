@@ -113,7 +113,7 @@ test('the kennels gate shuts once the pack is in the run, and the dogs leave onl
   const script = readFileSync(path.join(here, 'kennels', 'room.c'), 'utf8');
   const [main, scene] = [script.split('// main procedure 0')[1]!.split('// event procedure 0')[0]!, script.split('// cut-pen (day/cutscenes.ts)\n')[1]!];
   assert.doesNotMatch(main, /eml_state\(0, [012], 3, 0, 0\)/);
-  const at = ['eml_state(0, 2, 0, 14, 0)', 'sleep(42)', 'eml_state(0, 2, 0, 128, 0);\n    }\n    return;\n}\nscd {\n    set(FG_COMMON, 146, 0)', 'eml_state(0, 2, 3, 0, 0)'].map((l) => scene.indexOf(l));
+  const at = ['eml_state(0, 2, 0, 14, 0)', 'sleep(44)', 'eml_state(0, 2, 0, 128, 0);\n    }\n    return;\n}\nscd {\n    set(FG_COMMON, 146, 0)', 'eml_state(0, 2, 3, 0, 0)'].map((l) => scene.indexOf(l));
   assert.ok(at.every((i) => i >= 0), at.join(', '));
   assert.deepEqual(at, [...at].sort((a, b) => a - b));
 });
