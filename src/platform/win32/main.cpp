@@ -120,6 +120,8 @@ int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     if (lpCmdLine && strstr(lpCmdLine, "--feedback")) Feedback_Enable();
 
+    if (lpCmdLine && strstr(lpCmdLine, "--software")) MarniDX_UseSoftware();
+
     // Port addition: --god for playtesting (TestMode.h).
     if (lpCmdLine && strstr(lpCmdLine, "--god")) DevCheat_SetGod(1);
 

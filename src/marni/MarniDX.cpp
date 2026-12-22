@@ -234,6 +234,9 @@ static MarniDX* g_pDX = nullptr;
 
 MarniDX* Marni_DX() { return g_pDX; }
 
+static bool s_software = false;
+void MarniDX_UseSoftware() { s_software = true; }
+
 MarniDX* MarniDX_Create()
 {
     if (g_pDX) return g_pDX;
@@ -534,11 +537,11 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
     };
     D3D_FEATURE_LEVEL got;
 
-    HRESULT hr = D3D11CreateDeviceAndSwapChain(nullptr,
+    HRESULT hr = s_software ? E_FAIL : D3D11CreateDeviceAndSwapChain(nullptr,
         D3D_DRIVER_TYPE_HARDWARE, nullptr, 0, fls, 3, D3D11_SDK_VERSION,
         &sc, &p->swapChain, &p->device, &got, &p->context);
     if (FAILED(hr)) {
-        OutputDebugStringA("[MarniDX] Hardware D3D11 failed, trying WARP\n");
+        OutputDebugStringA("[MarniDX] No hardware D3D11, trying WARP\n");
         // Drop any partially-created device before retrying.
         if (p->device)    { p->device->Release();    p->device    = nullptr; }
         if (p->context)   { p->context->Release();   p->context   = nullptr; }

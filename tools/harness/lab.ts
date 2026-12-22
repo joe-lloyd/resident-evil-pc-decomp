@@ -6,6 +6,7 @@
 // RE1_LAB_GAME_DIR  folder with residentevil.exe, config.ini and USA\ (default: D:\Games\RE1-decomp)
 // RE1_LAB_USER      Windows user that owns the desktop session (default: joell)
 // RE1_LAB_REPO_DIR  clone of this fork on that machine, with a `fork` remote (default: C:\Users\joell\Tools\re1-decomp)
+// RE1_LAB_SOFTWARE  1 draws on the processor, for when the graphics driver stalls (docs/TEST_MODE.md)
 // RE1_LAB_RELAY     connect through the debug dashboard's relay on this port instead (tools/debugger, RELAY_PORT)
 // RE1_TRACE         write the run's trace to this file (trace.ts), for tools/debugger/film.ts
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
@@ -18,6 +19,7 @@ import { now, trace, traceNote } from './trace.ts';
 const host = process.env.RE1_LAB_HOST ?? 'jellybingus';
 const gameDir = process.env.RE1_LAB_GAME_DIR ?? 'D:\\Games\\RE1-decomp';
 const user = process.env.RE1_LAB_USER ?? 'joell';
+const software = process.env.RE1_LAB_SOFTWARE === '1' ? '--software ' : '';
 const repoDir = process.env.RE1_LAB_REPO_DIR ?? 'C:\\Users\\joell\\Tools\\re1-decomp';
 
 function powershell(script: string): string {
@@ -44,7 +46,7 @@ export function launch(port: number, extraArgs = ''): void {
       Start-Sleep -Seconds 1
     }
     $p = New-ScheduledTaskPrincipal -UserId '${user}' -LogonType Interactive -RunLevel Limited
-    $a = New-ScheduledTaskAction -Execute '${gameDir}\\residentevil.exe' -Argument '--test-port ${port} ${extraArgs}' -WorkingDirectory '${gameDir}'
+    $a = New-ScheduledTaskAction -Execute '${gameDir}\\residentevil.exe' -Argument '--test-port ${port} ${software}${extraArgs}' -WorkingDirectory '${gameDir}'
     Register-ScheduledTask -TaskName '${taskName(port)}' -Action $a -Principal $p -Force | Out-Null
     Start-ScheduledTask -TaskName '${taskName(port)}'
   `);

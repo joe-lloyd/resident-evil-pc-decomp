@@ -31,6 +31,16 @@ stays full, a death check puts her back on her feet, and every hit she lands
 kills. It works with or without test mode; in test mode, `god 0|1` turns it
 off and on. Windows only for now.
 
+## Software drawing
+
+```
+residentevil.exe --software
+```
+
+Draws on the processor (Direct3D's WARP) instead of the graphics card. The
+picture is the same and slower. Use it when the card's driver stalls:
+`RE1_LAB_SOFTWARE=1` makes the harness start every game this way. Windows only.
+
 ## Test mode
 
 ```
