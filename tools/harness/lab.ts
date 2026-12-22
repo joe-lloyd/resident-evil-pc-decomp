@@ -32,14 +32,23 @@ function taskName(port: number): string {
   return `RE1 Test ${port}`;
 }
 
-/** Launch a game in test mode on `port`, extra arguments appended (e.g. a mode flag). */
+/**
+ * Launch a game in test mode on `port`, extra arguments appended (e.g. a mode
+ * flag). Windows ignores a start while the port's last game is still closing,
+ * which takes it up to a minute when the graphics driver stalls: wait for it.
+ */
 export function launch(port: number, extraArgs = ''): void {
-  powershell(`
+  const out = powershell(`
+    for ($i = 0; (Get-ScheduledTask -TaskName '${taskName(port)}' -ErrorAction SilentlyContinue).State -eq 'Running'; $i++) {
+      if ($i -ge 90) { 'STILL CLOSING'; exit }
+      Start-Sleep -Seconds 1
+    }
     $p = New-ScheduledTaskPrincipal -UserId '${user}' -LogonType Interactive -RunLevel Limited
     $a = New-ScheduledTaskAction -Execute '${gameDir}\\residentevil.exe' -Argument '--test-port ${port} ${extraArgs}' -WorkingDirectory '${gameDir}'
     Register-ScheduledTask -TaskName '${taskName(port)}' -Action $a -Principal $p -Force | Out-Null
     Start-ScheduledTask -TaskName '${taskName(port)}'
   `);
+  if (out.includes('STILL CLOSING')) throw new Error(`the last game on port ${port} is still closing after 90 seconds: use another port`);
 }
 
 /** Stop the game started on `port`, if it is still running. */

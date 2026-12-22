@@ -31,6 +31,8 @@ import { changedRects } from '../../rebecca/bganim.ts';
 import { to555 } from '../../rebecca/pak.ts';
 import { EVENT_FLAGS, EVENTS, keyItem } from '../../rebecca/day/events.ts';
 import { lockFlag } from '../../rebecca/day/scripts.ts';
+import { look } from '../../rebecca/day/look.ts';
+import { loadWorld } from '../world.ts';
 import { day, inside, nearest, opens, outward, read, walkable, type Rect } from './floor.ts';
 
 const out = process.env.OUT ?? '/tmp/reb-changes-shots';
@@ -54,7 +56,7 @@ interface RoomJson {
 type Cause =
   | { kind: 'event'; step: string }
   | { kind: 'elsewhere'; step: string; room: string }
-  | { kind: 'lock'; to: string; item: number }
+  | { kind: 'lock'; to: string; item: number; use: boolean }
   | { kind: 'use'; item: number; zone: Rect };
 
 interface Change {
@@ -67,8 +69,10 @@ interface Change {
   /** The camera the pictures are taken from, and where its background changes (320x240). */
   camera: number;
   rects: { x: number; y: number; w: number; h: number }[];
+  /** How far the renders say the picture moves over `rects` (difference). */
+  expected: number;
   /** Every camera the change shows in, the most changed first: the first she can be stood in view of is used. */
-  views: { camera: number; rects: Change['rects'] }[];
+  views: Pick<Change, 'camera' | 'rects' | 'expected'>[];
   /** Set once she has been stood in view of `camera`. */
   fixed?: boolean;
 }
@@ -84,19 +88,9 @@ const to15 = (img: Image) => {
   return o;
 };
 
-/** The lock a door's record carries in its room script: 0x80 | the g_LocksFlags bit. */
-function lockOf(slug: string, toRoom: DayRoom): { bit: number; item: number } | undefined {
-  const c = readFileSync(path.join(day, slug, 'room.c'), 'utf8');
-  const name = `ROOM_${toRoom.stage + 1}${toRoom.room.toString(16).toUpperCase().padStart(2, '0')}`;
-  for (const m of c.matchAll(/door_aot_set\(([^;]*)\);/g)) {
-    const a = m[1]!.replace(/\/\*.*?\*\//g, '').split(',').map((t) => t.trim());
-    if (a[10] === name && Number(a[9]) & 0x80) return { bit: Number(a[9]) & 0x3f, item: Number(a[15]) };
-  }
-  return undefined;
-}
+const doors = loadWorld().doors;
 
 function changes(): Change[] {
-  const bySlug = new Map(dayRooms.map((r) => [r.slug, r]));
   const list: Change[] = [];
   for (const room of dayRooms) {
     const file = path.join(day, room.slug, 'renders', 'room.json');
@@ -114,21 +108,21 @@ function changes(): Change[] {
       // A key item on a lock: the lock's flag, as room.ts shows it by.
       const lock = bit < 0 ? lockFlag(st.name) : undefined;
       if (lock !== undefined) [bank, bit] = [Bank.locks, lock];
-      const lockTo = (read(room.slug)?.doors ?? []).map((d) => bySlug.get(d.to)).find((r) => r && bank === Bank.locks && lockOf(room.slug, r)?.bit === bit);
-      if (lockTo) cause = { kind: 'lock', to: lockTo.slug, item: lockOf(room.slug, lockTo)!.item };
+      const door = bank === Bank.locks ? doors.find((d) => d.from === room.slug && d.lock?.flag === bit) : undefined;
+      if (door) cause = { kind: 'lock', to: door.to, item: door.lock!.item, use: door.lock!.use === true };
       if (!cause) throw new Error(`${room.slug}: nothing in this test causes state ${st.name}`);
       // The cameras whose pictures the change moves, the most first.
-      const views: { camera: number; area: number; rects: Change['rects'] }[] = [];
+      const views: (Change['views'][number] & { area: number })[] = [];
       json.cameras.forEach((_, i) => {
-        const base = to15(readPng(path.join(day, room.slug, 'renders', `cam${i}.png`)));
-        const after = to15(readPng(path.join(day, room.slug, 'renders', `cam${i}.s-${st.name}.png`)));
-        const rects = changedRects(base, [after]);
+        const base = readPng(path.join(day, room.slug, 'renders', `cam${i}.png`));
+        const after = readPng(path.join(day, room.slug, 'renders', `cam${i}.s-${st.name}.png`));
+        const rects = changedRects(to15(base), [to15(after)]);
         const area = rects.reduce((n, r) => n + r.w * r.h, 0);
-        if (area > 0) views.push({ camera: i, area, rects });
+        if (area > 0) views.push({ camera: i, area, rects, expected: difference(look(base), look(after), rects) });
       });
       if (!views.length) throw new Error(`${room.slug}: state ${st.name} changes no camera's picture`);
       views.sort((a, b) => b.area - a.area);
-      list.push({ name: st.name, room, bank, bit, cause, camera: views[0]!.camera, rects: views[0]!.rects, views });
+      list.push({ name: st.name, room, bank, bit, cause, ...views[0]!, views });
     }
   }
   return list;
@@ -162,6 +156,8 @@ function floorOf(c: Change) {
   return { ...json, doors: [{ to: '', zone: { x0: -1, z0: -1, x1: -1, z1: -1 }, arrive: { x: (z.x0 + z.x1) / 2, z: (z.z0 + z.z1) / 2 } }] };
 }
 
+const show = (c: Change, { camera, rects, expected }: Change['views'][number]) => Object.assign(c, { camera, rects, expected });
+
 /**
  * Stand her somewhere the game shows from the change's camera. The first
  * time, that is the most changed camera she can be stood in view of: in a
@@ -177,21 +173,25 @@ async function onCamera(link: GameLink, c: Change): Promise<GameState> {
     if (!view || !existsSync(path.join(day, c.room.slug, 'renders', `cam${s.camera}.m-${c.name}.1.png`))) {
       throw new Error(`camera ${s.camera} at the winch has no motion frames`);
     }
-    Object.assign(c, { camera: view.camera, rects: view.rects });
+    show(c, view);
     return s;
   }
   const json = floorOf(c);
   const touch = (json.doors ?? []).filter((d) => d.to && !opens(c.room.slug, d.zone)).map((d) => d.zone);
   const cells = walkable(json, touch);
-  for (const view of c.fixed ? [{ camera: c.camera, rects: c.rects }] : c.views) {
-    const tries = cameraFloor(c.room, view.camera)
-      .map((r) => nearest(cells, (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, ([x, z]) => inside(r, x, z, -300)))
+  // Out of reach of a door where there is room to be: the button that closes
+  // the change's last line would take her through it.
+  const clear = cells.filter(([x, z]) => !(json.doors ?? []).some((d) => d.to && inside(d.zone, x, z, REACH)));
+  for (const view of c.fixed ? [c] : c.views) {
+    const tries = [clear, cells]
+      .flatMap((from) => cameraFloor(c.room, view.camera).map((r) => nearest(from, (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, ([x, z]) => inside(r, x, z, -300))))
       .filter((p): p is [number, number] => p !== undefined);
     for (const [x, z] of tries) {
       await link.place(x, z);
       const s = await link.frames(20);
       if (s.camera === view.camera) {
-        Object.assign(c, { camera: view.camera, rects: view.rects, fixed: true });
+        show(c, view);
+        c.fixed = true;
         return s;
       }
     }
@@ -231,8 +231,18 @@ async function cause(link: GameLink, c: Change): Promise<void> {
   if (k.kind === 'event') {
     const e = EVENTS.find((x) => x.step === k.step)!;
     for (const n of e.needs ?? []) await link.setFlag(Bank.common, EVENT_FLAGS.get(n)!, true);
-    const zone = read(c.room.slug)!.spots!.find((sp) => sp.step === e.step)!.zone;
-    await stand(link, c, zone);
+    const spot = (step: string) => read(c.room.slug)!.spots!.find((sp) => sp.step === step)!.zone;
+    if (e.order) {
+      // A row of switches: each line but the last is closed on the way to the next.
+      for (const [i, n] of e.order.sequence.entries()) {
+        if (i) await settle(link);
+        await stand(link, c, spot(`${e.order.spot}-${n}`));
+        await link.tap(Key.action, 3);
+        await link.frames(30);
+      }
+      return;
+    }
+    await stand(link, c, spot(e.step));
     if (e.use) {
       const id = keyItem(e.use).id;
       if (!(await link.state()).items.some((it) => it.id === id)) await link.give(id, 1);
@@ -252,6 +262,11 @@ async function cause(link: GameLink, c: Change): Promise<void> {
   const json = read(c.room.slug)!;
   const door = json.doors!.find((d) => d.to === k.to)!;
   if (!(await link.state()).items.some((it) => it.id === k.item)) await link.give(k.item, 1);
+  if (k.use) {
+    await stand(link, c, door.zone);
+    await useItem(link, k.item, false);
+    return;
+  }
   const touch = json.doors!.filter((d) => d !== door && !opens(c.room.slug, d.zone)).map((d) => d.zone);
   const cx = (door.zone.x0 + door.zone.x1) / 2;
   const cz = (door.zone.z0 + door.zone.z1) / 2;
@@ -262,6 +277,9 @@ async function cause(link: GameLink, c: Change): Promise<void> {
   await link.frames(6);
   await link.tap(Key.action, 2);
 }
+
+/** The share of the renders' difference the game must show: it has shown 0.8 to 2.3 of it, a figure in the way or the scenery loop adding to it. */
+const SHOWN = 0.7;
 
 /** Mean difference, 0-255, between two game frames over the change's rects (320x240 rects on the 640x480 frame). */
 function difference(a: Image, b: Image, rects: Change['rects']): number {
@@ -307,10 +325,17 @@ const link = session.link;
 const failures: string[] = [];
 try {
   await link.waitFor((s) => s.play, 'gameplay', 120_000);
+  await link.god(true);
   // The pictures are of the rooms, not her fights: every enemy of her day has
   // a kill flag in 186-254 (day/foes.ts), and a set one keeps it out.
-  for (let f = 186; f <= 254; f++) await link.setFlag(Bank.enemies, f, true);
+  const enemies = async (dead: boolean) => {
+    for (let f = 186; f <= 254; f++) await link.setFlag(Bank.enemies, f, dead);
+  };
+  await enemies(true);
   for (const c of list) {
+    // A change that also comes of killing the room's enemies has happened already without them.
+    const alive = EVENTS.some((e) => e.step === c.name && e.orAllDead);
+    if (alive) await enemies(false);
     const here = (s: GameState) => s.stage === c.room.stage && s.room === c.room.room;
     try {
       await link.setFlag(c.bank, c.bit, false);
@@ -339,11 +364,9 @@ try {
       // twice the same picture, so it stays if it still differs from before.
       const moved = difference(b!, a!, c.rects);
       const kept = difference(b!, g!, c.rects);
-      const note = `camera ${c.camera}, ${moved.toFixed(1)} changed, ${kept.toFixed(1)} after coming back`;
-      // Two shots with nothing changed differ by 0-1 here; the crane's thin
-      // tongs moving in the dark mill, the faintest change, by 5.8.
-      if (moved < 4) throw new Error(`the picture barely changed where the renders do (${note})`);
-      if (kept < moved / 2) throw new Error(`it did not stay changed (${note})`);
+      const note = `camera ${c.camera}, ${moved.toFixed(1)} changed of ${c.expected.toFixed(1)}, ${kept.toFixed(1)} after coming back`;
+      if (moved < c.expected * SHOWN) throw new Error(`the picture barely changed where the renders do (${note})`);
+      if (kept < c.expected * SHOWN) throw new Error(`it did not stay changed (${note})`);
       console.log(`ok    ${c.room.slug}:${c.name}: ${note}`);
     } catch (err) {
       fetchShots();
@@ -352,6 +375,7 @@ try {
       failures.push(`${c.room.slug}:${c.name}`);
       console.log(`FAIL  ${c.room.slug}:${c.name}: ${err instanceof Error ? err.message : String(err)}`);
     }
+    if (alive) await enemies(true);
   }
 } finally {
   session.end();
