@@ -61,5 +61,4 @@
 60: \nA Resident Evil scenario.
 61: \nOriginal game by CAPCOM.
 62: \nThank you for playing.
-63: \nHer day can now be played\nwith a shotgun.
-64: \nLook in OPTIONS, under\nBONUS.
+63: \nNow try it with a shotgun:\p{0}\nOPTIONS, then BONUS.
