@@ -209,6 +209,7 @@ static_assert(sizeof(BioCardLayout) == 0x41C, "BioCardLayout size mismatch");
 #define SCENARIO2_FLAG_SECOND_SURVIVOR    0x4B  // ending "second survivor" bit
 #define SCENARIO2_FLAG_PROGRESS_55        0x55  // stage 2 room 7 Barry/Hunter cutscene already played
 #define SCENARIO2_FLAG_PROGRESS_5C        0x5C  // stage 2 room 7 third BGM channel condition (Jill)
+#define SCENARIO2_FLAG_REB_SHOTGUN_DAY    0x81  // port, REB mode: her day with the shotgun (tools/rebecca/day/supplies.ts SHOTGUN_DAY)
 #define SCENARIO2_FLAG_PARTNER_ALIVE      0xC0  // ending "partner survived" bit
 
 // --- g_RoomFlags (bank 8, 0x00be98d0, 20 bytes = 160 bits) ---

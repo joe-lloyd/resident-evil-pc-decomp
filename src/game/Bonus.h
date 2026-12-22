@@ -18,6 +18,7 @@
 //   rocket launcher  the ending grants it, any mode
 //   Colt Python      the DC's ADVANCED best ending grants it
 //   Ingram / Minimi  the ending grants it in OG mode (Jill / Chris)
+//   Shotgun          finishing Rebecca's day (its credits scene asks for it)
 //
 // The DC and Saturn models are not in the base tree as shipped. The asset
 // migrator copies them there under names no release uses (EM1052/1053/1055 for
@@ -44,7 +45,8 @@
 #define BONUS_WEAPON_PYTHON   1
 #define BONUS_WEAPON_INGRAM   2
 #define BONUS_WEAPON_MINIMI   3
-#define BONUS_WEAPON_COUNT    4
+#define BONUS_WEAPON_REB_SHOTGUN 4   // no box: the whole of Rebecca's day with it
+#define BONUS_WEAPON_COUNT    5
 
 // g_emdPathTable rows (EntityModelLoader.cpp). 51/52 are the PC's own costume
 // rows in each 53-entry character block; EMD_ROW_BONUS_FIRST.. is the block the
@@ -119,7 +121,8 @@ int  bonus_weapon_enabled(int weapon);      // unlocked AND switched on
 int  bonus_weapon_active(int weapon);
 void bonus_weapon_set_enabled(int weapon, int on);
 // InitializeGame, new game only: put every enabled weapon the character can
-// use into the item box. The start inventory is not touched.
+// use into the item box. The start inventory is not touched, but for Rebecca's
+// shotgun, which takes her Beretta's place in it.
 void bonus_grant_start_weapons(void);
 
 // --- unlock events ---------------------------------------------------------
@@ -127,3 +130,7 @@ void bonus_grant_start_weapons(void);
 // the original itself decided; the mode rules above are applied here.
 void bonus_on_ending(int gotSpecialKey, int gotRocketLauncher,
                      int gotTimeWeapon, int gotColtPython);
+// Rebecca's day has its own credits and never reaches ending_state. What it
+// unlocks starts switched off: it is another way to play the day, for the
+// player to choose.
+void bonus_on_rebecca_ending(void);

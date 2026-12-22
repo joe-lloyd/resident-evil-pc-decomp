@@ -210,6 +210,11 @@ message(189, 0, 0);  // her
 wait_voice();
 message(190, 0, 0);  // her
 wait_voice();
+message(191, 0, 0);  // her
+wait_voice();
+message(192, 0, 0);  // her
+wait_voice();
+tbl37_set(7, 255, 0);
 sleep(60);
 timer_setup(2, 0, 255, 7, 0);
 sleep(150);

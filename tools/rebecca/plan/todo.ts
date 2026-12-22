@@ -58,7 +58,6 @@ const STATUS: Record<string, Status> = {
   // Seen in the game by tests/items.ts: her case, each item lying in its room, each one checked.
   'items-icons': 'done',
   'items-models': 'done',
-  // The late loss played in the game by tests/gear.ts (2026-12-15).
   'weapons-plan': 'done',
   // Rendered; waiting on the owner's look.
   'look-dead': 'doing',
@@ -101,7 +100,7 @@ const STATUS: Record<string, Status> = {
   ),
   // Played in the game by tests/cutscenes.ts (day/cutscenes.ts). cut-sleep is both the sleep and Chris.
   ...Object.fromEntries(
-    ['cut-opening', 'cut-phone', 'cut-partner', 'cut-den', 'cut-gondola', 'cut-tower', 'cut-hal', 'cut-mine-collapse', 'cut-pylon', 'cut-kevin', 'cut-sleep', 'cut-chris', 'cut-dog', 'cut-mine-chase', 'cut-credits', 'cut-leave-gear', 'cut-partner-camp', 'cut-partner-radio', 'cut-partner-death'].map((s): [string, Status] => [s, 'done']),
+    ['cut-opening', 'cut-phone', 'cut-partner', 'cut-den', 'cut-gondola', 'cut-tower', 'cut-hal', 'cut-mine-collapse', 'cut-pylon', 'cut-kevin', 'cut-sleep', 'cut-chris', 'cut-dog', 'cut-mine-chase', 'cut-credits', 'cut-partner-camp', 'cut-partner-radio', 'cut-partner-death'].map((s): [string, Status] => [s, 'done']),
   ),
   'look-trapdoor-sample': 'done',
   'look-filter-sample': 'done',
@@ -273,14 +272,13 @@ export const CUTSCENES: readonly [string, string][] = [
   ['cut-gondola', 'The gondola starts: the bullwheel, the car leaving'],
   ['cut-tower', 'From the tower: Bravo\'s smoke and the mansion\'s roof'],
   ['cut-hal', "Hal's last minutes on the ore cart: the key, then the bite takes him"],
-  ['cut-mine-collapse', 'The mine floor gives way: she catches herself and keeps her gear'],
+  ['cut-mine-collapse', 'The mine floor gives way: she catches herself'],
   ['cut-mine-chase', 'Escape through the dark mine to the lift'],
   ['cut-pylon', 'The car stops at the pylon, something on the roof'],
   ['cut-kevin', 'Kevin dead at the controls of Bravo\'s helicopter'],
   ['cut-sleep', 'In the save room: too tired, she sits down and sleeps'],
   ['cut-chris', 'She wakes: footsteps, Chris walks in'],
   ['cut-credits', 'Her credits'],
-  ['cut-leave-gear', 'At the narrow crawl turn, leave the pack and keep the pistol'],
   ['cut-partner-camp', 'The camp gate: the partner goes in to look for survivors, and sends Rebecca on'],
   ['cut-partner-radio', "The lookout's radio, once the line is live: where the dogs came from, and meet her at the kennels"],
   ['cut-partner-death', "The kennels: the pack comes round the hut and takes the partner, then turns on Rebecca"],
@@ -365,7 +363,8 @@ export function sections(plan: Plan, facts: Facts): Section[] {
       blurb: 'What she picks up: placed in its room, with a model to see there and an icon for her inventory.',
       items: [
         row('items-plan', 'Every key item planned, and checked that it can be had before it is needed'),
-        row('weapons-plan', 'Her weapons through the day', 'A knife and a handgun with a few rounds; keep her gear through the mine; leave everything but the pistol and its loaded rounds under the mansion floor'),
+        row('weapons-plan', 'Her weapons through the day', 'A knife and a handgun, all day'),
+        row('shotgun-day', 'Her day with a shotgun', 'Finishing the day unlocks it in OPTIONS > BONUS; shells lie where the rounds would'),
         row('items-models', 'Models for the new key items: lying in the room and examined', 'Seven of her own (items/models.py, items/tmd.ts); the keys keep their donors\''),
         row('items-icons', 'Inventory icons and names for the new key items'),
         row('items-supplies', 'Ammunition, herbs and first aid sprays placed through the day'),

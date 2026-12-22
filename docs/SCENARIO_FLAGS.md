@@ -126,6 +126,7 @@ Code-verified bits have named constants in
 | `0x48` / `0x55` / `0x5C` | Stage 2 room 7 BGM channel conditions (Jill path) — `bgm_load_and_start` reads all three from **this** bank, not bank 0 | room SCD scripts | `bgm_load_and_start` |
 | `0x43` | **Poisoned by Yawn** — set together with `healthStatusFlags \|= 0x20` on the first Yawn's bite; cleared when the serum is used | `Yawn` bite | serum use in the item menu |
 | `0x4B` | Ending "second survivor" bit | ending scenario scripts | `ending_select_id` |
+| `0x81` (`SCENARIO2_FLAG_REB_SHOTGUN_DAY`) | Port, Rebecca's mode: a day played with the shotgun; her rooms lay shells where the rounds would be | `bonus_grant_start_weapons` | her room scripts |
 | `0xC0` | Ending "partner survived" bit — also gates the NPC reunion animation | ending scenario scripts | `ending_select_id`, `CharacterNpc` |
 
 ---

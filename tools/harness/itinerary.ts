@@ -6,6 +6,7 @@ import type { Slug, Zone } from './world.ts';
 /** Item ids (rebecca/items/items.ts). */
 export const ITEM = {
   beretta: 0x02,
+  shells: 0x0c,
   rangerKeys: 57, cutters: 28, officeKey: 58, workshopKey: 59, cog: 41, jerrycan: 31, diesel: 32, crank: 30,
   switchKey: 55, quarryKey: 60, dynamite: 42, operatorKey: 56, fuses: 39, crowbar: 43, gateKey: 52, cellarKey: 53, dogMeat: 36,
 } as const;
@@ -95,8 +96,7 @@ export const GOALS: Goal[] = [
   { id: 'hoist', needs: ['pen-pack', 'cellar-key'], kind: 'unlock', from: 'kennels', to: 'cellar' },
   // Act 4.
   { id: 'push-rack', needs: ['hoist'], kind: 'event', room: 'cellar' },
-  { id: 'leave-gear', needs: ['push-rack'], kind: 'scene', room: 'crawl', from: 'cellar', cut: 'cut-leave-gear', zone: { x: 10880, z: 6460, w: 2720, d: 1020 } },
-  { id: 'sleep', needs: ['leave-gear'], kind: 'scene', room: 'save', from: 'crawl', cut: 'cut-sleep' },
+  { id: 'sleep', needs: ['push-rack'], kind: 'scene', room: 'save', from: 'crawl', cut: 'cut-sleep' },
   // Chris comes and goes (cut-sleep), then her credits roll in the same room.
   { id: 'credits', needs: ['sleep'], kind: 'scene', room: 'save', cut: 'cut-credits' },
 ];
@@ -116,11 +116,10 @@ export const DAY: Goal[] = GOALS.map((g) => {
 });
 
 /**
- * Under the floor she leaves her pack, and the way up into the mansion is one
- * way: these come only once every other job is done, so every sweep is made
- * with her gear and the finish runs straight to the credits.
+ * The way up into the mansion is one way: these come only once every other
+ * job is done, so the finish runs straight to the credits.
  */
-const LAST = new Set(['leave-gear', 'sleep', 'credits']);
+const LAST = new Set(['sleep', 'credits']);
 
 /**
  * The jobs she can take up now, of `left` (the undone ones she has not given

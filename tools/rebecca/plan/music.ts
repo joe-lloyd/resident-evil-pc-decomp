@@ -173,7 +173,7 @@ export const CUES: readonly Cue[] = [
     sound: 'A driving low ostinato, timpani, metal hits, a bowed cluster above.',
     channels: [{ what: 'the ostinato, the timpani, the metal and the cluster', sketch: 'chase' }],
     // The floor gives way in the gallery; the chase runs until she is out of
-    // the mine, at the quarry or up the lift at the summit. She keeps her gear through the scare.
+    // the mine, at the quarry or up the lift at the summit.
     takesOver: { places: ['mine-entrance', 'tunnel', 'junction', 'gallery', 'mine-lift'], from: 'mine-collapse', until: ['quarry', 'summit-trail'] },
   },
   {
@@ -224,7 +224,7 @@ export const CUES: readonly Cue[] = [
     ],
   },
   {
-    id: 'underneath', title: 'Under the house', kind: 'ambience', places: ['cellar', 'wine', 'crawl'], cutscenes: ['cut-leave-gear'],
+    id: 'underneath', title: 'Under the house', kind: 'ambience', places: ['cellar', 'wine', 'crawl'], cutscenes: [],
     mood: 'Dark and close, under the floor of a house she hasn\'t seen. Almost silent.',
     sound: 'Drips, boards above her, her own breathing in the crawl.',
     channels: [{ what: 'drips and the boards of the house above', loop: 'cellar' }],

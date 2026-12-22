@@ -8,7 +8,6 @@
 import { anim, attack, cut, dash, face, fade, give, gone, happens, herd, line, loose, pack, place, say, scd, shake, wait, walk, run, type Cutscene } from './cutscene.ts';
 import { EVENT_FLAGS } from './events.ts';
 import { GRABBED } from '../npc/people.ts';
-import { LEAVE_GEAR } from './gear.ts';
 
 export const CUTSCENES: readonly Cutscene[] = [
   {
@@ -104,7 +103,7 @@ export const CUTSCENES: readonly Cutscene[] = [
   {
     // The flooded gallery (day/gallery/scene.py), the first time in: she
     // wades down from the junction at the west end, and the floor gives way
-    // under the water. She keeps her gear. Camera 0
+    // under the water. Camera 0
     // looks in from the foot of the decline; 1, from the far south-east,
     // has her in the water as the floor goes.
     id: 'cut-mine-collapse',
@@ -363,29 +362,12 @@ export const CUTSCENES: readonly Cutscene[] = [
       say('A Resident Evil scenario.'),
       say('Original game by CAPCOM.'),
       say('Thank you for playing.'),
+      say('Her day can now be played with a shotgun.'),
+      say('Look in OPTIONS, under BONUS.'),
+      // No theme, no channel: her day is finished (CmdFunctions.cpp cmd_room_bgm_state_set).
+      scd('tbl37_set(7, 255, 0);'),
       wait(60),
       fade('clear'),
-    ],
-  },
-  {
-    // crawl/scene.py: the passage turns north at x 6.4-8 m. Camera 2
-    // looks up that leg to the ladder. This zone spans the leg before the
-    // ladder door. Her short walk ends below the ladder footprint.
-    id: 'cut-leave-gear',
-    room: 'crawl',
-    trigger: { on: 'zone', zone: { x0: 10880, z0: 6460, x1: 13600, z1: 7480 } },
-    beats: [
-      cut(2),
-      place('her', { x: 12240, z: 6800, angle: 1024 }),
-      say('The beams are too close. My pack keeps catching.'),
-      say('I have to leave it here. Just take the pistol.'),
-      fade('black'),
-      scd(...LEAVE_GEAR),
-      wait(20),
-      fade('clear'),
-      say('Footsteps overhead. Getting closer.'),
-      walk('her', { x: 12240, z: 5440 }),
-      say('The hatch. Up the ladder. Now.'),
     ],
   },
   // Dana's ending (docs/handoffs/2026-12-19-cameras.md): she splits off at
@@ -516,12 +498,12 @@ export const CUTSCENES: readonly Cutscene[] = [
 
 /**
  * FG_COMMON flags for the scenes, in order: set as each starts, so it runs
- * once. 115-129, then 109-114: runs no shipped room script or engine flag
+ * once. 115-128, then 109-114: runs no shipped room script or engine flag
  * uses, which the kit rooms' first thoughts once had (scripts.ts
- * ENTRY_FLAGS).
+ * ENTRY_FLAGS). 129 was a scene's too, and is now supplies.ts SHOTGUN_DAY.
  */
-const SCENE_FLAGS = [...Array.from({ length: 15 }, (_, i) => 115 + i), ...Array.from({ length: 6 }, (_, i) => 109 + i)];
-if (CUTSCENES.length > SCENE_FLAGS.length) throw new Error(`the scenes have ${SCENE_FLAGS.length} flags, FG_COMMON 115-129 and 109-114`);
+const SCENE_FLAGS = [...Array.from({ length: 14 }, (_, i) => 115 + i), ...Array.from({ length: 6 }, (_, i) => 109 + i)];
+if (CUTSCENES.length > SCENE_FLAGS.length) throw new Error(`the scenes have ${SCENE_FLAGS.length} flags, FG_COMMON 115-128 and 109-114`);
 export const CUT_FLAGS = new Map(CUTSCENES.map((c, i) => [c.id, SCENE_FLAGS[i]!]));
 
 export const scenesIn = (room: string) => CUTSCENES.filter((c) => c.room === room);

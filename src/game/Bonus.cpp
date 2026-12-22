@@ -285,7 +285,7 @@ int bonus_npc_model(unsigned char modelIndex, BonusModel* out)
 // Weapons
 // ---------------------------------------------------------------------------
 static const char* const kWeaponNames[BONUS_WEAPON_COUNT] = {
-    "ROCKET LAUNCHER", "COLT PYTHON", "INGRAM", "MINIMI",
+    "ROCKET LAUNCHER", "COLT PYTHON", "INGRAM", "MINIMI", "REBECCA'S SHOTGUN",
 };
 
 const char* bonus_weapon_name(int weapon)
@@ -368,6 +368,16 @@ void bonus_grant_start_weapons(void)
     if (bonus_weapon_active(BONUS_WEAPON_MINIMI) && character == CHAR_CHRIS) {
         give_item(ITEM_MINIMI, 1);
     }
+    // Her day with the shotgun: it is in her hands in place of the Beretta,
+    // and the flag has her rooms lay shells where the rounds would be.
+    if (g_bRebMode && bonus_weapon_active(BONUS_WEAPON_REB_SHOTGUN)) {
+        for (int i = 0; i < 6; i++) {
+            if (g_ItemsSlots[i].Id != ITEM_BERETTA) continue;
+            g_ItemsSlots[i].Id = ITEM_SHOTGUN;
+            g_ItemsSlots[i].qty = 7;
+        }
+        Flg_on((int)ToAddr32(g_ScenarioFlags2), SCENARIO2_FLAG_REB_SHOTGUN_DAY);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -405,4 +415,13 @@ void bonus_on_ending(int gotSpecialKey, int gotRocketLauncher,
                    outfitsBefore, s_outfitUnlocked, weaponsBefore, s_weaponUnlocked);
         bonus_save();
     }
+}
+
+void bonus_on_rebecca_ending(void)
+{
+    bonus_load();
+    if ((s_weaponUnlocked & (1 << BONUS_WEAPON_REB_SHOTGUN)) != 0) return;
+    s_weaponUnlocked |= 1 << BONUS_WEAPON_REB_SHOTGUN;
+    dbg_printf("[bonus] unlocked: Rebecca's shotgun\n");
+    bonus_save();
 }

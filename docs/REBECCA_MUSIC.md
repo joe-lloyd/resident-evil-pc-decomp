@@ -177,7 +177,7 @@ of its group, whichever are on.
   the chase from the moment she walks in. Through the mine the chase goes
   on, one group. The quarry and the summit trail, the two ways out, set the
   mine's rooms back to their own states, drained or not, once the gallery
-  scare has happened. She keeps her gear through the mine.
+  scare has happened.
 - **Layers don't start in step.** Each channel is its own file and loops
   on its own. So the layers are textures with no beat to line up: the hum,
   the water, the wind, the static. The mill thumps, but at its own pace,

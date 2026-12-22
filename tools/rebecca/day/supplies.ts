@@ -2,9 +2,8 @@
 // own items with RE1's own pickup models, copied from the rooms of the
 // player's game that hold them. Act 2 has six clips for twenty-seven larger
 // enemies, some of which only come when a step brings them, with birds and
-// snakes left to avoid. The optional summit detour also gives her a shotgun,
-// loaded, and Bravo's helicopter a box of shells for it. She keeps her gear
-// until the crawl. The cellar has five rounds and the wine store one herb.
+// snakes left to avoid. The cellar has five rounds and the wine store one
+// herb. On a shotgun day (SHOTGUN_DAY) shells lie where the rounds would.
 // scripts.ts writes the pickups into the rooms' init scripts and rooms.ts
 // gives each room the models it needs.
 import { freeFloor, type Floor } from './foes.ts';
@@ -19,13 +18,20 @@ export const SUPPLY_KINDS = {
   greenHerb: { id: 68, qty: 1, model: { from: 'Stage1/ROOM1090.RDT', index: 0 }, act: 1 },
   redHerb: { id: 67, qty: 1, model: { from: 'Stage1/ROOM10C0.RDT', index: 1 }, act: 1 },
   spray: { id: 65, qty: 1, model: { from: 'Stage3/ROOM3090.RDT', index: 0 }, act: 0 },
-  // Loaded with seven shells: RE1's own, from the room where it hangs on the wall.
-  shotgun: { id: 3, qty: 7, model: { from: 'Stage1/ROOM1160.RDT', index: 0 }, act: 0 },
-  shells: { id: 12, qty: 7, model: { from: 'Stage1/ROOM1020.RDT', index: 1 }, act: 0 },
   // A pack of three, as RE1 lays them by its typewriters.
   ribbons: { id: 47, qty: 3, model: { from: 'Stage3/ROOM30E0.RDT', index: 2 }, act: 0 },
 } as const;
 export type Supply = keyof typeof SUPPLY_KINDS;
+
+/**
+ * The FG_COMMON flag of a day played with the shotgun in place of the
+ * Beretta, which finishing her day unlocks. The engine raises it as the game
+ * begins (src/game/Bonus.cpp bonus_grant_start_weapons).
+ */
+export const SHOTGUN_DAY = 129;
+
+/** What lies there on a shotgun day in place of rounds: RE1's box of seven shells for a clip, three for the loose ones. */
+const SHELLS = { id: 12, model: { from: 'Stage1/ROOM1020.RDT', index: 1 }, for: new Map<Supply, number>([['clip', 7], ['rounds', 3]]) };
 
 const SPREAD: Record<string, readonly Supply[]> = {
   booth: ['greenHerb'],
@@ -38,12 +44,11 @@ const SPREAD: Record<string, readonly Supply[]> = {
   sawmill: ['clip'],
   'tower-top': ['clip'],
   'quarry-office': ['greenHerb'],
-  // The optional summit detour is the plan's reward: the shotgun, ammunition and a spray.
-  mast: ['greenHerb', 'clip', 'spray', 'shotgun'],
+  // The optional summit detour is the plan's reward: ammunition and a spray.
+  mast: ['greenHerb', 'clip', 'spray'],
   cottage: ['greenHerb'],
   'lower-station': ['clip'],
-  // Bravo's helicopter carried shells for the team's shotgun.
-  crash: ['clip', 'greenHerb', 'shells'],
+  crash: ['clip', 'greenHerb'],
   creek: ['greenHerb'],
   lodge: ['spray', 'redHerb'],
   kennels: ['greenHerb'],
@@ -69,17 +74,10 @@ for (const s of SAVES) {
  */
 export const ITEM_FLAGS = Array.from({ length: 50 }, (_, i) => 180 + i);
 
-/**
- * Supplies added after games of her day were saved take the flags after the
- * last one handed out in order (206), not a place in the order. A save keeps
- * each pickup taken by its flag number, so a flag handed out in order would
- * move every pickup after it. Event pickups count down from 229 (events.ts).
- */
-export const LATE_FLAGS: Readonly<Record<string, number>> = { 'mast:shotgun': 207, 'crash:shells': 208 };
-
 /** The item models a room needs for its supplies, in the slot order the pickups use. */
 export function supplyModels(slug: string): { from: string; index: number }[] {
-  return [...new Set(SUPPLIES[slug] ?? [])].map((k) => SUPPLY_KINDS[k].model);
+  const kinds = [...new Set(SUPPLIES[slug] ?? [])];
+  return [...kinds.map((k) => SUPPLY_KINDS[k].model), ...(kinds.some((k) => SHELLS.for.has(k)) ? [SHELLS.model] : [])];
 }
 
 const ZONE = 1200;
@@ -127,15 +125,19 @@ export function supplyLines(slug: string, floor: Floor, flags: number[], id: num
   return kinds.flatMap((kind, i) => {
     const k = SUPPLY_KINDS[kind];
     const p = at[i]!;
-    const late = LATE_FLAGS[`${slug}:${kind}`];
-    const flag = late ?? flags.shift();
+    const flag = flags.shift();
     if (flag === undefined) throw new Error(`${slug}: no item flag left`);
-    if (late === undefined && Object.values(LATE_FLAGS).includes(flag)) throw new Error(`${slug}: the flags in order have reached ${flag}, a late supply's`);
-    const slot = models.indexOf(k.model);
+    const aot = id++;
     const zone = `${p.x - ZONE / 2}, ${p.z - ZONE / 2}, ${ZONE}, ${ZONE}`;
+    const lay = (item: number, qty: number, model: (typeof models)[number]) =>
+      `item_aot_set(${aot}, ${zone}, ${item}, ${qty}, ${models.indexOf(model)}, 255, ${word(p.x)}, 0, 0, ${word(p.z)}, 0, 0, ${flag}, 129, ${k.act}, 0);`;
+    const shells = SHELLS.for.get(kind);
+    const own = lay(k.id, k.qty, k.model);
     return [
       `if (ck(FG_ITEM, ${flag}, 0)) {  // ${kind}`,
-      `    item_aot_set(${id++}, ${zone}, ${k.id}, ${k.qty}, ${slot}, 255, ${word(p.x)}, 0, 0, ${word(p.z)}, 0, 0, ${flag}, 129, ${k.act}, 0);`,
+      ...(shells === undefined
+        ? [`    ${own}`]
+        : [`    if (ck(FG_COMMON, ${SHOTGUN_DAY}, 0)) {  // a shotgun day`, `        ${lay(SHELLS.id, shells, SHELLS.model)}`, '    } else {', `        ${own}`, '    }']),
       '}',
     ];
   });

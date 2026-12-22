@@ -23,20 +23,20 @@ function play(pool: readonly Goal[], before: readonly string[] = []): string[] {
   return order;
 }
 
-test("the whole day takes Pete's log on its first pass through the valley and finishes straight from the pack loss to the credits", () => {
+test("the whole day takes Pete's log on its first pass through the valley and finishes straight from the hatch to the credits", () => {
   const day = play(DAY);
   assert.equal(day.length, DAY.length);
   assert.ok(day.indexOf('keeper-log') < day.indexOf('kevin'), `the log after the crash: ${day.join(', ')}`);
-  assert.deepEqual(day.slice(-3), ['leave-gear', 'sleep', 'credits']);
+  assert.deepEqual(day.slice(-2), ['sleep', 'credits']);
   const last = DAY.findIndex((g) => g.id === 'ride');
   const fourth = play(quarterGoals(4), DAY.slice(0, last).map((g) => g.id));
   assert.ok(fourth.indexOf('keeper-log') < fourth.indexOf('kevin'));
-  assert.deepEqual(fourth.slice(-3), ['leave-gear', 'sleep', 'credits']);
+  assert.deepEqual(fourth.slice(-2), ['sleep', 'credits']);
 });
 
-test('the pack loss waits for a job she gave up on, and a way that plays the plan needs no keeper log to meet Kevin', () => {
+test('the last climb waits for a job she gave up on, and a way that plays the plan needs no keeper log to meet Kevin', () => {
   const byId = (id: string) => GOALS.find((g) => g.id === id)!;
-  assert.deepEqual(readyGoals([byId('leave-gear')], [byId('leave-gear'), byId('keeper-log')], () => true), []);
+  assert.deepEqual(readyGoals([byId('sleep')], [byId('sleep'), byId('keeper-log')], () => true), []);
   const kevin = byId('kevin');
   assert.deepEqual(readyGoals([kevin], [kevin, byId('keeper-log')], (id) => id === 'pylon-down'), [kevin]);
 });
