@@ -348,13 +348,17 @@ try {
       await settle(link, here);
       await onCamera(link, c);
       const before = await shot(link, c, 0, 'before');
-      await cause(link, c);
-      // As it happens: a picture every half second for three seconds, closing nothing.
-      for (let k = 1; k <= (c.cause.kind === 'elsewhere' ? 0 : 6); k++) {
-        await link.frames(15);
-        await shot(link, c, k, 'during');
+      // A stall of the game machine can swallow a key press: try again, as playthrough.ts does.
+      let s = await link.state();
+      for (let i = 0; i < 3 && !flag(s, c.bank, c.bit); i++) {
+        await cause(link, c);
+        // As it happens: a picture every half second for three seconds, closing nothing.
+        for (let k = 1; k <= (c.cause.kind === 'elsewhere' ? 0 : 6); k++) {
+          await link.frames(15);
+          await shot(link, c, k, 'during');
+        }
+        s = await settle(link, here);
       }
-      let s = await settle(link, here);
       if (!flag(s, c.bank, c.bit)) throw new Error(`the flag (bank ${c.bank}, ${c.bit}) is still clear`);
       s = await onCamera(link, c);
       const after = await shot(link, c, 7, 'after');
