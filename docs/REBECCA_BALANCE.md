@@ -25,7 +25,7 @@ shells in Bravo's helicopter, and so is the scene in the crawl where she left
 her pack behind. The summit keeps its clip, spray and herb.
 
 Finishing the day unlocks a second way to play it. OPTIONS > BONUS then has
-REBECCA'S SHOTGUN, switched off until the player wants it. With it on, a new
+SHOTGUN, switched off until the player wants it. With it on, a new
 game puts the shotgun in her hands, loaded with seven shells, in place of the
 Beretta (`src/game/Bonus.cpp`), and raises `FG_COMMON` 129. Every room then
 lays shells where its rounds would lie, under the same item flag

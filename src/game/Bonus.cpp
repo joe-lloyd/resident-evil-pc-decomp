@@ -285,7 +285,7 @@ int bonus_npc_model(unsigned char modelIndex, BonusModel* out)
 // Weapons
 // ---------------------------------------------------------------------------
 static const char* const kWeaponNames[BONUS_WEAPON_COUNT] = {
-    "ROCKET LAUNCHER", "COLT PYTHON", "INGRAM", "MINIMI", "REBECCA'S SHOTGUN",
+    "ROCKET LAUNCHER", "COLT PYTHON", "INGRAM", "MINIMI", "SHOTGUN",
 };
 
 const char* bonus_weapon_name(int weapon)
