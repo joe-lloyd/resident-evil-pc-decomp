@@ -124,7 +124,7 @@ def smoke_mat():
     links.new(info.outputs["Alpha"], amt.inputs[1])
     gain = nodes.new("ShaderNodeMath")
     gain.operation = "MULTIPLY"
-    gain.inputs[1].default_value = 17.0
+    gain.inputs[1].default_value = 11.0
     links.new(amt.outputs[0], gain.inputs[0])
     links.new(gain.outputs[0], vol.inputs["Density"])
     links.new(vol.outputs["Volume"], nodes["Material Output"].inputs["Volume"])
@@ -144,12 +144,12 @@ def smoke(anim, base, count=12, rise=5.0, drift=(1.2, -0.5), seed=3, size=1.0):
     def f(k):
         for p, off, wob, sc in puffs:
             t = (k / anim.frames + off) % 1.0
-            sway = 0.35 * t * size
-            p.location = (base[0] + drift[0] * t ** 1.4 + sway * math.sin(5 * t + wob * 0.3), base[1] + drift[1] * t ** 1.4 + sway * math.cos(4 * t + wob * 0.3), base[2] + rise * t)
-            s = (0.35 + 2.3 * t) * sc * size
+            sway = 0.6 * t * size
+            p.location = (base[0] + drift[0] * t ** 1.9 + sway * math.sin(5 * t + wob * 0.3), base[1] + drift[1] * t ** 1.9 + sway * math.cos(4 * t + wob * 0.3), base[2] + rise * t)
+            s = (0.3 + 1.35 * t) * sc * size
             p.scale = (s, s * 0.85, s * 1.15)
             p.rotation_euler = (0, 0, wob)
-            p.color = (1, 1, 1, 0.75 * min(1.0, t * 8) * (1 - t) ** 1.5)
+            p.color = (1, 1, 1, 0.8 * min(1.0, t * 8) * (1 - t) ** 1.8)
     anim.custom(f)
 
 
@@ -186,7 +186,7 @@ def burnt_swath(rng, m):
     the cowl round a trunk, the boot prints through the ash. Returns the
     smoulder's light."""
     char = reb.mat_surface("Charred bark", [(0.0, (0.008, 0.008, 0.008)), (0.65, (0.035, 0.03, 0.026)), (0.85, (0.08, 0.06, 0.045)), (1.0, (0.16, 0.07, 0.03))], scale=7, rough=0.85, bump=0.9)
-    ash = reb.mat_surface("Ash", [(0.0, (0.03, 0.03, 0.03)), (0.5, (0.1, 0.097, 0.095)), (0.85, (0.22, 0.215, 0.21)), (1.0, (0.3, 0.295, 0.29))], scale=1.6, rough=0.95, bump=0.4)
+    ash = reb.mat_surface("Ash", [(0.0, (0.03, 0.03, 0.03)), (0.4, (0.085, 0.082, 0.08)), (0.6, (0.17, 0.165, 0.16)), (1.0, (0.3, 0.295, 0.29))], scale=2.4, rough=0.95, bump=0.5)
 
     def burnt(x, y):
         """Ash over the swath, its ragged edge dipping under the grass."""
@@ -194,11 +194,8 @@ def burnt_swath(rng, m):
         reach = 2.4 + 0.9 * noise.noise(Vector((x * 0.6, 4.0, 0.0))) - max(0.0, 16.8 - x) * 1.5
         return height(x, y) + (0.012 if abs(y - mid) < reach else -0.2)
     reb.terrain("Burnt ground", ash, (15.0, 28.0), (4.0, 13.0), burnt, step=0.25)
-    for k in range(10):
-        x, y = rng.uniform(17.0, 24.0), rng.uniform(6.0, 11.4)
-        kit.splat(f"Scorch {k}", mat("black"), (x, y, height(x, y) + 0.009), rng.uniform(0.3, 0.8), seed=60 + k, stretch=(1.6, 0.8), lumps=0.5)
-    trees = [(17.7, 5.7, 9.0), (18.5, 4.7, 11.5), (*TRUNK, 11.0), (20.9, 5.9, 8.5), (21.3, 4.3, 12.5), (23.4, 5.0, 10.0), (25.2, 6.1, 12.0), (19.9, 4.0, 10.5), (16.9, 4.6, 7.0),
-             (17.6, 12.2, 10.0), (19.2, 12.4, 12.0), (20.6, 11.6, 8.0), (21.9, 12.6, 11.0), (23.9, 12.0, 12.5), (25.6, 11.2, 9.5), (22.4, 11.2, 6.5)]
+    trees = [(17.6, 5.2, 9.0), (18.5, 4.3, 11.5), (*TRUNK, 11.0), (21.2, 5.4, 8.5), (21.3, 4.3, 12.5), (23.4, 5.0, 10.0), (25.2, 6.1, 12.0), (19.9, 4.0, 10.5), (16.9, 4.6, 7.0),
+             (18.9, 12.7, 10.0), (20.3, 12.2, 12.0), (21.9, 12.9, 11.0), (23.6, 13.2, 12.5), (25.9, 11.6, 9.5)]
     bases = burnt_trees(rng, trees, char)
     kit.tree_roots(rng, bases, height, lambda x, y: burnt(x, y) > height(x, y))
     # What came down among them.
@@ -216,6 +213,8 @@ def burnt_swath(rng, m):
         t = rng.uniform(0.2, 0.8)
         x, y = 17.3 + 2.9 * t, 10.6 + 0.5 * t - 0.28
         reb.prim("sphere", f"Ember in the trunk {k}", ember_m, (x, y, height(x, y) + 0.32 + rng.uniform(-0.1, 0.1)), (0.1, 0.03, 0.025), rot=(0, 0, rng.uniform(-0.3, 0.3)), segments=6)
+    # The evening comes down the strip from the clearing.
+    reb.spot("Evening down the swath", (9.5, 11.5, 7.5), (20.8, 8.2, 0.6), 2600, (1.0, 0.66, 0.42), 42, 0.9, 1.2)
     glow = reb.point("Smoulder light", (18.5, 10.5, 0.6), 30, (1.0, 0.35, 0.08), 0.2)
     # Their boot prints on east through the ash.
     trodden = reb.mat_plain("Trodden ash", (0.13, 0.125, 0.12), 0.95)
@@ -241,8 +240,6 @@ def crew_and_cargo(heli, seat_m):
     kevin = kit.body("Kevin", tuple(seat), heading=math.pi, pose="slumped", top=flight, legs=flight, seed=4)
     kevin.rotation_euler = (0.2, 0.0, math.pi)
     heli.add(kevin)
-    heli.add(reb.prim("sphere", "Kevin's helmet", mat("white paint"), (seat.x - 0.2, seat.y - 0.05, seat.z + 0.9), (0.25, 0.23, 0.21), segments=18))
-    heli.add(reb.prim("sphere", "Helmet visor", mat("black"), (seat.x - 0.245, seat.y - 0.05, seat.z + 0.9), (0.2, 0.2, 0.13), segments=18))
     for sy, hy in ((0.2, -0.11), (-0.2, 0.11)):
         heli.add(kit.rod("Harness strap", strap, (seat.x - 0.13, seat.y - sy, seat.z + 0.7), (seat.x - 0.24, seat.y - hy, seat.z + 0.18), 0.022, 4))
     heli.add(kit.rod("Lap belt", strap, (seat.x - 0.26, seat.y - 0.24, seat.z + 0.2), (seat.x - 0.26, seat.y + 0.24, seat.z + 0.2), 0.022, 4))
@@ -273,9 +270,9 @@ def build():
     room.camera((3.0, 13.4, 3.0), (10.2, 6.8, 1.2), 200, "from the south-west: her nose, both doors open, Kevin in his seat, the medkit")
     room.camera((10.4, 11.7, 2.3), (*W(-2.2, 0.7), 1.65), 215, "close on the cockpit: Kevin belted in behind his open door")
     room.camera((17.0, 15.0, 3.7), (11.6, 6.9, 1.4), 200, "from the south-east: all of her, the cases, the flare, the evening over the valley")
-    room.camera((13.8, 2.5, 3.6), (6.5, 11.0, 0.5), 200, "from the north-east over the tail boom: her roof, the burst engine, the clearing north of her")
+    room.camera((15.5, 1.2, 4.2), (8.5, 8.4, 0.3), 200, "from the north-east over the tail boom: her roof, the burst engine, the clearing north of her")
     room.camera((15.2, 12.8, 3.8), (20.6, 8.0, 0.3), 200, "from the clearing's south-east: into the burnt swath, the panel round a trunk")
-    room.camera((23.4, 8.6, 3.4), (16.4, 7.7, 1.2), 200, "from the swath's far end: back through the burnt trunks to her in the clearing")
+    room.camera((23.7, 9.8, 3.3), (16.8, 8.2, 1.3), 200, "from the swath's far end: back through the burnt trunks to her in the clearing")
     # The north-west corner, where the room's supplies lie (supplies.ts puts
     # them far from the doors).
     room.camera((6.2, 6.0, 2.7), (2.5, 2.9, 1.0), 200, "close on the north-west corner: the lip of the shelf and the valley under the evening sky")
@@ -354,22 +351,26 @@ def build():
         y = 9.9 + (8.1 - 9.9) * t + (0.13 if i % 2 else -0.13)
         kit.splat(f"Boot print {i}", mat("mud"), (x, y, gz(x, y)), 0.07, rot=(0, 0, -0.25), seed=30 + i, stretch=(1.5, 0.6), lumps=0.2)
     kit.drag_trail("Blood drips", mat("blood"), [W(-0.5, 1.7), (10.4, 10.6), (10.0, 11.8)], width=0.08, seed=17, height=gz)
+    # Kevin's helmet, in the grass under his door.
+    hx, hy = W(-1.75, 2.15)
+    reb.prim("sphere", "Kevin's helmet", white, (hx, hy, gz(hx, hy) + 0.09), (0.27, 0.24, 0.22), rot=(0.5, 0.3, 0.8), segments=18)
+    reb.prim("sphere", "Helmet visor", mat("black"), (hx + 0.045, hy + 0.045, gz(hx, hy) + 0.085), (0.22, 0.22, 0.13), rot=(0.5, 0.3, 0.8), segments=18)
     # The crowbar, in the grass by the cabin door.
     room.item("crowbar", (11.7, 9.35, gz(11.7, 9.35)))
 
     # ---- The wood, thick on three sides and green to the ground: big spruces with
     # their roots, young ones filling in under them, and whole trees back into the dark.
-    eyes = [(16.3, 10.2), (1.0, 1.3), (3.0, 13.4), (17.0, 15.0), (13.8, 2.5), (15.2, 12.8), (23.4, 8.6)]
+    eyes = [(16.3, 10.2), (1.0, 1.3), (3.0, 13.4), (17.0, 15.0), (15.5, 1.2), (15.2, 12.8), (23.7, 9.8)]
 
     def keep_out(x, y):
         return ((X0 - 1.2 < x < X1 + 0.9 and Y0 - 0.9 < y < Y1 + 0.9) or (Vector((x, y)) - MAST).length < 7.9 or math.hypot(x - 17.6, y - 3.0) < 2.2
-                or (15.5 < x < 26.5 and 3.4 < y < 13.2) or any((x - ex) ** 2 + (y - ey) ** 2 < 8 for ex, ey in eyes))
+                or (15.5 < x < 26.5 and 3.4 < y < 13.2) or any((x - ex) ** 2 + (y - ey) ** 2 < 10 for ex, ey in eyes))
 
     def no_tree(x, y):
         return keep_out(x, y) or open_side(x, y)
     near = (-9, -8, 30, 25)
-    kit.forest(rng, height, no_tree, near, count=120, spacing=1.7, tall=(13, 20), ferns=110, needles=700, dead=0.02)
-    kit.spruce_stand(rng, height, no_tree, near, count=230, spacing=1.2, tall=(3, 8), kinds=7)
+    kit.forest(rng, height, lambda x, y: no_tree(x, y) or (6.0 < x < 17.5 and 14 < y < 18.8), near, count=120, spacing=1.7, tall=(13, 20), ferns=110, needles=700, dead=0.02)
+    kit.spruce_stand(rng, height, no_tree, near, count=330, spacing=1.15, tall=(3, 9), kinds=8)
     kit.spruce_stand(rng, height, lambda x, y: no_tree(x, y) or (near[0] < x < near[2] and near[1] < y < near[3]), (-62, -58, 84, 76), count=1150, spacing=2.1, tall=(14, 23))
 
     # Down the open side: a few young ones on the lip, then the wood with its
@@ -381,9 +382,9 @@ def build():
     kit.spruce_stand(rng, height, lip(32, 84), (-83, -80, 1, 96), count=950, spacing=2.4, tall=(12, 18))
 
     def bare(x, y):
-        """Where little grows: under her, on the path, in the ash."""
+        """Where little grows: under her engine, on the path, in the ash."""
         a, b = own(x, y)
-        return (-3.4 < a < 2.8 and abs(b) < 1.0) or (x > 15.6 and 5.6 < y < 11.0)
+        return (a - 1.9) ** 2 + (b - 1.1) ** 2 < 0.5 or (x > 15.6 and 5.6 < y < 11.0)
     kit.grass_ground(rng, (X0 - 1, Y0 - 1, X1 + 1, Y1 + 1), height, keep_out=bare, per_m2=17)
     kit.grass_ground(rng, (-8, -5, 24, 21), height, keep_out=lambda x, y: bare(x, y) or (X0 - 1 < x < X1 + 1 and Y0 - 1 < y < Y1 + 1), per_m2=20)
     kit.grass_ground(rng, (-26, -20, 40, 36), height, keep_out=lambda x, y: -8 < x < 24 and -5 < y < 21, per_m2=4)
@@ -396,7 +397,7 @@ def build():
     grass = kit.meadow(rng, 1500, turf, height)
     kit.meadow(rng, 260, lambda r: (r.uniform(X0 - 1, X1 + 1), r.uniform(Y0 - 1, Y1 + 1)), height, mat("dead grass"))
     # The lip of the shelf: granite standing through the grass, an old log.
-    kit.rocks("Rocks", rng, [(0.9, 5.2, 0.8), (0.2, 6.3, 1.2), (1.2, 9.9, 0.6), (-0.4, 11.4, 1.3), (0.7, 12.6, 0.7), (-0.9, 2.8, 1.1), (0.8, 3.5, 0.45), (5.2, 14.9, 0.5), (17.9, 13.6, 0.6)], height, mat("rock"))
+    kit.rocks("Rocks", rng, [(0.9, 5.2, 0.8), (0.2, 6.3, 1.2), (1.2, 9.9, 0.6), (-0.4, 11.4, 1.3), (0.7, 12.6, 0.7), (-0.9, 2.8, 1.1), (0.8, 3.5, 0.45), (5.2, 14.9, 0.5), (16.5, 13.4, 1.0), (15.8, 14.2, 0.55), (17.9, 13.6, 0.6)], height, mat("rock"))
     log = kit.rough_log("Old log", (3.0, 1.35, 0.16), (8.6, 0.7, 0.2), 0.3, kit.spruce_bark("Spruce bark"), seed=8, stubs=9)
     reb.mask(log)
     v, f = [], []
@@ -404,9 +405,13 @@ def build():
         reb.fern(rng, (x, y, height(x, y)), rng.uniform(0.45, 0.75), v, f)
     reb.mesh_object("Ferns in the clearing", v, f, mat("ferns"))
 
+    # Matte needles: against the light their shine reads as frost.
+    leaf = mat("needles").node_tree.nodes["Principled BSDF"]
+    leaf.inputs["Roughness"].default_value, leaf.inputs["Specular IOR Level"].default_value = 0.85, 0.12
+
     # ---- Light: evening. The sun is low in the west and just under the cloud: it rakes in over
     # the lip, warm on her nose and on the wood behind; the rest is the cool light of the sky.
-    sun = kit.time_light("dusk", sun_heading=236, sun_energy=4.2, sky=((0.52, 0.42, 0.44), (0.3, 0.37, 0.56), 1.15))
+    sun = kit.time_light("dusk", sun_heading=236, sun_energy=4.8, sky=((0.56, 0.46, 0.46), (0.35, 0.4, 0.54), 1.45))
     sun.rotation_euler[0] = math.radians(90 - 11)
     sun.data.color = (1.0, 0.6, 0.34)
     bpy.context.view_layer.update()
@@ -432,7 +437,7 @@ def build():
 
     anim = kit.Anim(16)
     anim.swing(heli.rotor, axis=2, degrees=3)
-    smoke(anim, heli.root.matrix_basis @ (huey.ENGINE + Vector((0.1, 0.05, 0.2))), count=22, rise=6.5, drift=(2.2, -1.3))
+    smoke(anim, heli.root.matrix_basis @ (huey.ENGINE + Vector((0.1, 0.05, 0.2))), count=26, rise=7.5, drift=(4.2, -2.4))
     anim.flicker(embers, ember_m, depth=0.35, dropouts=1)
     anim.flicker(flare, flare_m, depth=0.4, dropouts=1)
     anim.flicker(lamp, lamp_m, depth=0.4, dropouts=2)

@@ -597,8 +597,9 @@ def build():
 
     # ---- Light: the low sun through the west glass; the sky over the valley.
     low_sun(232, 21, 5.5)
-    # Out of the glass, where it showed as a pale disc in every pane.
-    reb.point("Cab fill", P(0, 0, 2.0), 6, (1.0, 0.85, 0.7), 0.6).visible_glossy = False
+    # Neither mirrored in the glass nor seen through it, where it showed as a pale disc.
+    fill = reb.point("Cab fill", P(0, 0, 2.0), 6, (1.0, 0.85, 0.7), 0.6)
+    fill.visible_glossy = fill.visible_transmission = fill.visible_camera = False
 
     anim = kit.Anim(16)
     anim.custom(lambda k: smoke(k))
