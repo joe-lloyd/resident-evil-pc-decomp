@@ -22,8 +22,7 @@ type Triangle = readonly [Corner, Corner, Corner];
 
 export interface ItemMesh {
   readonly step: string;
-  readonly view: readonly Triangle[];
-  readonly pickup: readonly Triangle[];
+  readonly triangles: readonly Triangle[];
 }
 
 /** RE1's examined models are about this many units along their longest side (the knife's 5000, the others' 4500). */
@@ -52,8 +51,8 @@ function triangles(v: unknown, what: string): Triangle[] {
 /** models/<step>.json, checked. */
 export function parseItemMesh(json: unknown): ItemMesh {
   if (typeof json !== 'object' || json === null || !('step' in json) || typeof json.step !== 'string') throw new Error('item model: no step');
-  if (!('view' in json) || !('pickup' in json)) throw new Error(`${json.step}: no view or pickup triangles`);
-  return { step: json.step, view: triangles(json.view, `${json.step} view`), pickup: triangles(json.pickup, `${json.step} pickup`) };
+  if (!('triangles' in json)) throw new Error(`${json.step}: no triangles; run assets.ts pull`);
+  return { step: json.step, triangles: triangles(json.triangles, json.step) };
 }
 
 /** The item's exported model and texture, if models.py has made it. */
@@ -223,7 +222,7 @@ export function tmd(tris: readonly Triangle[], place: (p: Vec3) => Vec3, w: numb
  * stands keeps its height up the screen instead.
  */
 export function itemView(mesh: ItemMesh, texture: Image): Uint8Array {
-  const pts = mesh.view.flatMap((t) => t.map((c) => c.pos));
+  const pts = mesh.triangles.flatMap((t) => t.map((c) => c.pos));
   const lo = [0, 1, 2].map((k) => Math.min(...pts.map((p) => p[k]!)));
   const hi = [0, 1, 2].map((k) => Math.max(...pts.map((p) => p[k]!)));
   const mid = lo.map((l, k) => (l + hi[k]!) / 2);
@@ -238,7 +237,7 @@ export function itemView(mesh: ItemMesh, texture: Image): Uint8Array {
   const [thin, middle, long] = bySize[0] === 2 ? bySize : [...bySize.filter((k) => k !== 2).slice(0, 1), 2, ...bySize.filter((k) => k !== 2).slice(1)];
   const odd = (thin === 1 && middle === 0) || (thin === 0 && middle === 2) || (thin === 2 && middle === 1);
   const axes = (c: readonly number[]): Vec3 => [(odd ? 1 : -1) * c[thin]!, -c[middle]!, c[long]!];
-  const model = tmd(mesh.view, (p) => axes(p.map((x, k) => (x - mid[k]!) * s)), texture.width, texture.height, axes);
+  const model = tmd(mesh.triangles, (p) => axes(p.map((x, k) => (x - mid[k]!) * s)), texture.width, texture.height, axes);
   const tim = tim8(texture);
   const out = new Uint8Array(tim.length + model.length);
   out.set(tim);
@@ -249,7 +248,7 @@ export function itemView(mesh: ItemMesh, texture: Image): Uint8Array {
 /** The model lying in the room until she takes it, in millimetres, standing on the floor. */
 export function itemPickup(mesh: ItemMesh, texture: Image): { tmd: Uint8Array; tim: Uint8Array } {
   const half = halfWidth(texture);
-  return { tmd: tmd(mesh.pickup, ([x, y, z]) => [x * 1000, -z * 1000, y * 1000], half.width, half.height), tim: tim8(half) };
+  return { tmd: tmd(mesh.triangles, ([x, y, z]) => [x * 1000, -z * 1000, y * 1000], half.width, half.height), tim: tim8(half) };
 }
 
 /** The item's own model lying in the room, from what models.py made. */

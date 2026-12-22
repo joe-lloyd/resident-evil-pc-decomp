@@ -13,8 +13,7 @@ function texture() {
 /** One triangle facing up (+z in Blender), anticlockwise seen from above, as Blender exports it. */
 const flat = parseItemMesh({
   step: 'test',
-  view: [[[[0, 0, 0], [0, 0, 1], [0, 1]], [[0.1, 0, 0], [0, 0, 1], [1, 1]], [[0, 0.05, 0], [0, 0, 1], [0, 0]]]],
-  pickup: [[[[0, 0, 0], [0, 0, 1], [0, 1]], [[0.1, 0, 0], [0, 0, 1], [1, 1]], [[0, 0.05, 0], [0, 0, 1], [0, 0]]]],
+  triangles: [[[[0, 0, 0], [0, 0, 1], [0, 1]], [[0.1, 0, 0], [0, 0, 1], [1, 1]], [[0, 0.05, 0], [0, 0, 1], [0, 0]]]],
 });
 
 function readTmd(d: Uint8Array) {
@@ -75,6 +74,18 @@ test('the TIM is 8-bit with its CLUT at (0, 480) and no see-through colour', () 
   assert.ok(t.clut.includes((200 >> 3) | 0), 'the red half');
   assert.ok(t.clut.includes((200 >> 3) << 10), 'the blue half');
   assert.equal(readTmd(view.subarray(t.end)).magic, 0x41);
+});
+
+test('the jerrycan lying in a room is the size of a real one and stands on its floor', () => {
+  const jerrycan = readItemModel('jerrycan');
+  assert.ok(jerrycan, 'models/jerrycan.json: run render-items.ts');
+  const { verts } = readTmd(itemPickup(jerrycan.mesh, jerrycan.texture).tmd);
+  const [x, y, z] = [0, 1, 2].map((k) => [Math.min(...verts.map((v) => v[k]!)), Math.max(...verts.map((v) => v[k]!))]);
+  const near = (got: number, mm: number) => assert.ok(Math.abs(got - mm) <= 15, `${got} mm, not ${mm}`);
+  near(x![1]! - x![0]!, 352);
+  near(z![1]! - z![0]!, 180);
+  near(-y![0]!, 536);
+  near(y![1]!, 0);
 });
 
 test('the jerrycan examined is centred, stands 4800 units tall, its thinnest side across x, wound as RE1 winds', () => {

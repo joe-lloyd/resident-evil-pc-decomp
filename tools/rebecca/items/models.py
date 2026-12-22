@@ -30,10 +30,10 @@ import reb  # noqa: E402
 
 OUT = os.environ.get("RE1_OUT", os.path.dirname(os.path.abspath(__file__)))
 TEXTURE = 256
-# The examined model's triangles: RE1's own run 100 to 500. The one lying
-# in the room is cut down further: RE1's own are 4 to 50.
+# RE1's own examined models run 100 to 500 triangles. Ours also lie in the
+# room, where RE1 has a second model of 4 to 50: cut down that far, a can of
+# many parts folds in on itself and a cog loses its teeth.
 VIEW_TRIS = 480
-PICKUP_TRIS = 120
 
 
 # ---------------------------------------------------------------------------
@@ -161,7 +161,8 @@ def tube(name, mat, points, r, segments=12, profile=None, caps=True):
         pc = bpy.data.curves.new(name + " profile", "CURVE")
         ps = pc.splines.new("POLY")
         ps.points.add(len(profile) - 1)
-        for p, q in zip(ps.points, profile):
+        # Clockwise: swept the other way round, the bar's faces point inward.
+        for p, q in zip(ps.points, reversed(profile)):
             p.co = (q[0], q[1], 0, 1)
         ps.use_cyclic_u = True
         po = bpy.data.objects.new(name + " profile", pc)
@@ -598,22 +599,10 @@ def game_model(ob, step):
     colour.file_format = "PNG"
     colour.save()
 
-    pickup = low.copy()
-    pickup.data = low.data.copy()
-    scene.collection.objects.link(pickup)
-    for o in scene.objects:
-        o.select_set(o == pickup)
-    bpy.context.view_layer.objects.active = pickup
-    if len(pickup.data.polygons) > PICKUP_TRIS:
-        dec = pickup.modifiers.new("Decimate", "DECIMATE")
-        dec.ratio = PICKUP_TRIS / len(pickup.data.polygons)
-        dec.use_collapse_triangulate = True
-        bpy.ops.object.modifier_apply(modifier=dec.name)
-    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
-    out = {"step": step, "texture": TEXTURE, "view": _triangles(low.data), "pickup": _triangles(pickup.data)}
+    out = {"step": step, "texture": TEXTURE, "triangles": _triangles(low.data)}
     with open(os.path.join(OUT, "models", f"{step}.json"), "w") as f:
         json.dump(out, f)
-    print(f"[items] {step}: {len(out['view'])} triangles, {len(out['pickup'])} lying in the room", flush=True)
+    print(f"[items] {step}: {len(out['triangles'])} triangles", flush=True)
 
 
 def _triangles(me):

@@ -156,6 +156,28 @@ void display_room_camera_bg(void) // 0x00462d50
     cut_set();
 }
 
+// Port-only, REB mode: how many frames ahead a cut looks.
+static const int CAMERA_LOOK_AHEAD = 15;
+
+// Whether camera `to` would cut away again within CAMERA_LOOK_AHEAD frames if
+// she keeps going as she is, `dx`, `dz` a frame. Where the areas of three
+// cameras meet, a path across the corner is in the third one's for a few
+// frames only, and its view would flash by between the other two.
+static bool camera_only_flashes(unsigned short to, VECTOR at, int dx, int dz)
+{
+    if (dx == 0 && dz == 0) return false;
+    CAM_SWITCH_ZONE* group = (CAM_SWITCH_ZONE*)g_RdtPointer->cam_switch_zones;
+    while ((unsigned short)group->camFrom != to) group++;
+    for (int i = 0; i < CAMERA_LOOK_AHEAD; i++) {
+        at.x += dx;
+        at.z += dz;
+        for (CAM_SWITCH_ZONE* zone = group + 1; (unsigned short)zone->camFrom == to; zone++) {
+            if (is_entity_in_switch_zone(&at, zone)) return true;
+        }
+    }
+    return false;
+}
+
 // ============================================================================
 // check_camera_switch (0x00462cc0)
 // Test the player against each switch zone of the current camera's group. On a
@@ -176,6 +198,16 @@ void check_camera_switch(int param_1) // 0x00462cc0
     // header that g_CurrentRdtDataTypePtr points at
     CAM_SWITCH_ZONE* zone = (CAM_SWITCH_ZONE*)g_CurrentRdtDataTypePtr + 1;
 
+    // Port-only: her step since the last frame, none after a jump or a pause.
+    static VECTOR s_last;
+    static DWORD s_lastTick = 0;
+    const VECTOR* at = (const VECTOR*)g_playerEntity.scaMatrixData.localMatrix.t;
+    const bool followed = param_1 == 0 && Game_timer - s_lastTick == 1;
+    const int dx = followed ? at->x - s_last.x : 0;
+    const int dz = followed ? at->z - s_last.z : 0;
+    s_last = *at;
+    s_lastTick = Game_timer;
+
     // 0x00462cca: camera changes disabled during cutscenes
     if ((g_main_state_flags & MSF_CAMERA_LOCK) != 0) {
         return;
@@ -186,6 +218,10 @@ void check_camera_switch(int param_1) // 0x00462cc0
         if (is_entity_in_switch_zone(
                 (VECTOR*)g_playerEntity.scaMatrixData.localMatrix.t, zone) != 0)
         {
+            if (g_bRebMode && camera_only_flashes((unsigned short)zone->camTo, *at, dx, dz)) {
+                return;   // port-only
+            }
+
             // 0x00462d1b: enter the new camera
             g_roomCameraId = (unsigned char)zone->camTo;
 

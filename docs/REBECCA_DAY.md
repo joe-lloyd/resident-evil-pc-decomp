@@ -259,7 +259,10 @@ Built so far, beyond the list above:
   (`tools/rebecca/day/camera-zones.ts`): a few convex quads per camera with
   straight borders, fitted to the floor the cameras show her on, and a
   400-unit gap between the trigger into a camera and the trigger back out,
-  so a step back and forth at a border does not flip the camera.
+  so a step back and forth at a border does not flip the camera. In her mode
+  the engine also looks half a second ahead before a cut (`Room.cpp`
+  `check_camera_switch`): where three cameras meet, it skips one that her
+  path would leave again at once.
   `node tools/rebecca/day/camera-zones.ts` prints each room's quads and where
   she is shown badly; `sway.ts` counts flickers on a built overlay with the
   engine's own test, and `tools/harness/tests/camera-borders.ts` sways her at
