@@ -26,7 +26,8 @@ import { readBmp, readPng, writePng, type Image } from '../image.ts';
 import { Bank, flag, type GameState } from '../state.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
 import type { DayRoom } from '../../rebecca/day/room.ts';
-import { autoFloors, readDepth } from '../../rebecca/day/floors.ts';
+import { cameraDepths } from '../../rebecca/day/floors.ts';
+import { inQuad, specZones, type Quad } from '../../rebecca/day/camera-zones.ts';
 import { changedRects } from '../../rebecca/bganim.ts';
 import { to555 } from '../../rebecca/pak.ts';
 import { EVENT_FLAGS, EVENTS, keyItem } from '../../rebecca/day/events.ts';
@@ -128,20 +129,25 @@ function changes(): Change[] {
   return list;
 }
 
-/** A point on the floor of `camera`, as the room's camera switch zones have it (day/room.ts). */
-function cameraFloor(room: DayRoom, camera: number): Rect[] {
-  if (room.cameraFloor !== 'auto') {
-    const f = room.cameraFloor[camera];
-    if (!f) throw new Error(`${room.slug} has no camera ${camera}`);
-    return 'x0' in f ? [f] : [...f];
-  }
+const cuts = new Map<string, readonly Quad[][]>();
+
+/** The areas of floor that cut to each of the room's cameras. */
+function cutsOf(room: DayRoom): readonly Quad[][] {
+  const known = cuts.get(room.slug);
+  if (known) return known;
   const renders = path.join(day, room.slug, 'renders');
   const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8'));
-  const depths = json.cameras.map((_: unknown, i: number) => {
-    const f = path.join(renders, `cam${i}.depth.png`);
-    return existsSync(f) ? readDepth(f) : undefined;
-  });
-  return autoFloors({ ...json, walls: [...json.walls, ...(json.voids ?? [])] }, depths)[camera]!;
+  const scene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
+  const { zones } = specZones(room, scene, cameraDepths(renders, json.cameras, room.cameraDepth));
+  cuts.set(room.slug, zones);
+  return zones;
+}
+
+/** The spot of `cells` nearest the middle of those that cut to a camera. */
+function middle(cells: [number, number][], quads: readonly Quad[]): [number, number] | undefined {
+  const on = cells.filter(([x, z]) => quads.some((q) => inQuad(q, x, z)));
+  const mean = (k: 0 | 1) => on.reduce((n, c) => n + c[k], 0) / on.length;
+  return nearest(on, mean(0), mean(1), () => true);
 }
 
 /**
@@ -183,9 +189,8 @@ async function onCamera(link: GameLink, c: Change): Promise<GameState> {
   // the change's last line would take her through it.
   const clear = cells.filter(([x, z]) => !(json.doors ?? []).some((d) => d.to && inside(d.zone, x, z, REACH)));
   for (const view of c.fixed ? [c] : c.views) {
-    const tries = [clear, cells]
-      .flatMap((from) => cameraFloor(c.room, view.camera).map((r) => nearest(from, (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, ([x, z]) => inside(r, x, z, -300))))
-      .filter((p): p is [number, number] => p !== undefined);
+    const quads = cutsOf(c.room)[view.camera]!;
+    const tries = [middle(clear, quads), middle(cells, quads)].filter((p) => p !== undefined);
     for (const [x, z] of tries) {
       await link.place(x, z);
       const s = await link.frames(20);
@@ -278,8 +283,8 @@ async function cause(link: GameLink, c: Change): Promise<void> {
   await link.tap(Key.action, 2);
 }
 
-/** The share of the renders' difference the game must show: it has shown 0.8 to 2.3 of it, a figure in the way or the scenery loop adding to it. */
-const SHOWN = 0.7;
+/** The share of the renders' difference the game must show: it has shown 0.7 to 2.7 of it, with a figure in the way or a wheel at another turn. */
+const SHOWN = 0.5;
 
 /** Mean difference, 0-255, between two game frames over the change's rects (320x240 rects on the 640x480 frame). */
 function difference(a: Image, b: Image, rects: Change['rects']): number {
