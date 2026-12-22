@@ -408,6 +408,21 @@ def blade_paint():
     return m
 
 
+def _panel_paint():
+    """A cowl panel's outside: navy with the white band across it, burnt at its ragged edges."""
+    m, nodes, links, bsdf = reb.nodes_material("Cowl panel")
+    m["worn"] = True
+    sep = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], sep.inputs[0])
+    N = lambda op, a, b=None: kit._nmath(nodes, links, op, a, b)
+    band = N("MULTIPLY", N("GREATER_THAN", sep.outputs["Y"], -0.06), N("LESS_THAN", sep.outputs["Y"], 0.2))
+    colour = kit._mix(nodes, links, band, tuple(c * 1.3 for c in NAVY), WHITE)
+    burnt = kit._smooth(nodes, links, N("ADD", reb.noise_tex(nodes, links, 3.5, 7, 0.7).outputs["Fac"], N("MULTIPLY", N("ABSOLUTE", sep.outputs["X"]), 0.45)), 0.56, 0.78)
+    links.new(kit._mix(nodes, links, burnt, colour, (0.012, 0.011, 0.01)), bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.5
+    return m
+
+
 class Mats:
     """The machine's materials, made once for every part of it in a scene."""
 
@@ -423,6 +438,7 @@ class Mats:
         self.metal = reb.mat_metal("Bare alloy", (0.42, 0.42, 0.42), 0.42)
         self.steel = reb.mat_surface("Rotor steel", [(0.0, (0.05, 0.05, 0.052)), (0.7, (0.12, 0.12, 0.125)), (1.0, (0.24, 0.23, 0.22))], scale=14, rough=0.4, bump=0.2)
         self.burnt = reb.mat_surface("Scorched metal", [(0.0, (0.008, 0.008, 0.008)), (0.6, (0.035, 0.03, 0.028)), (1.0, (0.12, 0.065, 0.035))], scale=6, rough=0.75, bump=0.5)
+        self.panel = _panel_paint()
         self.blade = blade_paint()
         self.navy = reb.mat_plain("Navy lettering", NAVY, 0.5)
         self.white = reb.mat_plain("White lettering", WHITE, 0.5)
@@ -485,7 +501,7 @@ def _tail(m, tree):
     for sign in (1, -1):
         root = Vector((5.49, sign * 0.17, 1.93))
         tip = Vector((0, sign * 1.25, 0))
-        parts.append(_fin("Tailplane", m.paint, [root, root + tip + Vector((0.06, 0, 0)), root + tip + Vector((0.72, 0, 0)), root + Vector((0.78, 0, 0))], 0.11))
+        parts.append(_fin("Tailplane", m.navy, [root, root + tip + Vector((0.06, 0, 0)), root + tip + Vector((0.72, 0, 0)), root + Vector((0.78, 0, 0))], 0.11))
     # The tail rotor, on the fin's far side, red and white to its tips.
     hub = Vector((8.5, -0.24, 3.46))
     parts.append(kit.rod("Tail rotor shaft", m.steel, hub + Vector((0, 0.24, 0)), hub - Vector((0, 0.1, 0)), 0.05, 10))
@@ -509,8 +525,9 @@ def _tail(m, tree):
     return parts
 
 
-def scrap(name, m, size=(0.8, 0.5), bend=0.9, seed=1):
-    """A torn-off piece of the engine's cowl, bent and ragged, round its own middle."""
+def scrap(name, m, size=(0.8, 0.5), bend=0.9, seed=1, painted=False):
+    """A torn-off piece of the engine's cowl, bent and ragged, round its own
+    middle. painted: its livery still shows."""
     nx, ny = 14, 9
     v, f = [], []
     for j in range(ny + 1):
@@ -526,7 +543,7 @@ def scrap(name, m, size=(0.8, 0.5), bend=0.9, seed=1):
         for i in range(nx):
             a = j * (nx + 1) + i
             f.append((a, a + 1, a + nx + 2, a + nx + 1))
-    ob = reb.mesh_object(name, v, f, m.scrap)
+    ob = reb.mesh_object(name, v, f, m.panel if painted else m.scrap)
     ob.modifiers.new("Sheet", "SOLIDIFY").thickness = 0.008
     return ob
 

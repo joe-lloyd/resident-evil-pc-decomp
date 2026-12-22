@@ -180,30 +180,49 @@ def burnt_trees(rng, spots, char):
     return bases
 
 
+def ash_mat():
+    """Black burnt earth with pale ash drifted over it, thinning out into the
+    grass in patches where the mesh's `ash` (metres inside the burn) runs out."""
+    m = reb.mat_surface("Ash", [(0.0, (0.012, 0.012, 0.012)), (0.42, (0.035, 0.033, 0.031)), (0.58, (0.11, 0.107, 0.103)), (1.0, (0.26, 0.255, 0.25))], scale=1.9, rough=0.95, bump=0.5)
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    deep = nodes.new("ShaderNodeAttribute")
+    deep.attribute_name = "ash"
+    ragged = reb.noise_tex(nodes, links, 2.4, 8, 0.72)
+    edge = kit._nmath(nodes, links, "ADD", deep.outputs["Fac"], kit._nmath(nodes, links, "MULTIPLY", kit._nmath(nodes, links, "SUBTRACT", ragged.outputs["Fac"], 0.5), 3.4))
+    clear = nodes.new("ShaderNodeBsdfTransparent")
+    both = nodes.new("ShaderNodeMixShader")
+    links.new(kit._smooth(nodes, links, edge, 0.0, 0.45), both.inputs["Fac"])
+    links.new(clear.outputs[0], both.inputs[1])
+    links.new(nodes["Principled BSDF"].outputs[0], both.inputs[2])
+    links.new(both.outputs[0], nodes["Material Output"].inputs["Surface"])
+    return m
+
+
 def burnt_swath(rng, m):
     """East of the clearing: the strip her burning fuel fell on. Black
     standing spruces, ash, one of them down and still smouldering, a panel off
     the cowl round a trunk, the boot prints through the ash. Returns the
     smoulder's light."""
     char = reb.mat_surface("Charred bark", [(0.0, (0.008, 0.008, 0.008)), (0.65, (0.035, 0.03, 0.026)), (0.85, (0.08, 0.06, 0.045)), (1.0, (0.16, 0.07, 0.03))], scale=7, rough=0.85, bump=0.9)
-    ash = reb.mat_surface("Ash", [(0.0, (0.03, 0.03, 0.03)), (0.4, (0.085, 0.082, 0.08)), (0.6, (0.17, 0.165, 0.16)), (1.0, (0.3, 0.295, 0.29))], scale=2.4, rough=0.95, bump=0.5)
 
-    def burnt(x, y):
-        """Ash over the swath, its ragged edge dipping under the grass."""
+    def ashy(x, y):
+        """How many metres inside the burnt strip (x, y) lies; less than 0 outside it."""
         mid = 8.1 + 0.6 * min(1.0, max(0.0, (x - 18.4) / 1.2)) + max(0.0, x - 21.0) * 0.12
-        reach = 2.4 + 0.9 * noise.noise(Vector((x * 0.6, 4.0, 0.0))) - max(0.0, 16.8 - x) * 1.5
-        return height(x, y) + (0.012 if abs(y - mid) < reach else -0.2)
-    reb.terrain("Burnt ground", ash, (15.0, 28.0), (4.0, 13.0), burnt, step=0.25)
+        return 2.7 + 0.9 * noise.noise(Vector((x * 0.6, 4.0, 0.0))) - max(0.0, 16.8 - x) * 1.5 - abs(y - mid)
+    ground = reb.terrain("Burnt ground", ash_mat(), (14.5, 28.5), (3.0, 14.5), lambda x, y: height(x, y) + 0.03, step=0.25)
+    inside = ground.data.attributes.new("ash", "FLOAT", "POINT")
+    for i, p in enumerate(ground.data.vertices):
+        inside.data[i].value = ashy(p.co.x, p.co.y)
     trees = [(17.6, 5.2, 9.0), (18.5, 4.3, 11.5), (*TRUNK, 11.0), (21.2, 5.4, 8.5), (21.3, 4.3, 12.5), (23.4, 5.0, 10.0), (25.2, 6.1, 12.0), (19.9, 4.0, 10.5), (16.9, 4.6, 7.0),
              (18.9, 12.7, 10.0), (20.3, 12.2, 12.0), (21.9, 12.9, 11.0), (23.6, 13.2, 12.5), (25.9, 11.6, 9.5)]
     bases = burnt_trees(rng, trees, char)
-    kit.tree_roots(rng, bases, height, lambda x, y: burnt(x, y) > height(x, y))
+    kit.tree_roots(rng, bases, height, lambda x, y: ashy(x, y) > 0.4)
     # What came down among them.
     for i, (a, b) in enumerate((((21.9, 4.9), (26.4, 5.6)), ((21.5, 11.9), (25.8, 12.9)))):
         kit.rough_log(f"Burnt log {i}", (*a, height(*a) + 0.2), (*b, height(*b) + 0.12), 0.2, char, seed=31 + i, stubs=12)
     # The panel off her cowl, folded round the trunk by the path.
-    panel = huey.scrap("Cowl panel round the trunk", m, (1.0, 0.75), 2.4, seed=4)
-    panel.location, panel.rotation_euler = (TRUNK[0] - 0.17, TRUNK[1] + 0.31, height(*TRUNK) + 1.6), (math.pi / 2, 0.12, 0.5)
+    panel = huey.scrap("Cowl panel round the trunk", m, (1.45, 0.85), 1.9, seed=4, painted=True)
+    panel.location, panel.rotation_euler = (TRUNK[0] - 0.19, TRUNK[1] + 0.35, height(*TRUNK) + 1.55), (math.pi / 2, 0.16, 0.5)
     for k in range(5):
         reb.prim("cube", "Bark chip", char, (TRUNK[0] - 0.6 - rng.uniform(0, 0.8), TRUNK[1] + rng.uniform(-0.3, 0.3), height(*TRUNK) + 0.02), (0.12, 0.06, 0.02), rot=(0, 0, rng.uniform(0, 3)))
     # The smouldering trunk south of the path: embers in its split, smoke off it.
@@ -214,7 +233,7 @@ def burnt_swath(rng, m):
         x, y = 17.3 + 2.9 * t, 10.6 + 0.5 * t - 0.28
         reb.prim("sphere", f"Ember in the trunk {k}", ember_m, (x, y, height(x, y) + 0.32 + rng.uniform(-0.1, 0.1)), (0.1, 0.03, 0.025), rot=(0, 0, rng.uniform(-0.3, 0.3)), segments=6)
     # The evening comes down the strip from the clearing.
-    reb.spot("Evening down the swath", (9.5, 11.5, 7.5), (20.8, 8.2, 0.6), 2600, (1.0, 0.66, 0.42), 42, 0.9, 1.2)
+    reb.spot("Evening down the swath", (9.5, 11.5, 8.5), (20.6, 8.0, 0.8), 4600, (1.0, 0.66, 0.42), 42, 0.9, 1.2)
     glow = reb.point("Smoulder light", (18.5, 10.5, 0.6), 30, (1.0, 0.35, 0.08), 0.2)
     # Their boot prints on east through the ash.
     trodden = reb.mat_plain("Trodden ash", (0.13, 0.125, 0.12), 0.95)
@@ -360,11 +379,11 @@ def build():
 
     # ---- The wood, thick on three sides and green to the ground: big spruces with
     # their roots, young ones filling in under them, and whole trees back into the dark.
-    eyes = [(16.3, 10.2), (1.0, 1.3), (3.0, 13.4), (17.0, 15.0), (15.5, 1.2), (15.2, 12.8), (23.7, 9.8)]
+    eyes = [(16.3, 10.2, 10), (1.0, 1.3, 22), (3.0, 13.4, 10), (17.0, 15.0, 10), (15.5, 1.2, 10), (15.2, 12.8, 10), (23.7, 9.8, 14)]   # x, y, metres clear, squared
 
     def keep_out(x, y):
         return ((X0 - 1.2 < x < X1 + 0.9 and Y0 - 0.9 < y < Y1 + 0.9) or (Vector((x, y)) - MAST).length < 7.9 or math.hypot(x - 17.6, y - 3.0) < 2.2
-                or (15.5 < x < 26.5 and 3.4 < y < 13.2) or any((x - ex) ** 2 + (y - ey) ** 2 < 10 for ex, ey in eyes))
+                or (15.5 < x < 26.5 and 3.4 < y < 13.2) or (15.5 < x < 22 and y < 15.2 and y > 13) or any((x - ex) ** 2 + (y - ey) ** 2 < r for ex, ey, r in eyes))
 
     def no_tree(x, y):
         return keep_out(x, y) or open_side(x, y)
