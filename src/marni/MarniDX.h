@@ -263,6 +263,10 @@ MarniDX* Marni_DX();
 // CMarniDirect3D constructor). Returns the new instance or NULL on failure.
 MarniDX* MarniDX_Create();
 
+// Port addition: --software. Draw on the processor (WARP); call before the
+// device is created.
+void MarniDX_UseSoftware();
+
 // Destroys and clears the global MarniDX singleton (called by CMarniDirect3D
 // destructor / CleanupVideoConfigAndSaveAllSettings).
 void MarniDX_DestroyGlobal();
