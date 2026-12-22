@@ -62,7 +62,7 @@ def lane(x, y):
     """How far up her lane (x, y) lies in metres, or None off it."""
     v = Vector((x, y)) - LANE_FROM
     along = v.dot(LANE_DIR)
-    return along if along > 0 and abs(v.x * LANE_DIR.y - v.y * LANE_DIR.x) < 2.6 + 0.035 * along else None
+    return along if 0 < along < 46 and abs(v.x * LANE_DIR.y - v.y * LANE_DIR.x) < 2.6 + 0.035 * along else None
 
 
 def height(x, y):
@@ -96,7 +96,13 @@ def smoke_mat():
     # Density: noise, faded toward the ball's edge, times the puff's alpha.
     grad = nodes.new("ShaderNodeTexGradient")
     grad.gradient_type = "SPHERICAL"
-    links.new(tc.outputs["Object"], grad.inputs["Vector"])
+    # A puff's own radius is 0.5: doubled, its density is gone at its rim, so
+    # the puffs melt into one plume instead of standing as balls.
+    whole = nodes.new("ShaderNodeVectorMath")
+    whole.operation = "SCALE"
+    whole.inputs["Scale"].default_value = 2.0
+    links.new(tc.outputs["Object"], whole.inputs[0])
+    links.new(whole.outputs["Vector"], grad.inputs["Vector"])
     shape = nodes.new("ShaderNodeMath")
     shape.operation = "MULTIPLY"
     links.new(grad.outputs["Fac"], shape.inputs[0])
@@ -107,7 +113,7 @@ def smoke_mat():
     links.new(info.outputs["Alpha"], amt.inputs[1])
     gain = nodes.new("ShaderNodeMath")
     gain.operation = "MULTIPLY"
-    gain.inputs[1].default_value = 30.0
+    gain.inputs[1].default_value = 55.0
     links.new(amt.outputs[0], gain.inputs[0])
     links.new(gain.outputs[0], vol.inputs["Density"])
     links.new(vol.outputs["Volume"], nodes["Material Output"].inputs["Volume"])
@@ -183,11 +189,11 @@ def burnt_swath(rng, splinter, navy):
         reb.prim("cube", "Bark chip", char, (tx - 0.6 - rng.uniform(0, 0.8), ty + rng.uniform(-0.3, 0.3), tz + 0.02), (0.12, 0.06, 0.02), rot=(0, 0, rng.uniform(0, 3)))
     # The smouldering trunk south of the path: embers in its split, smoke off it.
     kit.rough_log("Smouldering trunk", (17.3, 10.6, height(17.3, 10.6) + 0.24), (20.2, 11.1, height(20.2, 11.1) + 0.2), 0.34, char, seed=9, stubs=7)
-    ember_m = reb.mat_emit("Smoulder", (1.0, 0.28, 0.05), 6)
+    ember_m = reb.mat_emit("Smoulder", (1.0, 0.28, 0.05), 3.5)
     for k in range(9):
         t = rng.uniform(0.2, 0.8)
         x, y = 17.3 + 2.9 * t, 10.6 + 0.5 * t - 0.28
-        reb.prim("sphere", f"Ember in the trunk {k}", ember_m, (x, y, height(x, y) + 0.32 + rng.uniform(-0.1, 0.1)), (0.14, 0.05, 0.05), rot=(0, 0, rng.uniform(-0.3, 0.3)), segments=6)
+        reb.prim("sphere", f"Ember in the trunk {k}", ember_m, (x, y, height(x, y) + 0.32 + rng.uniform(-0.1, 0.1)), (0.1, 0.03, 0.025), rot=(0, 0, rng.uniform(-0.3, 0.3)), segments=6)
     glow = reb.point("Smoulder light", (18.5, 10.5, 0.6), 30, (1.0, 0.35, 0.08), 0.2)
     reb.spot("Last light down the swath", (9.0, 9.4, 7.0), (20.6, 8.6, 0.0), 3200, (1.0, 0.45, 0.25), 32, 0.8, 1.0)
     # Their boot prints on east through the ash.
@@ -494,10 +500,17 @@ def build():
     kit.forest(rng, height, no_tree, (-9, -8, 29, 25), count=170, spacing=1.35, tall=(13, 20), ferns=60, needles=700, dead=0.04)
     kit.spruce_stand(rng, height, lambda x, y: no_tree(x, y) or (-9 < x < 29 and -8 < y < 25), (-62, -60, 82, 76), count=1250, spacing=2.1, tall=(14, 23))
 
+    # Up past the end of her lane, where the sky shows between the crowns.
+    def up_lane(x, y):
+        v = Vector((x, y)) - LANE_FROM
+        return 44 < v.length < 150 and v.normalized().dot(LANE_DIR) > 0.7
+    kit.spruce_stand(rng, height, lambda x, y: not up_lane(x, y) or (x > -62 and y > -60), (-130, -130, -10, 0), count=420, spacing=2.6, tall=(13, 20))
+
     def bare(x, y):
         """Where no grass grows: under her, the ground she ploughed, the ash."""
         return (6.4 < x < 12.6 and 6.2 < y < 8.8) or kit.path_distance(x, y, [FURROW]) < 0.4 or (x > 15.6 and 5.6 < y < 11.0) or (x - 11.2) ** 2 + (y - 7.1) ** 2 < 2.2
-    kit.grass_ground(rng, (-4, -4, 24, 20), height, keep_out=bare, per_m2=22)
+    kit.grass_ground(rng, (-4, -4, 24, 20), height, keep_out=lambda x, y: bare(x, y) or (X0 < x < X1 and Y0 < y < Y1), per_m2=22)
+    kit.grass_ground(rng, (X0, Y0, X1, Y1), height, keep_out=bare, per_m2=9)
     kit.grass_ground(rng, (-24, -22, 40, 36), height, keep_out=lambda x, y: -4 < x < 24 and -4 < y < 20, per_m2=5)
 
     def turf(r):
@@ -510,28 +523,29 @@ def build():
     kit.rocks("Rocks", rng, [(1.0, 12.0, 0.7), (17.8, 12.8, 0.6), (4.5, 14.6, 0.5), (17.6, 2.6, 0.8)], height, mat("rock"))
 
     # ---- Light: the sun gone down up her lane, the last red under heavy cloud; the embers and the flare.
-    kit.time_light("dusk", sun_heading=275, sun_energy=2.4)
+    # It comes in low down the lane and rakes across the clearing.
+    kit.time_light("dusk", sun_heading=310, sun_energy=5.0, sky=((0.8, 0.42, 0.26), (0.2, 0.19, 0.34), 1.7))
     kit.overcast_sky(glow=(LANE_DIR.x, LANE_DIR.y * 0.7), hour="dusk")
 
     def far_land(x, y, z):
         w = max(0.0, min(1.0, (130.0 - math.hypot(x - 10.0, y - 8.0)) / 70.0))
         return z + (height(x, y) - z) * w * w * (3 - 2 * w)
     kit.backdrop((10.0, 8.0, 3.0), spread=360, below=-30.0, near=74.0, forest_to=1500.0, trees=30000,
-                 keep_out=lambda x, y: math.hypot(x - 10.0, y - 8.0) < 72 or (lane(x, y) or 999) < 110, shape=far_land, mist=25.0, rng=random.Random(9))
-    reb.spot("Last light", (-8.0, 6.0, 9.0), (10.0, 8.0, 0.0), 1800, (1.0, 0.42, 0.22), 45, 0.8, 1.5)
-    reb.spot("Sky fill", (14.0, 18.0, 14.0), (9.0, 7.0, 0.0), 1400, (0.45, 0.5, 0.8), 70, 0.9, 3.0)
+                 keep_out=lambda x, y: math.hypot(x - 10.0, y - 8.0) < 72 or up_lane(x, y), shape=far_land, mist=25.0, rng=random.Random(9))
+    reb.spot("Last light", (-9.0, -7.0, 9.0), (10.0, 8.0, 0.0), 6500, (1.0, 0.45, 0.24), 50, 0.9, 1.5)
+    reb.spot("Sky fill", (13.0, 14.0, 13.0), (9.5, 7.5, 0.0), 5200, (0.5, 0.52, 0.78), 95, 1.0, 4.0)
     embers = reb.point("Engine embers", H(1.4, 0.2, 2.75), 60, (1.0, 0.35, 0.08), 0.2)
     dome = reb.point("Cockpit lamp light", (C.x - 0.75, C.y + 0.1, 1.8), 10, (1.0, 0.8, 0.55), 0.05)
 
     anim = kit.Anim(16)
     anim.swing(blade_pivot, axis=2, degrees=12)
-    smoke(anim, Vector(H(2.3, 0.3, 2.8)), count=8)
+    smoke(anim, Vector(H(2.3, 0.3, 2.8)), count=18)
     anim.flicker(embers, ember_m, depth=0.35, dropouts=1)
     anim.flicker(flare, flare_m, depth=0.4, dropouts=1)
     anim.flicker(dome, dome_m, depth=0.5, dropouts=3)
     anim.sway(grass, amount=0.05)
     smoulder = burnt_swath(rng, splinter, navy)
-    smoke(anim, Vector((19.0, 11.0, 0.5)), count=6, rise=3.0, drift=(0.6, -0.2), seed=9, size=0.45)
+    smoke(anim, Vector((19.0, 11.0, 0.5)), count=14, rise=3.0, drift=(0.6, -0.2), seed=9, size=0.45)
     anim.flicker(smoulder, None, depth=0.45, dropouts=2)
 
     # ---- What the game needs.
