@@ -1,6 +1,6 @@
 // Reusable ways to get the game somewhere: from launch to a playable room.
 import { choice } from './jev.ts';
-import { Key, type GameLink } from './link.ts';
+import { Key, STALL_MS, type GameLink } from './link.ts';
 import { blocked, loadShapes, planPath, sightBlocked } from './room-map.ts';
 import { MSF, messageOnScreen, screen, type GameState } from './state.ts';
 
@@ -533,7 +533,7 @@ export async function useItem(link: GameLink, id: number, wait = true): Promise<
   const slot = s.items.findIndex((it) => it.id === id);
   if (slot < 0) throw new StuckError(`she has no item ${id}`, s);
   await link.tap(Key.menu, 3);
-  await link.waitFor((st) => st.menuState === 1, 'the status screen', 15_000);
+  await link.waitFor((st) => st.menuState === 1, 'the status screen', STALL_MS);
   await link.frames(30);
   for (let row = 0; row < slot >> 1; row++) {
     await link.tap(Key.down, 3);

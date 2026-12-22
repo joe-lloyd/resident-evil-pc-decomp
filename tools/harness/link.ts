@@ -20,7 +20,14 @@ export const Key = {
 
 export class TimeoutError extends Error {}
 
-type Waiter = { test: (r: Reply) => boolean; resolve: (r: Reply) => void };
+/**
+ * How long a running game may leave a command unanswered. Its graphics driver
+ * stalls it for up to 40 seconds at a time, after which it goes on as before;
+ * a game that has gone closes the link, which ends every wait at once.
+ */
+export const STALL_MS = 90_000;
+
+type Waiter = { test: (r: Reply) => boolean; resolve: (r: Reply) => void; reject: (err: Error) => void };
 
 export class GameLink {
   private socket: net.Socket;
@@ -39,6 +46,8 @@ export class GameLink {
   readonly sent = new Set<(line: string) => void>();
   /** Settles when the game closes the connection or exits. */
   readonly closed: Promise<void>;
+  /** Why nothing more will come, once the link has closed. */
+  private gone: Error | undefined;
   /** Set when we close it ourselves, so only an unasked close is reported. */
   private ending = false;
 
@@ -53,6 +62,8 @@ export class GameLink {
     this.closed = new Promise((resolve) =>
       socket.once('close', () => {
         if (!this.ending) console.log(`test link closed: ${why}`);
+        this.gone = new Error(`test link closed: ${why}`);
+        for (const w of this.waiters.splice(0)) w.reject(this.gone);
         resolve();
       }),
     );
@@ -137,12 +148,17 @@ export class GameLink {
   }
 
   private waitReply(test: (r: Reply) => boolean, timeoutMs: number, label: string): Promise<Reply> {
+    if (this.gone) return Promise.reject(this.gone);
     return new Promise((resolve, reject) => {
       const waiter: Waiter = {
         test,
         resolve: (r) => {
           clearTimeout(timer);
           resolve(r);
+        },
+        reject: (err) => {
+          clearTimeout(timer);
+          reject(err);
         },
       };
       const timer = setTimeout(() => {
@@ -154,7 +170,7 @@ export class GameLink {
   }
 
   private async command(line: string, cmd: string): Promise<void> {
-    const ack = this.next((r) => r.t === 'ack' && r.cmd === cmd, 10_000, `ack for ${line}`);
+    const ack = this.next((r) => r.t === 'ack' && r.cmd === cmd, STALL_MS, `ack for ${line}`);
     this.raw(line);
     const reply = await ack;
     if (reply.t === 'ack' && !reply.ok) throw new Error(`game rejected: ${line}`);
@@ -162,7 +178,7 @@ export class GameLink {
 
   async ping(): Promise<number> {
     const token = Math.random().toString(36).slice(2);
-    const pong = this.next((r) => r.t === 'pong' && r.token === token, 30_000, 'pong');
+    const pong = this.next((r) => r.t === 'pong' && r.token === token, STALL_MS, 'pong');
     this.raw(`ping ${token}`);
     const reply = await pong;
     return reply.t === 'pong' ? reply.frame : -1;
@@ -192,7 +208,7 @@ export class GameLink {
 
   /** Ask for a fresh state line, even if nothing changed. */
   async state(): Promise<GameState> {
-    const fresh = this.next((r) => r.t === 'state', 5000, 'state');
+    const fresh = this.next((r) => r.t === 'state', STALL_MS, 'state');
     await this.command('state', 'state');
     const reply = await fresh;
     if (reply.t !== 'state') throw new Error('unreachable');
@@ -217,11 +233,11 @@ export class GameLink {
 
   /** Jump to a room like the debug menu's ROOM CHANGE. Needs gameplay to be running. */
   async room(stage: number, room: number): Promise<GameState> {
-    const started = this.next((r) => r.t === 'ack' && r.cmd === 'room-start', 10_000, 'room-start');
+    const started = this.next((r) => r.t === 'ack' && r.cmd === 'room-start', STALL_MS, 'room-start');
     await this.command(`room ${stage} ${room}`, 'room');
     const reply = await started;
     if (reply.t === 'ack' && !reply.ok) throw new Error(`room ${stage} ${room} is not selectable`);
-    return this.waitFor((s) => s.stage === stage && s.room === room && !(s.msf & 0x04000080), `room ${stage}:${room}`, 30_000);
+    return this.waitFor((s) => s.stage === stage && s.room === room && !(s.msf & 0x04000080), `room ${stage}:${room}`, STALL_MS);
   }
 
   /** Stand the player at (x, z) on the floor of the current room, facing `angle` when given. */
