@@ -214,7 +214,7 @@ export const CUES: readonly Cue[] = [
     ],
   },
   {
-    id: 'estate', title: 'The grounds', kind: 'new', places: ['estate-wall', 'kennels', 'back-garden', 'garden-shed'], cutscenes: [],
+    id: 'estate', title: 'The grounds', kind: 'new', places: ['estate-wall', 'kennels', 'back-garden', 'garden-shed'], cutscenes: ['cut-pen'],
     mood: 'The mansion is close. The music starts to sound like RE1\'s own, so she walks into the game the player knows.',
     sound: 'Pipe organ, quiet; low piano; dogs far off.',
     // VCSL has no dog, and the night loop has none yet: the dogs far off are still to make.

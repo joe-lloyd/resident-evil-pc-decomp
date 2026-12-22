@@ -5,7 +5,7 @@
 // Positions are game units: a scene's metres times 1700 (blender/reb.py), its
 // x and y becoming x and z. Cameras are numbered as the scene's room.camera
 // calls are.
-import { anim, attack, cut, face, fade, give, gone, line, loose, pack, place, say, scd, shake, wait, walk, run, type Cutscene } from './cutscene.ts';
+import { anim, attack, cut, dash, face, fade, give, gone, happens, herd, line, loose, pack, place, say, scd, shake, wait, walk, run, type Cutscene } from './cutscene.ts';
 import { EVENT_FLAGS } from './events.ts';
 import { GRABBED } from '../npc/people.ts';
 import { LEAVE_GEAR } from './gear.ts';
@@ -486,6 +486,30 @@ export const CUTSCENES: readonly Cutscene[] = [
       say("She's gone. And now they've seen me."),
       pack({ x: 20900, z: 4425, angle: 2700 }, { x: 21750, z: 4850, angle: 2650 }),
       loose(),
+    ],
+  },
+  {
+    // The pack shut in (day/events.ts pen-pack), played as she uses the meat:
+    // before, the dogs were gone the moment her line about them began.
+    // Camera 7, down into the last run, has the throw, and covers the dogs
+    // being stood in the yard. Camera 5, by the yard lamp, has the rest: they
+    // cross it from the right and go in through the sound gate at its left
+    // (z 19380-21080), out of the picture, so nobody sees them leave the
+    // room. The line is clear from x 17000 to the dog house at x 6000. She is
+    // south of the gate, clear of its leaf, and camera 5 keeps her there.
+    // The gate's shut picture follows the step's flag, so it closes at `happens`.
+    id: 'cut-pen',
+    room: 'kennels',
+    trigger: { on: 'use', step: 'pen-pack' },
+    beats: [
+      herd({ x: 15300, z: 20230, angle: 2048 }, { x: 15900, z: 20000, angle: 2048 }, { x: 16400, z: 20450, angle: 2048 }),
+      place('her', { x: 13400, z: 21700, angle: 1700 }),
+      cut(7),
+      say('I throw the meat into the run.'),
+      cut(5),
+      dash(44),
+      happens(),
+      wait(30),
     ],
   },
 ];

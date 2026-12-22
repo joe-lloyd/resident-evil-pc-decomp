@@ -176,6 +176,7 @@ void cerberus_beh_bite(void);        // 0x004999d0
 void cerberus_beh_scd(void);         // 0x00499ab0
 void cerberus_beh_stalk(void);       // 0x00499d90
 void cerberus_beh_attack(void);      // port addition, REB mode: behaviour 13
+void cerberus_beh_dash(void);        // port addition, REB mode: behaviour 14
 
 // ---------------------------------------------------------------------------
 // 0x004d4810 - ONE pointer block read through TWO bases, the same trap the
@@ -189,9 +190,10 @@ void cerberus_beh_attack(void);      // port addition, REB mode: behaviour 13
 // behaviour[n] IS state[n + 5]. Entry [15] was the NULL terminator; behaviour
 // index 10 would land on it, and nothing in the original produces a 10. The
 // port puts REB mode's attack on a person there (behaviour 13, see
-// cerberus_beh_attack) and keeps the terminator after it.
+// cerberus_beh_attack) and its dash (behaviour 14, cerberus_beh_dash), and
+// keeps the terminator after them.
 // ---------------------------------------------------------------------------
-void* const cerberus_states_table[17] = {
+void* const cerberus_states_table[18] = {
     (void*)cerberus_init,          // [0]  one-time init
     (void*)cerberus_behavior_run,  // [1]  behaviour driver
     (void*)cerberus_damaged,       // [2]  hit reaction
@@ -209,7 +211,8 @@ void* const cerberus_states_table[17] = {
     (void*)cerberus_beh_scd,       // [13] = behaviour[8]
     (void*)cerberus_beh_stalk,     // [14] = behaviour[9]
     (void*)cerberus_beh_attack,    // [15] = behaviour[10], port addition
-    NULL                           // [16] terminator
+    (void*)cerberus_beh_dash,      // [16] = behaviour[11], port addition
+    NULL                           // [17] terminator
 };
 void* const* const cerberus_behavior_view = &cerberus_states_table[5];
 
@@ -737,11 +740,23 @@ void cerberus_beh_select_attack(void)
 }
 
 // ---------------------------------------------------------------------------
+// Port addition, REB mode: behavior_flags 14, set by a scene's script. The dog
+// runs straight ahead until the script takes it back: the kennels' pack, in
+// after the meat (tools/rebecca/day/cutscenes.ts, cut-pen).
+// ---------------------------------------------------------------------------
+void cerberus_beh_select_dash(void)
+{
+    cerberus_beh_select_attack();
+    ENTITY->ignore_player_flag = 11;   // -> cerberus_beh_dash
+}
+
+// ---------------------------------------------------------------------------
 // 0x004d4850 - behaviour selector table, indexed by behavior_flags (0..12).
 // The 14th slot in the original is the NULL terminator; nothing in the
-// original produces 13. The port's REB scenes do (cerberus_beh_select_attack).
+// original produces 13 or 14. The port's REB scenes do
+// (cerberus_beh_select_attack, cerberus_beh_select_dash).
 // ---------------------------------------------------------------------------
-void (*const cerberus_behavior_select_tbl[14])(void) = {
+void (*const cerberus_behavior_select_tbl[15])(void) = {
     cerberus_beh_select_patrol,    // [0]  0x00498450
     cerberus_beh_select_patrol,    // [1]
     cerberus_beh_select_patrol,    // [2]
@@ -755,7 +770,8 @@ void (*const cerberus_behavior_select_tbl[14])(void) = {
     cerberus_beh_select_alert,     // [10] 0x00498830
     cerberus_beh_select_alert,     // [11]
     cerberus_beh_select_stalk,     // [12] 0x004988a0
-    cerberus_beh_select_attack     // [13] port addition, REB mode
+    cerberus_beh_select_attack,    // [13] port addition, REB mode
+    cerberus_beh_select_dash       // [14] port addition, REB mode
 };
 
 // ---------------------------------------------------------------------------
@@ -1679,6 +1695,25 @@ void cerberus_beh_scd(void)
 {
     ENTITY->ignore_player_flag = 0;
     Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x100);
+}
+
+// ============================================================================
+// Port addition, REB mode: behaviour 11 (behavior_flags 14) - the dash. The dog
+// runs the way it faces at the chase's top speed, goes for nobody and hurts
+// nobody. It ends when the script sets another behaviour (0x80 to hold it).
+// ============================================================================
+void cerberus_beh_dash(void)
+{
+    if (ENTITY->behavior_flags != 14) {
+        ENTITY->ignore_player_flag = 0;
+        return;
+    }
+    cerberus_speed_up(0x14, 0xF0);
+    Add_speedXZ(0);
+    cerberus_set_turn_anim(0);
+    if ((char)Joint_move(0, ENTITY->animHeader, ENTITY->animBase, 0x200) != 0) {
+        Snd_em(0);   // running loop cue
+    }
 }
 
 // ============================================================================

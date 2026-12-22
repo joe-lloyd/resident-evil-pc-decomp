@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { unpackPak } from '../harness/background.ts';
-import { buildMasks, FRAME_H, FRAME_W, maskPakName } from './masks.ts';
+import { buildMasks, FRAME_H, FRAME_W, maskPakName, withoutMoved } from './masks.ts';
 
 /** A frame with a red box from (100, 50) to (180, 130) at 8 m, the rest open. */
 function scene() {
@@ -77,4 +77,14 @@ test('interleaved near and far pixels survive the packed sprite table, with hole
   }
   assert.equal(p, block.length);
   assert.deepEqual(actual, depth);
+});
+
+test('what a change of state moves is no mask, and what stays put still is', () => {
+  const { background, depth } = scene();
+  // The box's left half swings away; its right half stays.
+  const rgb = background.rgb.slice();
+  for (let y = 50; y < 130; y++) rgb.fill(40, (y * FRAME_W + 100) * 3, (y * FRAME_W + 140) * 3);
+  const kept = withoutMoved(depth, background, { ...background, rgb });
+  const row = [...kept.slice(90 * FRAME_W + 100, 90 * FRAME_W + 180)];
+  assert.deepEqual(row.map((d) => d < Infinity), [...Array(43).fill(false), ...Array(37).fill(true)]);
 });

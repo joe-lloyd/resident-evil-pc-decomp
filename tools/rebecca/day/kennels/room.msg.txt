@@ -11,7 +11,7 @@
 10: \nPaw prints, big ones.\nHeading out to the gate.\p{0}\nAnd toward the house.
 11: \nThe bolt still holds.\p{0}\nI could lure them in with\nmeat.
 12: \nThe pack, bolted into the\nrun.
-13: \nI throw the meat into the\nrun. The pack piles in\nafter it.\p{0}\nI slam the gate and shoot\nthe bolt.
+13: \nI slam the gate and shoot\nthe bolt.
 14: \n\oDana?"
 15: \n\oRebecca. I came in over\nthe wall."
 16: \n\oThe runs are torn open.\nFrom the inside."
@@ -22,3 +22,4 @@
 21: \n\oRebecca, run!"
 22: \n\oDANA!"
 23: \nShe's gone. And now\nthey've seen me.
+24: \nI throw the meat into the\nrun.

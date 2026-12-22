@@ -62,7 +62,8 @@ export async function newGame(link: GameLink, character: Character = 'chris'): P
 export async function settle(
   link: GameLink,
   where: (s: GameState) => boolean = () => true,
-  timeoutMs = 120_000,
+  // A filmed run holds each line: the sleep scene and the credits take 102 s of it, more when the game runs slow.
+  timeoutMs = reading ? 240_000 : 120_000,
 ): Promise<GameState> {
   const deadline = Date.now() + timeoutMs;
   let calm = 0;

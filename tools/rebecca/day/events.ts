@@ -175,7 +175,7 @@ export const EVENTS: readonly RoomEvent[] = [
   {
     step: 'pen-pack', room: 'kennels', use: 'dog-meat', orAllDead: true,
     look: 'The bolt still holds.\nI could lure them in with meat.',
-    done: 'I throw the meat into the run. The pack piles in after it.\nI slam the gate and shoot the bolt.',
+    done: 'I slam the gate and shoot the bolt.',
     after: 'The pack, bolted into the run.',
   },
 ];
