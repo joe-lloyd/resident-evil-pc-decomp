@@ -2716,13 +2716,33 @@ def air(m, most=None):
     return m
 
 
-def overcast_sky(glow=None, brightness=1.0):
+# overcast_sky's colours by hour, and what the air over the land takes on then.
+OVERCAST = {
+    "day": {
+        "clear": ((0.5, 0.48, 0.55), (0.42, 0.42, 0.52), (0.3, 0.33, 0.44), (0.2, 0.23, 0.33)),
+        "edge": (0.68, 0.62, 0.72), "core": (0.12, 0.14, 0.21),
+        "glow": (1.0, 0.84, 0.64), "heart": (1.0, 0.95, 0.85), "horizon": (0.5, 0.48, 0.56), "air": {},
+    },
+    # The sun just gone: slate cloud, its undersides still red to the west.
+    "dusk": {
+        "clear": ((0.3, 0.2, 0.23), (0.22, 0.17, 0.23), (0.12, 0.12, 0.2), (0.07, 0.08, 0.14)),
+        "edge": (0.4, 0.23, 0.23), "core": (0.045, 0.045, 0.08),
+        "glow": (0.95, 0.4, 0.15), "heart": (1.0, 0.6, 0.28), "horizon": (0.27, 0.18, 0.2),
+        "air": {"near": (0.045, 0.05, 0.07), "far": (0.17, 0.13, 0.17), "warm": (0.7, 0.32, 0.15), "mist": (0.17, 0.14, 0.18)},
+    },
+}
+
+
+def overcast_sky(glow=None, brightness=1.0, hour="day"):
     """What the cameras see of the sky: heavy, layered overcast, dark
     grey-blue cores with lilac edges, thinning to haze at the horizon, and a
     warm sun glow breaking through at one edge (toward `glow` (dx, dy) on the
-    floor; the sun's heading if None). Call after time_light: the light on
-    the room stays the hour's, only camera rays see this."""
+    floor; the sun's heading if None). hour: "day" or "dusk" (OVERCAST). Call
+    after time_light: the light on the room stays the hour's, only camera
+    rays see this. Call before backdrop, whose air takes the hour's colours."""
     d = _glow_dir(glow)
+    hue = OVERCAST[hour]
+    AIR.update(hue["air"])
     AIR["glow"] = tuple(d)
     world = bpy.context.scene.world
     nodes, links = world.node_tree.nodes, world.node_tree.links
@@ -2733,7 +2753,7 @@ def overcast_sky(glow=None, brightness=1.0):
     links.new(tc, sep.inputs[0])
     up = sep.outputs["Z"]
     sky = reb.ramp(nodes, links, _nmath(nodes, links, "DIVIDE", up, 0.45, clamp=True),
-                   [(0.0, (0.5, 0.48, 0.55)), (0.12, (0.42, 0.42, 0.52)), (0.5, (0.3, 0.33, 0.44)), (1.0, (0.2, 0.23, 0.33))]).outputs["Color"]
+                   list(zip((0.0, 0.12, 0.5, 1.0), hue["clear"]))).outputs["Color"]
     # The clouds lie on a flat layer overhead, so they close up into long
     # streaks low down, as overcast does.
     flat = nodes.new("ShaderNodeVectorMath")
@@ -2762,7 +2782,7 @@ def overcast_sky(glow=None, brightness=1.0):
     cover = _smooth(nodes, links, body, 0.26, 0.46)
     # Thick cores dark grey-blue, thin edges lit lilac.
     core = _smooth(nodes, links, body, 0.4, 0.64)
-    cloud = _mix(nodes, links, core, (0.68, 0.62, 0.72), (0.12, 0.14, 0.21))
+    cloud = _mix(nodes, links, core, hue["edge"], hue["core"])
     sky = _mix(nodes, links, cover, sky, cloud)
     # The glow: broad and warm, a brighter heart where the sun breaks through.
     toward = nodes.new("ShaderNodeVectorMath")
@@ -2773,10 +2793,10 @@ def overcast_sky(glow=None, brightness=1.0):
     broad = _nmath(nodes, links, "POWER", facing, 8.0)
     heart = _nmath(nodes, links, "POWER", facing, 60.0)
     thin = _nmath(nodes, links, "SUBTRACT", 1.0, _nmath(nodes, links, "MULTIPLY", core, 0.7))
-    sky = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", broad, _nmath(nodes, links, "MULTIPLY", thin, 0.7)), sky, (1.0, 0.84, 0.64))
-    sky = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", heart, 0.85, clamp=True), sky, (1.0, 0.95, 0.85))
+    sky = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", broad, _nmath(nodes, links, "MULTIPLY", thin, 0.7)), sky, hue["glow"])
+    sky = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", heart, 0.85, clamp=True), sky, hue["heart"])
     # Low down everything goes into the haze; below the horizon is mist.
-    horizon = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", broad, 0.6), (0.5, 0.48, 0.56), AIR["warm"])
+    horizon = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", broad, 0.6), hue["horizon"], AIR["warm"])
     sky = _mix(nodes, links, _nmath(nodes, links, "SUBTRACT", 1.0, _smooth(nodes, links, up, -0.01, 0.05)), sky, horizon)
     bg = nodes.new("ShaderNodeBackground")
     links.new(sky, bg.inputs["Color"])
@@ -3356,6 +3376,74 @@ def rough_log(name, a, b, r, m=None, seed=0, stubs=6, sawn=None):
             for q in range(start, start + ring):
                 ob.data.polygons[q].material_index = 1
                 ob.data.polygons[q].use_smooth = False
+    return ob
+
+
+def snapped_trunk(name, x, y, h, r, height, bark, wood, seed=0, lean=(0.0, 0.0)):
+    """A spruce broken off `h` metres up and still standing: its foot flares
+    into the ground, its bark is ridged, and its top is torn, one side left
+    standing in long splinters of pale `wood`. lean: metres the top leans
+    (dx, dy) for each metre up. Returns the object. Give it roots with
+    tree_roots."""
+    rng = random.Random(seed)
+    foot = Vector((x, y, height(x, y)))
+    tilt = Vector((lean[0], lean[1], 1.0))
+    sides = 18
+    tall = rng.uniform(0, math.tau)
+    tear = [h + r * 2.6 * max(0.0, math.cos((math.tau * k / sides - tall) / 1.4)) ** 3 + r * rng.uniform(-0.5, 0.6) for k in range(sides)]
+    v, f, cut = [], [], []
+
+    def ring(level, radius, jag=0.0):
+        for k in range(sides):
+            a = math.tau * k / sides
+            z = level[k] if isinstance(level, list) else level
+            ridge = 1 + 0.12 * noise.noise(Vector((math.cos(a) * 2.5, math.sin(a) * 2.5, seed + z * 0.8))) + 0.05 * math.sin(k * 5 + z * 9)
+            v.append(tuple(foot + tilt * z + Vector((math.cos(a), math.sin(a), 0)) * radius * ridge * (1 - jag * rng.random())))
+    levels = [(-0.6, 1.6), (0.0, 1.45), (0.25, 1.18), (0.7, 1.02)]
+    steps = max(2, int(h / 0.5))
+    levels += [(0.7 + (h - 0.9) * (i + 1) / steps, 1.0 - 0.1 * (i + 1) / steps) for i in range(steps) if h > 1.0]
+    for z, k in levels:
+        ring(z, r * k)
+    ring(tear, r * 0.9, 0.12)
+    for i in range(len(levels)):
+        for k in range(sides):
+            a, b = i * sides + k, i * sides + (k + 1) % sides
+            f.append((a, b, b + sides, a + sides))
+    # The break: the wood inside the bark's rim, torn as unevenly as the rim.
+    rim = len(levels) * sides
+    inner = len(v)
+    ring([z - r * rng.uniform(0.1, 0.9) for z in tear], r * 0.62, 0.3)
+    v.append(tuple(foot + tilt * (h - r * 0.7)))
+    for k in range(sides):
+        n = (k + 1) % sides
+        cut += [len(f), len(f) + 1]
+        f += [(rim + k, rim + n, inner + n, inner + k), (inner + k, inner + n, inner + sides)]
+    # Splinters standing out of it, longest on the side that held on.
+    for _ in range(16):
+        a = tall + rng.gauss(0, 0.9)
+        reach = max(0.0, math.cos((a - tall) / 1.4))
+        root = foot + tilt * (h - r * 0.4) + Vector((math.cos(a), math.sin(a), 0)) * r * rng.uniform(0.25, 0.85)
+        tip = root + tilt * r * rng.uniform(0.8, 1.6 + 3.2 * reach) + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)) * r * 0.35
+        w = r * rng.uniform(0.08, 0.2)
+        k = len(v)
+        v += [tuple(root + Vector((math.cos(b), math.sin(b), 0)) * w) for b in (a, a + 2.1, a + 4.2)] + [tuple(tip)]
+        cut += range(len(f), len(f) + 3)
+        f += [(k, k + 1, k + 3), (k + 1, k + 2, k + 3), (k + 2, k, k + 3)]
+    # Dead branch stubs on the bark.
+    for _ in range(int(h * 2.5)):
+        z, a = rng.uniform(0.5, h), rng.uniform(0, math.tau)
+        out = Vector((math.cos(a), math.sin(a), rng.uniform(-0.3, 0.2)))
+        root = foot + tilt * z + out * r * 0.8
+        k = len(v)
+        w = r * 0.09
+        side = Vector((-math.sin(a), math.cos(a), 0)) * w
+        v += [tuple(root - side), tuple(root + side), tuple(root + Vector((0, 0, w * 2))), tuple(root + out * r * rng.uniform(0.8, 2.6))]
+        f += [(k, k + 1, k + 3), (k + 1, k + 2, k + 3), (k + 2, k, k + 3)]
+    ob = reb.mesh_object(name, v, f, bark)
+    ob.data.materials.append(wood)
+    for q in cut:
+        ob.data.polygons[q].material_index = 1
+        ob.data.polygons[q].use_smooth = False
     return ob
 
 

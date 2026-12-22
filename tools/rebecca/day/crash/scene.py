@@ -52,6 +52,17 @@ X_END = 20.4
 SHIFT = (-1.4, 0.0)
 WALK = [(X1, 7.0, 18.7, 9.0), (18.7, 7.6, X_END, 9.8)]   # x0, y0, x1, y1: the swath
 TRUNK = (19.5, 6.6)              # the trunk with the blade in it
+# The lane she cut coming down: out of the north-west, over the clearing's
+# corner, every spruce in it snapped lower the nearer she came.
+FURROW = [(0.5, 2.6), (3.0, 4.0), (5.2, 5.6), (7.0, 6.9)]
+LANE_FROM, LANE_DIR = Vector((3.6, 3.4)), Vector((-0.77, -0.64)).normalized()
+
+
+def lane(x, y):
+    """How far up her lane (x, y) lies in metres, or None off it."""
+    v = Vector((x, y)) - LANE_FROM
+    along = v.dot(LANE_DIR)
+    return along if along > 0 and abs(v.x * LANE_DIR.y - v.y * LANE_DIR.x) < 2.6 + 0.035 * along else None
 
 
 def height(x, y):
@@ -128,6 +139,7 @@ def burnt_swath(rng, splinter, navy):
     still smouldering, the boot prints through the ash. Returns the
     smoulder's light."""
     char = reb.mat_surface("Charred bark", [(0.0, (0.008, 0.008, 0.008)), (0.65, (0.035, 0.03, 0.026)), (0.85, (0.08, 0.06, 0.045)), (1.0, (0.16, 0.07, 0.03))], scale=7, rough=0.85, bump=0.9)
+    scorched = reb.mat_surface("Scorched wood", [(0.0, (0.02, 0.014, 0.01)), (0.5, (0.09, 0.055, 0.03)), (1.0, (0.24, 0.15, 0.08))], scale=9, rough=0.9, bump=0.5)
     ash = reb.mat_surface("Ash", [(0.0, (0.03, 0.03, 0.03)), (0.5, (0.1, 0.095, 0.09)), (0.85, (0.24, 0.23, 0.22)), (1.0, (0.32, 0.31, 0.3))], scale=1.6, rough=0.95, bump=0.4)
     def burnt(x, y):
         """Ash over the swath, its ragged edge dipping under the grass."""
@@ -143,11 +155,10 @@ def burnt_swath(rng, splinter, navy):
              (21.0, 4.6, 4.0), (23.8, 12.2, 2.4), (25.0, 6.2, 1.6), (25.2, 11.2, 3.2), (16.8, 4.4, 4.2), (22.8, 4.2, 3.4), (19.0, 4.4, 2.0)]
     for x, y, h in snags:
         z = height(x, y)
-        r = rng.uniform(0.16, 0.26)
-        lean = (rng.uniform(-0.15, 0.25), rng.uniform(-0.1, 0.1))
+        r = rng.uniform(0.18, 0.28)
+        lean = (rng.uniform(-0.06, 0.12), rng.uniform(-0.05, 0.05))
         top = (x + lean[0] * h, y + lean[1] * h, z + h)
-        reb.wall(kit.rod("Snapped trunk", char, (x, y, z - 0.2), top, r, 9), "circle")
-        reb.prim("cone", "Splintered top", splinter, (top[0], top[1], top[2] + 0.18), (r * 2.2, r * 2.2, 0.4), rot=(0, 0.2, rng.uniform(0, 3)), segments=7, top=0.1)
+        reb.wall(kit.snapped_trunk("Snapped trunk", x, y, h, r, height, char, scorched, seed=round(x * 31 + y * 7), lean=lean), "circle")
         if h < 3.0 and rng.random() < 0.8:
             a = rng.uniform(-0.5, 0.5)
             ln = rng.uniform(3.0, 6.0)
@@ -155,12 +166,12 @@ def burnt_swath(rng, splinter, navy):
             ex, ey = bx + math.cos(a) * ln, by + math.sin(a) * ln * 0.6
             if (y < 7.0 and ey > 6.6) or (y > 9.5 and ey < 10.2):
                 ey = by
-            kit.rod("Fallen top", char, (bx, by, height(bx, by) + 0.25), (ex, ey, height(ex, ey) + 0.12), r * 0.8, 8)
+            kit.rough_log("Fallen top", (bx, by, height(bx, by) + 0.2), (ex, ey, height(ex, ey) + 0.06), r * 0.8, char, seed=round(x * 13 + y), stubs=12)
+    kit.tree_roots(rng, [(Vector((x, y, height(x, y) - 0.1)), 12) for x, y, _ in snags] + [(Vector((*TRUNK, height(*TRUNK) - 0.1)), 15)], height, lambda x, y: burnt(x, y) > height(x, y))
     # The blade, sunk in a big trunk north of the path, its yellow tip out over the ash.
     tx, ty = TRUNK
     tz = height(tx, ty)
-    reb.wall(kit.rod("Trunk with the blade", char, (tx, ty, tz - 0.2), (tx + 0.1, ty, tz + 4.4), 0.34, 12), "circle")
-    reb.prim("cone", "Splintered top", splinter, (tx + 0.1, ty, tz + 4.6), (0.75, 0.75, 0.5), rot=(0, 0.1, 0.5), segments=8, top=0.1)
+    reb.wall(kit.snapped_trunk("Trunk with the blade", tx, ty, 4.4, 0.34, height, char, scorched, seed=5, lean=(0.02, 0.0)), "circle")
     a = math.radians(196)
     ln = 2.7
     c = Vector((tx + math.cos(a) * (ln / 2 - 0.25), ty + math.sin(a) * (ln / 2 - 0.25), tz + 1.75))
@@ -171,7 +182,7 @@ def burnt_swath(rng, splinter, navy):
     for k in range(5):
         reb.prim("cube", "Bark chip", char, (tx - 0.6 - rng.uniform(0, 0.8), ty + rng.uniform(-0.3, 0.3), tz + 0.02), (0.12, 0.06, 0.02), rot=(0, 0, rng.uniform(0, 3)))
     # The smouldering trunk south of the path: embers in its split, smoke off it.
-    kit.rod("Smouldering trunk", char, (17.3, 10.6, height(17.3, 10.6) + 0.3), (20.2, 11.1, height(20.2, 11.1) + 0.3), 0.32, 12)
+    kit.rough_log("Smouldering trunk", (17.3, 10.6, height(17.3, 10.6) + 0.24), (20.2, 11.1, height(20.2, 11.1) + 0.2), 0.34, char, seed=9, stubs=7)
     ember_m = reb.mat_emit("Smoulder", (1.0, 0.28, 0.05), 6)
     for k in range(9):
         t = rng.uniform(0.2, 0.8)
@@ -225,8 +236,9 @@ def build():
     gauze = reb.mat_surface("Bloody gauze", [(0.0, (0.5, 0.48, 0.42)), (0.55, (0.45, 0.4, 0.35)), (0.7, (0.25, 0.02, 0.01)), (1.0, (0.12, 0.005, 0.004))], scale=18, bump=0.2)
 
     # ---- Ground: the clearing, the furrow it ploughed, scorched earth under the engine.
-    reb.terrain("Clearing", kit.dirtied(mat("grass"), 0.5, scale=0.6), (-14, 33), (-12, 30), height, step=0.5)
-    kit.path_strip("Furrow", mat("mud"), [(0.5, 2.6), (3.0, 4.0), (5.2, 5.6), (7.0, 6.9)], height, width=0.7, wobble=0.35, lift=0.012)
+    # The ground runs on under every tree, out to where the backdrop's land takes over.
+    reb.terrain("Clearing", mat("grassed earth"), (-46, 66), (-46, 62), height, step=0.7)
+    kit.path_strip("Furrow", mat("mud"), FURROW, height, width=0.7, wobble=0.35, lift=0.012)
     kit.path_strip("Skid scar", mat("dirt"), [(1.5, 4.4), (4.0, 5.7), (6.6, 7.9)], height, width=0.25, lift=0.01)
     kit.splat("Scorched earth", mat("black"), (11.2, 7.1, height(11.2, 7.1)), 1.3, seed=5, stretch=(1.4, 1.0), lumps=0.5)
     kit.splat("Fuel pool", fuel, (10.4, 8.9, height(10.4, 8.9)), 0.55, seed=6, stretch=(1.6, 0.8))
@@ -437,11 +449,27 @@ def build():
         kit.splat(f"Boot print {i}", mat("mud"), (x, y, gz(x, y)), 0.07, rot=(0, 0, -0.25), seed=30 + i, stretch=(1.5, 0.6), lumps=0.2)
     kit.drag_trail("Blood drips", mat("blood"), [(9.4, 9.8), (11.0, 9.9), (13.0, 9.4)], width=0.08, seed=17, height=gz)
 
-    # ---- Where it came in: spruces snapped off, one fallen along the north-west edge.
-    for x, y, h in ((1.0, 3.2, 2.4), (0.0, 1.8, 3.1), (3.4, 1.0, 1.6), (-1.0, 4.5, 2.0)):
-        kit.rod("Snapped trunk", mat("bark"), (x, y, height(x, y) - 0.1), (x, y, height(x, y) + h), 0.22, 9)
-        reb.prim("cone", "Splintered top", splinter, (x, y, height(x, y) + h + 0.2), (0.4, 0.4, 0.45), segments=7, top=0.15)
-    log = kit.rod("Fallen spruce", mat("bark"), (2.6, 2.4, 0.3), (7.8, 1.6, 0.28), 0.3, 10)
+    # ---- Where it came in: her lane of snapped spruces, one fallen along the north-west edge.
+    bark = kit.spruce_bark("Spruce bark")
+    broken = [(1.0, 3.2, 2.4), (0.0, 1.8, 3.1), (3.4, 1.0, 1.6), (-1.0, 4.5, 2.0)]
+    while len(broken) < 24:
+        x, y = rng.uniform(-34, 2), rng.uniform(-30, 3)
+        far = lane(x, y)
+        if far is None or far < 6 or any((x - bx) ** 2 + (y - by) ** 2 < 5 for bx, by, _ in broken):
+            continue
+        broken.append((x, y, 1.6 + 0.11 * far + rng.uniform(-0.6, 0.9)))
+    for i, (x, y, h) in enumerate(broken):
+        kit.snapped_trunk("Snapped trunk", x, y, h, rng.uniform(0.22, 0.3), height, bark, splinter, seed=40 + i, lean=(rng.uniform(0.0, 0.07), rng.uniform(0.0, 0.05)))
+    kit.tree_roots(rng, [(Vector((x, y, height(x, y) - 0.1)), 13) for x, y, _ in broken], height)
+    # The tops that came off them, thrown the way she was going.
+    for i in range(9):
+        x, y = LANE_FROM + LANE_DIR * rng.uniform(5, 30) + Vector((LANE_DIR.y, -LANE_DIR.x)) * rng.uniform(-2.4, 2.4)
+        a, ln = math.atan2(-LANE_DIR.y, -LANE_DIR.x) + rng.uniform(-0.5, 0.5), rng.uniform(3.5, 7.0)
+        ex, ey = x + math.cos(a) * ln, y + math.sin(a) * ln
+        if ex > 0.5 and ey > 0.5:
+            continue
+        kit.rough_log(f"Thrown top {i}", (x, y, height(x, y) + 0.12), (ex, ey, height(ex, ey) + 0.1), rng.uniform(0.14, 0.2), bark, seed=70 + i, stubs=14)
+    log = kit.rough_log("Fallen spruce", (2.6, 2.4, 0.24), (7.8, 1.6, 0.2), 0.32, bark, seed=8, stubs=9)
     reb.mask(log)
     bv, bf = [], []
     for i in range(70):
@@ -455,13 +483,23 @@ def build():
         q = (p[0] + rng.uniform(-0.8, 0.8), p[1] + rng.uniform(-0.8, 0.8))
         kit.rod("Broken branch", mat("bark"), (p[0], p[1], gz(*p) + 0.04), (q[0], q[1], gz(*q) + 0.06), rng.uniform(0.02, 0.05), 5)
 
-    # ---- The forest round it, the grass in the clearing.
+    # ---- The forest round it, thick, its trunks in rows back into the dark; the grass under it all.
     cams = ((16.3, 10.2), (1.0, 1.3), (3.0, 13.4), (6.3, 10.6), (15.6, 13.6), (13.8, 2.5))
 
     def keep_out(x, y):
         return (X0 - 1.0 < x < X1 + 1.0 and Y0 - 1.0 < y < Y1 + 1.0) or (x > X1 - 1 and 6.5 < y < 10.5) or (x < 4 and y < 4.5) or any((x - cx) ** 2 + (y - cy) ** 2 < 6 for cx, cy in cams) or (15.5 < x < 25.5 and 3.8 < y < 13.0) or any((x - cx) ** 2 + (y - cy) ** 2 < 16 for cx, cy in ((15.2, 12.8), (23.4, 8.6)))
-    kit.forest(rng, height, keep_out, (-10, -9, 29, 25), count=95, ferns=30, needles=500, dead=0.08)
-    kit.forest(rng, height, lambda x, y: -6 < x < 25 and -5 < y < 21, (-26, -24, 45, 40), count=70, spacing=3.0, tall=(15, 22), ferns=0, needles=0)
+    def no_tree(x, y):
+        return keep_out(x, y) or lane(x, y) is not None
+
+    kit.forest(rng, height, no_tree, (-9, -8, 29, 25), count=170, spacing=1.35, tall=(13, 20), ferns=60, needles=700, dead=0.04)
+    kit.forest(rng, height, lambda x, y: no_tree(x, y) or (-9 < x < 29 and -8 < y < 25), (-30, -28, 50, 46), count=330, spacing=1.7, tall=(15, 23), ferns=0, needles=0)
+    kit.far_spruces(rng, height, keep_out=lambda x, y: -30 < x < 50 and -28 < y < 46 or lane(x, y) is not None, count=1100, area=(-66, -66, 86, 82))
+
+    def bare(x, y):
+        """Where no grass grows: under her, the ground she ploughed, the ash."""
+        return (6.4 < x < 12.6 and 6.2 < y < 8.8) or kit.path_distance(x, y, [FURROW]) < 0.4 or (x > 15.6 and 5.6 < y < 11.0) or (x - 11.2) ** 2 + (y - 7.1) ** 2 < 2.2
+    kit.grass_ground(rng, (-4, -4, 24, 20), height, keep_out=bare, per_m2=22)
+    kit.grass_ground(rng, (-24, -22, 40, 36), height, keep_out=lambda x, y: -4 < x < 24 and -4 < y < 20, per_m2=5)
 
     def turf(r):
         while True:
@@ -470,13 +508,17 @@ def build():
                 return x, y
     grass = kit.meadow(rng, 2200, turf, height)
     kit.meadow(rng, 300, lambda r: (r.uniform(X0 - 1, X1 + 1), r.uniform(Y0 - 1, Y1 + 1)), height, mat("dead grass"))
-    rv, rf = [], []
-    for (x, y, r) in ((1.0, 12.0, 0.7), (17.8, 12.8, 0.6), (4.5, 14.6, 0.5), (17.6, 2.6, 0.8)):
-        reb.boulder(rng, (x, y, height(x, y)), r, rv, rf)
-    reb.mesh_object("Rocks", rv, rf, mat("rock"))
+    kit.rocks("Rocks", rng, [(1.0, 12.0, 0.7), (17.8, 12.8, 0.6), (4.5, 14.6, 0.5), (17.6, 2.6, 0.8)], height, mat("rock"))
 
-    # ---- Light: the sun gone down behind the trees in the west, a red sky; the embers and the flare.
+    # ---- Light: the sun gone down up her lane, the last red under heavy cloud; the embers and the flare.
     kit.time_light("dusk", sun_heading=275, sun_energy=2.4)
+    kit.overcast_sky(glow=(LANE_DIR.x, LANE_DIR.y * 0.7), hour="dusk")
+
+    def far_land(x, y, z):
+        w = max(0.0, min(1.0, (130.0 - math.hypot(x - 10.0, y - 8.0)) / 70.0))
+        return z + (height(x, y) - z) * w * w * (3 - 2 * w)
+    kit.backdrop((10.0, 8.0, 3.0), spread=360, below=-30.0, near=62.0, forest_to=1500.0, trees=70000,
+                 keep_out=lambda x, y: math.hypot(x - 10.0, y - 8.0) < 66 or (lane(x, y) or 999) < 110, shape=far_land, mist=25.0, rng=random.Random(9))
     reb.spot("Last light", (-8.0, 6.0, 9.0), (10.0, 8.0, 0.0), 1800, (1.0, 0.42, 0.22), 45, 0.8, 1.5)
     reb.spot("Sky fill", (14.0, 18.0, 14.0), (9.0, 7.0, 0.0), 1400, (0.45, 0.5, 0.8), 70, 0.9, 3.0)
     embers = reb.point("Engine embers", H(1.4, 0.2, 2.75), 60, (1.0, 0.35, 0.08), 0.2)
