@@ -230,12 +230,6 @@ const SURFACE_DEPTH_ROOMS: ReadonlySet<string> = new Set([
   'lower-yard', 'crash', 'estate-wall', 'kennels', 'cellar', 'crawl',
 ]);
 
-/** Changes of state that move what a mask would be cut from, by room (room.ts moves). */
-const MOVES: Readonly<Record<string, readonly string[]>> = {
-  // The sound gate's open leaf, which stayed in the picture once it was shut.
-  kennels: ['pen-pack'],
-};
-
 /** Areas a camera is given by hand, by room (camera-zones.ts CameraFloor). */
 const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   // The run from the pylon path to the lower station's door stays in the
@@ -342,7 +336,6 @@ export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, h
   inside,
   cameraDepth: SURFACE_DEPTH_ROOMS.has(slug) ? 'zall' : 'depth',
   cameraHints: CAMERA_HINTS[slug],
-  moves: MOVES[slug],
   cameraCover: CAMERA_COVER[slug],
   // Coming back from the phone, cut to the north wall before she can open the box.
   cameraFloor: slug === 'booth' ? [

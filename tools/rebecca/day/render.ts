@@ -8,9 +8,10 @@
 // --records renders nothing: it writes the scene's room.json alone (doors,
 // checks, items) into day/<slug>/renders/, for a change to what the scene
 // records rather than to its pictures.
-// --zall renders every surface's depth alone (cam<N>.zall.png), for the masks
-// worked out from where she can stand (masks.ts occluders), over the room's
-// renders already here.
+// --zall renders every surface's depth alone (cam<N>.zall.png, and
+// cam<N>.s-<step>.zall.png after each change of state), for the masks worked
+// out from where she can stand (masks.ts occluders), over the room's renders
+// already here. Run it after --states: that renders no depth.
 // --states renders the scene's changes of state alone (kit.Room.state), over
 // the backgrounds already in day/<slug>/renders/: the scene must otherwise be
 // as it was when they were rendered. With --preview they go to the preview

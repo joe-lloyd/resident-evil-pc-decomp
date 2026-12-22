@@ -48,8 +48,17 @@ function parse(file: Uint8Array) {
     }
     layers.push({ ...head, frames });
   }
-  assert.equal(p, file.length, 'the file ends after its last layer');
-  return { magic: String.fromCharCode(...file.subarray(0, 4)), layers };
+  const clears = [];
+  const clearCount = v.getUint16(p, true);
+  p += 2;
+  for (let i = 0; i < clearCount; i++) {
+    const n = v.getUint16(p + 4, true);
+    const rects = Array.from({ length: n }, (_, r) => [0, 2, 4, 6].map((k) => v.getUint16(p + 6 + r * 8 + k, true)));
+    clears.push({ bank: file[p]!, bit: file[p + 1]!, value: file[p + 2]!, rects });
+    p += 6 + n * 8;
+  }
+  assert.equal(p, file.length, 'the file ends after its last clear');
+  return { magic: String.fromCharCode(...file.subarray(0, 4)), layers, clears };
 }
 
 test('a swing keeps the same period inside a longer light cycle and respects a slower authored pace', () => {
@@ -122,4 +131,13 @@ test('a change as it happens plays once, on a lock flag, from the moment it turn
 
 test('a lock flag past the bank is refused', () => {
   assert.throws(() => buildAnim(frame(), [{ frames: [flame(1)], ticks: 0, when: { bank: 2, bit: 64, value: true } }]), /out of range/);
+});
+
+test('where a change takes the scenery away, the file clears the masks while its flag stands', () => {
+  const when = { bank: 1, bit: 112, value: true } as const;
+  const at = (x: number, y: number) => (x >= 41 && x < 44 && y >= 7 && y < 12) || (x === 300 && y === 239);
+  const pixels = Array.from({ length: W * H }, (_, i) => at(i % W, Math.floor(i / W)));
+  const nothing = pixels.map(() => false);
+  const file = buildAnim(frame(), [{ frames: [flame(0)], ticks: 0, when }], [{ when, pixels }, { when: { ...when, bit: 3 }, pixels: nothing }])!;
+  assert.deepEqual(parse(file).clears, [{ bank: 1, bit: 112, value: 1, rects: [[41, 7, 3, 5], [300, 239, 1, 1]] }]);
 });

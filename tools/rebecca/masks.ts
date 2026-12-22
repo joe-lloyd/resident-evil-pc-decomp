@@ -162,29 +162,16 @@ export interface CameraMasks {
   readonly sprites: readonly MaskSprite[];
 }
 
-/** Masks for one camera. `depth` is view-space Z per frame pixel, Infinity where nothing is in front. */
-/** A colour this far apart, in any channel, is a different surface; the renders of one room repeat to within 2. */
-const MOVED = 2;
-/** How far round a changed pixel the change reaches, in pixels: a dark corner of what moved can match what is behind it. */
-const REACH = 3;
-
 /**
- * The depths without what a change of state moves: a mask is cut from the
- * picture before it, so the thing's old place would be painted over the
- * picture after it. `after` is that picture.
+ * The mask pixels a change of state takes the scenery from: what hid her
+ * there is gone, and only something further off is left. `before` and `after`
+ * are the depths of every surface.
  */
-export function withoutMoved(depth: Float32Array, before: Image, after: Image): Float32Array {
-  const out = depth.slice();
-  for (let i = 0; i < out.length; i++) {
-    if (![0, 1, 2].some((k) => Math.abs(before.rgb[i * 3 + k]! - after.rgb[i * 3 + k]!) > MOVED)) continue;
-    const [x, y] = [i % FRAME_W, Math.floor(i / FRAME_W)];
-    for (let v = Math.max(0, y - REACH); v <= Math.min(FRAME_H - 1, y + REACH); v++) {
-      for (let u = Math.max(0, x - REACH); u <= Math.min(FRAME_W - 1, x + REACH); u++) out[v * FRAME_W + u] = Infinity;
-    }
-  }
-  return out;
+export function takenAway(masked: Float32Array, before: Float32Array, after: Float32Array): boolean[] {
+  return Array.from(masked, (d, i) => d < Infinity && after[i]! > before[i]! + SORT_STEP);
 }
 
+/** Masks for one camera. `depth` is view-space Z per frame pixel, Infinity where nothing is in front. */
 export function buildMasks(background: Image, depth: Float32Array): CameraMasks {
   if (background.width !== FRAME_W || background.height !== FRAME_H || depth.length !== FRAME_W * FRAME_H) {
     throw new Error(`masks need a ${FRAME_W}x${FRAME_H} frame`);
