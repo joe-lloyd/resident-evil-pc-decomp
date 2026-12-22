@@ -62,7 +62,7 @@ def lane(x, y):
     """How far up her lane (x, y) lies in metres, or None off it."""
     v = Vector((x, y)) - LANE_FROM
     along = v.dot(LANE_DIR)
-    return along if 0 < along < 62 and abs(v.x * LANE_DIR.y - v.y * LANE_DIR.x) < 2.6 + 0.035 * along else None
+    return along if 0 < along < 62 and abs(v.x * LANE_DIR.y - v.y * LANE_DIR.x) < 4.2 + 0.13 * along else None
 
 
 def fall(x, y):
