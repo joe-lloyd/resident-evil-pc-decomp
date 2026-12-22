@@ -46,6 +46,8 @@ export class GameLink {
   readonly sent = new Set<(line: string) => void>();
   /** Settles when the game closes the connection or exits. */
   readonly closed: Promise<void>;
+  /** Why nothing more will come, once the link has closed. */
+  private gone: Error | undefined;
   /** Set when we close it ourselves, so only an unasked close is reported. */
   private ending = false;
 
@@ -60,7 +62,8 @@ export class GameLink {
     this.closed = new Promise((resolve) =>
       socket.once('close', () => {
         if (!this.ending) console.log(`test link closed: ${why}`);
-        for (const w of this.waiters.splice(0)) w.reject(new Error(`test link closed: ${why}`));
+        this.gone = new Error(`test link closed: ${why}`);
+        for (const w of this.waiters.splice(0)) w.reject(this.gone);
         resolve();
       }),
     );
@@ -145,6 +148,7 @@ export class GameLink {
   }
 
   private waitReply(test: (r: Reply) => boolean, timeoutMs: number, label: string): Promise<Reply> {
+    if (this.gone) return Promise.reject(this.gone);
     return new Promise((resolve, reject) => {
       const waiter: Waiter = {
         test,

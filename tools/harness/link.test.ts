@@ -18,5 +18,7 @@ test('a command fails at once when the game goes away, however long a stall may 
   const link = await GameLink.connect((game.address() as net.AddressInfo).port);
   const asked = performance.now();
   await assert.rejects(link.state(), /test link closed/);
+  await link.closed;
+  await assert.rejects(link.state(), /test link closed/); // asked after it went, as a crash report does
   assert.ok(performance.now() - asked < 1000);
 });
