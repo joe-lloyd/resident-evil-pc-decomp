@@ -62,11 +62,24 @@ def lane(x, y):
     """How far up her lane (x, y) lies in metres, or None off it."""
     v = Vector((x, y)) - LANE_FROM
     along = v.dot(LANE_DIR)
-    return along if 0 < along < 46 and abs(v.x * LANE_DIR.y - v.y * LANE_DIR.x) < 2.6 + 0.035 * along else None
+    return along if 0 < along < 62 and abs(v.x * LANE_DIR.y - v.y * LANE_DIR.x) < 2.6 + 0.035 * along else None
+
+
+def fall(x, y):
+    """How far the ground has dropped up her lane: she came in over the lip of
+    the valley, so past the first broken trunks it falls away and the sky and
+    the far hills show over the treetops below."""
+    v = Vector((x, y)) - LANE_FROM
+    along = v.dot(LANE_DIR)
+    if along < 13:
+        return 0.0
+    w = max(0.0, min(1.0, (along / v.length - 0.4) / 0.42))
+    return min(34.0, 0.46 * (along - 13) ** 2 / (along - 5)) * w * w * (3 - 2 * w)
 
 
 def height(x, y):
-    """Flat in the clearing, rising into the forest on every side."""
+    """Flat in the clearing, rising into the forest on every side but the
+    north-west, where it falls away."""
     h = 0.05 * noise.noise(Vector((x * 0.4, y * 0.4, 3)))
     dx = max(0.0, X0 - 0.5 - x, x - X1 - 0.5)
     if x > X1:
@@ -75,7 +88,8 @@ def height(x, y):
         dx = min(dx, max(0.0, x - X_END - 1.0) + off)
     dy = max(0.0, Y0 - 0.5 - y, y - Y1 - 0.5)
     d = math.hypot(dx, dy)
-    return h + 0.07 * d + 0.4 * noise.noise(Vector((x * 0.15, y * 0.15, 1))) * min(1.0, d / 3)
+    down = fall(x, y)
+    return h - down + 0.07 * d * max(0.0, 1 - down / 3) + 0.4 * noise.noise(Vector((x * 0.15, y * 0.15, 1))) * min(1.0, d / 3)
 
 
 def smoke_mat():
@@ -482,7 +496,14 @@ def build():
         t = rng.uniform(0.25, 1.0)
         p = Vector((2.6, 2.4, 0.4)).lerp(Vector((8.6, 1.5, 0.4)), t)
         a = rng.uniform(0, 2 * math.pi)
-        reb.card(bv, bf, p, Vector((math.cos(a) * 0.3, math.sin(a), 0.4)).normalized(), Vector((0, 0, 1)), 0.25, 0.9 * (1.2 - t), 0.4)
+        out = Vector((math.cos(a) * 0.5 + 0.4, math.sin(a), rng.uniform(0.0, 0.5))).normalized()
+        reach = 1.5 * (1.15 - t)
+        for k in range(12):
+            u = (k + 1) / 12
+            q = p + out * reach * u - Vector((0, 0, 0.35 * u * u))
+            for _ in range(3):
+                spread = Vector((rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8), rng.uniform(-0.2, 0.2)))
+                reb.card(bv, bf, q, (out + spread).normalized(), Vector((0, 0, 1)), rng.uniform(0.08, 0.15), rng.uniform(0.2, 0.36) * (1.2 - 0.5 * u), 0.6)
     reb.mesh_object("Fallen spruce boughs", bv, bf, mat("needles"))
     for i in range(10):
         p = (rng.uniform(1.5, 8.5), rng.uniform(2.3, 5.0))
@@ -503,7 +524,7 @@ def build():
     # Up past the end of her lane, where the sky shows between the crowns.
     def up_lane(x, y):
         v = Vector((x, y)) - LANE_FROM
-        return 44 < v.length < 150 and v.normalized().dot(LANE_DIR) > 0.7
+        return 60 < v.length < 150 and v.normalized().dot(LANE_DIR) > 0.7
     kit.spruce_stand(rng, height, lambda x, y: not up_lane(x, y) or (x > -62 and y > -60), (-130, -130, -10, 0), count=420, spacing=2.6, tall=(13, 20))
 
     def bare(x, y):
