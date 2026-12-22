@@ -255,7 +255,7 @@ X0, X1, Y0, Y1 = C[0] - CATWALK, C[0] + CATWALK, C[1] - CATWALK, C[1] + CATWALK
 CW = tower_hw(TOWER_CAB) - 0.1          # the cab wall, from the centre
 DOOR = (0.3, 1.1)
 SMOKE_DIR = Vector((0.72, -0.69, 0.0)).normalized()
-MANSION_DIR = Vector((0.95, 0.3, 0.0)).normalized()
+MANSION_DIR = Vector((1.0, 0.03, 0.0)).normalized()
 CAMS = [(C[0] - 2.05, C[1] - 2.05, 2.15), (C[0] + 2.05, C[1] + 2.05, 2.15), (C[0] - 4.6, C[1] + 4.4, 2.3), (C[0] - 4.2, C[1] - 3.9, 2.3)]
 
 
@@ -278,15 +278,15 @@ def low_sun(heading, elevation, energy, rgb=(1.0, 0.7, 0.42)):
     sun.data.color = rgb
     bpy.context.view_layer.update()
     kit._sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
-    kit.overcast_sky(brightness=0.9)
+    kit.overcast_sky(brightness=0.8)
     return sun
 
 
-def smoke_column(base, puffs=22, rise=150.0, lean=Vector((40.0, 10.0, 0.0))):
+def smoke_column(base, puffs=30, rise=230.0, lean=Vector((70.0, 18.0, 0.0))):
     """Smoke climbing out of the trees: puffs that rise and swell and loop.
     Returns the pose function for Anim.custom."""
     m, nodes, links, bsdf = reb.nodes_material("Smoke")
-    bsdf.inputs["Base Color"].default_value = (0.16, 0.15, 0.14, 1)
+    bsdf.inputs["Base Color"].default_value = (0.075, 0.078, 0.085, 1)
     bsdf.inputs["Roughness"].default_value = 1.0
     clear = nodes.new("ShaderNodeBsdfTransparent")
     mix = nodes.new("ShaderNodeMixShader")
@@ -338,12 +338,17 @@ def smoke_column(base, puffs=22, rise=150.0, lean=Vector((40.0, 10.0, 0.0))):
 # The land the tower looks out on: the hill it stands on falls away into a
 # deep valley, and long wooded ranges roll off into the haze past it.
 EYE = (C[0], C[1], 2.0)
+OUT = Vector((0.97, -0.25, 0.0)).normalized()   # out past the north catwalk, where the smoke is
+# Degrees from OUT, and how high each crest stands there: a spur from either
+# side crossing low in the middle, so the valley opens where she looks.
 RANGES = [
-    {"at": 1050, "depth": 520, "rise": -2.4, "roll": 1.5},
-    {"at": 2300, "depth": 1000, "rise": -0.4, "roll": 1.4},
-    {"at": 4300, "depth": 1700, "rise": 1.1, "roll": 1.2},
-    {"at": 7800, "depth": 2700, "rise": 2.1, "roll": 1.0},
-    {"at": 13000, "depth": 3200, "rise": 2.9, "roll": 0.8},
+    {"at": 340, "depth": 230, "roll": 0.8, "rise": [(-120, -6), (-60, -4.5), (-36, -7), (-14, -17), (10, -24), (150, -24)]},
+    {"at": 540, "depth": 340, "roll": 0.8, "rise": [(-120, -22), (12, -21), (30, -13), (52, -6), (90, -4.5), (150, -6)]},
+    {"at": 1080, "depth": 500, "roll": 0.5, "rise": [(-150, -3.5), (-45, -3.2), (-17, -4.4), (6, -7.5), (26, -6.5), (60, -3), (150, -3.5)]},
+    {"at": 2250, "depth": 1000, "roll": 0.7, "rise": [(-150, -0.8), (-20, -1.6), (12, -3.2), (50, -0.8), (150, -1)]},
+    {"at": 4300, "depth": 1700, "roll": 1.0, "rise": 0.3},
+    {"at": 7800, "depth": 2700, "roll": 1.2, "rise": 1.7},
+    {"at": 13000, "depth": 3200, "roll": 1.2, "rise": 2.9},
 ]
 SMOKE_AT = Vector((*C, 0.0)) + SMOKE_DIR * 230
 MANSION_AT = Vector((*C, 0.0)) + MANSION_DIR * 860
@@ -566,24 +571,25 @@ def build():
     def in_view(x, y):
         """The lines down the slope to the smoke and to the house."""
         v = Vector((x - C[0], y - C[1], 0.0))
-        return 0 < v.length < 90 and any(v.normalized().dot(d) > 0.96 for d in (SMOKE_DIR, MANSION_DIR))
+        return 0 < v.length < 45 and any(v.normalized().dot(d) > 0.96 for d in (SMOKE_DIR, MANSION_DIR))
 
     def clearing(x, y):
         return max(abs(x - C[0] - 3.0), abs(y - C[1] + 0.5)) < 11.5
     # Thick over the whole hill; younger where she looks out, so the crowns
-    # stay under the rail. Full trees near the tower, cheaper ones past them.
-    def near(x, y):
-        return math.hypot(x - C[0], y - C[1]) < 31
-    kit.forest(rng, height, lambda x, y: clearing(x, y) or in_view(x, y) or not near(x, y), (C[0] - 31, C[1] - 31, C[0] + 31, C[1] + 31), count=260, spacing=1.7, tall=(12, 18), ferns=40, needles=300, dead=0.02)
-    kit.forest(rng, height, lambda x, y: clearing(x, y) or not in_view(x, y) or not near(x, y), (C[0] - 10, C[1] - 31, C[0] + 31, C[1] + 25), count=60, spacing=1.7, tall=(7, 11), ferns=0, needles=0)
-    kit.far_spruces(rng, height, lambda x, y: math.hypot(x - C[0], y - C[1]) < 29, count=950, area=(C[0] - 62, C[1] - 62, C[0] + 62, C[1] + 62))
+    # stay under the rail.
+    def off(x, y):
+        return math.hypot(x - C[0], y - C[1])
+    around = (C[0] - 86, C[1] - 86, C[0] + 86, C[1] + 86)
+    kit.spruce_stand(rng, height, lambda x, y: clearing(x, y) or in_view(x, y) or off(x, y) > 40, (C[0] - 40, C[1] - 40, C[0] + 40, C[1] + 40), count=420, spacing=1.9, tall=(12, 18))
+    kit.spruce_stand(rng, height, lambda x, y: clearing(x, y) or not in_view(x, y) or off(x, y) > 40, (C[0] - 10, C[1] - 40, C[0] + 40, C[1] + 30), count=120, spacing=1.7, tall=(6, 10))
+    kit.spruce_stand(rng, height, lambda x, y: not 40 < off(x, y) < 86, around, count=1300, spacing=2.4, tall=(12, 19))
 
     def no_pine(x, y):
-        if max(abs(x - C[0]), abs(y - C[1])) < 56:
+        if off(x, y) < 84:
             return True
         # The scar where the helicopter came down, and the mansion's grounds.
         return math.hypot(x - SMOKE_AT.x, y - SMOKE_AT.y) < 9 or math.hypot(x - MANSION_AT.x, y - MANSION_AT.y) < 75
-    land = kit.backdrop(EYE, spread=360, ranges=RANGES, below=-150.0, near=58.0, forest_to=2200.0, trees=110000,
+    land = kit.backdrop(EYE, (OUT.x, OUT.y), spread=360, ranges=RANGES, below=-150.0, near=82.0, forest_to=2200.0, trees=110000,
                         keep_out=no_pine, shape=hill_into_valley, terraces=[(MANSION_AT.x, MANSION_AT.y, 130.0)], mist=30.0, rng=random.Random(47))
     smoke = smoke_column(Vector((SMOKE_AT.x, SMOKE_AT.y, land(SMOKE_AT.x, SMOKE_AT.y))))
     # The Spencer mansion, its front turned toward the tower.

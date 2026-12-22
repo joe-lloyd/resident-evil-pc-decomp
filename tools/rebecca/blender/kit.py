@@ -2157,6 +2157,46 @@ def forest(rng, height, keep_out, area, count=70, spacing=1.6, tall=(11, 19), fe
     return bases
 
 
+def spruce_stand(rng, height, keep_out, area, count, spacing=2.2, tall=(13, 21), kinds=9):
+    """A whole wood of full spruces that costs little: `kinds` trees are
+    built, and every tree in the wood is one of them again, turned and scaled,
+    sharing its mesh. For the trees past a room's own (forest(), whose trees
+    are each their own and have roots), where far_spruces' cones would show.
+    Returns the trunk bases."""
+    protos = []
+    for i in range(kinds):
+        h = tall[0] + (tall[1] - tall[0]) * i / max(1, kinds - 1)
+        v, f = [], []
+        reb.conifer(random.Random(500 + i), Vector((0, 0, 0)), h, v, f)
+        trunk = reb.trunks("Spruce trunk", mat("bark"), [(Vector((0, 0, 0)), h)]) or bpy.data.objects["Spruce trunk"]
+        cut, k = len(f), len(v)
+        v += [tuple(p.co) for p in trunk.data.vertices]
+        f += [tuple(k + j for j in p.vertices) for p in trunk.data.polygons]
+        bpy.data.objects.remove(trunk)
+        ob = reb.mesh_object(f"Spruce kind {i}", v, f, mat("needles"))
+        ob.data.materials.append(mat("bark"))
+        ob.data.polygons.foreach_set("material_index", [0 if j < cut else 1 for j in range(len(f))])
+        protos.append((h, ob.data))
+        bpy.data.objects.remove(ob)
+    cells, bases, tries = {}, [], 0
+    while len(bases) < count and tries < count * 60:
+        tries += 1
+        x, y = rng.uniform(area[0], area[2]), rng.uniform(area[1], area[3])
+        cx, cy = int(x // spacing), int(y // spacing)
+        if keep_out(x, y) or any((x - a) ** 2 + (y - b) ** 2 < spacing ** 2 for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b in cells.get((cx + i, cy + j), ())):
+            continue
+        cells.setdefault((cx, cy), []).append((x, y))
+        h, mesh = rng.choice(protos)
+        ob = bpy.data.objects.new("Spruce", mesh)
+        ob.location = (x, y, height(x, y) - 0.2)
+        k = rng.uniform(0.85, 1.15)
+        ob.scale = (k * rng.uniform(0.9, 1.1), k * rng.uniform(0.9, 1.1), k)
+        ob.rotation_euler = (rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), rng.uniform(0, math.tau))
+        bpy.context.scene.collection.objects.link(ob)
+        bases.append((ob.location.copy(), h * k))
+    return bases
+
+
 def far_spruces(rng, height, keep_out, count=320, area=(-55, -55, 75, 75)):
     """Spruces beyond the near forest, cheap: a dark trunk and a ragged cone
     of needle-coloured skirts each, all one mesh, standing on height(x, y)
