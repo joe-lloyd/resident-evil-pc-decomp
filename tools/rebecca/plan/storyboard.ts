@@ -205,6 +205,9 @@ export function beatText(beat: Beat): string {
     case 'pack': return `The held enemies stand at ${JSON.stringify(beat.at)}`;
     case 'attack': return 'The held enemies go for the nearest person';
     case 'loose': return 'The held enemies are let go';
+    case 'herd': return `The enemies the step takes away stand at ${beat.at.map((p) => `(${p.x}, ${p.z})`).join(', ')}`;
+    case 'dash': return `They run straight ahead for ${beat.frames} frames`;
+    case 'happens': return 'The puzzle step happens, with its line';
     default: { const never: never = beat; return never; }
   }
 }

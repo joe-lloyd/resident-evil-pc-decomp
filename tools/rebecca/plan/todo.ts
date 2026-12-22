@@ -284,6 +284,7 @@ export const CUTSCENES: readonly [string, string][] = [
   ['cut-partner-camp', 'The camp gate: the partner goes in to look for survivors, and sends Rebecca on'],
   ['cut-partner-radio', "The lookout's radio, once the line is live: where the dogs came from, and meet her at the kennels"],
   ['cut-partner-death', "The kennels: the pack comes round the hut and takes the partner, then turns on Rebecca"],
+  ['cut-pen', 'The kennels: the pack runs in after the meat, and she shuts the gate on it'],
 ];
 
 export function sections(plan: Plan, facts: Facts): Section[] {

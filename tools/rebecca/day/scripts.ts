@@ -22,7 +22,7 @@ import { EVENT_FLAGS, EVENTS, eventsIn, giveModels, GIVE_FLAGS, itemModelSlots, 
 import { day } from '../plan/day.ts';
 import { CUES } from '../plan/music.ts';
 import { musicSwitches, musicTable, type StateWrite } from '../music/table.ts';
-import { compileScene, type Compiled, type Cutscene } from './cutscene.ts';
+import { compileScene, type Compiled, type Cutscene, type RoomContext } from './cutscene.ts';
 import { CUT_FLAGS, scenesIn } from './cutscenes.ts';
 import { reachableFloor, walkableBy, type RoomJson } from './walkable.ts';
 
@@ -890,8 +890,12 @@ function main(): void {
     // 32-63 every frame (room_state_reset), and uses 0 and 29-31 itself.
     let bit = 12;
     const giveSlot0 = specSlots + keyItemModels(kit.items ?? []).length;
+    /** What each step played by a scene of its own does as it happens (a `use` trigger). */
+    const played = new Map<string, RoomContext['step']>();
     for (const e of events) {
       const f = EVENT_FLAGS.get(e.step)!;
+      const player = scenes.findIndex((sc) => sc.trigger.on === 'use' && sc.trigger.step === e.step);
+      if (player >= 0 && (!e.use || e.orUse || e.gives)) throw new Error(`${slug}: ${e.step} is played by ${scenes[player]!.id}, which only a step worked with one item can be`);
       // The enemies it takes away, out of the room the moment it happens
       // (status 0 empties the slot), and dead for good.
       const gone = leaving(e.step).flatMap((g) => [`eml_state(0, ${g.slot}, 3, 0, 0);`, `set(FG_ENEMY, ${g.flag}, 0);`]);
@@ -981,6 +985,14 @@ function main(): void {
         ...music.step(e.step, slug),
         `message(${done}, 255, 0);`,
       ];
+      if (player >= 0) {
+        // The scene plays it: main only starts the scene, and the enemies go
+        // for good as the step happens but leave the room at the scene's end.
+        const foes = leaving(e.step);
+        const taken = foes.map((g) => `set(FG_ENEMY, ${g.flag}, 0);`);
+        played.set(e.step, { happen: [happen[0]!, ...taken, ...happen.slice(1 + gone.length, -1)], done, foes });
+        happen.splice(0, happen.length, `set(FG_COMMON, ${CUT_FLAGS.get(scenes[player]!.id)}, 0);`, 'set(FG_STATUS, 15, 0);', `evt_exec(0, 9, ${player});`);
+      }
       if (use !== undefined) {
         // The status screen is still closing on the frame she uses it, and a
         // message opened then is dropped: the line waits a second (setw
@@ -994,7 +1006,7 @@ function main(): void {
           `if (ck(FG_COMMON, ${f}, 1)) {`,
           // What it needs may happen while she is in the room (the fuse, then the key).
           ...(need ? [`    if (${need} && ck(FG_ROOM, ${armed}, 1)) {`, `        set(FG_ROOM, ${armed}, 0);`, ...arms.map((a) => `        ${a}`), '    }'] : []),
-          `    if (ck(FG_ROOM, ${pending}, 1) && testitem(${item})) {`,
+          `    if (ck(FG_ROOM, ${pending}, 1) && testitem(${item})${player >= 0 ? ` && ck(FG_COMMON, ${CUT_FLAGS.get(scenes[player]!.id)}, 1)` : ''}) {`,
           `        set(FG_ROOM, ${pending}, 0);`,
           '        setw(4, 0, 0);',
           '    }',
@@ -1079,7 +1091,7 @@ function main(): void {
       );
     }
     const compiled: Compiled[] = scenes.map((sc, n) =>
-      compileScene(sc, n, CUT_FLAGS.get(sc.id)!, { say, check: sceneChecks.get(sc.id), itemAction: (step) => keyItems.actions.get(step), freeAction: () => id++, freeBit: () => bit++, arrival: (from) => kit.doors?.find((d) => d.to === from)?.arrive, floor, theme: THEMES.get(sc.id) }),
+      compileScene(sc, n, CUT_FLAGS.get(sc.id)!, { say, check: sceneChecks.get(sc.id), itemAction: (step) => keyItems.actions.get(step), freeAction: () => id++, freeBit: () => bit++, arrival: (from) => kit.doors?.find((d) => d.to === from)?.arrive, floor, theme: THEMES.get(sc.id), step: sc.trigger.on === 'use' ? played.get(sc.trigger.step) : undefined }),
     );
     for (const c of compiled) lines.push(...c.init);
     main.push(...compiled.flatMap((c) => c.main));

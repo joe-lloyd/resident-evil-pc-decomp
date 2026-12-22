@@ -70,7 +70,13 @@ export type Beat =
   /** Send the held enemies at the nearest person in the room: the dog's behaviour 13 (Cerberus.cpp, a port addition). */
   | { readonly kind: 'attack' }
   /** Let the held enemies go: behaviour 12, the stalk, as the yard's dog is let go. */
-  | { readonly kind: 'loose' };
+  | { readonly kind: 'loose' }
+  /** In a `use` scene: stand the live enemies the step takes away, in their slots' order, held. A dead one lies where it fell. */
+  | { readonly kind: 'herd'; readonly at: readonly Spot[] }
+  /** Run the herd straight ahead, the way each faces, for this many frames, then hold them: the dog's behaviour 14 (Cerberus.cpp, a port addition). */
+  | { readonly kind: 'dash'; readonly frames: number }
+  /** In a `use` scene: the step happens now, with its `done` line. What it takes away stays in sight until the scene ends. */
+  | { readonly kind: 'happens' };
 
 export const cut = (camera: number): Beat => ({ kind: 'cut', camera });
 export const place = (who: Who, at: Spot): Beat => ({ kind: 'place', who, at });
@@ -91,6 +97,9 @@ export const scd = (...lines: string[]): Beat => ({ kind: 'scd', lines });
 export const pack = (...at: Spot[]): Beat => ({ kind: 'pack', at });
 export const attack = (): Beat => ({ kind: 'attack' });
 export const loose = (): Beat => ({ kind: 'loose' });
+export const herd = (...at: Spot[]): Beat => ({ kind: 'herd', at });
+export const dash = (frames: number): Beat => ({ kind: 'dash', frames });
+export const happens = (): Beat => ({ kind: 'happens' });
 
 /** What starts a scene. It runs once: its flag is set as it starts. */
 export type Trigger =
@@ -106,7 +115,9 @@ export type Trigger =
   /** Walking into a part of the floor. */
   | { readonly on: 'zone'; readonly zone: Rect }
   /** A puzzle step of day/events.ts having happened, here. */
-  | { readonly on: 'step'; readonly step: string };
+  | { readonly on: 'step'; readonly step: string }
+  /** Using a puzzle step's item at its spot, here: the scene plays it, and the step happens at its `happens` beat. */
+  | { readonly on: 'use'; readonly step: string };
 
 /** Someone in the scene: where they stand until it runs, and, if they stay, where and how after. */
 export interface Cast {
@@ -164,7 +175,12 @@ export interface RoomContext {
   readonly floor?: Floor;
   /** The theme that scores the scene (music/table.ts themes), over the room's own music while it runs. */
   readonly theme?: Theme;
+  /** What a `use` scene's step does as it happens, its line, and the enemies it takes away. */
+  readonly step?: { readonly happen: readonly string[]; readonly done: number; readonly foes: readonly { readonly slot: number; readonly flag: number }[] };
 }
+
+/** How far a dog dashes in this many frames: 20 a frame faster each frame, up to 240 (cerberus_beh_dash). */
+const dashed = (frames: number) => Array.from({ length: frames }, (_, i) => Math.min(20 * (i + 1), 240)).reduce((a, b) => a + b, 0);
 
 /** How far a walker keeps from walls, gaps and doors: her body's reach. */
 const CLEAR = 400;
@@ -295,6 +311,8 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
     }
     case 'check':
       break; // The action below starts it.
+    case 'use':
+      break; // The step's own block in main starts it (scripts.ts).
     case 'zone': {
       const id = room.freeAction();
       init.push(`if (ck(FG_COMMON, ${flag}, 1)) {`, `    aot_set(${id}, ${size(t.zone)}, SCE_EVENT, 1, 9, 0, ${event}, 0, 0, 0);`, '}');
@@ -349,6 +367,12 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
   const animBlock = (who: Who, ops: string[]) => [entity(who), 'anim_begin();', ...ops.map((o) => `    ${o}`), who === 'her' ? 'anim_end_release();' : 'anim_end();'];
   let talk = 0;
   let packed = 0;
+  let herded: readonly Spot[] = [];
+  const step = () => {
+    if (t.on !== 'use' || !room.step) throw new Error(`${scene.id}: herd and happens need a scene that plays a step`);
+    return room.step;
+  };
+  if (t.on === 'use' && scene.beats.filter((b) => b.kind === 'happens').length !== 1) throw new Error(`${scene.id}: a scene that plays a step makes it happen once`);
   for (const b of scene.beats) {
     switch (b.kind) {
       case 'cut':
@@ -446,6 +470,32 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
         // Behaviour 12 (cmd_enemy_prop_set sub-command 0), as cut-dog lets the yard's dog go.
         ev.push('scd {', ...Array.from({ length: packed }, (_, i) => `    eml_state(0, ${i}, 0, 12, 0);`), '    return;', '}');
         break;
+      case 'herd': {
+        const foes = step().foes;
+        herded = b.at;
+        if (b.at.length !== foes.length) throw new Error(`${scene.id}: herd names ${b.at.length} places for ${foes.length} enemies`);
+        ev.push('scd {', ...foes.flatMap((f, i) => {
+          const p = b.at[i]!;
+          return [`    if (ck(FG_ENEMY, ${f.flag}, 1)) {`, `        eml_state(0, ${f.slot}, 0, 128, 0);`, `        pos_set(${f.slot}, 0, ${p.angle ?? 0}, 0, ${p.x}, 0, ${p.z});`, '    }'];
+        }), '    return;', '}');
+        break;
+      }
+      case 'dash': {
+        if (!herded.length) throw new Error(`${scene.id}: dash before herd`);
+        const far = dashed(b.frames);
+        herded = herded.map((p) => {
+          const turn = ((p.angle ?? 0) * Math.PI) / 2048;
+          const to = { ...p, x: Math.round(p.x + Math.cos(turn) * far), z: Math.round(p.z - Math.sin(turn) * far) };
+          if (room.floor && !clearWalk(room.floor, p, to)) throw new Error(`${scene.id}: the dash from (${p.x}, ${p.z}) to (${to.x}, ${to.z}) leaves the floor or meets a wall`);
+          return to;
+        });
+        const send = (behaviour: number) => ['scd {', ...step().foes.flatMap((f) => [`    if (ck(FG_ENEMY, ${f.flag}, 1)) {`, `        eml_state(0, ${f.slot}, 0, ${behaviour}, 0);`, '    }']), '    return;', '}'];
+        ev.push(...send(14), `sleep(${b.frames});`, ...send(128));
+        break;
+      }
+      case 'happens':
+        ev.push('scd {', ...step().happen.map((l) => `    ${l}`), '    return;', '}', `message(${step().done}, 0, 0);  // her`, 'wait_voice();');
+        break;
       default: {
         const never: never = b;
         throw new Error(`unknown beat ${JSON.stringify(never)}`);
@@ -463,6 +513,8 @@ export function compileScene(scene: Cutscene, event: number, flag: number, room:
     '    anim_idle();',
     'anim_end_release();',
     'scd {',
+    // What the step took away, out of the room on the cut back to her.
+    ...(t.on === 'use' ? step().foes.map((f) => `    eml_state(0, ${f.slot}, 3, 0, 0);`) : []),
     ...(room.theme ? ['    tbl37_set(7, 0, 255);   // the room\'s own music again'] : []),
     '    set(FG_STATUS, 15, 1);',
     '    cut_auto(0);',

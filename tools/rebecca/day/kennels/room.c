@@ -53,11 +53,12 @@ if (ck(FG_COMMON, 111, 1)) {
 } else {
     enemy(33, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 17075, 0, 9825, 6, 59, 144, 0);  // Dana
 }
+// cut-pen (day/cutscenes.ts): its people, and what starts it. FG_COMMON 112 once it has run.
 return;
 
 // main procedure 0
 if (ck(FG_COMMON, 146, 1)) {
-    if (ck(FG_ROOM, 12, 1) && testitem(36)) {
+    if (ck(FG_ROOM, 12, 1) && testitem(36) && ck(FG_COMMON, 112, 1)) {
         set(FG_ROOM, 12, 0);
         setw(4, 0, 0);
     }
@@ -66,15 +67,9 @@ if (ck(FG_COMMON, 146, 1)) {
         if (item_ck(36)) {
             remove_item(36);
         }
-        set(FG_COMMON, 146, 0);
-        eml_state(0, 0, 3, 0, 0);
-        set(FG_ENEMY, 242, 0);
-        eml_state(0, 1, 3, 0, 0);
-        set(FG_ENEMY, 243, 0);
-        eml_state(0, 2, 3, 0, 0);
-        set(FG_ENEMY, 244, 0);
-        aot_set(13, 10880, 18700, 2380, 2550, SCE_MESSAGE, 129, 140, 0, 255, 0, 0, 0);
-        message(141, 255, 0);
+        set(FG_COMMON, 112, 0);
+        set(FG_STATUS, 15, 0);
+        evt_exec(0, 9, 1);
     }
 }
 if (ck(FG_COMMON, 146, 1) && ck(FG_ENEMY, 242, 0) && ck(FG_ENEMY, 243, 0) && ck(FG_ENEMY, 244, 0)) {
@@ -255,6 +250,84 @@ anim_begin();
 anim_end_release();
 scd {
     tbl37_set(7, 0, 255);   // the room's own music again
+    set(FG_STATUS, 15, 1);
+    cut_auto(0);
+    set(FG_6, 23, 0);
+    return;
+}
+return;
+
+// event procedure 1
+// cut-pen (day/cutscenes.ts)
+scd {
+    set(FG_COMMON, 112, 0);
+    set(FG_STATUS, 15, 0);
+    set(FG_6, 23, 1);
+    return;
+}
+scd {
+    if (ck(FG_ENEMY, 242, 1)) {
+        eml_state(0, 0, 0, 128, 0);
+        pos_set(0, 0, 2048, 0, 15300, 0, 20230);
+    }
+    if (ck(FG_ENEMY, 243, 1)) {
+        eml_state(0, 1, 0, 128, 0);
+        pos_set(1, 0, 2048, 0, 16300, 0, 20000);
+    }
+    if (ck(FG_ENEMY, 244, 1)) {
+        eml_state(0, 2, 0, 128, 0);
+        pos_set(2, 0, 2048, 0, 17000, 0, 20450);
+    }
+    return;
+}
+dir_set(0, 0, 2560, 0, 12100, 0, 18500);  // her
+cutnext(7);
+message(152, 0, 0);  // her
+wait_voice();
+scd {
+    if (ck(FG_ENEMY, 242, 1)) {
+        eml_state(0, 0, 0, 14, 0);
+    }
+    if (ck(FG_ENEMY, 243, 1)) {
+        eml_state(0, 1, 0, 14, 0);
+    }
+    if (ck(FG_ENEMY, 244, 1)) {
+        eml_state(0, 2, 0, 14, 0);
+    }
+    return;
+}
+sleep(42);
+scd {
+    if (ck(FG_ENEMY, 242, 1)) {
+        eml_state(0, 0, 0, 128, 0);
+    }
+    if (ck(FG_ENEMY, 243, 1)) {
+        eml_state(0, 1, 0, 128, 0);
+    }
+    if (ck(FG_ENEMY, 244, 1)) {
+        eml_state(0, 2, 0, 128, 0);
+    }
+    return;
+}
+scd {
+    set(FG_COMMON, 146, 0);
+    set(FG_ENEMY, 242, 0);
+    set(FG_ENEMY, 243, 0);
+    set(FG_ENEMY, 244, 0);
+    aot_set(13, 10880, 18700, 2380, 2550, SCE_MESSAGE, 129, 140, 0, 255, 0, 0, 0);
+    return;
+}
+message(141, 0, 0);  // her
+wait_voice();
+sleep(45);
+set_entity(ENT_PLAYER, 0);
+anim_begin();
+    anim_idle();
+anim_end_release();
+scd {
+    eml_state(0, 0, 3, 0, 0);
+    eml_state(0, 1, 3, 0, 0);
+    eml_state(0, 2, 3, 0, 0);
     set(FG_STATUS, 15, 1);
     cut_auto(0);
     set(FG_6, 23, 0);
