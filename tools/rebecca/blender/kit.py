@@ -203,6 +203,10 @@ class Room:
         for ob in bpy.data.objects:
             if ob.type != "MESH" or not any(m and m.name.startswith(foliage) for m in ob.data.materials):
                 continue
+            corners = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+            middle = sum(corners, Vector()) / 8
+            if all((middle - e).length > reach + (corners[0] - middle).length for e in self.eyes):
+                continue
             bm = bmesh.new()
             bm.from_mesh(ob.data)
             world = ob.matrix_world
@@ -2763,12 +2767,12 @@ OVERCAST = {
         "edge": (0.68, 0.62, 0.72), "core": (0.12, 0.14, 0.21),
         "glow": (1.0, 0.84, 0.64), "heart": (1.0, 0.95, 0.85), "horizon": (0.5, 0.48, 0.56), "air": {},
     },
-    # The sun just gone: slate cloud, its undersides still red to the west.
+    # The last of the evening: slate-blue cloud, its edges and undersides rose, a band of gold low in the west.
     "dusk": {
-        "clear": ((0.3, 0.2, 0.23), (0.22, 0.17, 0.23), (0.12, 0.12, 0.2), (0.07, 0.08, 0.14)),
-        "edge": (0.4, 0.23, 0.23), "core": (0.045, 0.045, 0.08),
-        "glow": (0.95, 0.4, 0.15), "heart": (1.0, 0.6, 0.28), "horizon": (0.27, 0.18, 0.2),
-        "air": {"near": (0.045, 0.05, 0.07), "far": (0.17, 0.13, 0.17), "warm": (0.7, 0.32, 0.15), "mist": (0.17, 0.14, 0.18)},
+        "clear": ((0.5, 0.36, 0.38), (0.36, 0.3, 0.4), (0.18, 0.21, 0.34), (0.11, 0.14, 0.25)),
+        "edge": (0.5, 0.36, 0.44), "core": (0.075, 0.09, 0.16),
+        "glow": (1.0, 0.56, 0.3), "heart": (1.0, 0.76, 0.46), "horizon": (0.4, 0.3, 0.35),
+        "air": {"near": (0.085, 0.1, 0.14), "far": (0.26, 0.23, 0.32), "warm": (0.8, 0.46, 0.3), "mist": (0.33, 0.31, 0.39)},
     },
 }
 

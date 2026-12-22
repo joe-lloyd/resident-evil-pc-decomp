@@ -51,7 +51,7 @@ for (const slug of slugs) {
   const work = `${root}\\${slug}`;
   const out = `${work}\\renders`;
   ssh(`powershell -NoProfile -Command "if (Test-Path '${out}') { Remove-Item -Recurse -Force '${out}' }; New-Item -ItemType Directory -Force '${out}' | Out-Null"`);
-  execFileSync('scp', ['-q', '-o', 'BatchMode=yes', path.join(dir, 'scene.py'), path.join(here, '..', 'blender', 'reb.py'), path.join(here, '..', 'blender', 'kit.py'), `${host}:${remote(work)}/`]);
+  execFileSync('scp', ['-q', '-o', 'BatchMode=yes', path.join(dir, 'scene.py'), path.join(here, '..', 'blender', 'reb.py'), path.join(here, '..', 'blender', 'kit.py'), path.join(here, '..', 'blender', 'huey.py'), `${host}:${remote(work)}/`]);
   if (slug === 'summit-trail' || slug === 'mast') {
     const tmp = mkdtempSync(path.join(tmpdir(), 'reb-crow-'));
     try {

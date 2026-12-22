@@ -131,7 +131,7 @@ function runSearch(slug: string, options: Options): Found {
     if (!spec.targets.length) return { targets: 0, unshown: 0, picks: [] };
     writeFileSync(path.join(local, 'job.json'), JSON.stringify(spec));
     ssh(`powershell -NoProfile -Command "New-Item -ItemType Directory -Force '${work}\\out' | Out-Null"`);
-    const files = [path.join(here, slug, 'scene.py'), ...['reb.py', 'kit.py', 'search.py'].map((f) => path.join(here, '..', 'blender', f)), path.join(local, 'job.json')];
+    const files = [path.join(here, slug, 'scene.py'), ...['reb.py', 'kit.py', 'huey.py', 'search.py'].map((f) => path.join(here, '..', 'blender', f)), path.join(local, 'job.json')];
     execFileSync('scp', ['-q', '-o', 'BatchMode=yes', ...files, `${host}:${remote(work)}/`]);
     const slot = takeSlot(`${slug}-search`);
     try {
