@@ -87,7 +87,12 @@ async function takeRounds(link: GameLink, slug: string, name: string): Promise<{
     await link.frames(40);
   }
   const after = (await settle(link)).items;
-  return after.find((it, i) => it.id !== 0 && before[i]?.id !== it.id);
+  const held = (items: GameState['items'], id: number) => items.reduce((n, it) => (it.id === id ? n + it.qty : n), 0);
+  for (const id of [ITEM.clip, ITEM.shells]) {
+    const qty = held(after, id) - held(before, id);
+    if (qty > 0) return { id, qty };
+  }
+  return undefined;
 }
 
 async function newGame(): Promise<{ session: Session; start: GameState }> {
