@@ -496,14 +496,14 @@ export const CUTSCENES: readonly Cutscene[] = [
     // cross it from the right and go in through the sound gate at its left
     // (z 19380-21080), out of the picture, so nobody sees them leave the
     // room. The line is clear from x 17000 to the dog house at x 6000. She is
-    // south of the gate, where its leaf hangs, and camera 5 keeps her there.
+    // south of the gate, clear of its leaf, and camera 5 keeps her there.
     // The gate's shut picture follows the step's flag, so it closes at `happens`.
     id: 'cut-pen',
     room: 'kennels',
     trigger: { on: 'use', step: 'pen-pack' },
     beats: [
-      herd({ x: 15700, z: 20230, angle: 2048 }, { x: 16500, z: 20000, angle: 2048 }, { x: 17000, z: 20450, angle: 2048 }),
-      place('her', { x: 12400, z: 21900, angle: 1536 }),
+      herd({ x: 15300, z: 20230, angle: 2048 }, { x: 15900, z: 20000, angle: 2048 }, { x: 16400, z: 20450, angle: 2048 }),
+      place('her', { x: 13400, z: 21700, angle: 1700 }),
       cut(7),
       say('I throw the meat into the run.'),
       cut(5),
