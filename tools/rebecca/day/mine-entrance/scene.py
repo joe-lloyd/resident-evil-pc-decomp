@@ -594,6 +594,7 @@ def build():
         ob.scale = (w, 1, h)
         ob.rotation_euler = (0, 0, 0.15 * k)
         ob.visible_shadow = False
+        ob["re_no_mask"] = True  # She shows through dust.
         dust.append(ob)
     grit = [reb.prim("sphere", f"Falling grit {k}", mat("rock"), (8.6 + k * 0.45, FACE_Y + 0.2, ph + 0.1), (0.035, 0.035, 0.035), segments=6) for k in range(4)]
 

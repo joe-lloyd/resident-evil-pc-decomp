@@ -816,6 +816,7 @@ void load_room_masks(int param_1) // 0x00475a90
         // ROOM_MASK_TEXTURE_SLOT.
         TexturePage_SetupFull(g_TimImageBuffer__bitmap, g_TextureBankID,
                               g_TextureCurrentPage, ROOM_MASK_TEXTURE_SLOT);
+        BgAnim_LoadMasks(g_TimImageBuffer__bitmap);   // port-only
     } else {
         TexturePage_DeleteSet(ROOM_MASK_TEXTURE_SLOT);
     }

@@ -103,6 +103,11 @@ rules:
    reach. Fix every arrival and zone it lists.
 4. Render it fully: `node tools/rebecca/day/render.ts <slug>` (a few minutes).
    This writes `day/<slug>/renders/`.
+   After `--states`, run `--zall` too: the build needs the depth after each
+   change to know which masks it takes away.
+   `--zall` alone is only right while the scene still builds as it did when
+   its pictures were rendered, and a change to `kit.py` can break that. The
+   estate wall's trees have moved since: render it fully before using it.
 5. After copying renders back from jellybingus, save them to Forgejo with
    `node tools/rebecca/assets.ts push <slug>`. Name your scenes: a bare
    `push` saves every render in the worktree, other people's scenes too.

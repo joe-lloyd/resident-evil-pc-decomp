@@ -748,10 +748,17 @@ def _depth_settings():
     scene.render.dither_intensity = 0.0
 
 
-def _all_depth(cams, out_dir):
+def _hide_unmasked():
+    for ob in bpy.context.scene.objects:
+        if ob.get("re_no_mask"):
+            ob.hide_render = True
+
+
+def _all_depth(cams, out_dir, states=()):
     """Every surface's depth, as cam<N>.zall.png: masks.ts works out from it
     and where she can stand what is in front of her (masks.ts
-    occluders). A cut-out card (a leaf, a fern) emits its depth only where
+    occluders). Each change of state's is cam<N>.s-<name>.zall.png, which
+    tells what it took away. A cut-out card (a leaf, a fern) emits its depth only where
     its alpha is. It rewrites the scene's materials, so it runs after every
     picture."""
     scene = bpy.context.scene
@@ -787,10 +794,20 @@ def _all_depth(cams, out_dir):
         if ob.type == "MESH" and not ob.data.materials:
             ob.data.materials.append(plain)
     _depth_settings()
-    for i, cam in enumerate(cams):
-        scene.camera = cam
-        scene.render.filepath = os.path.join(out_dir, f"cam{i}.zall.png")
-        bpy.ops.render.render(write_still=True)
+
+    def shoot(suffix):
+        _hide_unmasked()
+        for i, cam in enumerate(cams):
+            scene.camera = cam
+            scene.render.filepath = os.path.join(out_dir, f"cam{i}{suffix}.zall.png")
+            bpy.ops.render.render(write_still=True)
+
+    shoot("")
+    for st in states:
+        st["set"](True)
+        shoot(f".s-{st['name']}")
+        st["set"](False)
+    _hide_unmasked()
 
 
 def _holdout_material():
@@ -1083,7 +1100,8 @@ def export(cameras, out_dir, samples=512, extra=None, anim=None, states=()):
     makes, shown while FG_SCENARIO (bank 0) or FG_COMMON (bank 1) flag `bit`
     is set. f(True) poses the change, f(False) undoes it; rendered as
     cam<N>.s-<name>.png. Neither may move a mask() object: masks are cut from
-    frame 0. A state may also have
+    frame 0. Its depth, cam<N>.s-<name>.zall.png, tells the build which masks
+    the change takes away. A state may also have
       "motion": {"frames": F, "ticks": T}: the change as it happens, f(k / F)
         for k = 1 .. F - 1 rendered as cam<N>.m-<name>.<k>.png, for the
         state's "cameras" (default all);
@@ -1188,11 +1206,8 @@ def export(cameras, out_dir, samples=512, extra=None, anim=None, states=()):
     # Foreground depth: tagged objects emit their depth, the rest hold out, so
     # they still hide what is behind them.
     masked = [ob for ob in scene.objects if ob.get("re_mask") and ob.type == "MESH"]
-    for ob in scene.objects:
-        if ob.get("re_no_mask"):
-            ob.hide_render = True
     # Every surface's depth first: the tagged pass below takes the materials away.
-    _all_depth(cams, out_dir)
+    _all_depth(cams, out_dir, states)
     if zall_only:
         return
     depth_m = _depth_material()

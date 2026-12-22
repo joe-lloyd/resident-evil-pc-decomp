@@ -45,8 +45,17 @@ export interface AnimLayer {
   readonly once?: boolean;
 }
 
+/** Where no mask is drawn once a flag is set: a change of state took the scenery away. */
+export interface MaskClear {
+  readonly when: NonNullable<AnimLayer['when']>;
+  /** One per frame pixel. */
+  readonly pixels: readonly boolean[];
+}
+
 /** Flags in each bank BgAnim can read. */
 const BANK_BITS = [128, 256, 64] as const;
+/** BgAnim.cpp MAX_CLEARS. */
+const MAX_CLEARS = 8;
 
 interface Rect {
   readonly x: number;
@@ -96,14 +105,17 @@ function differs(base: Uint16Array, f: Uint16Array, t: number): boolean {
   return false;
 }
 
-/** Tiles merged into rectangles: runs along each row, stacked when they line up exactly. */
-function tileRects(dirty: readonly boolean[]): Rect[] {
+/** Cells `size` pixels square merged into rectangles: runs along each row, stacked when they line up exactly. */
+function cellRects(on: readonly boolean[], size: number): Rect[] {
+  const cols = W / size;
+  const rows = H / size;
   const open: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const done: Rect[] = [];
-  for (let ty = 0; ty < ROWS; ty++) {
+  const rect = (o: (typeof open)[number]): Rect => ({ x: o.x0 * size, y: o.y0 * size, w: (o.x1 - o.x0) * size, h: (o.y1 - o.y0) * size });
+  for (let ty = 0; ty < rows; ty++) {
     const runs: { x0: number; x1: number }[] = [];
-    for (let tx = 0; tx < COLS; tx++) {
-      if (!dirty[ty * COLS + tx]) continue;
+    for (let tx = 0; tx < cols; tx++) {
+      if (!on[ty * cols + tx]) continue;
       const last = runs[runs.length - 1];
       if (last && last.x1 === tx) last.x1 = tx + 1;
       else runs.push({ x0: tx, x1: tx + 1 });
@@ -115,21 +127,20 @@ function tileRects(dirty: readonly boolean[]): Rect[] {
         o.y1 = ty + 1;
         runs.splice(k, 1);
       } else {
-        done.push({ x: o.x0 * TILE, y: o.y0 * TILE, w: (o.x1 - o.x0) * TILE, h: (o.y1 - o.y0) * TILE });
+        done.push(rect(o));
         open.splice(i, 1);
       }
     }
     for (const r of runs) open.push({ ...r, y0: ty, y1: ty + 1 });
   }
-  for (const o of open) done.push({ x: o.x0 * TILE, y: o.y0 * TILE, w: (o.x1 - o.x0) * TILE, h: (o.y1 - o.y0) * TILE });
-  return done;
+  return [...done, ...open.map(rect)];
 }
 
 /** The tiles where any frame differs from the base, merged into rectangles along rows. */
-export const changedRects = (base: Uint16Array, frames: readonly Uint16Array[]): Rect[] => tileRects(dirtyTiles(base, frames));
+export const changedRects = (base: Uint16Array, frames: readonly Uint16Array[]): Rect[] => cellRects(dirtyTiles(base, frames), TILE);
 
 /** The camera's RBA1 file, or undefined when nothing in it moves or changes. */
-export function buildAnim(base: Image, layers: readonly AnimLayer[]): Uint8Array | undefined {
+export function buildAnim(base: Image, layers: readonly AnimLayer[], clears: readonly MaskClear[] = []): Uint8Array | undefined {
   const base15 = to15(base);
   // Each frame stores only the layer's tiles that differ from the base in
   // that frame. A tile equal to the base is left out unless an earlier layer
@@ -147,7 +158,7 @@ export function buildAnim(base: Image, layers: readonly AnimLayer[]): Uint8Array
     const pixels = layer.frames.map(to15);
     const dirty = dirtyTiles(base15, pixels);
     if (!dirty.some(Boolean)) continue;
-    const frames = pixels.map((f) => tileRects(dirty.map((d, t) => d && (below[t] || differs(base15, f, t)))));
+    const frames = pixels.map((f) => cellRects(dirty.map((d, t) => d && (below[t] || differs(base15, f, t))), TILE));
     dirty.forEach((d, t) => { if (d) below[t] = true; });
     built.push({ layer, frames, pixels });
   }
@@ -172,6 +183,14 @@ export function buildAnim(base: Image, layers: readonly AnimLayer[]): Uint8Array
         for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) u16(f[y * W + x]!);
       }
     });
+  }
+  const cleared = clears.map((c) => ({ when: c.when, rects: cellRects(c.pixels, 1) })).filter((c) => c.rects.length);
+  if (cleared.length > MAX_CLEARS) throw new Error(`${cleared.length} changes take masks away; the engine keeps ${MAX_CLEARS}`);
+  u16(cleared.length);
+  for (const { when, rects } of cleared) {
+    bytes.push(when.bank, when.bit, when.value ? 1 : 0, 0);
+    u16(rects.length);
+    for (const r of rects) [r.x, r.y, r.w, r.h].forEach(u16);
   }
   return Uint8Array.from(bytes);
 }

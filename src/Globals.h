@@ -1263,6 +1263,7 @@ extern const unsigned char g_ItemExamineTypes[48];     // 0x004bd9b8
 extern MarniHandle   g_displayImageSRV;
 extern unsigned int  g_displayImageSerial;            // port: bumped by every display_image
 void BgAnim_Load(const void* bitmap, int width, int height);  // BgAnim.cpp
+void BgAnim_LoadMasks(void* tim);
 void BgAnim_Clear(void);
 void BgAnim_Tick(void);
 

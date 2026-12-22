@@ -244,8 +244,13 @@ Built so far, beyond the list above:
   (`kit.Room.state`) is shown while its puzzle's or lock's flag is set; with
   `motion` it also plays once as it happens, from the moment the flag
   turns, and with `loop` the changed room moves on in the room's loop (a
-  wheel the water now turns). `tools/harness/tests/changes.ts` works each
-  one in the game and takes pictures before, during and after.
+  wheel the water now turns). The masks, the pieces of background drawn over
+  whoever stands behind them, follow it: the engine recolours them from the
+  patched background, and leaves out those whose scenery the change took
+  away. The builder finds these by comparing each room's depth before and
+  after (`cam<N>.s-<step>.zall.png`, from `render.ts --zall`).
+  `tools/harness/tests/changes.ts` works each change in the game and takes
+  pictures before, during and after.
 - **Camera floors worked out from the scene** (`tools/rebecca/day/floors.ts`):
   each half metre of floor goes to the camera that shows her whole, unhidden
   and nearest the middle of the screen. `coverage.ts` prints the map and the

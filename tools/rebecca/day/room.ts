@@ -21,8 +21,8 @@ import { keyItemModels, type ItemSpot, type PickupModel } from '../items/items.t
 import { ownPickup } from '../items/tmd.ts';
 import { EVENT_FLAGS, itemModelSlots } from './events.ts';
 import { lockFlag } from './scripts.ts';
-import { ambientTicks, animFileName, buildAnim, type AnimLayer } from '../bganim.ts';
-import { buildMasks, maskPakName, withoutMoved } from '../masks.ts';
+import { ambientTicks, animFileName, buildAnim, type AnimLayer, type MaskClear } from '../bganim.ts';
+import { buildMasks, maskPakName, takenAway } from '../masks.ts';
 import { cameraDepths, readDepth } from './floors.ts';
 import { specZones, type CameraFloor, type Quad, type RoomZones } from './camera-zones.ts';
 import { occluders, standableIn } from '../occluders.ts';
@@ -71,13 +71,6 @@ interface DayRoomBase {
    * herself (coveredFloor).
    */
   readonly cameraCover?: Readonly<Record<number, readonly Rect[]>>;
-  /**
-   * Changes of state (scene.py room.state) that move something a mask would
-   * be cut from, by step: it is left out of the masks, or its old place stays
-   * painted once it has moved. Not for a change of light, which alters
-   * scenery that must go on hiding her.
-   */
-  readonly moves?: readonly string[];
   /**
    * Item models the room's pick-ups use, in slot order (item_aot_set's model
    * index): a base-game room and the slot its own item_aot_set uses, or one
@@ -358,8 +351,7 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
     const zall = path.join(renders, `cam${i}.zall.png`);
     const all = existsSync(zall) ? (spec.cameraDepth === 'zall' ? depths[i] : readDepth(zall)) : undefined;
     const covered = coveredFloor(spec, zones, i);
-    const near = all ? occluders(c, all, [json.bounds], (x, z) => standable(x, z) && covered(x, z)) : depths[i];
-    const depth = (spec.moves ?? []).reduce((d, step) => d && withoutMoved(d, background, look(readPng(path.join(renders, `cam${i}.s-${step}.png`)))), near);
+    const depth = all ? occluders(c, all, [json.bounds], (x, z) => standable(x, z) && covered(x, z)) : depths[i];
     const masks = depth ? buildMasks(background, depth) : undefined;
     const pak = `RC${stem.slice(4, 7)}${i}.pak`;
     writeFileSync(path.join(outStage, pak), makePak(background));
@@ -383,10 +375,15 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
     // Each state over the loop, then each one's motion over every state: as
     // it plays it shows the whole change, so nothing jumps ahead of it.
     const motions: AnimLayer[] = [];
+    const clears: MaskClear[] = [];
     for (const st of json.states ?? []) {
       const when = stateFlag(spec.slug, st);
       const shot = (suffix: string) => path.join(renders, `cam${i}.${suffix}.png`);
       const after = look(readPng(shot(`s-${st.name}`)));
+      if (all && depth) {
+        if (!existsSync(shot(`s-${st.name}.zall`))) throw new Error(`${spec.slug}: no depth after ${st.name}: run assets.ts pull, or day/render.ts --zall ${spec.slug} if its scene is new`);
+        clears.push({ when, pixels: takenAway(depth, all, readDepth(shot(`s-${st.name}.zall`))) });
+      }
       // A render cache may still hold frames for a camera that no longer sees the motion.
       const animated = !st.cameras || st.cameras.includes(i);
       const loop = animated && st.loop && json.anim && existsSync(shot(`s-${st.name}.a1`));
@@ -398,7 +395,7 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
       }
     }
     layers.push(...motions);
-    const anim = buildAnim(background, layers);
+    const anim = buildAnim(background, layers, clears);
     const name = animFileName(spec.stage, spec.room, i);
     if (anim) {
       mkdirSync(outMasks, { recursive: true });

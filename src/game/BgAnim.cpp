@@ -25,9 +25,22 @@
 //       u16 rectCount
 //       per rect: u16 x, y, w, h, then w*h background pixels (15-bit, as the
 //       background TIM stores them)
+//   u16  clearCount   (an older file ends before it)
+//   per clear:
+//     u8  bank, bit, value   as a layer's
+//     u8  0
+//     u16 rectCount
+//     per rect: u16 x, y, w, h
 //
 // Layers draw in file order over the camera's background. The texture is only
 // rebuilt when some layer's frame or visibility changes.
+//
+// The camera's masks (Room.cpp DrawRoomSpr) are pieces of the background drawn
+// again over whoever stands behind them, from a page of their own. Left as
+// packed they would lay the room as it first was over a change of light, so
+// each repaint of the background recolours them from it. A clear is where a
+// change of state took the scenery away: while its flag stands, no mask is
+// drawn in its rects.
 //
 // A play-once layer needs the moment its flag turned, which may be before the
 // camera that shows it loads: a room script raises the flag and cuts to that
@@ -41,6 +54,7 @@
 #include "../platform/platform.h"
 #include "../system/AssetPath.h"
 #include "BioCard.h"
+#include "SpriteRenderer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,6 +67,8 @@ namespace {
 constexpr int W = 320;
 constexpr int H = 240;
 constexpr int MAX_LAYERS = 32;
+constexpr int MAX_CLEARS = 8;
+constexpr int PAGE = 256;          // a mask page is PAGE x PAGE
 constexpr unsigned char VALUE_SET = 1;
 constexpr unsigned char VALUE_ONCE = 2;
 // Flags watched for play-once layers: banks 0 (128), 1 (256) and 2 (64).
@@ -65,14 +81,29 @@ struct Layer {
     const unsigned char* frames;   // first frame record
 };
 
+struct Clear {
+    unsigned char bank, bit, value;
+    unsigned short rectCount;
+    const unsigned char* rects;
+};
+
 unsigned char* s_file = NULL;
 size_t s_fileSize = 0;
 Layer s_layers[MAX_LAYERS];
 int s_layerCount = 0;
+Clear s_clears[MAX_CLEARS];
+int s_clearCount = 0;
 unsigned int s_base[W * H];
 unsigned int s_work[W * H];
 int s_shown[MAX_LAYERS];           // frame on screen per layer, -1 = hidden
 unsigned int s_serial = 0;         // display image the layers belong to
+
+unsigned int s_page[PAGE * PAGE];  // the mask page's texels as last uploaded
+bool s_masked[PAGE * PAGE];        // which of them were packed as a mask
+bool s_cleared[W * H];
+MarniHandle s_pageSRV = MARNI_NULL_HANDLE;
+unsigned int s_pageSerial = 0;
+bool s_pageNew = false;            // loaded since the last repaint
 
 bool s_seen[WATCHED];              // each watched flag at the last drawn frame
 DWORD s_turned[WATCHED];           // Game_timer when it last changed; 0 = not since the notes began
@@ -171,7 +202,82 @@ int wanted_frame(const Layer& l)
     return (int)((Game_timer / l.ticks) % l.frameCount);
 }
 
+const unsigned char* read_clear(const unsigned char* p, Clear& c)
+{
+    const unsigned char* end = s_file + s_fileSize;
+    if (p + 6 > end) return NULL;
+    c.bank = p[0];
+    c.bit = p[1];
+    c.value = p[2];
+    c.rectCount = u16(p + 4);
+    c.rects = p + 6;
+    if (c.bank > 2 || c.bit >= BANK_BITS[c.bank]) return NULL;
+    if (c.rects + (size_t)c.rectCount * 8 > end) return NULL;
+    for (int r = 0; r < c.rectCount; r++) {
+        const unsigned char* q = c.rects + (size_t)r * 8;
+        if (u16(q) + u16(q + 4) > W || u16(q + 2) + u16(q + 6) > H) return NULL;
+    }
+    return c.rects + (size_t)c.rectCount * 8;
+}
+
+// Colour the camera's masks from the background as it now stands (s_work).
+void paint_masks(void)
+{
+    if (s_pageSRV == MARNI_NULL_HANDLE || s_pageSRV != g_TexturePageSRV[ROOM_MASK_TEXTURE_SLOT] ||
+        Marni_DX()->TextureSerial(s_pageSRV) != s_pageSerial) return;
+
+    memset(s_cleared, 0, sizeof(s_cleared));
+    for (int i = 0; i < s_clearCount; i++) {
+        const Clear& c = s_clears[i];
+        if (flag_set(c.bank, c.bit) != ((c.value & VALUE_SET) != 0)) continue;
+        for (int r = 0; r < c.rectCount; r++) {
+            const unsigned char* q = c.rects + (size_t)r * 8;
+            for (int y = 0; y < u16(q + 6); y++) memset(&s_cleared[(u16(q + 2) + y) * W + u16(q)], 1, u16(q + 4));
+        }
+    }
+
+    bool changed = false;
+    for (int i = 0; i < (int)g_RdtPointer->sprites_count; i++) {
+        const TextureDesc& d = g_RoomSprEntries[i].texDesc;
+        // Room_LoadCameraSprites measures the screen from its middle.
+        const int left = d.screenX + W / 2, top = d.screenY + H / 2;
+        for (int y = 0; y < (int)d.height; y++) {
+            for (int x = 0; x < (int)d.width; x++) {
+                const int u = d.texU + x, v = d.texV + y;
+                if (u >= PAGE || v >= PAGE || !s_masked[v * PAGE + u]) continue;
+                if (left + x < 0 || left + x >= W || top + y < 0 || top + y >= H) continue;
+                const int at = (top + y) * W + left + x;
+                const unsigned int colour = s_cleared[at] ? 0 : s_work[at];
+                if (s_page[v * PAGE + u] == colour) continue;
+                s_page[v * PAGE + u] = colour;
+                changed = true;
+            }
+        }
+    }
+    if (changed) Marni_DX()->UpdateTexturePixels(s_pageSRV, s_page, PAGE, PAGE, 32);
+}
+
 }  // namespace
+
+// Called after load_room_masks put a camera's mask page in its slot.
+void BgAnim_LoadMasks(void* tim)
+{
+    s_pageSRV = MARNI_NULL_HANDLE;
+    if (!g_bRebMode) return;
+    int w = 0, h = 0, bpp = 0;
+    DWORD* rgba = EffectTextureSheet_BuildRGBA(tim, &w, &h, &bpp);
+    if (rgba == NULL) return;
+    if (w == PAGE && h == PAGE) {
+        for (int i = 0; i < PAGE * PAGE; i++) {
+            s_page[i] = (unsigned int)rgba[i];
+            s_masked[i] = (rgba[i] >> 24) != 0;
+        }
+        s_pageSRV = g_TexturePageSRV[ROOM_MASK_TEXTURE_SLOT];
+        s_pageSerial = Marni_DX()->TextureSerial(s_pageSRV);
+        s_pageNew = true;
+    }
+    delete[] rgba;
+}
 
 // Called after load_room_bg_image put a camera's background on screen.
 void BgAnim_Load(const void* bitmap, int width, int height)
@@ -224,6 +330,20 @@ void BgAnim_Load(const void* bitmap, int width, int height)
         s_layerCount++;
     }
 
+    // The clears follow the last layer: `p` is NULL when that one was cut short.
+    if (p != NULL && s_layerCount == count && p + 2 <= s_file + s_fileSize) {
+        int clears = u16(p);
+        p += 2;
+        for (int i = 0; i < clears && i < MAX_CLEARS; i++) {
+            p = read_clear(p, s_clears[s_clearCount]);
+            if (p == NULL) {
+                dbg_printf("[bganim] %s: clear %d is malformed\n", path, i);
+                break;
+            }
+            s_clearCount++;
+        }
+    }
+
     const unsigned short* src = (const unsigned short*)bitmap;
     for (int i = 0; i < W * H; i++) s_base[i] = to_rgba(src[i]);
     s_serial = g_displayImageSerial;
@@ -235,6 +355,7 @@ void BgAnim_Clear(void)
     s_file = NULL;
     s_fileSize = 0;
     s_layerCount = 0;
+    s_clearCount = 0;
 }
 
 // Once per drawn frame, before the background quad is queued.
@@ -243,7 +364,7 @@ void BgAnim_Tick(void)
     if (g_bRebMode) watch_flags();
     if (s_layerCount == 0 || s_serial != g_displayImageSerial || g_displayImageSRV == MARNI_NULL_HANDLE) return;
     int want[MAX_LAYERS];
-    bool changed = false;
+    bool changed = s_pageNew;
     for (int i = 0; i < s_layerCount; i++) {
         want[i] = wanted_frame(s_layers[i]);
         changed |= want[i] != s_shown[i];
@@ -256,4 +377,6 @@ void BgAnim_Tick(void)
         if (want[i] >= 0) walk_frame(frame_at(s_layers[i], want[i]), true);
     }
     Marni_DX()->UpdateTexturePixels(g_displayImageSRV, s_work, W, H, 32);
+    paint_masks();
+    s_pageNew = false;
 }
