@@ -243,7 +243,9 @@ static void on_command(const char* line)
         const int was = s_film != NULL;
         film_stop();
         if (rest[0] != '\0') {
-            s_film = fopen(rest, "wb");
+            // A pipe is there already and must not be created; a file is made.
+            s_film = fopen(rest, "r+b");
+            if (s_film == NULL) s_film = fopen(rest, "wb");
             if (s_film != NULL) {
                 g_MarniBeforePresent = capture_before_present;
                 return;
