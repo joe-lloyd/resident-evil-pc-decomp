@@ -41,6 +41,11 @@ Draws on the processor (Direct3D's WARP) instead of the graphics card. The
 picture is the same and slower. Use it when the card's driver stalls:
 `RE1_LAB_SOFTWARE=1` makes the harness start every game this way. Windows only.
 
+It also runs where there is no desktop to open a window on, such as a machine
+nobody has signed in to since it restarted: the game then draws offscreen, and
+test mode's screenshots show the picture. The harness does this by itself when
+nobody is signed in. A recording still needs the window.
+
 ## Test mode
 
 ```
