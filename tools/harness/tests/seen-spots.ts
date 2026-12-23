@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { open } from '../lab.ts';
 import { settle } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
+import { Bank } from '../state.ts';
 import { specZones } from '../../rebecca/day/cuts.ts';
 import { badness, cameraDepths, LOST, type FloorScene } from '../../rebecca/day/floors.ts';
 import { inQuad } from '../../rebecca/day/quads.ts';
@@ -62,6 +63,8 @@ const link = session.link;
 try {
   await link.waitFor((s) => s.play, 'gameplay', 180_000);
   await link.god(true);
+  // A bite holds the camera where it is.
+  for (let f = 186; f <= 254; f++) await link.setFlag(Bank.enemies, f, true);
   await settle(link);
   for (const spec of dayRooms.filter((r) => !only.length || only.includes(r.slug))) {
     const renders = path.join(dayDir, spec.slug, 'renders');

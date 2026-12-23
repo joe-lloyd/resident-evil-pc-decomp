@@ -5,8 +5,9 @@
 //
 //   node tools/harness/tests/presses.ts [slug ...]      (default: every day room)
 //
-// The pickups still lie there, so a check they cover everywhere is left out,
-// and so is what a way out says while it is shut: puzzles.ts tries those.
+// The enemies are dead, since a bite takes the press. The pickups still lie
+// there, so a check they cover everywhere is left out, and so is one that
+// comes or goes with what has happened: puzzles.ts tries those.
 // Needs the engine and the overlay deployed; exits 1 if any press fails.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -39,6 +40,7 @@ try {
   await link.waitFor((s) => s.play, 'gameplay', 180_000);
   await link.god(true);
   for (const f of CUT_FLAGS.values()) await link.setFlag(Bank.common, f, true);
+  for (let f = 186; f <= 254; f++) await link.setFlag(Bank.enemies, f, true);
   for (const spec of rooms) {
     const json = JSON.parse(readFileSync(path.join(day, spec.slug, 'renders', 'room.json'), 'utf8')) as RoomJson;
     const can = walkableBy(json);
@@ -46,7 +48,7 @@ try {
     const all = pressable(spec.slug);
     await link.room(spec.stage, spec.room);
     await settle(link);
-    for (const id of new Set(all.filter((a) => a.message !== undefined && !a.way).map((a) => a.id))) {
+    for (const id of new Set(all.filter((a) => a.message !== undefined && a.always).map((a) => a.id))) {
       const ways = all.filter((a) => a.id === id);
       const { own } = pressesAt(ways[0]!, rivals(ways[0]!, all), (x, z) => can(x, z) && reach(x, z));
       if (!own.length) continue;
@@ -58,7 +60,7 @@ try {
       pressed++;
       const wanted = ways.flatMap((a) => a.message ?? []);
       const ok = wanted.includes(s.messageId);
-      console.log(`${ok ? 'ok  ' : 'FAIL'}  ${spec.slug} ${ways[0]!.name} at (${at.x}, ${at.z}) facing ${at.heading}: message ${s.messageId}, wanted ${wanted.join(' or ')}`);
+      console.log(`${ok ? 'ok  ' : 'FAIL'}  ${spec.slug} ${ways[0]!.name} at (${at.x}, ${at.z}) facing ${at.heading}: message ${s.messageId}, wanted ${wanted.join(' or ')}${ok ? '' : `; camera ${s.camera}, flags ${s.msf.toString(16)}, she is at (${s.player.x}, ${s.player.z}) in ${s.stage}:${s.room}`}`);
       if (!ok) failures.push(`${spec.slug} ${ways[0]!.name}`);
       await settle(link);
     }
