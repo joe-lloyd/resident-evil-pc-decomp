@@ -26,7 +26,8 @@
 // saved just before it, and checks what that way must do.
 //
 // Without TYPESAFE_API_KEY the next goal is the nearest. RECORD=<name>
-// records the window.
+// records the window. --overlay draws what blocks her, the doors and the zones
+// on the picture (docs/TEST_MODE.md).
 import path from 'node:path';
 import { fetch, open, startRecording, stopRecording } from '../lab.ts';
 import { DiedError, ROUNDS_OF, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useDoorZones, useFightBack, useItem, useReading } from '../flows.ts';
@@ -841,6 +842,7 @@ const runName = way ? `the ${wayName} way` : quarter ? `quarter ${quarter}` : 't
 try {
   let s = await session.link.waitFor((st) => st.play, 'gameplay', 180_000);
   if (!s.god) run.fail('god mode is off: the exe is older than --god');
+  if (args.includes('--overlay')) await session.link.overlay(2);
   const previous = quarter && quarter > 1 ? path.join(snaps, `q${quarter - 1}-end.json`) : undefined;
   const startFrom = fromFile ?? (previous && existsSync(previous) ? previous : undefined);
   if (startFrom) {

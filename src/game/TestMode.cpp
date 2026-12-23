@@ -254,6 +254,9 @@ static void on_command(const char* line)
         g_EquippedItemId = 0;
         g_playerEntity.equippedWeaponId = 0;
         reply("{\"t\":\"ack\",\"cmd\":\"unequip\",\"ok\":1}\n");
+    } else if (strcmp(cmd, "overlay") == 0 && a >= 0 && a <= 2) {
+        g_bShowCollisionDebug = a >= 1;
+        g_bShowZonesDebug = a == 2;
     } else if (strcmp(cmd, "god") == 0 && (a == 0 || a == 1)) {
         DevCheat_SetGod(a);
         reply("{\"t\":\"ack\",\"cmd\":\"god\",\"ok\":1}\n");

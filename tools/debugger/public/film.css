@@ -25,6 +25,9 @@ html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; backgro
 #keys span { padding: 1px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 13px; }
 #keys span.on { background: var(--warn); border-color: var(--warn); color: #111; }
 #keys span.tap { border-color: var(--warn); color: var(--warn); }
+#overlay { display: flex; gap: 14px; font-size: 13px; color: var(--muted); }
+#overlay[hidden] { display: none; }
+#overlay span::before { content: ''; display: inline-block; width: 14px; height: 10px; margin-right: 6px; border: 2px solid var(--c); }
 #said { flex: 1; margin: 0; padding: 0; list-style: none; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font-size: 13px; }
 #said li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 #said li.goal { color: var(--accent); }

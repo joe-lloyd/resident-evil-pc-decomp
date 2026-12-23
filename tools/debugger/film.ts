@@ -185,6 +185,8 @@ interface Panel {
   keys: string[];
   taps: string[];
   said: [string, string][];
+  /** The game is drawing what blocks her (test mode's `overlay`): show what the colours mean. */
+  overlay: boolean;
 }
 const KEY_NAMES = new Map<number, string>(Object.entries(Key).map(([name, vk]) => [vk, name]));
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -196,6 +198,7 @@ class Feeder {
   private frame = 0;
   private status = '';
   private goal = '';
+  private overlay = false;
   private readonly held = new Set<string>();
   private readonly taps = new Map<string, number>();
   private readonly tapped = new Set<string>();
@@ -239,6 +242,7 @@ class Feeder {
         this.taps.clear();
         this.tapped.clear();
       } else {
+        if (cmd === 'overlay') this.overlay = vk !== '0';
         this.said.push(['cmd', `> ${r.sent}`]);
       }
     }
@@ -259,6 +263,7 @@ class Feeder {
       keys: [...this.held].sort(),
       taps: [...taps].sort(),
       said: this.said.slice(-14),
+      overlay: this.overlay,
     };
   }
 }

@@ -104,6 +104,7 @@ One per line. Each is answered with `{"t":"ack","cmd":...,"ok":0|1}`.
 | `boxslot <i> <id> <qty>` | set slot `i` of the item box outright |
 | `unequip` | nothing in her hands |
 | `equip <slot>` | equip the 1-based bag slot, or 0 for none |
+| `overlay <0\|1\|2>` | 1 draws what blocks her on the floor of the picture (`CollisionDebug.cpp`, as F8 does): green and cyan shapes, red where her middle stops, blue her own circle. 2 adds the doors (magenta), the other zones (orange) and everyone else's circle (white). 0 is off |
 | `keyboard <0\|1>` | 1 gives the physical keyboard control, 0 returns to scripted keys |
 | `shot <path>` | save the next frame's back buffer as a BMP on the game machine |
 
