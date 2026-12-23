@@ -10,10 +10,10 @@ if (ck(FG_LOCK, 45, 1)) {
 }
 aot_set(2, 1530, 1190, 2720, 1785, SCE_MESSAGE, 129, 130, 0, 255, 0, 0, 0);
 aot_set(3, 5015, 2890, 1190, 1530, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
-aot_set(4, 3910, 6375, 1700, 765, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
-aot_set(5, 2720, 7140, 1530, 1530, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
+aot_set(4, 4463, 6375, 1147, 765, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
+aot_set(5, 2720, 6545, 1700, 2125, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
 aot_set(6, 6460, 1700, 1870, 2720, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);
-aot_set(7, 3570, 4420, 1402, 1955, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
+aot_set(7, 4080, 4420, 892, 1912, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
 aot_set(8, 5950, 6120, 2380, 1020, SCE_MESSAGE, 129, 136, 0, 255, 0, 0, 0);
 // generator-on (day/events.ts), FG_COMMON 131 once it has happened.
 if (ck(FG_COMMON, 131, 1)) {

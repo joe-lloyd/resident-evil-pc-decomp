@@ -493,7 +493,7 @@ def build():
     room.check(P(0.35, -CW)[:2] + P(1.2, -CW + 0.9)[:2], "The log. 01.20, SMOKE SIGHTED, NE, BRG 047. AIRCRAFT? RADIOED, NO ANSWER.\n03.00, DOGS AT THE FOOT OF THE TOWER. 04.40, BURNING UP. CANT STOP SCRATCHING.\nThe last line just says: THEY'RE ON THE STAIRS.")
     room.check(P(1.2, -CW)[:2] + P(2.3, -CW + 0.9)[:2], "The radio set's dead. The handset hangs on its cord.")
     room.check(P(kx - 0.4, CW - 0.7)[:2] + P(kx + 0.4, CW)[:2], "A board of keys by the door. One tag says SWITCH HOUSE.")
-    room.check(P(CW - 1.0, -1.6)[:2] + P(CW - 0.7, 0.3)[:2], "His cot. Blood on the canvas, and scratch marks in the wall.\nHe tore at himself.")
+    room.check(P(CW - 1.0, -1.6)[:2] + P(CW - 0.3, 0.3)[:2], "His cot. Blood on the canvas, and scratch marks in the wall.\nHe tore at himself.")
     room.check(P(CATWALK - 0.7, 0.8)[:2] + P(CATWALK, 2.2)[:2], "The top rail's broken. Blood on the post.\nThis is where he went over.")
     room.check(P(CW + 0.2, -CATWALK)[:2] + P(CATWALK, -1.0)[:2], "Smoke, rising out of the trees in the valley. Something came down there.\nBravo's helicopter. And far off, a big house among the trees.")
     room.export(anim)
