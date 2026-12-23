@@ -5,7 +5,8 @@
 //
 //   node tools/debugger/film-page.ts <film.ts --out folder> <page folder> [--speed 2] [--film film-2x.mp4]
 //
-// The page folder holds the cut film, game.mp4 and dashboard.mp4.
+// The page folder holds the cut film, and game.mp4 and dashboard.mp4 if the
+// page should link them.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -60,9 +61,14 @@ const problemRow = (p: Problem) => {
 };
 
 const lined =
-  align.by === 'clocks'
+  align.by === 'frames'
+    ? 'by the game’s own frames, exactly'
+    : align.by === 'clocks'
     ? 'by the two machines’ clocks, to a few tenths of a second'
     : `${align.matched} of ${align.events} camera switches on a cut in the video, median ${(align.median * 1000).toFixed(0)} ms`;
+
+/** The two halves are there to link to, unless they were deleted once the film was cut. */
+const raw = ['game.mp4', 'dashboard.mp4'].every((f) => existsSync(path.join(page, f)));
 
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rebecca · ${esc(summary.Title ?? 'Filmed run')}</title>
@@ -106,8 +112,7 @@ ${Object.entries(summary)
 <dt>Speed</dt><dd>${speed}× game speed</dd>
 <dt>Lined up</dt><dd>${lined}; each game state at the time the game sent it</dd>
 </dl>
-<h2>Raw footage at game speed</h2>
-<p><a href="game.mp4">The game</a> and <a href="dashboard.mp4">the dashboard</a>, on the same clock.</p>
+${raw ? '<h2>Raw footage at game speed</h2>\n<p><a href="game.mp4">The game</a> and <a href="dashboard.mp4">the dashboard</a>, on the same clock.</p>' : ''}
 </section>
 </div>
 <script>
