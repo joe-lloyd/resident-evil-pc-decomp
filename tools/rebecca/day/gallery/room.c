@@ -9,18 +9,21 @@ if (ck(FG_COMMON, 145, 1)) {
     door_aot_set(1, 24480, 9350, 1530, 3060, 0, 15, 48, 4, 0, ROOM_517, 6800, 0, 5100, 3072, UNLOCKED, 193);
 }
 if (ck(FG_ITEM, 168, 0)) {  // operator key (op-key)
-    item_aot_set(2, 11660, 6203, 1500, 1857, 56, 1, 0, 255, 122, 48, 126, 249, 142, 28, 0, 0, 168, 129, 0, 0);
+    item_aot_set(2, 11660, 6203, 1500, 1857, 56, 1, 1, 255, 122, 48, 126, 249, 142, 28, 0, 0, 168, 129, 0, 0);
 }
-aot_set(3, 10200, 6120, 4080, 3400, SCE_MESSAGE, 129, 130, 0, 255, 0, 0, 0);
-aot_set(4, 16830, 7310, 7480, 2040, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
+if (ck(FG_ITEM, 223, 0)) {  // greenHerb
+    item_aot_set(3, 14230, 3350, 1200, 1200, 68, 1, 0, 255, 238, 57, 0, 0, 110, 15, 0, 0, 223, 129, 1, 0);
+}
+aot_set(4, 10200, 6120, 4080, 3400, SCE_MESSAGE, 129, 130, 0, 255, 0, 0, 0);
+aot_set(5, 16830, 7310, 7480, 2040, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
 if (ck(FG_COMMON, 118, 0) && ck(FG_COMMON, 119, 0)) {
     enemy(17, 0, 231, 1, 2, 0, 0, 3584, 0, 0, 14980, 0, 4100, 0, 0, 0, 0);  // a zombie
 }
 // adit (day/events.ts), FG_COMMON 145 once it has happened.
 if (ck(FG_COMMON, 145, 1)) {
-    aot_set(5, 22950, 9350, 1530, 3060, SCE_USEITEM, 129, 4, 0, 12, 0, 1, 0);   // the action button here raises FG_ROOM 12
+    aot_set(6, 22950, 9350, 1530, 3060, SCE_USEITEM, 129, 4, 0, 12, 0, 1, 0);   // the action button here raises FG_ROOM 12
 } else {
-    aot_set(6, 22950, 9350, 1530, 3060, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
+    aot_set(7, 22950, 9350, 1530, 3060, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
 }
 // cut-mine-collapse (day/cutscenes.ts): its people, and what starts it. FG_COMMON 118 once it has run.
 // cut-hal (day/cutscenes.ts): its people, and what starts it. FG_COMMON 119 once it has run.
@@ -30,7 +33,7 @@ if (ck(FG_COMMON, 119, 1)) {
     enemy(34, 0, 255, 1, 2, 0, 0, 2048, 0, 0, 12300, 0, 9400, 6, 4, 29, 0);  // Hal
 }
 if (ck(FG_COMMON, 119, 1)) {
-    aot_set(7, 8000, 3400, 2000, 7300, SCE_EVENT, 1, 9, 0, 1, 0, 0, 0);
+    aot_set(8, 8000, 3400, 2000, 7300, SCE_EVENT, 1, 9, 0, 1, 0, 0, 0);
 }
 // The floor is about to give way (day/cutscenes.ts): the mine plays chase until she is out of it.
 if (ck(FG_COMMON, 118, 1)) {
@@ -48,7 +51,7 @@ if (ck(FG_COMMON, 145, 1) && ck(FG_ROOM, 12, 0)) {
     if (ck(FG_COMMON, 135, 0)) {
         set(FG_COMMON, 145, 0);
         door_aot_set(1, 24480, 9350, 1530, 3060, 0, 15, 48, 4, 0, ROOM_517, 6800, 0, 5100, 3072, UNLOCKED, 193);
-        aot_set(6, 22950, 9350, 1530, 3060, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
+        aot_set(7, 22950, 9350, 1530, 3060, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
         message(134, 255, 0);
     } else {
         message(132, 255, 0);
@@ -114,7 +117,7 @@ return;
 // cut-hal (day/cutscenes.ts)
 scd {
     set(FG_COMMON, 119, 0);
-    aot_reset(7, SCE_NONE, 129, 0, 0, 0);
+    aot_reset(8, SCE_NONE, 129, 0, 0, 0);
     tbl37_set(7, 1, 8);   // its theme
     set(FG_STATUS, 15, 0);
     set(FG_6, 23, 1);
