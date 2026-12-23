@@ -30,6 +30,7 @@
 #include "Types.h"
 #include "Entities.h"
 #include "SpriteRenderer.h"
+#include "TestMode.h"
 #include "../marni/MarniDX.h"
 #include "../marni/MarniSystem.h"
 #include <cmath>
@@ -299,7 +300,7 @@ static void CollDbg_Zones(const CollDbgView& V, int floorY, float width)
 // ===========================================================================
 void CollisionDebug_Draw(void)
 {
-    if (!g_bShowCollisionDebug) return;
+    if (!g_bShowCollisionDebug || !TestMode_InRoom()) return;   // not over a door's animation
     if (g_RdtPointer == NULL || g_RdtPointer->boundaries == NULL) return;
 
     s_dx = Marni_DX();

@@ -24,6 +24,10 @@ void TestMode_NoteMessage(unsigned short msgId);
 // asked for, which needs task context to sleep a frame.
 void TestMode_GameplayFrame(void);
 
+// 0 in test mode while no room is played: a door, a menu, the title. Always 1
+// outside test mode.
+int TestMode_InRoom(void);
+
 // God mode (port addition): --god, or the test command `god 1`. Her health
 // stays full and a death check never fires, and every hit she lands kills.
 // For playtesting a scenario end to end; off unless asked for.

@@ -28,6 +28,7 @@ static const DWORD  kHeldForever = 0xFFFFFFFFu;
 static int          s_forceState = 0;
 static int          s_lastMessageId = -1;
 static int          s_gameplayFrame = 0;  // set by game_loop's inner loop each frame
+static unsigned int s_lastPlayFrame = 0;  // s_frame when it last did
 static int          s_pendingStage = -1;
 static int          s_pendingRoom = -1;
 static char         s_shotPath[260];
@@ -414,9 +415,15 @@ int DevBoot_StartRoom(int* stage, int* room)
     return 1;
 }
 
+int TestMode_InRoom(void)
+{
+    return !s_active || s_frame - s_lastPlayFrame <= 2;
+}
+
 void TestMode_GameplayFrame(void)
 {
     s_gameplayFrame = 1;
+    s_lastPlayFrame = s_frame;
     if (s_god && g_playerEntity.health < g_playerEntity.maxHealth) {
         s_hurt += (unsigned int)(g_playerEntity.maxHealth - g_playerEntity.health);
         g_playerEntity.health = g_playerEntity.maxHealth;
