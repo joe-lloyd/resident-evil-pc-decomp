@@ -18,4 +18,6 @@ const server = createServer((game) => {
   game.pipe(enc.stdin);
   enc.on('exit', (code) => process.exit(code ?? 1));
 });
-server.listen(pipe);
+// The game may run in another session than this (startFilm's S4U logon), which
+// a pipe is shut to unless it says otherwise.
+server.listen({ path: pipe, readableAll: true, writableAll: true });

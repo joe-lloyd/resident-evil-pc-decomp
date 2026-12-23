@@ -134,6 +134,8 @@ export function startFilm(remoteFile: string, port: number): string {
   const script = 'C:\\Users\\joell\\Tools\\re1-film.mjs';
   execFileSync('scp', ['-q', '-o', 'BatchMode=yes', new URL('./lab/re1-film.mjs', import.meta.url).pathname, `${host}:${script.replace(/\\/g, '/')}`]);
   const out = powershell(`
+    # A receiver whose game never came would keep the pipe.
+    Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 're1-film-${port}\\b' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
     $p = New-ScheduledTaskPrincipal -UserId '${user}' -LogonType S4U -RunLevel Limited
     $a = New-ScheduledTaskAction -Execute 'C:\\nvm4w\\nodejs\\node.exe' -Argument '"${script}" ${filmPipe(port)} "${remoteFile}"'
     $s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Hours 6)
