@@ -254,7 +254,7 @@
    "z0": 11997,
    "x1": 11715,
    "z1": 12058,
-   "name": "Probe: Trail sign"
+   "name": "Probe: North fence"
   },
   {
    "shape": "box",
@@ -579,7 +579,7 @@
   "Window sill 0": 13,
   "Window sill 1": 12,
   "Door leaf, ajar": 11,
-  "Booth wall n": 10,
+  "Booth wall n": 11,
   "Driver's door": 10,
   "Sack 2": 8,
   "Station door": 6,
@@ -596,9 +596,9 @@
   "Trail sign post": 3,
   "Door frame": 2,
   "Door frame.001": 2,
-  "Booth wall w": 2,
   "Smear on the counter": 2,
   "Sedan wheel tread": 2,
+  "Booth wall w": 1,
   "Booth wall w.003": 1,
   "Sedan wheel hub.006": 1,
   "Sedan wheel tread.003": 1,
