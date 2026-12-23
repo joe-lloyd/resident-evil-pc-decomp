@@ -420,10 +420,10 @@ def build():
     trim(grass, (KERB[0] - 0.05, KERB[2] - 0.05, KERB[1] + 0.05, KERB[3]))
 
     # ---- Light: the moon, the wall lamp by the bulkhead, the lit window high up.
-    kit.night(60, energy=1.1, glow=(0.55, -0.83))
+    kit.night(60, energy=1.6, glow=(0.55, -0.83))
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(35), 0, math.radians(200)))
     fill = bpy.context.active_object
-    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.2, (0.4, 0.5, 0.8)
+    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.32, (0.4, 0.5, 0.8)
 
     anim = kit.Anim(16)
     anim.ripple(water)
