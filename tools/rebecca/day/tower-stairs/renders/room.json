@@ -68,7 +68,7 @@
    "z0": 3979,
    "x1": 11942,
    "z1": 4040,
-   "name": "Probe: Tower masks, Tower timber"
+   "name": "Probe: Lookout tower, Tower timber"
   },
   {
    "shape": "box",
@@ -76,7 +76,7 @@
    "z0": 4234,
    "x1": 11687,
    "z1": 4295,
-   "name": "Probe: Tower masks, Tower timber"
+   "name": "Probe: Lookout tower, Tower timber"
   },
   {
    "shape": "box",
@@ -156,7 +156,7 @@
    "z0": 8314,
    "x1": 11177,
    "z1": 8375,
-   "name": "Probe: Lookout tower, Tower timber"
+   "name": "Probe: Tower masks, Tower timber"
   },
   {
    "shape": "box",
@@ -252,7 +252,7 @@
    "z0": 12649,
    "x1": 10667,
    "z1": 12710,
-   "name": "Probe: Tower masks, Tower timber"
+   "name": "Probe: Lookout tower, Tower timber"
   },
   {
    "shape": "box",
@@ -292,8 +292,8 @@
   "ticks": 3
  },
  "probe": {
-  "Lookout tower, Tower timber": 407,
-  "Tower masks, Tower timber": 187,
+  "Lookout tower, Tower timber": 452,
+  "Tower masks, Tower timber": 142,
   "Water can": 9,
   "Chain across the gap": 5,
   "Hoist davit": 3,
