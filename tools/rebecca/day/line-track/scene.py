@@ -359,7 +359,7 @@ def build():
 
     # ---- Light: the low sun from the south-west, long shadows of the pylons across the track.
     kit.afternoon(232, elevation=20, energy=6.0)
-    kit.beyond((10.0, 7.0, 3.0), (-0.3, 0.95), height, near=80.0, spread=250)
+    kit.beyond((10.0, 7.0, 3.0), (-0.3, 0.95), height, near=80.0, spread=250, whole=150.0)
 
     anim = kit.Anim(16)
     anim.swing(brk, axis=0, degrees=12)

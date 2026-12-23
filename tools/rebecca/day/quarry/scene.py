@@ -514,7 +514,7 @@ def build():
 
     # ---- Light: the low sun in the south-west, hard across the granite.
     kit.afternoon(232, energy=7.0)
-    kit.beyond((10.0, 9.0, 3.5), (0.0, 1.0), height, near=72.0, spread=240)
+    kit.beyond((10.0, 9.0, 3.5), (0.0, 1.0), height, near=72.0, spread=240, whole=150.0)
 
     anim = kit.Anim(16)
     mp = dust_m.node_tree.nodes["Drift"]

@@ -524,7 +524,7 @@ def build():
         ob = reb.prim("plane", f"Mist bank {i}", mist_m, (x, y, 1.4), (12, 3.0, 1), rot=(math.pi / 2, 0, yaw))
         mists.append((ob, ob.location.copy(), rng.uniform(0, 6.3)))
     # The mountain the line comes down, up the swath behind the wheel house; wooded hills all round.
-    kit.beyond((7.0, 8.0, 3.5), (-1.0, 0.0), height, near=74.0, spread=360, below=-12.0, trees=60000, mist=8.0, ranges=[
+    kit.beyond((7.0, 8.0, 3.5), (-1.0, 0.0), height, near=74.0, spread=360, below=-12.0, trees=60000, mist=8.0, whole=150.0, ranges=[
         {"at": 420, "depth": 330, "roll": 0.8, "rise": [(-180, 5), (-90, 13), (-40, 5), (0, 2.5), (60, 3), (180, 5)]},
         {"at": 1100, "depth": 700, "roll": 0.8, "rise": [(-180, 7), (-90, 17), (-40, 6), (0, 3.5), (60, 5), (180, 7)]},
         {"at": 4000, "depth": 1700, "roll": 1.0, "rise": 5.0},

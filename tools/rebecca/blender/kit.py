@@ -3174,16 +3174,30 @@ def _ribbon(line, height, half_width, lift, across=4, edge=0.25, seed=0.0):
     return v, f
 
 
-def beyond(eye, toward, height, near=80.0, spread=210, ranges=None, below=-110.0, trees=80000, mist=34.0, seed=9):
+def beyond(eye, toward, height, near=80.0, spread=210, ranges=None, below=-110.0, trees=80000, mist=34.0, seed=9, whole=0.0):
     """The land past a room's own ground, joined to it: backdrop, eased into
     the scene's height(x, y) between 1.1 and 2 times `near` metres from `eye`.
     The room's own trees must reach out to 1.1 times `near`, and its ground
-    no further, or it buries the trees out there."""
+    no further, or it buries the trees out there. whole: plant whole spruces
+    out to this many metres, where a gap in the room's wood would show
+    backdrop's simple pines as cones."""
     def eased(x, y, z):
         w = max(0.0, min(1.0, (2.0 * near - math.hypot(x - eye[0], y - eye[1])) / (0.9 * near)))
         return z + (height(x, y) - 0.3 - z) * w * w * (3 - 2 * w)
-    return backdrop(eye, toward, spread=spread, ranges=ranges or WEST_VALLEY, below=below, near=near, forest_to=2100.0, trees=trees,
-                    keep_out=lambda x, y: math.hypot(x - eye[0], y - eye[1]) < near * 1.1, shape=eased, mist=mist, rng=random.Random(seed))
+    start = near * 1.1
+    land = backdrop(eye, toward, spread=spread, ranges=ranges or WEST_VALLEY, below=below, near=near, forest_to=2100.0, trees=trees,
+                    keep_out=lambda x, y: math.hypot(x - eye[0], y - eye[1]) < max(start, whole), shape=eased, mist=mist, rng=random.Random(seed))
+    if whole > start:
+        fwd = Vector((toward[0], toward[1])).normalized()
+        edge = math.cos(math.radians(min(180.0, spread / 2 - 4.0)))
+
+        def off(x, y):
+            v = Vector((x - eye[0], y - eye[1]))
+            return not start < v.length < whole or v.normalized().dot(fwd) < edge
+        count = int(math.pi * (whole ** 2 - start ** 2) * spread / 360.0 / 9.0)
+        spruce_stand(random.Random(seed + 1), land, off, (eye[0] - whole, eye[1] - whole, eye[0] + whole, eye[1] + whole), count=count, spacing=2.6, tall=(13, 21))
+        matte_needles()
+    return land
 
 
 def dirt_path(name, path, height, width=1.4, m=None, taper=0.0):

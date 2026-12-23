@@ -108,7 +108,7 @@ def ground(x, y):
     if y > Y1 + 0.4:
         z = min(z, -min(60.0, (y - Y1 - 0.4) * 0.9)) + 0.4 * n
     if x > X1 + 0.4 and y > FACE_Y:
-        z = max(z, min(16.0, (x - X1 - 0.4) * 1.1) + 0.4 * n)
+        z += min(16.0, (x - X1 - 0.4) * 1.1) + (0.4 * n if y <= Y1 + 0.4 else 0.0)
     return z
 
 
@@ -606,7 +606,7 @@ def build():
 
     # ---- Light: the low sun in the south-west on the face.
     kit.afternoon(212, elevation=24, energy=6.0)
-    kit.beyond((8.0, 7.0, 3.5), (0.1, 1.0), height, near=70.0, spread=240)
+    kit.beyond((8.0, 7.0, 3.5), (0.1, 1.0), height, near=70.0, spread=240, whole=150.0)
 
     anim = kit.Anim(16)
     mp = dust_m.node_tree.nodes["Drift"]
