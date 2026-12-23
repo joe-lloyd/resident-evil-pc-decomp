@@ -80,7 +80,9 @@ const LATER: Record<string, readonly Supply[]> = {
   // Venom: the bridge's snakes behind her, the depot's, the washout's, and
   // the mine's spiders on the way in and out.
   platform: ['blueHerb'],
-  depot: ['blueHerb'],
+  // The camp yard and the mess hall have no room for a pickup's model beside
+  // their loggers', so their rounds lie at the gate and in the depot.
+  depot: ['blueHerb', 'clip'],
   generator: ['blueHerb'],
   'mine-office': ['blueHerb'],
   junction: ['blueHerb', 'clip'],
@@ -88,9 +90,7 @@ const LATER: Record<string, readonly Supply[]> = {
   'quarry-office': ['clip'],
   woods: ['clip', 'greenHerb'],
   'tower-foot': ['greenHerb'],
-  'camp-gate': ['greenHerb'],
-  'camp-yard': ['clip'],
-  mess: ['clip'],
+  'camp-gate': ['greenHerb', 'clip'],
   workshop: ['redHerb'],
   sawmill: ['greenHerb'],
   gallery: ['greenHerb'],

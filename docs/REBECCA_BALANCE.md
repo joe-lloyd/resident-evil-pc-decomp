@@ -32,8 +32,9 @@ says (`Zombie.cpp`, `Cerberus.cpp`, `WebSpinner.cpp`, `WeaponDamage.cpp`):
 On the route of the filmed day (23 December) she meets 29 larger enemies,
 180 hits' worth, and had 125 rounds for them, the mast's optional clip apart.
 Six stood before the first clip, 33 hits' worth against 15 rounds. Six clips
-were added: the booth, the quarry office, the woods, the camp yard, the mess
-hall and the junction.
+were added: the booth, the quarry office, the woods, the camp gate, the depot
+and the junction. The camp yard and the mess hall have no memory left for a
+pickup's model beside their loggers'.
 
 A quarter of the adders' bites and of the spinners' venom poisons her: 2
 health every four seconds, down to 1, until it is cured. Only a blue herb
