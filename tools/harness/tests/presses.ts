@@ -5,7 +5,8 @@
 //
 //   node tools/harness/tests/presses.ts [slug ...]      (default: every day room)
 //
-// The pickups still lie there, so a check they cover everywhere is left out.
+// The pickups still lie there, so a check they cover everywhere is left out,
+// and so is what a way out says while it is shut: puzzles.ts tries those.
 // Needs the engine and the overlay deployed; exits 1 if any press fails.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -45,7 +46,7 @@ try {
     const all = pressable(spec.slug);
     await link.room(spec.stage, spec.room);
     await settle(link);
-    for (const id of new Set(all.filter((a) => a.message !== undefined).map((a) => a.id))) {
+    for (const id of new Set(all.filter((a) => a.message !== undefined && !a.way).map((a) => a.id))) {
       const ways = all.filter((a) => a.id === id);
       const { own } = pressesAt(ways[0]!, rivals(ways[0]!, all), (x, z) => can(x, z) && reach(x, z));
       if (!own.length) continue;

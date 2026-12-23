@@ -18,6 +18,8 @@ export interface Aot {
   readonly pickup: boolean;
   /** The room message it opens, if that is what it does. */
   readonly message: number | undefined;
+  /** It is a way out's too, by what has happened: its message is what keeps it shut. */
+  readonly way: boolean;
   /** It answers where she stands, not where her probe lands. */
   readonly underfoot: boolean;
   readonly zone: Rect;
@@ -27,12 +29,13 @@ export interface Aot {
 export function pressable(slug: string): Aot[] {
   const text = readFileSync(path.join(here, slug, 'room.c'), 'utf8').replace(/\/\*.*?\*\//g, '');
   const init = text.slice(0, text.indexOf('// main procedure'));
+  const ways = new Set([...init.matchAll(/\bdoor_aot_set\((\d+),/g)].map((m) => Number(m[1])));
   return [...init.matchAll(/\b(door_aot_set|item_aot_set|aot_set)\(([^)]*)\)/g)].flatMap((m) => {
     const a = m[2]!.split(',').map((t) => t.trim());
     const [id, x, z, w, d] = a.slice(0, 5).map(Number) as [number, number, number, number, number];
     const trigger = Number(m[1] === 'door_aot_set' ? a.at(-1) : m[1] === 'aot_set' ? a[6] : a[18]);
     if (!(trigger & 0x80)) return [];
-    return [{ id, name: `${m[1]} ${id}`, pickup: m[1] === 'item_aot_set', message: a[5] === 'SCE_MESSAGE' ? Number(a[7]) : undefined, underfoot: (trigger & 0x40) !== 0, zone: { x0: x, z0: z, x1: x + w, z1: z + d } }];
+    return [{ id, name: `${m[1]} ${id}`, pickup: m[1] === 'item_aot_set', message: a[5] === 'SCE_MESSAGE' ? Number(a[7]) : undefined, way: ways.has(id), underfoot: (trigger & 0x40) !== 0, zone: { x0: x, z0: z, x1: x + w, z1: z + d } }];
   });
 }
 
