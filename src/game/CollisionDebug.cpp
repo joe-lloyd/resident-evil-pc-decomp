@@ -15,6 +15,10 @@
 //   red    outline  the same record grown by the player's radius + 18 - this is
 //                   where the player's CENTRE is stopped
 //   blue   circle   the player's collision radius at his current position
+// With g_bShowZonesDebug as well (test mode's `overlay 2`):
+//   magenta outline door zone
+//   orange  outline every other action zone: things to examine, items, triggers
+//   white   circle  each enemy's or person's collision radius
 //
 // Every record in the room is drawn, from all four quadrant lists, deduplicated:
 // a record whose box straddles a quadrant split is stored once per quadrant it
@@ -26,6 +30,7 @@
 #include "Types.h"
 #include "Entities.h"
 #include "SpriteRenderer.h"
+#include "TestMode.h"
 #include "../marni/MarniDX.h"
 #include "../marni/MarniSystem.h"
 #include <cmath>
@@ -38,6 +43,7 @@
 // Set from config.ini by LoadIniConfiguration (main.cpp).
 BOOL g_bShowCollisionDebug = FALSE;
 int  g_iCollisionDebugY    = 0;    // world Y of the plane the overlay is drawn on
+BOOL g_bShowZonesDebug     = FALSE; // the action zones and the others' circles too
 
 // MarniDX::DrawTriangles takes at most 1024 triangles per call, so the batch is
 // flushed as it fills rather than silently dropping the tail.
@@ -262,12 +268,39 @@ static bool CollDbg_IsDuplicate(RDT_Boundary* rec, RDT_Boundary* first)
     return false;
 }
 
+// ---------------------------------------------------------------------------
+// The room's action zones (g_RoomActionTable, 12 bytes a slot) and a circle for
+// everyone else in the room.
+// ---------------------------------------------------------------------------
+static void CollDbg_Zones(const CollDbgView& V, int floorY, float width)
+{
+    unsigned char* tail = (unsigned char*)g_RoomActionTail;
+    if (tail != NULL && tail >= g_RoomActionTable && tail <= &g_RoomActionTable[sizeof(g_RoomActionTable) - 12]) {
+        for (unsigned char* entry = g_RoomActionTable; entry <= tail; entry += 12) {
+            if (entry[0] == 0) continue;
+            unsigned short* box = *(Ptr32<unsigned short>*)(entry + 8);
+            if (box == NULL) continue;
+            const bool door = entry[0] == 1 || entry[0] == 5;   // door_try_enter, check_door
+            CollDbg_WorldRect(V, floorY, box[0], box[1], box[0] + box[2], box[1] + box[3],
+                              1.0f, door ? 0.3f : 0.6f, door ? 1.0f : 0.1f, width);
+        }
+    }
+    for (int i = 0; i < 30; i++) {
+        const Entity& e = g_EnemiesList[i];
+        if (e.status_flags == 0 || e.Sca_info == 0) continue;
+        const int* t = e.scaMatrixData.localMatrix.t;
+        if ((short)t[0] == -30000) continue;    // parked out of the room
+        const int r = *(short*)Addr32Ptr((e.Sca_info + 10));
+        if (r > 0) CollDbg_WorldCircle(V, floorY, (short)t[0], (short)t[2], r, 1.0f, 1.0f, 1.0f, width);
+    }
+}
+
 // ===========================================================================
 // CollisionDebug_Draw - called once per frame from the render flush.
 // ===========================================================================
 void CollisionDebug_Draw(void)
 {
-    if (!g_bShowCollisionDebug) return;
+    if (!g_bShowCollisionDebug || !TestMode_InRoom()) return;   // not over a door's animation
     if (g_RdtPointer == NULL || g_RdtPointer->boundaries == NULL) return;
 
     s_dx = Marni_DX();
@@ -358,6 +391,8 @@ void CollisionDebug_Draw(void)
         CollDbg_WorldCircle(V, floorY, playerX, playerZ, radius,
                             0.35f, 0.55f, 1.0f, LW);
     }
+
+    if (g_bShowZonesDebug) CollDbg_Zones(V, floorY, LW);
 
     CollDbg_Flush();
 }

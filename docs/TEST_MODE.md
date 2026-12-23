@@ -44,7 +44,8 @@ picture is the same and slower. Use it when the card's driver stalls:
 It also runs where there is no desktop to open a window on, such as a machine
 nobody has signed in to since it restarted: the game then draws offscreen, and
 test mode's screenshots show the picture. The harness does this by itself when
-nobody is signed in. A recording still needs the window.
+nobody is signed in. `RECORD` in the playthrough films it all the same (`film`
+below).
 
 ## Test mode
 
@@ -104,10 +105,14 @@ One per line. Each is answered with `{"t":"ack","cmd":...,"ok":0|1}`.
 | `boxslot <i> <id> <qty>` | set slot `i` of the item box outright |
 | `unequip` | nothing in her hands |
 | `equip <slot>` | equip the 1-based bag slot, or 0 for none |
+| `overlay <0\|1\|2>` | 1 draws what blocks her on the floor of the picture (`CollisionDebug.cpp`, as F8 does): green and cyan shapes, red where her middle stops, blue her own circle. 2 adds the doors (magenta), the other zones (orange) and everyone else's circle (white). 0 is off |
 | `keyboard <0\|1>` | 1 gives the physical keyboard control, 0 returns to scripted keys |
 | `shot <path>` | save the next frame's back buffer as a BMP on the game machine |
+| `film [path]` | write every frame's picture to `path`, a file or a pipe: first its width and height (two little-endian 32-bit numbers), then raw RGBA, one picture a game frame; with no path, stop. The ack comes with the first picture and has its frame |
 
-The shot is the whole 640x480 frame, background included.
+The shot is the whole 640x480 frame, background included. A film needs no
+window, so it works with `--software` and where nobody is signed in:
+`startFilm` in `tools/harness/lab.ts` turns it into an MP4 with ffmpeg.
 `tools/harness/snapshot.ts` fetches it and saves it as a PNG.
 
 ## The harness

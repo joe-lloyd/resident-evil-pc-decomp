@@ -22,6 +22,7 @@ const mapPending = (cw) => cw.eval('!!state && !map && !document.getElementById(
 
 window.feed = async ({ items, panel }) => {
   const cw = dash.contentWindow;
+  if (panel?.overlay !== undefined) $('overlay').hidden = !panel.overlay;
   for (const it of items) {
     if (it.state) cw.onState(it.state);
     else if (it.log) cw.addLog(it.log);

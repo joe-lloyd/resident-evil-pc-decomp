@@ -280,6 +280,16 @@ export class GameLink {
     return this.command(`god ${on ? 1 : 0}`, 'god');
   }
 
+  /** Every frame's picture to a file or a pipe on the game machine; no path stops. */
+  film(path = ''): Promise<void> {
+    return this.command(`film ${path}`.trim(), 'film');
+  }
+
+  /** What blocks her, drawn on the floor of the picture: 1 the walls, 2 the doors, zones and people too, 0 off. */
+  overlay(level: 0 | 1 | 2): Promise<void> {
+    return this.command(`overlay ${level}`, 'overlay');
+  }
+
   setFlag(bank: number, index: number, on: boolean): Promise<void> {
     return this.command(`flag ${bank} ${index} ${on ? 1 : 0}`, 'flag');
   }

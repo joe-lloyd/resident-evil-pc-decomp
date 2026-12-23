@@ -1403,6 +1403,7 @@ extern int g_collPushDepthZLo;                         // 0x00be0df0 - push scra
 // model uses.
 extern BOOL g_bShowCollisionDebug;
 extern int  g_iCollisionDebugY;   // world Y of the overlay plane (0 = room floor)
+extern BOOL g_bShowZonesDebug;    // the action zones and everyone's circles too
 void CollisionDebug_Draw(void);
 
 // --- Room boundary collision (RoomCollision.cpp) ---

@@ -8,6 +8,7 @@
 #include "TestMode.h"
 #include "Feedback.h"
 #include "../marni/MarniSystem.h"
+#include "../marni/MarniDX.h"
 #include "../marni/MarniSound.h"
 #include <cstdarg>
 #include <cstdio>
@@ -27,10 +28,15 @@ static const DWORD  kHeldForever = 0xFFFFFFFFu;
 static int          s_forceState = 0;
 static int          s_lastMessageId = -1;
 static int          s_gameplayFrame = 0;  // set by game_loop's inner loop each frame
+static unsigned int s_lastPlayFrame = 0;  // s_frame when it last did
 static int          s_pendingStage = -1;
 static int          s_pendingRoom = -1;
 static char         s_shotPath[260];
 static int          s_shotPending = 0;
+static FILE*        s_film = NULL;         // width and height, then every frame's picture, raw RGBA
+static int          s_filmStarted = 0;     // its first picture is written
+static unsigned int s_filmFrame = 0;       // the last game frame written
+static DWORD        s_filmW = 0, s_filmH = 0;
 static int          s_clientSeen = 0;      // plat_test_link_client_id at the last tick
 static char         s_body[8192];
 static char         s_lastBody[8192];
@@ -123,9 +129,52 @@ static FlagBank flag_bank(int bank)
     }
 }
 
+static void film_stop(void)
+{
+    if (s_film) fclose(s_film);
+    s_film = NULL;
+    s_filmStarted = 0;
+}
+
+// One picture a game frame, so the film runs at the game's own speed however
+// fast the machine draws: a frame the game did not show repeats this one.
+static void film_frame(void)
+{
+    if (s_filmStarted && s_frame == s_filmFrame) return;
+    void* rgba = NULL;
+    DWORD w = 0, h = 0;
+    if (!Marni_DX()->CaptureBackbufferToRGBA(&rgba, &w, &h) || rgba == NULL) return;
+    if (!s_filmStarted) {
+        s_filmStarted = 1;
+        s_filmFrame = s_frame - 1;
+        s_filmW = w;
+        s_filmH = h;
+        const unsigned int size[2] = { (unsigned int)w, (unsigned int)h };
+        fwrite(size, sizeof(size), 1, s_film);
+        reply("{\"t\":\"ack\",\"cmd\":\"film\",\"ok\":1,\"frame\":%u}\n", s_frame);
+    }
+    int ok = w == s_filmW && h == s_filmH;
+    for (; ok && s_filmFrame != s_frame; s_filmFrame++) {
+        ok = fwrite(rgba, 4, (size_t)w * h, s_film) == (size_t)w * h;
+    }
+    free(rgba);
+    if (!ok) {
+        film_stop();
+        reply("{\"t\":\"ack\",\"cmd\":\"film-lost\",\"ok\":0,\"frame\":%u}\n", s_frame);
+    }
+}
+
+static void take_shot(void);
+
 static void capture_before_present(void)
 {
-    g_MarniBeforePresent = NULL;
+    if (s_shotPending) take_shot();
+    if (s_film) film_frame();
+    if (!s_film) g_MarniBeforePresent = NULL;
+}
+
+static void take_shot(void)
+{
     s_shotPending = 0;
     int ok = g_MarniFrameBuffer.SaveBitmapToFile(s_shotPath);
     reply("{\"t\":\"ack\",\"cmd\":\"shot\",\"ok\":%d,\"frame\":%u}\n", ok ? 1 : 0, s_frame);
@@ -191,6 +240,21 @@ static void on_command(const char* line)
         s_shotPending = 1;
         g_MarniBeforePresent = capture_before_present;
         return;
+    } else if (strcmp(cmd, "film") == 0) {
+        // Every frame's picture, raw, to a file or a pipe (nothing: stop). The
+        // ack comes with the first picture, and its frame is that picture's.
+        const int was = s_film != NULL;
+        film_stop();
+        if (rest[0] != '\0') {
+            // A Windows pipe is there already and must not be created; a file starts empty.
+            s_film = fopen(rest, strncmp(rest, "\\\\.\\pipe\\", 9) == 0 ? "r+b" : "wb");
+            if (s_film != NULL) {
+                g_MarniBeforePresent = capture_before_present;
+                return;
+            }
+        }
+        reply("{\"t\":\"ack\",\"cmd\":\"film\",\"ok\":%d,\"frame\":%u}\n", rest[0] == '\0' && was, s_frame);
+        return;
     } else if (strcmp(cmd, "room") == 0 && a >= 0 && b >= 0) {
         s_pendingStage = a;
         s_pendingRoom = b;
@@ -254,6 +318,9 @@ static void on_command(const char* line)
         g_EquippedItemId = 0;
         g_playerEntity.equippedWeaponId = 0;
         reply("{\"t\":\"ack\",\"cmd\":\"unequip\",\"ok\":1}\n");
+    } else if (strcmp(cmd, "overlay") == 0 && a >= 0 && a <= 2) {
+        g_bShowCollisionDebug = a >= 1;
+        g_bShowZonesDebug = a == 2;
     } else if (strcmp(cmd, "god") == 0 && (a == 0 || a == 1)) {
         DevCheat_SetGod(a);
         reply("{\"t\":\"ack\",\"cmd\":\"god\",\"ok\":1}\n");
@@ -349,9 +416,15 @@ int DevBoot_StartRoom(int* stage, int* room)
     return 1;
 }
 
+int TestMode_InRoom(void)
+{
+    return !s_active || s_frame - s_lastPlayFrame <= 2;
+}
+
 void TestMode_GameplayFrame(void)
 {
     s_gameplayFrame = 1;
+    s_lastPlayFrame = s_frame;
     if (s_god && g_playerEntity.health < g_playerEntity.maxHealth) {
         s_hurt += (unsigned int)(g_playerEntity.maxHealth - g_playerEntity.health);
         g_playerEntity.health = g_playerEntity.maxHealth;

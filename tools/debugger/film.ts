@@ -13,7 +13,8 @@
 // as the video, the game's 960x720 box at the top left black) and
 // chapters.json (rooms, goals and problems at video time). --from/--to draw
 // only that stretch of video seconds; --preview also lays the game over it
-// with ffmpeg, to check the two line up. ffmpeg runs on --host.
+// with ffmpeg, to check the two line up. ffmpeg runs on --host, from its
+// folder --bin if it is not on the PATH there.
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -49,7 +50,9 @@ const to = opt('--to') === undefined ? undefined : Number(opt('--to'));
 const dataDirs = [path.join(overlay, 'REB'), ...(process.env.RE1_DATA ?? '/tmp/re1-pc').split(path.delimiter)];
 mkdirSync(out, { recursive: true });
 
-const ssh = (command: string) => execFileSync('ssh', ['-o', 'BatchMode=yes', host, command], { encoding: 'utf8', maxBuffer: 1 << 28 });
+/** Where --host keeps its ffmpeg, if that is not on its PATH. */
+const onHost = opt('--bin') ? `export PATH="${opt('--bin')}:$PATH"; ` : '';
+const ssh = (command: string) => execFileSync('ssh', ['-o', 'BatchMode=yes', host, onHost + command], { encoding: 'utf8', maxBuffer: 1 << 28 });
 const remote = `reb-film/${path.basename(out)}`;
 const say = (what: string) => console.log(`[film ${new Date().toISOString().slice(11, 19)}] ${what}`);
 
@@ -76,16 +79,21 @@ say(`${sc.switches.length} camera switches, ${sc.rooms.length} rooms, ${sc.probl
 ssh(`mkdir -p ${remote}`);
 execFileSync('scp', ['-q', '-o', 'BatchMode=yes', videoPath, `${host}:${remote}/game.mp4`]);
 const duration = Number(ssh(`ffprobe -v error -show_entries format=duration -of csv=p=0 ${remote}/game.mp4`).trim());
-say(`video ${duration.toFixed(1)} s; finding its cuts`);
-const cuts = [...ssh(`ffmpeg -hide_banner -nostats -i ${remote}/game.mp4 -an -vf "select='gt(scene,0.1)',metadata=print:file=-" -f null - 2>/dev/null`).matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]));
+if (!sc.filmed) say(`video ${duration.toFixed(1)} s; finding its cuts`);
+const cuts = sc.filmed ? [] : [...ssh(`ffmpeg -hide_banner -nostats -i ${remote}/game.mp4 -an -vf "select='gt(scene,0.1)',metadata=print:file=-" -f null - 2>/dev/null`).matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]));
 const guess = prior(sc);
 const fitted = sc.switches.length && cuts.length ? fitCuts(sc.switches, cuts, guess.offset) : undefined;
 if (fitted) say(`fit: video = ${fitted.rate.toFixed(6)} x trace + ${fitted.offset.toFixed(3)} s (clocks said ${guess.offset.toFixed(3)}); ${fitted.matched} of ${fitted.events} switches on a cut, median ${(fitted.median * 1000).toFixed(0)} ms, 95% ${(fitted.p95 * 1000).toFixed(0)} ms`);
 // Lined up: enough switches land on cuts, tightly, and where the clocks put them.
 const good = fitted && fitted.matched >= Math.max(5, fitted.events * 0.3) && fitted.median <= 1 / 30 && (!guess.clocked || Math.abs(fitted.offset - guess.offset) < 0.5);
 let fit: Fit;
-let by: 'cuts' | 'clocks';
-if (good) {
+let by: 'cuts' | 'clocks' | 'frames';
+if (sc.filmed) {
+  // The game wrote a picture a frame, and the trace's times are its frames.
+  fit = { rate: 1, offset: 0, events: 0, matched: 0, median: 0, p95: 0 };
+  by = 'frames';
+  say(`video ${duration.toFixed(1)} s, filmed by the game: lined up by its frames`);
+} else if (good) {
   fit = fitted;
   by = 'cuts';
 } else if (guess.clocked && (!fitted || fitted.matched < 5)) {
@@ -185,6 +193,8 @@ interface Panel {
   keys: string[];
   taps: string[];
   said: [string, string][];
+  /** The game is drawing what blocks her (test mode's `overlay`): show what the colours mean. */
+  overlay: boolean;
 }
 const KEY_NAMES = new Map<number, string>(Object.entries(Key).map(([name, vk]) => [vk, name]));
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -196,6 +206,7 @@ class Feeder {
   private frame = 0;
   private status = '';
   private goal = '';
+  private overlay = false;
   private readonly held = new Set<string>();
   private readonly taps = new Map<string, number>();
   private readonly tapped = new Set<string>();
@@ -239,6 +250,7 @@ class Feeder {
         this.taps.clear();
         this.tapped.clear();
       } else {
+        if (cmd === 'overlay') this.overlay = vk !== '0';
         this.said.push(['cmd', `> ${r.sent}`]);
       }
     }
@@ -259,6 +271,7 @@ class Feeder {
       keys: [...this.held].sort(),
       taps: [...taps].sort(),
       said: this.said.slice(-14),
+      overlay: this.overlay,
     };
   }
 }
@@ -275,7 +288,7 @@ const k1 = to === undefined ? total : Math.min(total, Math.ceil(to * fps));
 const parts = from === undefined && to === undefined ? segments : 1;
 const ranges = Array.from({ length: parts }, (_, i) => [k0 + Math.floor(((k1 - k0) * i) / parts), k0 + Math.floor(((k1 - k0) * (i + 1)) / parts)] as const);
 const encode = (file: string) =>
-  spawn('ssh', ['-o', 'BatchMode=yes', host, `ffmpeg -y -hide_banner -loglevel error -f image2pipe -c:v mjpeg -framerate ${fps} -i - -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -r ${fps} ${remote}/${file}`], { stdio: ['pipe', 'inherit', 'inherit'] });
+  spawn('ssh', ['-o', 'BatchMode=yes', host, `${onHost}ffmpeg -y -hide_banner -loglevel error -f image2pipe -c:v mjpeg -framerate ${fps} -i - -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -r ${fps} ${remote}/${file}`], { stdio: ['pipe', 'inherit', 'inherit'] });
 
 async function draw(index: number, a: number, b: number): Promise<string> {
   const file = `dash-${index}.mp4`;
