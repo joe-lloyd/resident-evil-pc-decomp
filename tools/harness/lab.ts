@@ -121,6 +121,43 @@ export function stopRecording(remoteFile: string): string {
   return final;
 }
 
+const filmPipe = (port: number) => `\\\\.\\pipe\\re1-film-${port}`;
+
+/**
+ * Get ready to film the test game on `port` into `remoteFile` (an .mp4 on the
+ * game machine), from the pictures the game itself writes (test mode's
+ * `film`): no window or desktop is needed. lab/re1-film.mjs listens on the
+ * pipe this returns, for `link.film()`, and hands what comes to ffmpeg.
+ */
+export function startFilm(remoteFile: string, port: number): string {
+  traceNote({ recording: remoteFile, port });
+  const script = 'C:\\Users\\joell\\Tools\\re1-film.mjs';
+  execFileSync('scp', ['-q', '-o', 'BatchMode=yes', new URL('./lab/re1-film.mjs', import.meta.url).pathname, `${host}:${script.replace(/\\/g, '/')}`]);
+  const out = powershell(`
+    $p = New-ScheduledTaskPrincipal -UserId '${user}' -LogonType S4U -RunLevel Limited
+    $a = New-ScheduledTaskAction -Execute 'C:\\nvm4w\\nodejs\\node.exe' -Argument '"${script}" ${filmPipe(port)} "${remoteFile}"'
+    $s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Hours 6)
+    Register-ScheduledTask -TaskName 'RE1 Film ${port}' -Action $a -Principal $p -Settings $s -Force | Out-Null
+    Start-ScheduledTask -TaskName 'RE1 Film ${port}'
+    for ($i = 0; $i -lt 60; $i++) {
+      if ([System.IO.Directory]::GetFiles('\\\\.\\pipe\\') -like '*re1-film-${port}') { 'LISTENING'; break }
+      Start-Sleep -Milliseconds 500
+    }
+  `);
+  if (!out.includes('LISTENING')) throw new Error('the film receiver did not start within 30 seconds');
+  return filmPipe(port);
+}
+
+/** Once the game has stopped filming, or has gone: wait for ffmpeg to finish the file. */
+export function finishFilm(port: number): void {
+  const out = powershell(`
+    for ($i = 0; $i -lt 600 -and (Get-ScheduledTask -TaskName 'RE1 Film ${port}').State -eq 'Running'; $i++) { Start-Sleep -Seconds 1 }
+    (Get-ScheduledTask -TaskName 'RE1 Film ${port}').State
+    Unregister-ScheduledTask -TaskName 'RE1 Film ${port}' -Confirm:$false
+  `);
+  if (out.includes('Running')) throw new Error('the film was not finished after 10 minutes');
+}
+
 /**
  * The game machine's clock against this one's: its time in ms since the
  * epoch, read between `before` and `after` here. The recorder's log stamps

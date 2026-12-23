@@ -93,8 +93,10 @@ export interface Scan {
   /** What the harness printed: goals and problems, in trace seconds. */
   readonly goals: { t: number; text: string }[];
   readonly problems: { t: number; text: string }[];
-  /** The states read late (retime), moved to when the game sent them: record index to trace time (ms). */
+  /** The records moved to when they happened: record index to trace time (ms). The states read late (retime), or in a filmed run every record. */
   readonly when: ReadonlyMap<number, number>;
+  /** The run was filmed by the game itself (test mode's `film`), a picture a game frame: trace seconds are video seconds. */
+  readonly filmed: boolean;
 }
 
 export async function scan(file: string): Promise<Scan> {
@@ -111,12 +113,20 @@ export async function scan(file: string): Promise<Scan> {
   /** When each goal's latest attempt began, by goal: a "not done" belongs there, not where it is printed. */
   const tried = new Map<string, number>();
   let prev: GameState | undefined;
+  /** The game frame of the film's first picture, from the ack that came with it. */
+  let filmFrom: number | undefined;
+  const times: number[] = [];
   let index = -1;
   for await (const r of records(file)) {
     index++;
     m0 ??= r.m;
     last = r.m;
     const t = (r.m - m0) / 1000;
+    times.push(r.m);
+    if (filmFrom === undefined && r.game?.includes('"cmd":"film"')) {
+      const ack = parseReply(r.game);
+      if (ack.t === 'ack' && ack.ok) filmFrom = ack.frame;
+    }
     if (r.note?.recording) recording = r.m;
     if (r.note?.clock) clocks.push({ m: r.m, ...r.note.clock });
     if (r.say) {
@@ -140,11 +150,32 @@ export async function scan(file: string): Promise<Scan> {
     prev = s;
   }
   if (m0 === undefined) throw new Error(`${file} is empty`);
-  const sent = retime(states);
+  const base = m0;
+  const sent = filmFrom === undefined ? retime(states) : states.map((s) => base + ((s.frame - filmFrom!) * 1000) / 30);
   const when = new Map<number, number>();
   states.forEach((s, i) => {
     if (Math.abs(sent[i]! - s.m) > 0.5) when.set(s.index, sent[i]!);
   });
+  /** A time the trace stamped, in a filmed run: as far between the states either side as it was when they were read. */
+  const filmTime = (m: number): number => {
+    let lo = 0;
+    let hi = states.length - 1;
+    if (hi < 0 || m <= states[0]!.m) return (sent[0] ?? base) + m - (states[0]?.m ?? m);
+    if (m >= states[hi]!.m) return sent[hi]! + m - states[hi]!.m;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (states[mid]!.m <= m) lo = mid;
+      else hi = mid;
+    }
+    const span = states[hi]!.m - states[lo]!.m;
+    return span ? sent[lo]! + ((sent[hi]! - sent[lo]!) * (m - states[lo]!.m)) / span : sent[hi]!;
+  };
+  if (filmFrom !== undefined) {
+    times.forEach((m, i) => { if (!when.has(i)) when.set(i, filmTime(m)); });
+    states.forEach((s, i) => when.set(s.index, sent[i]!));
+    for (const said of [...goals, ...problems]) said.t = (filmTime(base + said.t * 1000) - base) / 1000;
+    last = filmTime(last);
+  }
   const secs = (i: number) => (sent[i]! - m0!) / 1000;
   // The run reports its glitches and scene cuts at the end, by game frame
   // ("glitch: ridge f443: ..."): put each at that frame.
@@ -167,5 +198,6 @@ export async function scan(file: string): Promise<Scan> {
     goals,
     problems: placed,
     when,
+    filmed: filmFrom !== undefined,
   };
 }

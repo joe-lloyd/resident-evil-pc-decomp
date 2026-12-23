@@ -26,10 +26,10 @@
 // saved just before it, and checks what that way must do.
 //
 // Without TYPESAFE_API_KEY the next goal is the nearest. RECORD=<name>
-// records the window. --overlay draws what blocks her, the doors and the zones
+// films it, from her first moment of play (lab.ts startFilm). --overlay draws what blocks her, the doors and the zones
 // on the picture (docs/TEST_MODE.md).
 import path from 'node:path';
-import { fetch, open, startRecording, stopRecording } from '../lab.ts';
+import { fetch, finishFilm, open, startFilm } from '../lab.ts';
 import { DiedError, ROUNDS_OF, StuckError, approach, check, fight, goTo, inControl, settle, useDoor, useDoorZones, useFightBack, useItem, useReading } from '../flows.ts';
 import { choice } from '../jev.ts';
 import { Key, type GameLink } from '../link.ts';
@@ -820,7 +820,7 @@ useDoorZones((st) => world.doors.filter((d) => d.from === slugAt(st.stage, st.ro
 const session = await open(Number(process.env.PORT ?? 7811), `--mode REB --god --boot rebecca`);
 const record = process.env.RECORD;
 const remoteVideo = record ? `${process.env.RE1_LAB_GAME_DIR ?? 'D:\\Games\\RE1-decomp'}\\${record}.mp4` : undefined;
-if (remoteVideo) startRecording(remoteVideo, session.port);
+const filmTo = remoteVideo ? startFilm(remoteVideo, session.port) : undefined;
 // Filmed, every line and page stays up for three seconds, so the film can be read.
 if (record) useReading({ frames: 90, pages: (st) => DOCUMENTS.find((d) => d.room === slugAt(st.stage, st.room))?.pages.length ?? 0 });
 const run = new Run(session.link, overlay);
@@ -843,6 +843,7 @@ try {
   let s = await session.link.waitFor((st) => st.play, 'gameplay', 180_000);
   if (!s.god) run.fail('god mode is off: the exe is older than --god');
   if (args.includes('--overlay')) await session.link.overlay(2);
+  if (filmTo) await session.link.film(filmTo);
   const previous = quarter && quarter > 1 ? path.join(snaps, `q${quarter - 1}-end.json`) : undefined;
   const startFrom = fromFile ?? (previous && existsSync(previous) ? previous : undefined);
   if (startFrom) {
@@ -934,7 +935,11 @@ try {
 } finally {
   if (remoteVideo) {
     const local = path.join(run.out, `${record}.mp4`);
-    fetch(stopRecording(remoteVideo), local);
+    // Gone or stopped, the game lets go of the pipe and ffmpeg finishes the film.
+    await session.link.film().catch(() => undefined);
+    session.end();
+    finishFilm(session.port);
+    fetch(remoteVideo, local);
     console.log(`video: ${local}`);
   }
   session.end();

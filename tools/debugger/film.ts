@@ -76,16 +76,21 @@ say(`${sc.switches.length} camera switches, ${sc.rooms.length} rooms, ${sc.probl
 ssh(`mkdir -p ${remote}`);
 execFileSync('scp', ['-q', '-o', 'BatchMode=yes', videoPath, `${host}:${remote}/game.mp4`]);
 const duration = Number(ssh(`ffprobe -v error -show_entries format=duration -of csv=p=0 ${remote}/game.mp4`).trim());
-say(`video ${duration.toFixed(1)} s; finding its cuts`);
-const cuts = [...ssh(`ffmpeg -hide_banner -nostats -i ${remote}/game.mp4 -an -vf "select='gt(scene,0.1)',metadata=print:file=-" -f null - 2>/dev/null`).matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]));
+if (!sc.filmed) say(`video ${duration.toFixed(1)} s; finding its cuts`);
+const cuts = sc.filmed ? [] : [...ssh(`ffmpeg -hide_banner -nostats -i ${remote}/game.mp4 -an -vf "select='gt(scene,0.1)',metadata=print:file=-" -f null - 2>/dev/null`).matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]));
 const guess = prior(sc);
 const fitted = sc.switches.length && cuts.length ? fitCuts(sc.switches, cuts, guess.offset) : undefined;
 if (fitted) say(`fit: video = ${fitted.rate.toFixed(6)} x trace + ${fitted.offset.toFixed(3)} s (clocks said ${guess.offset.toFixed(3)}); ${fitted.matched} of ${fitted.events} switches on a cut, median ${(fitted.median * 1000).toFixed(0)} ms, 95% ${(fitted.p95 * 1000).toFixed(0)} ms`);
 // Lined up: enough switches land on cuts, tightly, and where the clocks put them.
 const good = fitted && fitted.matched >= Math.max(5, fitted.events * 0.3) && fitted.median <= 1 / 30 && (!guess.clocked || Math.abs(fitted.offset - guess.offset) < 0.5);
 let fit: Fit;
-let by: 'cuts' | 'clocks';
-if (good) {
+let by: 'cuts' | 'clocks' | 'frames';
+if (sc.filmed) {
+  // The game wrote a picture a frame, and the trace's times are its frames.
+  fit = { rate: 1, offset: 0, events: 0, matched: 0, median: 0, p95: 0 };
+  by = 'frames';
+  say(`video ${duration.toFixed(1)} s, filmed by the game: lined up by its frames`);
+} else if (good) {
   fit = fitted;
   by = 'cuts';
 } else if (guess.clocked && (!fitted || fitted.matched < 5)) {
