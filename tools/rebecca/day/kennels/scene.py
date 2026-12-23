@@ -498,7 +498,7 @@ def build():
     for x0_, x1_ in ((-6.0, SOUTH[0]), (SOUTH[1], 26.0)):
         reb.prim("cube", "Yew hedge", yew, ((x0_ + x1_) / 2, Y1 + 0.9, 1.1), (x1_ - x0_, 1.2, 2.2), bevel=0.25)
     hv, hf = [], []
-    for _ in range(2500):
+    for _ in range(9000):
         x = rng.uniform(-6, 26)
         if SOUTH[0] < x < SOUTH[1]:
             continue
@@ -507,7 +507,7 @@ def build():
         reb.card(hv, hf, p, Vector((math.cos(a), math.sin(a), rng.uniform(0, 1))).normalized(), Vector((0, 0, 1)), 0.06, rng.uniform(0.1, 0.25), 0.3)
     reb.mesh_object("Shaggy growth", hv, hf, mat("needles"), smooth=False)
     mz = Y1 + 30.0
-    kit.spencer_mansion((9.0, mz + 17.0, 0.0), lit=2)
+    kit.spencer_mansion((9.0, mz + 17.0, 0.0), lit=7)
     reb.terrain("Grounds", mat("grassed earth"), (-70, 90), (WALL_Y - 60, 110), lambda x, y: -0.12 - (1.0 if -9 < x < 29 and WALL_Y < y < 39 else 0.0), step=4.0)
 
     def no_tree(m):
@@ -523,10 +523,10 @@ def build():
         trim(ob, (CONTROL[0] - 0.15, CONTROL[1] - 0.15, CONTROL[0] + 0.15, CONTROL[1] + 0.15))
 
     # ---- Light: moonlight, the yard lamp, the hut's lamps.
-    kit.night(140, energy=0.35, glow=(0.75, 0.66))
+    kit.night(140, energy=0.7, glow=(0.75, 0.66))
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(30), 0, math.radians(300)))
     fill = bpy.context.active_object
-    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.07, (0.4, 0.5, 0.8)
+    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.13, (0.4, 0.5, 0.8)
 
     anim = kit.Anim(16)
 

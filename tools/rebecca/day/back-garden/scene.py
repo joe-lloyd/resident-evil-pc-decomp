@@ -141,7 +141,7 @@ def hedge(rng, name, m, box, verts, faces, density=60):
     """A clipped hedge gone shaggy: a rounded block and its stray growth. Blocks her."""
     x0, y0, x1, y1, h = box
     ob = reb.prim("cube", name, m, ((x0 + x1) / 2, (y0 + y1) / 2, h / 2), (x1 - x0, y1 - y0, h), bevel=min(0.2, h / 4))
-    shaggy(rng, verts, faces, box, int(density * ((x1 - x0) + (y1 - y0)) * h))
+    shaggy(rng, verts, faces, box, int(7 * density * ((x1 - x0) + (y1 - y0)) * h))
     return reb.wall(ob)
 
 
@@ -328,7 +328,7 @@ def build():
     for i, (bx0, by0, bx1, by1) in enumerate(BEDS):
         for (a0, b0, a1, b1) in ((bx0, by0, bx1, by0 + 0.35), (bx0, by1 - 0.35, bx1, by1), (bx0, by0, bx0 + 0.35, by1), (bx1 - 0.35, by0, bx1, by1)):
             reb.prim("cube", "Box edging", box_m, ((a0 + a1) / 2, (b0 + b1) / 2, 0.3), (a1 - a0, b1 - b0, 0.6), bevel=0.1)
-            shaggy(rng, hv, hf, (a0, b0, a1, b1, 0.6), int(30 * ((a1 - a0) + (b1 - b0))), reach=0.2)
+            shaggy(rng, hv, hf, (a0, b0, a1, b1, 0.6), int(170 * ((a1 - a0) + (b1 - b0))), reach=0.16)
         reb.wall(reb.prim("cube", "Bed footprint", None, ((bx0 + bx1) / 2, (by0 + by1) / 2, 0.3), (bx1 - bx0, by1 - by0, 0.6))).hide_render = True
         # Dead roses and weeds standing up out of the bed.
         for _ in range(int((bx1 - bx0) * (by1 - by0) * 6)):
@@ -339,7 +339,7 @@ def build():
                 k = len(beds_veg_v)
                 beds_veg_v.extend([tuple(c - w), tuple(c + w), tuple(tip)])
                 beds_veg_f.append((k, k + 1, k + 2))
-    reb.mesh_object("Hedge growth", hv, hf, mat("leaves"), smooth=False)
+    reb.mesh_object("Hedge growth", hv, hf, reb.mat_cards("Yew growth", (0.014, 0.03, 0.013), (0.05, 0.085, 0.034)), smooth=False)
     weeds = reb.mesh_object("Dead roses", beds_veg_v, beds_veg_f, reb.mat_cards("Dead stems", (0.05, 0.04, 0.02), (0.15, 0.12, 0.06)), smooth=False)
     rv, rf = [], []
     for _ in range(40):
@@ -420,10 +420,10 @@ def build():
     trim(grass, (KERB[0] - 0.05, KERB[2] - 0.05, KERB[1] + 0.05, KERB[3]))
 
     # ---- Light: the moon, the wall lamp by the bulkhead, the lit window high up.
-    kit.night(60, energy=0.6, glow=(0.55, -0.83))
+    kit.night(60, energy=1.1, glow=(0.55, -0.83))
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(35), 0, math.radians(200)))
     fill = bpy.context.active_object
-    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.12, (0.4, 0.5, 0.8)
+    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.2, (0.4, 0.5, 0.8)
 
     anim = kit.Anim(16)
     anim.ripple(water)

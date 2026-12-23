@@ -2923,7 +2923,7 @@ def night(moon_heading, energy=0.4, glow=None, through_glass=False):
     """The light and the sky of her last hours: the moon behind broken cloud,
     and enough blue light from the sky to walk by. glow and through_glass as
     for overcast_sky. Call before backdrop."""
-    moon = time_light("night", sun_heading=moon_heading, sun_energy=energy, sky=((0.05, 0.062, 0.095), (0.018, 0.026, 0.052), 1.0))
+    moon = time_light("night", sun_heading=moon_heading, sun_energy=energy, sky=((0.05, 0.062, 0.095), (0.018, 0.026, 0.052), 1.7))
     moon.data.color = (0.6, 0.72, 1.0)
     overcast_sky(glow=glow, hour="night", through_glass=through_glass)
     return moon
