@@ -46,7 +46,9 @@ function holdPlace(slot: string, slug: string) {
   writeFileSync(mark, '');
   const wait = `while kill -0 ${process.pid} 2>/dev/null && [ -e '${mark}' ]; do sleep 2; done`;
   const size = ['--on', machine, '--threads', '2', '--memory', '12', '--card', '4'];
-  const holder = `"$0" run blender ${size.join(' ')} -- bash -c "$1" ${machine}; echo "foreman ended"`;
+  // Watched from outside too: a render stopped while it still waits must leave the line.
+  const ask = `"$0" run blender ${size.join(' ')} -- bash -c "$1" ${machine}`;
+  const holder = `${ask} & job=$!; (eval "$1"; sleep 4; kill $job 2>/dev/null) & wait $job; echo "foreman ended"`;
   spawn('bash', ['-c', holder, foreman, wait], { detached: true, stdio: ['ignore', out, out] }).unref();
   closeSync(out);
   for (let waited = false; ; waited = true) {
