@@ -2800,6 +2800,13 @@ OVERCAST = {
         "glow": (1.0, 0.53, 0.28), "heart": (1.0, 0.74, 0.44), "horizon": (0.36, 0.29, 0.36),
         "air": {"near": (0.075, 0.095, 0.135), "far": (0.22, 0.22, 0.33), "warm": (0.68, 0.42, 0.33), "mist": (0.29, 0.3, 0.4)},
     },
+    # Night: broken cloud, its edges silver where the moon stands behind it.
+    "night": {
+        "clear": ((0.045, 0.055, 0.085), (0.032, 0.042, 0.07), (0.014, 0.021, 0.042), (0.007, 0.011, 0.026)),
+        "edge": (0.095, 0.115, 0.165), "core": (0.011, 0.015, 0.027),
+        "glow": (0.2, 0.25, 0.36), "heart": (0.62, 0.7, 0.85), "horizon": (0.034, 0.043, 0.066),
+        "air": {"near": (0.01, 0.014, 0.024), "far": (0.026, 0.033, 0.053), "warm": (0.05, 0.062, 0.092), "mist": (0.055, 0.067, 0.098)},
+    },
 }
 
 
@@ -2807,7 +2814,7 @@ def overcast_sky(glow=None, brightness=1.0, hour="day", through_glass=False):
     """What the cameras see of the sky: heavy, layered overcast, dark
     grey-blue cores with lilac edges, thinning to haze at the horizon, and a
     warm sun glow breaking through at one edge (toward `glow` (dx, dy) on the
-    floor; the sun's heading if None). hour: "day" or "dusk" (OVERCAST). Call
+    floor; the sun's heading if None). hour: "day", "dusk" or "night" (OVERCAST). Call
     after time_light: the light on the room stays the hour's, only camera
     rays see this; through_glass: so do those that have passed a window
     (reb.mat_glass), for a room that looks out through one. Call before
@@ -2886,6 +2893,19 @@ def overcast_sky(glow=None, brightness=1.0, hour="day", through_glass=False):
     links.new(pick.outputs[0], out.inputs["Surface"])
 
 
+def afternoon(sun_heading, elevation=21.0, energy=5.5, glow=None, brightness=0.8, through_glass=False):
+    """The light and the sky of her afternoon, the same in every room of it: a
+    low, warm sun and long shadows under the day's cloud. glow and
+    through_glass as for overcast_sky. Call before backdrop."""
+    sun = time_light("afternoon", sun_heading=sun_heading, sun_energy=energy)
+    sun.rotation_euler[0] = math.radians(90 - elevation)
+    sun.data.color = (1.0, 0.7, 0.42)
+    bpy.context.view_layer.update()
+    _sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
+    overcast_sky(glow=glow, brightness=brightness, through_glass=through_glass)
+    return sun
+
+
 def evening(sun_heading, elevation=11.0, energy=4.8, glow=None, level=1.0, through_glass=False):
     """The light and the sky of the evening Bravo is found in, the same in every
     room of it: the sun low and warm just under the cloud, the rest the cool
@@ -2897,6 +2917,16 @@ def evening(sun_heading, elevation=11.0, energy=4.8, glow=None, level=1.0, throu
     bpy.context.view_layer.update()
     overcast_sky(glow=glow, brightness=min(1.0, 0.25 + 0.75 * level), hour="dusk", through_glass=through_glass)
     return sun
+
+
+def night(moon_heading, energy=0.4, glow=None, through_glass=False):
+    """The light and the sky of her last hours: the moon behind broken cloud,
+    and enough blue light from the sky to walk by. glow and through_glass as
+    for overcast_sky. Call before backdrop."""
+    moon = time_light("night", sun_heading=moon_heading, sun_energy=energy, sky=((0.05, 0.062, 0.095), (0.018, 0.026, 0.052), 1.0))
+    moon.data.color = (0.6, 0.72, 1.0)
+    overcast_sky(glow=glow, hour="night", through_glass=through_glass)
+    return moon
 
 
 # The ranges a camera near the ground sees, nearest first: how far off each
@@ -3593,15 +3623,8 @@ LOOKOUT_RANGES = [
 
 
 def lookout_sun(energy):
-    """The low afternoon sun at the lookout tower, from the south-west: long
-    shadows and warm light, under the day's cloud."""
-    sun = time_light("afternoon", sun_heading=232, sun_energy=energy)
-    sun.rotation_euler[0] = math.radians(90 - 21)
-    sun.data.color = (1.0, 0.7, 0.42)
-    bpy.context.view_layer.update()
-    _sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
-    overcast_sky(brightness=0.8)
-    return sun
+    """The low afternoon sun at the lookout tower."""
+    return afternoon(232, energy=energy)
 
 
 def lookout_hill(c, ground):

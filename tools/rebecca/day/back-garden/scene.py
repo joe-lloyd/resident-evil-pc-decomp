@@ -409,15 +409,21 @@ def build():
     kit.shards("Urn shards", (12.9, 3.4, 0.0), spread=0.6, count=12, seed=8, m=stone)
 
     # ---- Beyond: the woods over the yews and hedges.
-    kit.forest(rng, lambda x, y: 0.0, lambda x, y: (-4 < x < 21 and y > -1.5) or y > HOUSE_Y, (-24, -26, 40, 26), count=60, spacing=2.6, tall=(12, 20), ferns=0, needles=0)
+    reb.terrain("Grounds", mat("grassed earth"), (-60, 80), (-60, HOUSE_Y + 0.4), lambda x, y: -0.1 - (0.6 if -11 < x < 31 and y > -3.5 else 0.0), step=3.0)
+
+    def no_tree(m):
+        return lambda x, y: (-3.0 - m < x < 21.5 + m and y > -1.6 - m) or y > HOUSE_Y - 1.0
+    kit.spruce_stand(rng, lambda x, y: -0.1, no_tree(0.4), (-52, -52, 72, HOUSE_Y), count=900, spacing=2.1, tall=(12, 20))
+    kit.spruce_stand(rng, lambda x, y: -0.1, no_tree(0.8), (-14, -12, 32, HOUSE_Y), count=90, spacing=1.7, tall=(3, 7), kinds=7)
+    kit.matte_needles()
     grass = kit.meadow(rng, 900, lambda r: (r.uniform(X0, X1), r.uniform(Y0, Y1)), height, mat("blades"))
     trim(grass, (KERB[0] - 0.05, KERB[2] - 0.05, KERB[1] + 0.05, KERB[3]))
 
     # ---- Light: the moon, the wall lamp by the bulkhead, the lit window high up.
-    kit.time_light("night", sun_heading=60, sun_energy=0.4)
+    kit.night(60, energy=0.6, glow=(0.55, -0.83))
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(35), 0, math.radians(200)))
     fill = bpy.context.active_object
-    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.08, (0.35, 0.42, 0.7)
+    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.12, (0.4, 0.5, 0.8)
 
     anim = kit.Anim(16)
     anim.ripple(water)

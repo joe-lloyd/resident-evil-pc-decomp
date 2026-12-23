@@ -34,17 +34,26 @@ Before building an existing scene, restore its rendered inputs with
 Every scene follows the owner's review of the first twenty and the
 Resident Evil Zero ending he gave as the reference. `blender/kit.py`
 builds it; its section "The RE0 look outdoors" has the usage. An exterior
-that sees the horizon needs three calls:
+needs its hour's light and sky, a wood that goes back into the dark, and the
+land past it:
 
 ```python
-kit.time_light("morning")                                  # the light on the room
-kit.overcast_sky()                                         # the sky the cameras see
-land = kit.backdrop(eye=(6, -2, 3), toward=(0, 1), spread=160)
+kit.deep_woods(rng, height, keep_out, ring, far)           # whole trees on every side, none in keep_out(x, y, margin)
+kit.afternoon(232)                                         # or evening(272), night(140): the sun or moon's heading
+kit.beyond((9, 7, 3), toward=(0, 1), height=height)        # the valley and the far ranges, joined to the room's ground
 ```
 
-In the evening, call `kit.overcast_sky(hour="dusk")`: slate-blue and rose
-cloud with a band of gold low in the west, and the air over the land to
-match. `crash/scene.py` shows it.
+- `afternoon`, `evening` and `night` light the room and draw the sky, the same
+  in every room of that hour. For the morning and noon, call `kit.time_light`
+  and then `kit.overcast_sky()`. A room that sees the sky through a window
+  passes `through_glass=True`, or the pane shows a plain gradient.
+- `deep_woods`'s `low(x, y)` marks where only young trees stand. Use it
+  toward a low sun, which tall trees would shut out, and toward a view.
+- `beyond` joins `kit.backdrop` to the scene's `height(x, y)`. End the room's
+  ground within 1.1 times `near` metres of the eye, or it buries the far trees.
+  Limit how far a slope falls (`min(60.0, ...)`), so the two can meet.
+- Rooms that share a view share its land: `kit.lookout_land` for the lookout
+  tower, `kit.skyway_land` for the gondola car and pylon 7.
 
 `backdrop` raises every camera's far plane on its own. `ridge/scene.py`
 shows a designed view: its ranges are drawn on camera 0's picture. The
