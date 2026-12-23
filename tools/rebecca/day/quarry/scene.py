@@ -73,6 +73,8 @@ def height(x, y):
     if dw > 0:
         gap = ENTRY[0] < y < ENTRY[1]
         z = max(z, (0.15 * dw if gap else min(4.5, 1.5 + dw * 2.5)) + 0.4 * n)
+        # South of the way in the rim falls away to the valley, under the sun.
+        z -= min(34.0, 0.5 * max(0.0, dw - 9.0)) * max(0.0, min(1.0, (y - 13.0) / 6.0))
     de = x - X1 - 0.3 + 0.4 * noise.noise(Vector((y * 0.3, 5, 1)))
     if de > 0:
         gap = CUT[0] < y < CUT[1]
