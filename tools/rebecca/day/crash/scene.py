@@ -442,18 +442,7 @@ def build():
     def far_land(x, y, z):
         w = max(0.0, min(1.0, (150.0 - math.hypot(x - 9.0, y - 8.0)) / 80.0))
         return z + (height(x, y) - z) * w * w * (3 - 2 * w)
-    # Degrees from due west and how high each crest stands there: spurs from
-    # either side, low in the middle, so the valley opens where the cameras look.
-    ranges = [
-        {"at": 360, "depth": 240, "roll": 0.8, "rise": [(-120, -3), (-60, -3), (-34, -6), (-10, -15), (12, -20), (120, -20)]},
-        {"at": 560, "depth": 340, "roll": 0.8, "rise": [(-120, -18), (6, -17), (26, -10), (48, -4), (90, -3), (120, -3)]},
-        {"at": 1100, "depth": 500, "roll": 0.5, "rise": [(-120, -2.0), (-40, -1.8), (-12, -3.6), (8, -6.0), (28, -4.5), (60, -1.6), (120, -2)]},
-        {"at": 2300, "depth": 1000, "roll": 0.7, "rise": [(-120, 0.2), (-20, -0.6), (10, -1.8), (45, 0.2), (120, 0)]},
-        {"at": 4300, "depth": 1700, "roll": 1.0, "rise": 1.1},
-        {"at": 7800, "depth": 2700, "roll": 1.2, "rise": 2.3},
-        {"at": 13000, "depth": 3200, "roll": 1.2, "rise": 3.3},
-    ]
-    kit.backdrop((9.0, 8.0, 3.0), (-1.0, 0.0), spread=210, ranges=ranges, below=-110.0, near=80.0, forest_to=2100.0, trees=80000,
+    kit.backdrop((9.0, 8.0, 3.0), (-1.0, 0.0), spread=210, ranges=kit.WEST_VALLEY, below=-110.0, near=80.0, forest_to=2100.0, trees=80000,
                  keep_out=lambda x, y: math.hypot(x - 9.0, y - 8.0) < 88, shape=far_land, mist=34.0, rng=random.Random(9))
     reb.spot("Sky fill", (17.0, 20.0, 13.0), (9.5, 7.5, 1.0), 2600, (0.6, 0.68, 0.95), 80, 1.0, 5.0)
 

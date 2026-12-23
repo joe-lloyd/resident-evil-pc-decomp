@@ -2161,6 +2161,12 @@ def forest(rng, height, keep_out, area, count=70, spacing=1.6, tall=(11, 19), fe
     return bases
 
 
+def matte_needles():
+    """Take the shine off the spruces: under a low sun it reads as frost."""
+    leaf = mat("needles").node_tree.nodes["Principled BSDF"]
+    leaf.inputs["Roughness"].default_value, leaf.inputs["Specular IOR Level"].default_value = 0.85, 0.12
+
+
 def spruce_stand(rng, height, keep_out, area, count, spacing=2.2, tall=(13, 21), kinds=9):
     """A whole wood of full spruces that costs little: `kinds` trees are
     built, and every tree in the wood is one of them again, turned and scaled,
@@ -2199,6 +2205,26 @@ def spruce_stand(rng, height, keep_out, area, count, spacing=2.2, tall=(13, 21),
         bpy.context.scene.collection.objects.link(ob)
         bases.append((ob.location.copy(), h * k))
     return bases
+
+
+def deep_woods(rng, height, keep_out, ring, far, big=120, young=170, back=1100, tall=(13, 20), dead=0.03, ferns=80, needles=700, low=None):
+    """A wood that goes back into the dark on every side of a room, with no sky
+    between its trunks: big spruces with their roots in `ring` (x0, y0, x1, y1),
+    young ones filling in under them, and whole trees behind out to `far`.
+    keep_out(x, y, margin): no trunk there, nor within `margin` metres of it;
+    young trees are green to the ground, so they keep further off the floor.
+    low(x, y): only trees of 3 to 7 metres, where the sky or the last light
+    comes in over them."""
+    low = low or (lambda x, y: False)
+
+    def outside(x, y):
+        return not (ring[0] < x < ring[2] and ring[1] < y < ring[3])
+    forest(rng, height, lambda x, y: low(x, y) or keep_out(x, y, 0.0), ring, count=big, spacing=1.8, tall=tall, ferns=ferns, needles=needles, dead=dead)
+    spruce_stand(rng, height, lambda x, y: keep_out(x, y, 1.2), ring, count=young, spacing=1.4, tall=(3, 8), kinds=8)
+    spruce_stand(rng, height, lambda x, y: low(x, y) or not outside(x, y) or keep_out(x, y, 0.4), far, count=back, spacing=2.1, tall=(tall[0], tall[1] + 1))
+    if any(low(rng.uniform(far[0], far[2]), rng.uniform(far[1], far[3])) for _ in range(4000)):
+        spruce_stand(rng, height, lambda x, y: not low(x, y) or not outside(x, y) or keep_out(x, y, 0.4), far, count=back // 5, spacing=1.8, tall=(3, 7), kinds=7)
+    matte_needles()
 
 
 def far_spruces(rng, height, keep_out, count=320, area=(-55, -55, 75, 75)):
@@ -2777,13 +2803,15 @@ OVERCAST = {
 }
 
 
-def overcast_sky(glow=None, brightness=1.0, hour="day"):
+def overcast_sky(glow=None, brightness=1.0, hour="day", through_glass=False):
     """What the cameras see of the sky: heavy, layered overcast, dark
     grey-blue cores with lilac edges, thinning to haze at the horizon, and a
     warm sun glow breaking through at one edge (toward `glow` (dx, dy) on the
     floor; the sun's heading if None). hour: "day" or "dusk" (OVERCAST). Call
     after time_light: the light on the room stays the hour's, only camera
-    rays see this. Call before backdrop, whose air takes the hour's colours."""
+    rays see this; through_glass: so do those that have passed a window
+    (reb.mat_glass), for a room that looks out through one. Call before
+    backdrop, whose air takes the hour's colours."""
     d = _glow_dir(glow)
     hue = OVERCAST[hour]
     AIR.update(hue["air"])
@@ -2846,10 +2874,29 @@ def overcast_sky(glow=None, brightness=1.0, hour="day"):
     links.new(sky, bg.inputs["Color"])
     bg.inputs["Strength"].default_value = brightness
     pick = nodes.new("ShaderNodeMixShader")
-    links.new(nodes.new("ShaderNodeLightPath").outputs["Is Camera Ray"], pick.inputs["Fac"])
+    ray = nodes.new("ShaderNodeLightPath").outputs
+    seen = ray["Is Camera Ray"]
+    if through_glass:
+        # Straight through the pane: no bounce off anything on the way.
+        bounced = _nmath(nodes, links, "ADD", ray["Diffuse Depth"], ray["Glossy Depth"])
+        seen = _nmath(nodes, links, "MAXIMUM", seen, _nmath(nodes, links, "MULTIPLY", ray["Is Transmission Ray"], _nmath(nodes, links, "LESS_THAN", bounced, 0.5)))
+    links.new(seen, pick.inputs["Fac"])
     links.new(light, pick.inputs[1])
     links.new(bg.outputs[0], pick.inputs[2])
     links.new(pick.outputs[0], out.inputs["Surface"])
+
+
+def evening(sun_heading, elevation=11.0, energy=4.8, glow=None, level=1.0, through_glass=False):
+    """The light and the sky of the evening Bravo is found in, the same in every
+    room of it: the sun low and warm just under the cloud, the rest the cool
+    light of the sky. level scales the sky's light, down as the hour gets
+    late; glow and through_glass as for overcast_sky. Call before backdrop."""
+    sun = time_light("dusk", sun_heading=sun_heading, sun_energy=energy, sky=((0.56, 0.46, 0.46), (0.35, 0.4, 0.54), 1.45 * level))
+    sun.rotation_euler[0] = math.radians(90 - elevation)
+    sun.data.color = (1.0, 0.6, 0.34)
+    bpy.context.view_layer.update()
+    overcast_sky(glow=glow, brightness=min(1.0, 0.25 + 0.75 * level), hour="dusk", through_glass=through_glass)
+    return sun
 
 
 # The ranges a camera near the ground sees, nearest first: how far off each
@@ -2863,6 +2910,20 @@ RANGES = [
     {"at": 5000, "depth": 1900, "rise": 2.8, "roll": 1.2},
     {"at": 8800, "depth": 2800, "rise": 3.4, "roll": 1.0},
     {"at": 13500, "depth": 3200, "rise": 3.8, "roll": 0.8},
+]
+
+
+# The valley west of the crash site, for backdrop looking due west: degrees
+# from west and how high each crest stands there. Spurs come in from either
+# side, low in the middle, so it opens where the cameras look.
+WEST_VALLEY = [
+    {"at": 360, "depth": 240, "roll": 0.8, "rise": [(-120, -3), (-60, -3), (-34, -6), (-10, -15), (12, -20), (120, -20)]},
+    {"at": 560, "depth": 340, "roll": 0.8, "rise": [(-120, -18), (6, -17), (26, -10), (48, -4), (90, -3), (120, -3)]},
+    {"at": 1100, "depth": 500, "roll": 0.5, "rise": [(-120, -2.0), (-40, -1.8), (-12, -3.6), (8, -6.0), (28, -4.5), (60, -1.6), (120, -2)]},
+    {"at": 2300, "depth": 1000, "roll": 0.7, "rise": [(-120, 0.2), (-20, -0.6), (10, -1.8), (45, 0.2), (120, 0)]},
+    {"at": 4300, "depth": 1700, "roll": 1.0, "rise": 1.1},
+    {"at": 7800, "depth": 2700, "roll": 1.2, "rise": 2.3},
+    {"at": 13000, "depth": 3200, "roll": 1.2, "rise": 3.3},
 ]
 
 
@@ -3081,6 +3142,18 @@ def _ribbon(line, height, half_width, lift, across=4, edge=0.25, seed=0.0):
             k = i * (across + 1) + j
             f.append((k, k + 1, k + across + 2, k + across + 1))
     return v, f
+
+
+def beyond(eye, toward, height, near=80.0, spread=210, ranges=None, below=-110.0, trees=80000, mist=34.0, seed=9):
+    """The land past a room's own ground, joined to it: backdrop, eased into
+    the scene's height(x, y) between 1.1 and 2 times `near` metres from `eye`.
+    The room's own trees must reach out to 1.1 times `near`, and its ground
+    no further, or it buries the trees out there."""
+    def eased(x, y, z):
+        w = max(0.0, min(1.0, (2.0 * near - math.hypot(x - eye[0], y - eye[1])) / (0.9 * near)))
+        return z + (height(x, y) - 0.3 - z) * w * w * (3 - 2 * w)
+    return backdrop(eye, toward, spread=spread, ranges=ranges or WEST_VALLEY, below=below, near=near, forest_to=2100.0, trees=trees,
+                    keep_out=lambda x, y: math.hypot(x - eye[0], y - eye[1]) < near * 1.1, shape=eased, mist=mist, rng=random.Random(seed))
 
 
 def dirt_path(name, path, height, width=1.4, m=None, taper=0.0):
@@ -3446,6 +3519,199 @@ def ruts(name, path, height, gauge=1.65, width=0.3, m=None, seed=0.0):
         v.extend(tv)
         f.extend(tuple(k + i for i in face) for face in tf)
     return reb.mesh_object(name, v, f, m or mat("ruts"))
+
+
+def smoke_column(base, puffs=30, rise=230.0, lean=Vector((70.0, 18.0, 0.0))):
+    """Smoke climbing out of the trees: puffs that rise and swell and loop.
+    Returns the pose function for Anim.custom."""
+    m, nodes, links, bsdf = reb.nodes_material("Smoke")
+    bsdf.inputs["Base Color"].default_value = (0.075, 0.078, 0.085, 1)
+    bsdf.inputs["Roughness"].default_value = 1.0
+    clear = nodes.new("ShaderNodeBsdfTransparent")
+    mix = nodes.new("ShaderNodeMixShader")
+    n = reb.noise_tex(nodes, links, 0.08, 4, 0.6)
+    r = reb.ramp(nodes, links, n.outputs["Fac"], [(0.3, (0.35, 0.35, 0.35)), (0.7, (0.75, 0.75, 0.75))])
+    # Thin out to nothing at each puff's rim, so the column reads as one soft
+    # plume, not a stack of round discs (Astra's review of the day's film).
+    rim = nodes.new("ShaderNodeLayerWeight")
+    rim.inputs["Blend"].default_value = 0.5
+    core = nodes.new("ShaderNodeMath")
+    core.operation = "SUBTRACT"
+    core.inputs[0].default_value = 1.0
+    links.new(rim.outputs["Facing"], core.inputs[1])
+    soft = nodes.new("ShaderNodeMath")
+    soft.operation = "POWER"
+    soft.inputs[1].default_value = 2.5
+    links.new(core.outputs["Value"], soft.inputs[0])
+    dense = nodes.new("ShaderNodeMath")
+    dense.operation = "MULTIPLY"
+    links.new(r.outputs["Color"], dense.inputs[0])
+    links.new(soft.outputs["Value"], dense.inputs[1])
+    links.new(dense.outputs["Value"], mix.inputs["Fac"])
+    links.new(clear.outputs["BSDF"], mix.inputs[1])
+    links.new(bsdf.outputs["BSDF"], mix.inputs[2])
+    links.new(mix.outputs["Shader"], nodes["Material Output"].inputs["Surface"])
+    jr = random.Random(12)
+    jit = [Vector((jr.uniform(-1, 1), jr.uniform(-1, 1), jr.uniform(-0.3, 0.3))) for _ in range(puffs)]
+    # Each puff its own size and squash, so no two stack as the same disc.
+    size = [(jr.uniform(0.7, 1.3), jr.uniform(0.7, 1.1), jr.uniform(0.55, 0.9)) for _ in range(puffs)]
+    obs = []
+    for i in range(puffs):
+        ob = reb.prim("sphere", f"Smoke puff {i}", m, base, (1, 1, 1), segments=12)
+        ob.visible_shadow = False
+        obs.append(ob)
+    glow = reb.prim("sphere", "Fire glow", reb.mat_emit("Embers", (1.0, 0.35, 0.08), 2), base, (7, 7, 2), segments=10)
+    glow.visible_shadow = False
+
+    def pose(k, frames=16):
+        for i, ob in enumerate(obs):
+            u = ((i + k / frames) / puffs) % 1.0
+            ob.location = Vector(base) + lean * (u ** 1.6) + Vector((0, 0, rise * u)) + jit[i] * (3 + 14 * u)
+            s = 9 + 34 * u
+            a, b, c = size[i]
+            ob.scale = (s * a, s * b, s * c)
+    pose(0)
+    return pose
+
+# What the fire lookout tower looks out on (lookout_land), as directions from
+# it: past its north catwalk, to the smoke where Bravo came down, and to the
+# Spencer mansion.
+LOOKOUT_OUT = Vector((0.97, -0.25, 0.0)).normalized()
+LOOKOUT_SMOKE = Vector((0.72, -0.69, 0.0)).normalized()
+LOOKOUT_MANSION = Vector((1.0, 0.03, 0.0)).normalized()
+# Degrees from LOOKOUT_OUT, and how high each crest stands there: a spur from
+# either side crossing low in the middle, so the valley opens where she looks.
+LOOKOUT_RANGES = [
+    {"at": 340, "depth": 230, "roll": 0.8, "rise": [(-120, -6), (-60, -4.5), (-36, -7), (-14, -17), (10, -24), (150, -24)]},
+    {"at": 540, "depth": 340, "roll": 0.8, "rise": [(-120, -22), (12, -21), (30, -13), (52, -6), (90, -4.5), (150, -6)]},
+    {"at": 1080, "depth": 500, "roll": 0.5, "rise": [(-150, -3.5), (-45, -3.2), (-17, -4.4), (6, -7.5), (26, -6.5), (60, -3), (150, -3.5)]},
+    {"at": 2250, "depth": 1000, "roll": 0.7, "rise": [(-150, -0.8), (-20, -1.6), (12, -3.2), (50, -0.8), (150, -1)]},
+    {"at": 4300, "depth": 1700, "roll": 1.0, "rise": 0.3},
+    {"at": 7800, "depth": 2700, "roll": 1.2, "rise": 1.7},
+    {"at": 13000, "depth": 3200, "roll": 1.2, "rise": 2.9},
+]
+
+
+def lookout_sun(energy):
+    """The low afternoon sun at the lookout tower, from the south-west: long
+    shadows and warm light, under the day's cloud."""
+    sun = time_light("afternoon", sun_heading=232, sun_energy=energy)
+    sun.rotation_euler[0] = math.radians(90 - 21)
+    sun.data.color = (1.0, 0.7, 0.42)
+    bpy.context.view_layer.update()
+    _sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
+    overcast_sky(brightness=0.8)
+    return sun
+
+
+def lookout_hill(c, ground):
+    """The lookout tower's hill as height(x, y): the tower stands at c
+    (x, y), its foot at z = ground; flat on top, falling away all round."""
+    def height(x, y):
+        r = max(abs(x - c[0] - 3.0), abs(y - c[1] + 0.5))
+        h = ground + 0.4 * noise.noise(Vector((x * 0.12, y * 0.12, 6)))
+        if r > 10:
+            h -= (r - 10) * 0.35
+        return h
+    return height
+
+
+def lookout_valley(c, ground, height):
+    """What lies beyond the lookout tower's own hill, height(x, y): the valley
+    and its ranges, the smoke where Bravo came down, the mansion. The hill
+    wants its own trees out to 84 metres. Returns the smoke's pose function,
+    for Anim.custom."""
+    smoke_at = Vector((*c, 0.0)) + LOOKOUT_SMOKE * 230
+    mansion_at = Vector((*c, 0.0)) + LOOKOUT_MANSION * 860
+
+    def off(x, y):
+        return math.hypot(x - c[0], y - c[1])
+
+    def no_pine(x, y):
+        # Nor in the scar where the helicopter came down, nor in the mansion's grounds.
+        return off(x, y) < 84 or math.hypot(x - smoke_at.x, y - smoke_at.y) < 9 or math.hypot(x - mansion_at.x, y - mansion_at.y) < 75
+
+    def hill_into_valley(x, y, z):
+        w = max(0.0, min(1.0, (250.0 - off(x, y)) / 190.0))
+        return z + (height(x, y) - 0.3 - z) * w * w * (3 - 2 * w)
+    land = backdrop((c[0], c[1], ground + 20.0), (LOOKOUT_OUT.x, LOOKOUT_OUT.y), spread=360, ranges=LOOKOUT_RANGES, below=-150.0, near=82.0, forest_to=2200.0, trees=110000,
+                    keep_out=no_pine, shape=hill_into_valley, terraces=[(mansion_at.x, mansion_at.y, 130.0)], mist=30.0, rng=random.Random(47))
+    smoke = smoke_column(Vector((smoke_at.x, smoke_at.y, land(smoke_at.x, smoke_at.y))))
+    # The Spencer mansion, its front turned toward the tower.
+    spencer_mansion((mansion_at.x, mansion_at.y, land(mansion_at.x, mansion_at.y) - 0.5), heading=math.atan2(-LOOKOUT_MANSION.x, LOOKOUT_MANSION.y), scale=1.15, lit=2, far=True)
+    return smoke
+
+
+def lookout_land(rng, c, ground):
+    """The hill under the lookout tower and all it looks out on: the wood down
+    every side, the valley, the smoke where Bravo came down, the mansion and
+    the far ranges. For the rooms up the tower (tower-stairs, tower-top), which
+    see one view: the tower stands at c (x, y), its foot at z = ground.
+    Returns the smoke's pose function, for Anim.custom."""
+    height = lookout_hill(c, ground)
+    reb.terrain("Ground", mat("grassed earth"), (c[0] - 70, c[0] + 70), (c[1] - 70, c[1] + 70), height, step=1.0)
+    grass_ground(rng, (c[0] - 22, c[1] - 22, c[0] + 26, c[1] + 22), height, per_m2=9)
+
+    def in_view(x, y):
+        """The lines down the slope to the smoke and to the house."""
+        v = Vector((x - c[0], y - c[1], 0.0))
+        return 0 < v.length < 45 and any(v.normalized().dot(d) > 0.96 for d in (LOOKOUT_SMOKE, LOOKOUT_MANSION))
+
+    def clearing(x, y):
+        return max(abs(x - c[0] - 3.0), abs(y - c[1] + 0.5)) < 11.5
+
+    def off(x, y):
+        return math.hypot(x - c[0], y - c[1])
+    # Thick over the whole hill; younger where she looks out, so the crowns
+    # stay under the rail.
+    spruce_stand(rng, height, lambda x, y: clearing(x, y) or in_view(x, y) or off(x, y) > 40, (c[0] - 40, c[1] - 40, c[0] + 40, c[1] + 40), count=420, spacing=1.9, tall=(12, 18))
+    spruce_stand(rng, height, lambda x, y: clearing(x, y) or not in_view(x, y) or off(x, y) > 40, (c[0] - 10, c[1] - 40, c[0] + 40, c[1] + 30), count=120, spacing=1.7, tall=(6, 10))
+    spruce_stand(rng, height, lambda x, y: not 40 < off(x, y) < 86, (c[0] - 86, c[1] - 86, c[0] + 86, c[1] + 86), count=1300, spacing=2.4, tall=(12, 19))
+
+    matte_needles()
+    return lookout_valley(c, ground, height)
+
+
+# What pylon 7 of the gondola line stands over (skyway_land): degrees from due
+# west, and how high each crest stands there. The mountain is north (-90), the
+# line runs down to the south (90) and the valley opens to the west.
+SKYWAY_RANGES = [
+    {"at": 340, "depth": 230, "roll": 0.8, "rise": [(-180, -7), (-120, 0), (-90, 5), (-52, -2), (-20, -9), (20, -13), (90, -15), (145, -9), (180, -7)]},
+    {"at": 620, "depth": 380, "roll": 0.8, "rise": [(-180, -4), (-90, 8), (-45, -1), (-10, -8), (30, -10), (90, -10), (140, -5), (180, -4)]},
+    {"at": 1200, "depth": 560, "roll": 0.6, "rise": [(-180, 0), (-90, 9.5), (-42, 0.5), (-6, -4), (40, -5), (90, -5.5), (140, -1.5), (180, 0)]},
+    {"at": 2400, "depth": 1000, "roll": 0.7, "rise": [(-180, 1.5), (-90, 8), (-30, 0.8), (10, -1.6), (60, -2), (120, 0.2), (180, 1.5)]},
+    {"at": 4300, "depth": 1700, "roll": 1.0, "rise": 0.9},
+    {"at": 7800, "depth": 2700, "roll": 1.2, "rise": 2.0},
+    {"at": 13000, "depth": 3200, "roll": 1.2, "rise": 3.0},
+]
+
+
+def skyway_ground(c, foot):
+    """The hillside under pylon 7 as height(x, y): the pylon stands at c
+    (x, y), its foot at z = foot; the hill falls to the south."""
+    def height(x, y):
+        return foot - 0.24 * (y - c[1]) + 2.5 * (noise.noise(Vector((x * 0.04, y * 0.04, 2.0))) - noise.noise(Vector((c[0] * 0.04, c[1] * 0.04, 2.0))))
+    return height
+
+
+def skyway_land(rng, c, foot, eye):
+    """The forest under the gondola line at pylon 7, and the valley past it,
+    for the rooms that hang over it (car, pylon). The line runs north to south
+    through c (x, y); its trees are kept low under the cables."""
+    height = skyway_ground(c, foot)
+    reb.terrain("Hillside", mat("grassed earth"), (c[0] - 104, c[0] + 104), (c[1] - 104, c[1] + 104), height, step=2.0)
+
+    def off(x, y):
+        return math.hypot(x - c[0], y - c[1])
+
+    def cut(x, y):
+        """The swath felled under the cables, its edges ragged."""
+        return abs(x - c[0]) < 8.5 + 2.0 * noise.noise(Vector((x * 0.1, y * 0.13, 5.0)))
+    around = (c[0] - 150, c[1] - 150, c[0] + 150, c[1] + 150)
+    spruce_stand(rng, height, lambda x, y: cut(x, y) or off(x, y) > 150, around, count=5400, spacing=2.7, tall=(12, 22), kinds=11)
+    spruce_stand(rng, height, lambda x, y: not cut(x, y) or off(x, y) > 150 or off(x, y) < 5.0, (c[0] - 11, c[1] - 150, c[0] + 11, c[1] + 150), count=420, spacing=2.2, tall=(1.5, 4.5), kinds=5)
+    matte_needles()
+    beyond(eye, (-1.0, 0.0), height, near=136.0, spread=360, ranges=SKYWAY_RANGES, below=foot - eye[2] - 40.0, trees=160000, mist=46.0)
 
 
 def spencer_mansion(at, heading=0.0, scale=1.0, lit=0, far=False, seed=3, name="Spencer mansion"):

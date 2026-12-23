@@ -10,7 +10,7 @@ side, caught by his trousers, one leg gone below the knee where the dogs
 reached him from inside. The crows are at him. His torch lies where it
 fell, still on, its battery dying. Over the wall, against the last of the
 sky, stand the dark trees of the grounds and, far off, the mansion's
-roofline, its tower, and one lit window.
+long roof, and one lit window.
 
 Metres: the floor is x 2-17, y 2-12.4 at z 0. The wall's north face is at
 y 12.5, 4.5 m high, with the gate's opening at x 9.2-10.8 between piers.
@@ -212,10 +212,12 @@ def build():
     uniform = reb.mat_surface("Grey uniform", [(0.0, (0.06, 0.065, 0.07)), (0.8, (0.1, 0.105, 0.11)), (1.0, (0.15, 0.02, 0.015))], scale=10, bump=0.2)
 
     # ---- Ground: the track to the gate, gravel and weeds at the wall's foot.
-    reb.terrain("Ground", kit.dirtied(mat("grass"), 0.6, scale=0.7), (-34, 40), (-34, WALL_Y + 0.3), height, step=0.45)
-    kit.path_strip("Track from the creek", mat("dirt"), [(12.9, -34.0), (12.9, -7.0), (12.6, -4.6), (11.9, -2.6), (11.9, -0.6), (12.2, 2.5), (11.4, 7.0), (10.3, 10.5), (10.0, 12.4)], height, width=0.7)
+    reb.terrain("Ground", mat("grassed earth"), (-34, 40), (-34, WALL_Y + 0.3), height, step=0.45)
+    reb.terrain("Slopes", mat("grassed earth"), (-76, 90), (-90, WALL_Y + 0.3), lambda x, y: height(x, y) - (1.5 if -33 < x < 39 and y > -33 else 0.0), step=2.0)
+    on_track = kit.dirt_path("Track from the creek", [(9.0, -60.0), (12.0, -34.0), (12.9, -20.0), (12.9, -7.0), (12.6, -4.6), (11.9, -2.6), (11.9, -0.6), (12.2, 2.5), (11.4, 7.0), (10.3, 10.5), (10.0, 12.4)], height, width=1.4)
     reb.prim("cube", "Gravel at the foot", mat("gravel"), ((X0 + X1) / 2, WALL_Y - 0.35, -0.03), (40.0, 0.7, 0.06))
     reb.prim("cube", "Ground beyond", mat("gravel"), (10.0, WALL_Y + 12.0, -0.08), (60.0, 24.0, 0.1))
+    reb.prim("cube", "Lawn beyond", mat("grassed earth"), (10.0, WALL_Y + 60.0, -0.14), (190.0, 119.0, 0.1))
 
     # ---- The wall: dressed stone, buttressed every five metres, coped, mossy at the foot.
     for x0, x1 in ((-22.0, GATE[0] - 0.8), (GATE[1] + 0.8, 42.0)):
@@ -418,52 +420,49 @@ def build():
     lip_grass = kit.meadow(rng, 500, verge, height, mat("dead grass"))
 
     # ---- Over the wall: the grounds' trees, chain-link runs through the gate, the mansion far off.
-    def beyond(x, y):
-        return y < WALL_Y + 3 or (8.0 < x < 12.0 and y < WALL_Y + 14)
-    kit.forest(rng, lambda x, y: -0.1, lambda x, y: beyond(x, y), (-20, WALL_Y + 3, 40, WALL_Y + 30), count=45, spacing=2.5, tall=(9, 15), ferns=0, needles=0)
+    def grounds(x, y):
+        """No tree between the gate or the lens and the house."""
+        return y < WALL_Y + 4 or abs(x - 9.0) < 3.0 + 0.24 * (y - WALL_Y)
+    kit.spruce_stand(rng, lambda x, y: -0.1, grounds, (-60, WALL_Y + 4, 80, WALL_Y + 95), count=420, spacing=2.4, tall=(9, 17))
     for x in (8.4, 10.2, 12.0):
         kit.rod("Run post", mat("steel"), (x, WALL_Y + 7.0, 0), (x, WALL_Y + 7.0, 2.0), 0.03)
     reb.prim("cube", "Chain-link", reb.mat_surface("Chain link", [(0.0, (0.15, 0.15, 0.14)), (1.0, (0.25, 0.25, 0.23))], scale=60, rough=0.5, bump=0.8), (10.2, WALL_Y + 7.0, 1.0), (3.6, 0.02, 2.0))
     reb.prim("cube", "Kennel hut roof", mat("tin"), (13.5, WALL_Y + 10.0, 2.3), (3.0, 2.5, 0.08), rot=(0.15, 0, 0))
     reb.prim("cube", "Kennel hut", mat("planks"), (13.5, WALL_Y + 10.0, 1.1), (2.6, 2.2, 2.2))
-    mz = WALL_Y + 70.0
-    reb.prim("cube", "Mansion", dark_stone, (10.0, mz + 10, 8.0), (64.0, 20.0, 16.0))
-    for side in (-1, 1):
-        reb.prim("cube", "Mansion roof", reb.mat_plain("Mansion slate", (0.018, 0.02, 0.026), 0.6), (10.0, mz + 10 + side * 5.2, 19.0), (64.0, 11.5, 0.4), rot=(-side * 0.68, 0, 0))
-    for x, w in ((-14.0, 10.0), (34.0, 10.0)):
-        reb.prim("cube", "Mansion wing", dark_stone, (x, mz + 4, 9.5), (w, 14.0, 19.0))
-        reb.prim("cone", "Wing roof", reb.mat_plain("Mansion slate", (0.018, 0.02, 0.026), 0.6), (x, mz + 4, 21.5), (w * 1.35, 19.0, 5.0), segments=4, top=0.0, rot=(0, 0, math.pi / 4))
-    reb.prim("cube", "Mansion tower", dark_stone, (6.0, mz + 1.0, 14.0), (7.0, 7.0, 28.0))
-    reb.prim("cone", "Tower roof", reb.mat_plain("Mansion slate", (0.018, 0.02, 0.026), 0.6), (6.0, mz + 1.0, 31.0), (10.5, 10.5, 6.0), segments=4, top=0.0, rot=(0, 0, math.pi / 4))
-    for x in (-5.0, 18.0, 26.0, -10.0):
-        reb.prim("cube", "Chimney stack", dark_stone, (x, mz + 9, 22.5), (1.6, 1.6, 4.0))
-    for i in range(14):
-        x = -18 + i * 4.0
-        if 2.0 < x < 10.0:
-            continue
-        reb.prim("cube", "Dark window", reb.mat_plain("Dark glass", (0.008, 0.01, 0.014), 0.2), (x, mz - 0.05, 12.5), (1.3, 0.1, 2.2))
-    reb.prim("cube", "The lit window", lit, (6.0, mz - 2.55, 21.0), (1.4, 0.1, 2.4))
-    reb.point("Lit window glow", (6.0, mz - 3.2, 21.0), 400, (1.0, 0.6, 0.28), 0.5)
+    mz = WALL_Y + 72.0
+    kit.spencer_mansion((7.0, mz, 0.0), lit=1)
+    reb.point("Lit window glow", (7.0, mz - 6.0, 9.0), 400, (1.0, 0.6, 0.28), 0.5)
 
     # ---- The forest on this side, grass and weeds.
     # The clearing's cameras only: the wall path's look along it, between the park wall and the drop.
     view = clear_view([((c["from"][0] / 1700, c["from"][2] / 1700), (c["to"][0] / 1700, c["to"][2] / 1700)) for c in room.cameras[:5]])
 
-    def keep_out(x, y):
-        return (X0 - 1.0 < x < X1 + 1.0 and Y0 - 1.0 < y) or (-16.0 < y < Y0 and lip(y) - 9.0 < x < 17.6) or math.hypot(x - 1.4, y - 1.6) < 8.0 or (y <= -16.0 and abs(x - 12.9) < 1.2) or y > WALL_Y - 1.0 or view(x, y)
-    kit.forest(rng, height, keep_out, (-30, -34, 29, WALL_Y), count=170, ferns=30, needles=500, dead=0.08)
-    # Tall spruces on the slope below the clearing and the path, their tops at her height and over;
-    # the woods closing over the track north of the path, and the park's trees behind its wall.
-    kit.forest(rng, height, keep_out, (-14, -16, 4.0, 0.5), count=40, spacing=2.2, tall=(18, 26), ferns=0, needles=0)
-    kit.forest(rng, height, keep_out, (4, -34, 26, -14), count=45, spacing=2.0, tall=(12, 20), ferns=10, needles=200)
-    kit.forest(rng, height, lambda x, y: keep_out(x, y) or (y > 0.0 and x < 22.0), (15.5, -16, 36, 6.0), count=55, spacing=1.8, tall=(12, 19), ferns=6, needles=150)
+    def falls(x, y):
+        return y < 1.0 and x < lip(y) - 0.5
+
+    def keep_out(x, y, m):
+        return ((X0 - 0.9 - m < x < X1 + 0.9 + m and Y0 - 0.9 - m < y) or (-16.0 < y < Y0 and x < 16.6 + m) or falls(x, y) or on_track(x, y, 0.8 + m)
+                or math.hypot(x - 1.4, y - 1.6) < 6.0 or y > WALL_Y - 1.0 - m or (m < 0.5 and view(x, y)))
+    kit.deep_woods(rng, height, keep_out, (-24, -30, 40, WALL_Y), (-66, -76, 82, WALL_Y), big=135, young=170, back=900, tall=(13, 21))
+    # Down the drop: whole spruces to the valley, their crowns under her, and a
+    # few old ones that stand up past the path.
+    def slope(near, far):
+        return lambda x, y: not falls(x, y) or not near < lip(y) - x < far or math.hypot(x - 1.4, y - 1.6) < 5.0
+    kit.spruce_stand(rng, height, slope(5.0, 10.0), (-20, -50, 12, 0.6), count=80, spacing=1.8, tall=(7, 13))
+    kit.spruce_stand(rng, height, slope(10.0, 78.0), (-72, -86, 12, 0.6), count=900, spacing=2.3, tall=(13, 20))
+    kit.forest(rng, height, slope(8.0, 12.0), (-3, -34, 6, -3.0), count=7, spacing=3.4, tall=(22, 27), ferns=0, needles=0)
+    kit.matte_needles()
 
     def turf(r):
         while True:
             x, y = r.uniform(X0 - 2, X1 + 2), r.uniform(Y0 - 2, WALL_Y - 0.1)
             if not (GATE[0] - 0.3 < x < GATE[1] + 0.3 and y > WALL_Y - 1.5):
                 return x, y
-    grass = kit.meadow(rng, 2200, turf, height)
+    grass = kit.meadow(rng, 700, turf, height)
+    def bare(x, y):
+        return on_track(x, y) or y > WALL_Y - 0.75
+    kit.grass_ground(rng, (X0 - 2, Y0 - 2, X1 + 2, WALL_Y), height, keep_out=bare, per_m2=19)
+    kit.grass_ground(rng, (-10, -14, 30, WALL_Y), height, keep_out=lambda x, y: bare(x, y) or (y < 1.0 and x < lip(y) - 5.0) or (X0 - 2 < x < X1 + 2 and y > Y0 - 2), per_m2=12)
     kit.meadow(rng, 400, lambda r: (r.uniform(-4, 24), r.uniform(WALL_Y - 0.9, WALL_Y - 0.05)), height, mat("dead grass"))
     fv, ff = [], []
     for _ in range(16):
@@ -492,13 +491,10 @@ def build():
     reb.mesh_object("Thicket rocks", rv, rf, mat("rock"))
 
     # ---- Light: the last red low in the west, blue coming down from above.
-    kit.time_light("dusk", sun_heading=280, sun_energy=1.6, sky=((0.62, 0.22, 0.12), (0.05, 0.05, 0.12), 0.65))
-    reb.spot("Last light", (-12.0, 4.0, 7.0), (10.0, 11.0, 2.0), 2200, (1.0, 0.4, 0.22), 40, 0.8, 1.5)
-    fill_sun("Sky fill", 0.55, (0.4, 0.46, 0.85), 55, 20)
-    vb = set(bpy.data.objects)
-    kit.vista(rng, (6.0, -8.0), (-1.0, -0.15), below=-46.0, far=(320, 640), haze=(0.4, 0.22, 0.22))
-    for ob in set(bpy.data.objects) - vb:
-        ob.visible_shadow = False
+    kit.evening(280, elevation=6, energy=3.2, glow=(-1.0, 0.1), level=0.95)
+    reb.spot("Last light", (-12.0, 4.0, 7.0), (10.0, 11.0, 2.0), 3600, (1.0, 0.48, 0.27), 40, 0.8, 1.5)
+    fill_sun("Sky fill", 0.6, (0.5, 0.57, 0.88), 55, 20)
+    kit.beyond((10.0, -4.0, 3.5), (-1.0, 0.0), height)
 
     anim = kit.Anim(16)
     anim.sway(ivy_ob, amount=0.03, along=(1.0, 0.0), every=2, tip=2)
