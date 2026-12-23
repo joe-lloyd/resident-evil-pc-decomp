@@ -51,8 +51,15 @@ SIGN = (11.0, 3.3)
 CAMS = [(18.6, 9.6, 3.4), (1.6, 4.0, 3.3), (10.2, 3.9, 3.0), (14.2, 10.3, 2.9), (10.4, 10.2, 2.4)]
 
 
+def bend(x):
+    """How far south of its line through the room the road has swung at x: out
+    of sight it turns downhill to the west and uphill to the east."""
+    return 0.011 * max(0.0, -10.0 - x) ** 2 - 0.011 * max(0.0, x - 30.0) ** 2
+
+
 def height(x, y):
     """The road flat, ditches along it, the slope up north and down south."""
+    y -= bend(x)
     h = 0.0
     if Y0 - 0.2 < y < Y1 + 0.2:
         # The ditches just off the floor's edges.
@@ -76,21 +83,10 @@ def height(x, y):
     return h
 
 
-def low_sun(heading, elevation, energy, rgb=(1.0, 0.7, 0.42)):
-    """The afternoon sun low in the south-west: long shadows, warm light."""
-    sun = kit.time_light("afternoon", sun_heading=heading, sun_energy=energy,
-                         mist=((10, 7, 3), (70, 50, 12), 0.005))
-    sun.rotation_euler[0] = math.radians(90 - elevation)
-    sun.data.color = rgb
-    bpy.context.view_layer.update()
-    kit._sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
-    return sun
-
-
 def dust(rng, area, count, z=(0.4, 2.8), name="Dust"):
     """Motes hanging in the sun: tiny specks in one mesh, which drift. None
     within 4 m of a camera, where they would turn into blobs."""
-    m = reb.mat_emit(f"{name} motes", (1.0, 0.82, 0.55), 0.8)
+    m = reb.mat_emit("Dust motes", (1.0, 0.82, 0.55), 0.8)   # she walks through it (reb.SOFT_NAMES)
     v, f = [], []
     for _ in range(count * 3):
         if len(f) >= count * 4:
@@ -145,24 +141,25 @@ def build():
     notice_m = reb.mat_plain("Notice", (0.6, 0.58, 0.48), 0.9)
 
     # ---- Ground: the gravel road, its verges and ditches, the forest slope.
-    reb.terrain("Ground", mat("grass"), (-22, 42), (-16, 32), height, step=0.5)
+    reb.terrain("Ground", mat("grassed earth"), (-48, 68), (-44, 58), height, step=0.5)
     v, f = [], []
-    for i in range(int((X1 - WEST + 30) / 0.5)):
-        xa, xb = WEST - 15 + i * 0.5, WEST - 15 + (i + 1) * 0.5
+    for i in range(230):
+        xa, xb = -48 + i * 0.5, -47.5 + i * 0.5
         w0 = 0.15 * noise.noise(Vector((xa * 0.3, 2, 0)))
         w1 = 0.15 * noise.noise(Vector((xb * 0.3, 2, 0)))
         k = len(v)
-        v += [(xa, ROAD[0] - w0, height(xa, ROAD[0]) + 0.012), (xb, ROAD[0] - w1, height(xb, ROAD[0]) + 0.012),
-              (xb, ROAD[1] + w1, height(xb, ROAD[1]) + 0.012), (xa, ROAD[1] + w0, height(xa, ROAD[1]) + 0.012)]
+        for x, y in ((xa, ROAD[0] - w0), (xb, ROAD[0] - w1), (xb, ROAD[1] + w1), (xa, ROAD[1] + w0)):
+            v.append((x, y + bend(x), height(x, y + bend(x)) + 0.012))
         f.append((k, k + 1, k + 2, k + 3))
     reb.mesh_object("Gravel road", v, f, gravel)
     # The old ruts, through the gate and on.
     for y in (6.1, 7.9):
-        kit.path_strip("Old rut", rut, [(WEST - 15, y), (X1 + 15, y)], height, width=0.22, wobble=0.25, lift=0.02)
+        kit.path_strip("Old rut", rut, [(x, y + bend(x)) for x in range(-47, 67, 2)], height, width=0.22, wobble=0.25, lift=0.02)
     # Where the ranger's truck skidded on its way up: a black arc, then the
     # blood and fur of whatever it hit, dragged off into the ditch.
-    kit.path_strip("Skid", reb.mat_plain("Skid", (0.015, 0.013, 0.012), 0.7), [(13.6, 5.8), (12.6, 6.2), (11.7, 6.9)], height, width=0.08, wobble=0.1, lift=0.035)
-    kit.path_strip("Skid", reb.mat_plain("Skid", (0.015, 0.013, 0.012), 0.7), [(13.6, 7.4), (12.6, 7.8), (11.7, 8.5)], height, width=0.08, wobble=0.1, lift=0.035)
+    skid = reb.mat_surface("Skid", [(0.0, (0.03, 0.026, 0.022)), (0.5, (0.05, 0.043, 0.036)), (1.0, (0.12, 0.1, 0.08))], scale=9, bump=0.4)
+    kit.path_strip("Skid", skid, [(13.6, 5.8), (12.6, 6.2), (11.7, 6.9)], height, width=0.09, wobble=0.3, lift=0.024).visible_shadow = False
+    kit.path_strip("Skid", skid, [(13.6, 7.4), (12.6, 7.8), (11.7, 8.5)], height, width=0.09, wobble=0.3, lift=0.024).visible_shadow = False
     kit.drag_trail("Blood on the road", dried, [(10.8, 7.6), (10.2, 8.2), (9.8, 9.0), (9.4, 10.2)], width=0.35, seed=4, z=0.04)
     kit.splat("Blood where it hit", dried, (11.0, 7.4, 0.04), 0.3, seed=6, stretch=(1.6, 0.9))
     for i in range(4):
@@ -291,9 +288,14 @@ def build():
     reb.prim("cyl", "Hat crown", mat("khaki"), (9.61, Y1 - 0.33, height(9.6, Y1 - 0.3) + 0.11), (0.2, 0.2, 0.12), rot=(0.25, 0.1, 0), segments=12)
 
     # ---- The forest both sides: spruces up the slope, some dead; grass and ferns on the verges.
-    def keep_out(x, y):
-        return (WEST - 25 < x < X1 + 25 and Y0 - 1.6 < y < Y1 + 1.4) or any((Vector((x, y)) - Vector(c[:2])).length < 4.0 for c in CAMS)
-    kit.forest(rng, height, keep_out, (-20, -14, 40, 30), count=95, spacing=1.7, ferns=40, needles=900, dead=0.1)
+    def keep_out(x, y, m):
+        return -1.7 - m < y - bend(x) - Y0 < Y1 - Y0 + 1.5 + m or any(math.hypot(x - c[0], y - c[1]) < 3.2 + m for c in CAMS + [(5.8, 5.5)])
+
+    def low(x, y):
+        """South-west, where the hill drops away: the sun comes in over young trees, and the valley shows."""
+        v = Vector((x - 9.0, y - 6.0, 0.0))
+        return y - bend(x) > Y1 + 1.0 and v.normalized().dot(Vector((-0.6, 0.8, 0.0))) > 0.78
+    kit.deep_woods(rng, height, keep_out, (-26, -22, 46, 36), (-60, -56, 80, 78), big=125, young=190, back=1050, tall=(13, 20), dead=0.05, low=low)
     # A few trees right at the verge, so the road runs through forest, not a field.
     near = []
     for x, y in ((2.5, 0.0), (15.0, 1.8), (21.5, 12.5), (10.0, 12.0), (0.5, 12.2), (6.0, 1.9)):
@@ -309,15 +311,20 @@ def build():
             x, y = r.uniform(WEST - 10, X1 + 10), r.uniform(Y0 - 3, Y1 + 3)
             if not (ROAD[0] + 0.1 < y < ROAD[1] - 0.1):
                 return x, y
-    grass = kit.meadow(rng, 2200, verge, height)
+    grass = kit.meadow(rng, 900, verge, height)
+    def bare(x, y):
+        return ROAD[0] - 0.1 < y - bend(x) < ROAD[1] + 0.1
+    kit.grass_ground(rng, (-8, -3, 28, 17), height, keep_out=bare, per_m2=15)
+    kit.grass_ground(rng, (-26, -14, 46, 30), height, keep_out=lambda x, y: bare(x, y) or (-8 < x < 28 and -3 < y < 17), per_m2=6)
     kit.meadow(rng, 160, lambda r: (r.uniform(WEST - 5, X1 + 5), r.choice((7.0, 6.95, 7.05)) + r.uniform(-0.25, 0.25)), height, mat("dead grass"))
     rv, rf = [], []
     for (x, y, r) in ((1.5, 2.0, 0.7), (17.8, 2.3, 0.9), (12.0, 12.6, 0.6), (-2.0, 11.5, 1.0), (9.3, 2.6, 0.5)):
         reb.boulder(rng, (x, y, height(x, y)), r, rv, rf)
     reb.mesh_object("Rocks", rv, rf, mat("rock"))
 
-    # ---- Light: the low sun through the trees from the south-west, dust hanging in it.
-    low_sun(232, 21, 6.0)
+    # ---- Light: the low sun over the trees from the south-west, dust hanging in it; the valley that way.
+    kit.afternoon(232, energy=6.0)
+    kit.beyond((9.0, 7.0, 3.0), (-0.55, 0.83), height, near=76.0, spread=230)
     motes = dust(rng, (WEST, Y0, X1, Y1), 90)
     motes2 = dust(rng, (WEST, Y0, X1, Y1), 70, name="Dust, far")
 

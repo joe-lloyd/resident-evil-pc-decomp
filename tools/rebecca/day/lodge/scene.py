@@ -114,10 +114,11 @@ def build():
     reb.prim("cube", "Transom", mat("white paint"), (2.7, Y0 - 0.2, 1.4), (1.0, 0.05, 0.04))
     reb.prim("cube", "Sill", mat("dark wood"), (2.7, Y0 + 0.02, WINDOW[2] - 0.02), (1.2, 0.12, 0.04))
     kit.splat("Hand smear", mat("old blood"), (2.95, Y0 - 0.19, 1.25), 0.1, rot=(math.pi / 2, 0, 0), seed=4, stretch=(0.6, 1.6))
-    reb.prim("cube", "Outside ground", mat("grass"), (2.7, Y0 - 6.0, -0.1), (14.0, 10.0, 0.1))
-    for i in range(7):
-        x = rng.uniform(-3.5, 8.5)
-        kit.rod("Outside trunk", mat("bark"), (x, Y0 - rng.uniform(3.0, 9.0), -0.1), (x, Y0 - 6.0, 9.0), rng.uniform(0.15, 0.3), 7)
+    outside = random.Random(12)
+    reb.prim("cube", "Outside ground", mat("grassed earth"), (2.7, Y0 - 25.4, -0.15), (80.0, 50.0, 0.1))
+    kit.grass_ground(outside, (-6, Y0 - 12, 12, Y0 - 0.8), lambda x, y: -0.1, keep_out=lambda x, y: abs(y - Y0 + 3.0) < 1.1, per_m2=16)
+    kit.spruce_stand(outside, lambda x, y: -0.1, lambda x, y: y > Y0 - 6.5, (-30, Y0 - 48, 36, Y0 - 6), count=300, spacing=1.9, tall=(12, 20))
+    kit.matte_needles()
     reb.prim("cube", "Outside creek", mat("water"), (2.7, Y0 - 3.0, -0.25), (14.0, 2.0, 0.02))
 
     # ---- The fireplace, south-west: a stone surround, the grate, a kettle on its crane.
@@ -259,7 +260,7 @@ def build():
     kit.papers("Diary pages torn out", (3.6, 2.9, 0.0), spread=0.6, count=4, seed=9, m=mat("old paper"))
 
     # ---- Light: dusk at the window, the lamp, the embers.
-    kit.time_light("dusk", sun_heading=280, sun_energy=2.0)
+    kit.evening(280, elevation=7, energy=2.4, glow=(-1.0, -0.4), level=0.7, through_glass=True)
     reb.spot("Dusk through the window", (2.7, Y0 - 3.0, 2.6), (4.0, 3.9, 0.4), 420, (1.0, 0.42, 0.28), 35, 0.6, 0.3)
     reb.spot("Sky at the window", (2.7, Y0 - 1.5, 1.6), (2.7, 3.0, 0.4), 40, (0.5, 0.55, 0.9), 70, 0.9, 0.6)
 

@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reb  # noqa: E402
 import kit  # noqa: E402
 from kit import mat  # noqa: E402
-from mathutils import Vector, noise  # noqa: E402
+from mathutils import Vector  # noqa: E402
 import bpy  # noqa: E402
 
 X0, Y0, X1, Y1 = 2.0, 4.0, 11.0, 7.0
@@ -44,8 +44,7 @@ GROUND = -58.0
 TOWER = (7.0, 6.1)
 
 
-def ground(x, y):
-    return GROUND + 2.5 * noise.noise(Vector((x * 0.04, y * 0.04, 2.0))) + 0.2 * y
+ground = kit.skyway_ground(TOWER, GROUND)
 
 
 def struts(name, m, segs, r, sides=4):
@@ -65,32 +64,6 @@ def struts(name, m, segs, r, sides=4):
         for s in range(sides):
             faces.append((k + s, k + (s + 1) % sides, k + sides + (s + 1) % sides, k + sides + s))
     return reb.mesh_object(name, verts, faces, m, smooth=False)
-
-
-def cone_trees(name, rng, area, keep_out, count, spacing, tall):
-    """Spruces seen from far above: each a stack of cones, one mesh, cheap to render."""
-    verts, faces = [], []
-    placed = []
-    tries = 0
-    while len(placed) < count and tries < count * 30:
-        tries += 1
-        x, y = rng.uniform(area[0], area[2]), rng.uniform(area[1], area[3])
-        if keep_out(x, y) or any((x - px) ** 2 + (y - py) ** 2 < spacing ** 2 for px, py in placed[-60:]):
-            continue
-        placed.append((x, y))
-        h = rng.uniform(*tall)
-        z = ground(x, y)
-        r = h * rng.uniform(0.18, 0.24)
-        for t in range(4):
-            z0 = z + h * (0.12 + 0.2 * t)
-            rr = r * (1 - 0.22 * t)
-            k = len(verts)
-            for s in range(7):
-                a = 2 * math.pi * s / 7 + t * 0.4
-                verts.append((x + math.cos(a) * rr, y + math.sin(a) * rr, z0))
-            verts.append((x, y, z0 + h * 0.36))
-            faces.extend((k + s, k + (s + 1) % 7, k + 7) for s in range(7))
-    return reb.mesh_object(name, verts, faces, mat("needles"), smooth=False)
 
 
 def mist_card_mat(name, rgb, density, scale):
@@ -215,8 +188,8 @@ def build():
             reb.prim("cyl", "Sheave", mat("rust"), (cx, 4.95 + k * 0.42, CABLE_Z - 0.12), (0.34, 0.34, 0.08), rot=(0, math.pi / 2, 0), segments=14)
         hub = reb.prim("sphere", "Cable hub", None, (cx, 5.6, CABLE_Z), (0.01, 0.01, 0.01))
         hub.hide_render = True
-        up = kit.rod("Cable up the mountain", mat("iron"), (0, 0, 0), (0, -160.0, 100.0), 0.028, 6)
-        down = kit.rod("Cable down to the valley", mat("iron"), (0, 0, 0), (0, 170.0, -55.0), 0.028, 6)
+        up = kit.rod("Cable up the mountain", mat("iron"), (0, 0, 0), (0, -520.0, 215.0), 0.028, 6)
+        down = kit.rod("Cable down to the valley", mat("iron"), (0, 0, 0), (0, 520.0, -155.0), 0.028, 6)
         for c in (up, down):
             c.location += Vector((cx, 5.6, CABLE_Z))
             c.parent = hub
@@ -305,35 +278,19 @@ def build():
         kit.crow(f"Crow on the arm {i}", (x, 5.6, ARM_Z + 0.225), heading=math.pi / 2 + rng.uniform(-0.6, 0.6))
     wheeler, wheeler_wings = kit.crow("Crow wheeling", (7.0, 2.0, -6.0), perched=False)
 
-    # ---- The forest far below, the valley, the mist.
-    reb.terrain("Forest floor", mat("grass"), (-120, 130), (-120, 140), ground, step=3.0)
-
-    def keep_out(x, y):
-        return abs(x - tx) < 5 and abs(y - ty) < 4.5
-    cone_trees("Spruces below", rng, (-90, -80, 100, 110), keep_out, 1400, 3.2, (14, 22))
-    vb = set(bpy.data.objects)
-    kit.vista(rng, (6.0, 5.0), (0.0, 1.0), below=-130.0, far=(200, 450), haze=(0.32, 0.2, 0.22))
-    kit.vista(rng, (6.0, 5.0), (-1.0, 0.0), below=-230.0, far=(220, 450), haze=(0.4, 0.22, 0.18))
-    kit.vista(rng, (6.0, 5.0), (1.0, 0.0), below=-130.0, far=(200, 450), haze=(0.22, 0.16, 0.22))
-    kit.vista(rng, (6.0, 5.0), (0.0, -1.0), below=-60.0, far=(140, 300), haze=(0.22, 0.16, 0.2))
-    for ob in set(bpy.data.objects) - vb:
-        ob.visible_shadow = False
-        if ob.name.startswith("Valley floor"):
-            ob.hide_render = True
-
     # ---- Light: the last of the sun, low in the west; a work lamp on the arm, failing.
-    sun = kit.time_light("dusk", sun_heading=275, sun_energy=3.0)
+    sun = kit.evening(275, elevation=10, energy=4.8, glow=(-1.0, 0.05))
+    # ---- The forest far below, the valley, the mist.
+    kit.skyway_land(rng, TOWER, GROUND, (7.0, 6.0, 3.0))
+
     # Mist lying in the forest below: cards, not a volume, so the long look down stays cheap.
-    mist_m = mist_card_mat("Valley mist", (0.55, 0.42, 0.42), 0.7, 0.03)
+    mist_m = mist_card_mat("Valley mist", (0.42, 0.42, 0.52), 0.36, 0.03)
     mists = []
     for i, (x, y, z, w) in enumerate(((7.0, 6.0, GROUND + 14, 160), (-40.0, 40.0, GROUND + 10, 140), (50.0, 30.0, GROUND + 12, 140), (10.0, 70.0, GROUND + 9, 160), (10.0, -50.0, GROUND + 16, 140))):
         ob = reb.prim("plane", f"Valley mist {i}", mist_m, (x, y, z), (w, w, 1), rot=(0, 0, rng.uniform(0, 3)))
         ob.visible_shadow = False
         mists.append((ob, ob.location.copy(), rng.uniform(0, 6.3)))
     sun.visible_glossy = False
-    for nd in bpy.context.scene.world.node_tree.nodes:
-        if nd.type == "MIX" and nd.blend_type == "ADD":
-            nd.inputs["B"].default_value = (0.3, 0.1, 0.03, 1)
     lamp_m = reb.mat_emit("Work lamp", (1.0, 0.8, 0.5), 2.5)
     reb.prim("cube", "Work lamp", mat("iron"), (7.0, 5.35, ARM_Z - 0.25), (0.25, 0.15, 0.15))
     reb.prim("cube", "Work lamp glass", lamp_m, (7.0, 5.27, ARM_Z - 0.28), (0.2, 0.01, 0.1))

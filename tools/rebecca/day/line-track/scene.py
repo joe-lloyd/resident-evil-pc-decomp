@@ -97,17 +97,6 @@ def height(x, y):
     return h
 
 
-def low_sun(heading, elevation, energy, rgb=(1.0, 0.7, 0.42)):
-    """The afternoon sun low in the south-west: long shadows, warm light."""
-    sun = kit.time_light("afternoon", sun_heading=heading, sun_energy=energy,
-                         mist=((10, 7, 3), (80, 50, 16), 0.004))
-    sun.rotation_euler[0] = math.radians(90 - elevation)
-    sun.data.color = rgb
-    bpy.context.view_layer.update()
-    kit._sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
-    return sun
-
-
 def lattice(bm, steel, c, base=2.6, top=1.0, h=13.0, arm=6.6):
     """A steel lattice pylon at c, its crossarm at h, legs splaying to `base`."""
     cx, cy = c
@@ -193,7 +182,6 @@ def build():
     room.camera(CAMS[3], (0.0, 4.6, 1.0), 200, "from between the pole and the first pylon: the switch house door, the generator hut, the blood back to the door")
     room.camera(CAMS[4], (19.8, 7.6, 0.9), 200, "from the north-east: the open gate into the gondola station")
 
-    track_m = reb.mat_surface("Track dirt", [(0.0, (0.09, 0.07, 0.045)), (0.6, (0.17, 0.13, 0.09)), (1.0, (0.21, 0.18, 0.13))], scale=6, bump=0.6)
     rut = reb.mat_surface("Ruts", [(0.0, (0.06, 0.045, 0.03)), (1.0, (0.12, 0.09, 0.06))], scale=10, rough=0.7, bump=0.6)
     brick = kit.dirtied(reb.mat_surface("Painted brick", [(0.0, (0.2, 0.17, 0.13)), (0.55, (0.32, 0.29, 0.23)), (1.0, (0.26, 0.11, 0.07))], scale=7, bump=0.6), 0.6, scale=1.2)
     block = reb.mat_surface("Concrete block", [(0.0, (0.2, 0.2, 0.19)), (0.6, (0.32, 0.31, 0.29)), (1.0, (0.18, 0.15, 0.12))], scale=3, bump=0.5)
@@ -210,10 +198,9 @@ def build():
     hat_m = reb.mat_plain("Hard hat", (0.6, 0.45, 0.04), 0.4)
 
     # ---- Ground: the mown strip, the track, the ruts.
-    reb.terrain("Ground", mat("grass"), (-24, 62), (-18, 44), height, step=0.5)
-    kit.path_strip("Track", track_m, [(SWITCH[1] - 0.2, 6.65), (5.0, 7.0), (12.0, 6.9), (GATE_X + 0.5, 7.0)], height, width=0.9, wobble=0.25, lift=0.01)
-    for dy in (-0.55, 0.55):
-        kit.path_strip("Rut", rut, [(3.0, 7.0 + dy), (12.0, 6.9 + dy), (GATE_X, 7.0 + dy)], height, width=0.13, wobble=0.2, lift=0.02)
+    reb.terrain("Ground", mat("grassed earth"), (-46, 68), (-44, 62), height, step=0.5)
+    on_track = kit.dirt_path("Track", [(SWITCH[1] - 0.2, 6.65), (5.0, 7.0), (12.0, 6.9), (GATE_X + 0.5, 7.0)], height, width=1.9)
+    kit.ruts("Ruts", [(3.0, 7.0), (12.0, 6.9), (GATE_X, 7.0)], height, gauge=1.05, width=0.2, m=rut, seed=2.0)
 
     # ---- The switch house and the generator hut at the west end.
     sx0, sx1, sy0, sy1 = SWITCH
@@ -341,30 +328,38 @@ def build():
     kit.rod("Station rail", mat("rust"), (OFF + 2.0, 13.15, 1.1), (OFF + 17.0, 13.15, 1.1), 0.025)
 
     # ---- The forest round the strip; the long grass where the adders are.
-    def keep_out(x, y):
-        if X0 - 6 < x < X1 + 1.5 and Y0 - 1.6 < y < Y1 + 3.5:
+    def keep_out(x, y, m):
+        if X0 - 6 < x < X1 + 1.5 and Y0 - 1.5 - m < y < Y1 + 2.6 + m:
             return True
-        if GATE_X - 1.0 < x < 37.0 and y > -1.0:
+        if GATE_X - 1.0 - m < x < 37.0 + m and y > -1.0 - m and y < 23.0:
             return True
-        if x > GATE_X - 1.0 and 12.5 < y < 15.0:
+        if SWITCH[0] - 3.0 - m < x < X0 + 1.0 and -0.6 - m < y < 9.2 + m:
             return True
-        if SWITCH[0] - 3.5 < x < X0 + 1.0 and -1.0 < y < 9.5:
-            return True
-        return any((Vector((x, y)) - Vector(c[:2])).length < 4.5 for c in CAMS)
-    kit.forest(rng, height, keep_out, (-24, -16, 58, 40), count=170, spacing=1.8, ferns=40, needles=900, dead=0.1)
+        return any(math.hypot(x - c[0], y - c[1]) < 3.6 + m for c in CAMS)
+
+    def low(x, y):
+        """South-west, down the hill: the sun comes in over young trees, and the valley shows."""
+        v = Vector((x - 9.0, y - 5.0, 0.0))
+        return y > Y1 + 1.0 and v.normalized().dot(Vector((-0.55, 0.83, 0.0))) > 0.78
+    kit.deep_woods(rng, height, keep_out, (-24, -20, 48, 36), (-60, -56, 82, 80), big=135, young=200, back=1050, tall=(13, 20), dead=0.05, low=low)
 
     def long_grass(r):
         while True:
             x, y = r.uniform(X0 - 6, X1 + 0.5), r.uniform(Y0 - 1.5, Y1 + 3)
             if not (TRACK[0] - 0.1 < y < TRACK[1] + 0.1) and (Vector((x, y)) - Vector(DEER)).length > 0.9:
                 return x, y
-    grass = kit.meadow(rng, 2600, long_grass, height)
+    grass = kit.meadow(rng, 1500, long_grass, height)
     grass.scale = (1, 1, 1.9)
     dry = kit.meadow(rng, 900, long_grass, height, mat("dead grass"))
     dry.scale = (1, 1, 2.4)
+    def bare(x, y):
+        return on_track(x, y) or x > GATE_X + 0.1 or (SWITCH[0] < x < SWITCH[1] and SWITCH[2] < y < SWITCH[3]) or (GEN_HUT[0] < x < GEN_HUT[1] and GEN_HUT[2] < y < GEN_HUT[3])
+    kit.grass_ground(rng, (X0 - 6, Y0 - 3, GATE_X, Y1 + 5), height, keep_out=bare, per_m2=15)
+    kit.grass_ground(rng, (-22, -14, GATE_X, 30), height, keep_out=lambda x, y: bare(x, y) or (x > X0 - 6 and Y0 - 3 < y < Y1 + 5), per_m2=6)
 
     # ---- Light: the low sun from the south-west, long shadows of the pylons across the track.
-    low_sun(232, 20, 6.0)
+    kit.afternoon(232, elevation=20, energy=6.0)
+    kit.beyond((10.0, 7.0, 3.0), (-0.3, 0.95), height, near=80.0, spread=250, whole=150.0)
 
     anim = kit.Anim(16)
     anim.swing(brk, axis=0, degrees=12)

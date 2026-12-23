@@ -98,7 +98,7 @@ def ground(x, y):
     if x <= RAVINE[0] and y > FACE_Y:
         if 5.6 < y < 8.8:
             return 0.03 * n - 0.03
-        return 0.4 * n + max(0.0, RAVINE[0] - 1.5 - x) * 0.4 + max(0.0, y - Y1 - 0.4) * -0.6
+        return 0.4 * n + max(0.0, RAVINE[0] - 1.5 - x) * 0.4 + min(60.0, max(0.0, y - Y1 - 0.4)) * -0.6
     z = 0.0
     if y <= FACE_Y:
         d = FACE_Y - y
@@ -106,9 +106,9 @@ def ground(x, y):
         if PORTAL[0] - 0.4 < x < PORTAL[1] + 0.4:
             z = max(z, 3.4)
     if y > Y1 + 0.4:
-        z = min(z, -(y - Y1 - 0.4) * 0.9) + 0.4 * n
+        z = min(z, -min(60.0, (y - Y1 - 0.4) * 0.9)) + 0.4 * n
     if x > X1 + 0.4 and y > FACE_Y:
-        z = max(z, (x - X1 - 0.4) * 1.1 + 0.4 * n)
+        z += min(16.0, (x - X1 - 0.4) * 1.1) + (0.4 * n if y <= Y1 + 0.4 else 0.0)
     return z
 
 
@@ -268,6 +268,7 @@ def build():
 
     # ---- Ground: the yard, the cliff with the adit cut into it, the hill, the slope away.
     terrain_with_hole("Hillside", hill, (-26, 30), (-16, 30), (PORTAL[0], FACE_Y - 0.6, PORTAL[1], FACE_Y + 0.3))
+    reb.terrain("Hill beyond", mat("grassed earth"), (-46, 64), (-46, 60), lambda x, y: height(x, y) - (4.0 if -24.5 < x < 28.5 and -14.5 < y < 28.5 else 0.02), step=1.0)
     # Scree and outcrops on the hill over the portal, breaking up the slope.
     sv, sf = [], []
     for _ in range(70):
@@ -282,7 +283,7 @@ def build():
     reb.prim("cube", "Dark of the gap", mat("black"), ((GAP[0] + GAP[1]) / 2, FACE_Y - 0.9, GAP[2] / 2), (GAP[1] - GAP[0] + 0.1, 1.5, GAP[2]))
     reb.prim("cube", "Yard", yard, ((X0 + X1) / 2, (FACE_Y + Y1) / 2 + 0.1, -0.04), (X1 - X0 + 0.8, Y1 - FACE_Y + 0.6, 0.08))
     kit.path_strip("Track in", mat("dirt"), [(0.62, 7.2), (X0, 7.2), (4.0, 7.0), (6.5, 6.0)], lambda x, y: max(0.0, height(x, y)), width=1.0, lift=0.004)
-    kit.path_strip("Track on to the quarry", mat("dirt"), [(-30.0, 6.4), (-12.0, 7.0), (-4.45, 7.1)], height, width=1.0, lift=0.006)
+    kit.path_strip("Track on to the quarry", mat("dirt"), [(-46.0, 14.0), (-34.0, 9.0), (-22.0, 6.8), (-12.0, 7.0), (-4.45, 7.1)], height, width=1.0, lift=0.006)
     # The adit behind: rock all round, its floor, timber sets, black beyond.
     kit.tunnel("Adit", mat("wet rock"), [(9.0, FACE_Y + 0.25), (9.0, -2.0), (8.6, -7.0), (7.4, -12.0)], width=2.5, height=2.75, rough=0.12, seed=3, floor_m=mat("mud"))
     for y in (1.2, -0.8, -2.8):
@@ -570,11 +571,16 @@ def build():
     reb.mesh_object("Ravine rocks", sv, sf, kit.dirtied(mat("wet rock"), 0.4))
 
     # ---- Round it: spruces on the hill and down the slope, dead grass at the yard's edge.
-    def keep_out(x, y):
-        if any(math.hypot(x - c[0], y - c[1]) < 4.0 for c in TRESTLE_CAMS) or (RAVINE[0] - 0.5 < x < RAVINE[1] + 0.3 and 0.5 < y < 14.0):
+    def keep_out(x, y, m):
+        if any(math.hypot(x - c[0], y - c[1]) < 3.6 + m for c in TRESTLE_CAMS) or (RAVINE[0] - 0.5 - m < x < RAVINE[1] + 0.3 + m and -6.0 < y < 40.0):
             return True
-        return (X0 - 2 < x < X1 + 1.5 and FACE_Y - 2.5 < y < Y1 + 1.5) or (-14.0 < x < X0 and 4.6 < y < 9.8) or (-6.0 < x < X1 + 0.6 and y > Y1 - 1.0)
-    kit.forest(rng, height, keep_out, (-24, -16, 30, 26), count=90, ferns=20, needles=500)
+        return ((X0 - 2 - m < x < X1 + 1.5 + m and FACE_Y - 2.5 - m < y < Y1 + 1.5 + m) or (x < X0 and kit.path_distance(x, y, [[(-46.0, 14.0), (-34.0, 9.0), (-22.0, 6.8), (-12.0, 7.0), (0.0, 7.1)]]) < 2.2 + m)
+                or (x > -6.0 and Y1 - 1.0 - m < y < 17.0) or (PORTAL[0] - 1.5 < x < PORTAL[1] + 1.5 and FACE_Y - 6.0 < y < FACE_Y))
+
+    def low(x, y):
+        """Down the slope past the yard: young trees, so the valley shows and the sun comes in."""
+        return x > -20.0 and 14.0 < y < 27.0
+    kit.deep_woods(rng, height, keep_out, (-26, -22, 42, 32), (-60, -58, 80, 76), big=105, young=140, back=1000, tall=(12, 19), ferns=40, needles=500, low=low)
     edge = kit.meadow(rng, 700, lambda r: (r.uniform(X0 - 1, X1 + 1), r.choice((r.uniform(Y1 - 0.6, Y1 + 0.6), r.uniform(FACE_Y + 0.05, FACE_Y + 0.4)))), height, mat("dead grass"))
     kit.meadow(rng, 350, lambda r: (r.uniform(X0, X1), r.uniform(4.5, Y1)), height, mat("dead grass"))
     rv, rf = [], []
@@ -599,12 +605,8 @@ def build():
     grit = [reb.prim("sphere", f"Falling grit {k}", mat("rock"), (8.6 + k * 0.45, FACE_Y + 0.2, ph + 0.1), (0.035, 0.035, 0.035), segments=6) for k in range(4)]
 
     # ---- Light: the low sun in the south-west on the face.
-    sun = kit.time_light("afternoon", sun_heading=212, sun_energy=4.6)
-    # Late and harsh: the sun low in the south-west on the portal, amber, the sky dimmer so the shadows go deep.
-    sun.rotation_euler[0] = math.radians(90 - 26)
-    sun.data.color = (1.0, 0.7, 0.42)
-    bpy.context.scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55
-    kit.vista(rng, (8.0, Y1 + 4), (0.2, 1.0), below=-80.0)
+    kit.afternoon(212, elevation=24, energy=6.0)
+    kit.beyond((8.0, 7.0, 3.5), (0.1, 1.0), height, near=70.0, spread=240, whole=150.0)
 
     anim = kit.Anim(16)
     mp = dust_m.node_tree.nodes["Drift"]

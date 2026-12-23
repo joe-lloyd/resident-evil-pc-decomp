@@ -237,7 +237,7 @@
   },
   {
    "shape": "box",
-   "x0": 26790,
+   "x0": 26535,
    "z0": 18375,
    "x1": 27610,
    "z1": 18685,
@@ -245,7 +245,7 @@
   },
   {
    "shape": "box",
-   "x0": 27045,
+   "x0": 26790,
    "z0": 18882,
    "x1": 27610,
    "z1": 18943,
@@ -277,7 +277,15 @@
   },
   {
    "shape": "box",
-   "x0": 27045,
+   "x0": 26790,
+   "z0": 19137,
+   "x1": 27100,
+   "z1": 19198,
+   "name": "Probe: The hiker"
+  },
+  {
+   "shape": "box",
+   "x0": 27555,
    "z0": 19137,
    "x1": 28375,
    "z1": 19198,
@@ -357,105 +365,89 @@
   },
   {
    "shape": "box",
-   "x0": 31125,
-   "z0": 22707,
-   "x1": 31435,
-   "z1": 22768,
-   "name": "Probe: Log stub"
-  },
-  {
-   "shape": "box",
-   "x0": 30870,
-   "z0": 22962,
-   "x1": 31435,
-   "z1": 23023,
-   "name": "Probe: Log stub"
-  },
-  {
-   "shape": "box",
-   "x0": 30615,
-   "z0": 23217,
-   "x1": 31180,
-   "z1": 23278,
-   "name": "Probe: Log stub"
-  },
-  {
-   "shape": "box",
-   "x0": 30615,
-   "z0": 23472,
-   "x1": 30925,
-   "z1": 23533,
-   "name": "Probe: Log stub"
-  },
-  {
-   "shape": "box",
-   "x0": 29595,
-   "z0": 23727,
-   "x1": 30670,
-   "z1": 23788,
-   "name": "Probe: Fallen log"
-  },
-  {
-   "shape": "box",
-   "x0": 28320,
-   "z0": 23982,
-   "x1": 30670,
-   "z1": 24043,
-   "name": "Probe: Fallen log"
-  },
-  {
-   "shape": "box",
-   "x0": 27300,
+   "x0": 28065,
    "z0": 24237,
-   "x1": 30415,
+   "x1": 29140,
    "z1": 24298,
    "name": "Probe: Fallen log"
   },
   {
    "shape": "box",
-   "x0": 26025,
+   "x0": 29850,
+   "z0": 24237,
+   "x1": 30160,
+   "z1": 24298,
+   "name": "Probe: Fallen log"
+  },
+  {
+   "shape": "box",
+   "x0": 26535,
    "z0": 24492,
-   "x1": 30415,
+   "x1": 28630,
    "z1": 24553,
    "name": "Probe: Fallen log"
   },
   {
    "shape": "box",
-   "x0": 24750,
+   "x0": 29082,
+   "z0": 24492,
+   "x1": 29143,
+   "z1": 24553,
+   "name": "Probe: Fallen log"
+  },
+  {
+   "shape": "box",
+   "x0": 25770,
    "z0": 24747,
-   "x1": 29395,
+   "x1": 27865,
    "z1": 24808,
    "name": "Probe: Fallen log"
   },
   {
    "shape": "box",
-   "x0": 23475,
+   "x0": 24240,
    "z0": 25002,
-   "x1": 28120,
+   "x1": 26335,
    "z1": 25063,
    "name": "Probe: Fallen log"
   },
   {
    "shape": "box",
-   "x0": 22965,
+   "x0": 23220,
    "z0": 25257,
-   "x1": 26590,
+   "x1": 25570,
    "z1": 25318,
    "name": "Probe: Fallen log"
   },
   {
    "shape": "box",
-   "x0": 22965,
+   "x0": 23220,
    "z0": 25512,
-   "x1": 25060,
+   "x1": 24805,
    "z1": 25573,
+   "name": "Probe: Fallen log"
+  },
+  {
+   "shape": "box",
+   "x0": 26022,
+   "z0": 25260,
+   "x1": 26083,
+   "z1": 25570,
    "name": "Probe: Fallen log"
   },
   {
    "shape": "box",
    "x0": 23220,
    "z0": 25767,
-   "x1": 23785,
+   "x1": 23530,
+   "z1": 25828,
+   "name": "Probe: Fallen log"
+  },
+  {
+   "shape": "box",
+   "x0": 23982,
+   "z0": 25767,
+   "x1": 24043,
    "z1": 25828,
    "name": "Probe: Fallen log"
   },
@@ -505,16 +497,15 @@
   "ticks": 3
  },
  "probe": {
-  "Fallen log": 107,
   "Footing.003": 63,
   "Footing.002": 63,
+  "Fallen log": 57,
   "Stump": 20,
   "Spruce trunk": 14,
+  "The hiker": 14,
   "Spruce trunk.003": 14,
-  "Log stub": 14,
   "Spruce trunk.002": 14,
   "Spruce trunk.001": 12,
-  "The hiker": 11,
   "Pylon ladder": 7,
   "Ladder gate": 6,
   "Sign board 2": 6,

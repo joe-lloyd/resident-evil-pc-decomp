@@ -18,7 +18,7 @@ the hatch. The legs stand at the corners; the rail runs round the edge but
 for a gap on the west at y 4.45-5.45 where the outside flight hung.
 
 Moving: the broken flight swinging, a loose deck board lifting, a crow, the
-tops of the spruces below.
+smoke over the trees where Bravo came down.
 """
 import math
 import os
@@ -30,7 +30,7 @@ import bpy  # noqa: E402
 import reb  # noqa: E402
 import kit  # noqa: E402
 from kit import mat  # noqa: E402
-from mathutils import Vector, noise  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 C = (5.0, 5.0)
 GROUND = -15.0
@@ -248,24 +248,7 @@ X0, X1, Y0, Y1 = C[0] - HD, C[0] + HD, C[1] - HD, C[1] + HD
 CAMS = [(C[0] - 0.4, C[1] + 2.15, 2.4), (C[0] + 2.0, C[1] - 2.1, 2.4), (C[0] - 2.15, C[1] - 1.9, 2.3)]
 
 
-def height(x, y):
-    """The hilltop 15 m below, falling away all round."""
-    r = max(abs(x - C[0] - 3.0), abs(y - C[1] + 0.5))
-    h = GROUND + 0.4 * noise.noise(Vector((x * 0.12, y * 0.12, 6)))
-    if r > 10:
-        h -= (r - 10) * 0.35
-    return h
-
-
-def low_sun(heading, elevation, energy, rgb=(1.0, 0.7, 0.42)):
-    """The afternoon sun low in the south-west: long shadows, warm light."""
-    sun = kit.time_light("afternoon", sun_heading=heading, sun_energy=energy,
-                         mist=((5, 5, -6), (90, 90, 24), 0.004))
-    sun.rotation_euler[0] = math.radians(90 - elevation)
-    sun.data.color = rgb
-    bpy.context.view_layer.update()
-    kit._sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
-    return sun
+height = kit.lookout_hill(C, GROUND)
 
 
 def P(x, y, z=0.0):
@@ -284,7 +267,6 @@ def build():
 
     timber = reb.mat_wood("Tower timber", (0.15, 0.13, 0.11))
     glass = reb.mat_glass("Cab glass", (0.5, 0.55, 0.55))
-    rough = reb.mat_surface("Hilltop", [(0.0, (0.07, 0.07, 0.04)), (0.45, (0.15, 0.15, 0.07)), (0.8, (0.22, 0.19, 0.12)), (1.0, (0.28, 0.27, 0.24))], scale=1.2, bump=0.6)
 
     # ---- The tower: its frame a mask, the deck a floor of its own.
     bm, fbm = Beams(), Beams()
@@ -360,8 +342,7 @@ def build():
     flier, wings = kit.crow("Crow taking off", P(2.4, -HD - 0.6, 1.6), heading=0.6, perched=False)
     kit.splat("Droppings", mat("white paint"), P(-1.1, -HD + 0.15, 0.003), 0.08, seed=8, lumps=0.8)
 
-    # ---- Below: the hilltop, Walt on the rocks, the bicycle, the forest; the valley beyond.
-    reb.terrain("Ground", rough, (C[0] - 40, C[0] + 50), (C[1] - 40, C[1] + 45), height, step=0.8)
+    # ---- Below: Walt on the rocks, the bicycle, the privy; the hill, the forest and the valley the cab looks out on.
     gz = GROUND
     kit.path_strip("Track", reb.mat_surface("Track dirt", [(0.0, (0.09, 0.07, 0.045)), (1.0, (0.17, 0.13, 0.09))], scale=6, bump=0.6), [(C[0] + 25, C[1] + 0.8), (C[0] + 10, C[1] + 0.5), (C[0] + 2.0, C[1] - 0.5), (C[0] - 3.4, C[1] + 0.5)], height, width=0.7)
     kit.body("Walt far below", (C[0] + 4.7, C[1] + 1.7, gz + 0.05), heading=2.3, pose="front", top=mat("khaki"), bloody=1.2, seed=7)
@@ -375,15 +356,10 @@ def build():
     reb.prim("cube", "Privy below", kit.boards("Privy boards", (0.22, 0.17, 0.11), width=0.14, grime=0.7), P(8.0, -3.5, gz + 1.05), (1.1, 1.1, 2.1))
     reb.prim("cube", "Cage below", reb.mat_surface("Chain link", [(0.0, (0.18, 0.18, 0.17)), (1.0, (0.3, 0.3, 0.28))], scale=60, rough=0.5, bump=0.8), P(-2.0, 0.55, gz + 1.1), (1.4, 1.0, 2.2))
 
-    def keep_out(x, y):
-        return max(abs(x - C[0] - 3.0), abs(y - C[1] + 0.5)) < 11.5
-    kit.forest(rng, height, keep_out, (C[0] - 40, C[1] - 40, C[0] + 50, C[1] + 45), count=120, spacing=2.0, tall=(13, 20), ferns=20, needles=500, dead=0.12)
-    grass = kit.meadow(rng, 900, lambda r: (r.uniform(C[0] - 8, C[0] + 14), r.uniform(C[1] - 11, C[1] + 10)), height, mat("dead grass"))
-    kit.vista(rng, (C[0] - 20, C[1]), (-1.0, 0.3), below=-80.0)
-    kit.vista(rng, (C[0] + 20, C[1]), (1.0, -0.2), below=-90.0, ridges=2)
+    smoke = kit.lookout_land(rng, C, GROUND)
 
     # ---- Light: the low sun from the south-west through the frame.
-    low_sun(232, 21, 6.0)
+    kit.lookout_sun(6.0)
 
     anim = kit.Anim(16)
     anim.custom(lambda k: setattr(bpivot, "rotation_euler", (math.radians(3) * math.sin(anim.phase(k)), math.radians(-62) + math.radians(2.5) * math.cos(anim.phase(k)), math.radians(8) + math.radians(4) * math.sin(anim.phase(k)))))
@@ -392,7 +368,7 @@ def build():
     anim.bob(crows[1][0], height=0.04, speed=2)
     anim.flap(wings, degrees=55)
     anim.custom(lambda k: setattr(flier, "location", Vector(P(2.4, -HD - 0.6, 1.6)) + Vector((0.6 * k / 16, -1.2 * k / 16, 0.5 * math.sin(math.pi * k / 16)))))
-    anim.sway(grass, amount=0.05)
+    anim.custom(lambda k: smoke(k))
 
     # ---- What the game needs.
     room.void((C[0] - 0.5, C[1] + 0.1, C[0] + FLIGHT_X, C[1] + 1.0))

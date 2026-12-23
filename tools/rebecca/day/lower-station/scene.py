@@ -96,7 +96,10 @@ def build():
     reb.point("Drinks machine glow outside", (X0 - 0.9, 6.0, 1.1), 10, (1.0, 0.9, 0.8), 0.3)
     reb.prim("cube", "Sedan far off", reb.mat_plain("Burgundy", (0.2, 0.02, 0.04), 0.3), (X0 - 8.0, 9.4, 0.6), (4.6, 1.8, 1.2), rot=(0, 0, 0.35))
     reb.point("Sedan's dome light far off", (X0 - 8.0, 9.4, 1.2), 6, (1.0, 0.82, 0.5), 0.1)
-    reb.prim("cube", "Tree line", reb.mat_plain("Trees at dusk", (0.015, 0.025, 0.02), 1.0), (X0 - 18.0, 3.0, 6.0), (2.0, 40.0, 14.0))
+    outside = random.Random(14)
+    reb.prim("cube", "Ground outside", mat("grassed earth"), (X0 - 45.0, 3.0, -0.14), (62.0, 110.0, 0.1))
+    kit.spruce_stand(outside, lambda x, y: -0.1, lambda x, y: x > X0 - 15.0, (X0 - 56, -42, X0 - 14, 48), count=420, spacing=1.9, tall=(12, 21))
+    kit.matte_needles()
     sodium = reb.spot("Yard lamp outside", (X0 - 5.0, 3.5, 5.5), (X0 - 2.0, 3.0, 0.0), 1500, (1.0, 0.55, 0.18), 90, 0.6, 0.15)
 
     # ---- The counter along the north: her blood all over it, the ticket machine, the cash box open.
@@ -203,11 +206,11 @@ def build():
     reb.point("Beacon wash", (X1 + 2.0, -1.8, 3.2), 40, (1.0, 0.06, 0.02), 0.3)
 
     # ---- Light: a failing strip light, the desk lamp, the dusk at the windows.
-    kit.time_light("dusk", sun_heading=272, sun_energy=1.6)
+    kit.evening(272, elevation=8, energy=2.4, glow=(-1.0, 0.05), level=0.85, through_glass=True)
     tube_m = reb.mat_emit("Strip light", (0.75, 0.95, 0.85), 9)
     reb.prim("cyl", "Strip light", tube_m, (2.8, 3.0, H - 0.08), (0.05, 0.05, 1.2), rot=(0, math.pi / 2, 0), segments=10)
     strip = reb.point("Strip light glow", (2.8, 3.0, H - 0.2), 18, (0.75, 0.95, 0.85), 0.4)
-    reb.spot("Dusk through the windows", (X0 - 3.0, 2.0, 1.8), (3.5, 2.5, 0.0), 120, (0.9, 0.45, 0.3), 50, 0.8, 0.5)
+    reb.spot("Dusk through the windows", (X0 - 3.0, 2.0, 1.8), (3.5, 2.5, 0.0), 120, (1.0, 0.55, 0.32), 50, 0.8, 0.5)
 
     anim = kit.Anim(16)
     anim.flicker(strip, tube_m, depth=0.12, dropouts=0)

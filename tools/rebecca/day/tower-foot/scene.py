@@ -1,7 +1,7 @@
 """The foot of the fire lookout tower, afternoon.
 
-What it tells: ARKLAY FIRE LOOKOUT, built 1953, a timber tower on the bald
-top of the hill, its cab 18 m up. Walt, the lookout, rode up the track on
+What it tells: ARKLAY FIRE LOOKOUT, built 1953, a timber tower in a clearing
+on top of the hill, its cab 18 m up. Walt, the lookout, rode up the track on
 his bicycle for the season; it lies where he dropped it, one wheel still
 turning in the wind. Last night he saw smoke in the valley and logged it.
 Before dawn he came off the catwalk. He lies crumpled on the rocks at the
@@ -274,17 +274,6 @@ def height(x, y):
     return h
 
 
-def low_sun(heading, elevation, energy, rgb=(1.0, 0.7, 0.42)):
-    """The afternoon sun low in the south-west: long shadows, warm light."""
-    sun = kit.time_light("afternoon", sun_heading=heading, sun_energy=energy,
-                         mist=((10, 7, 4), (80, 60, 18), 0.004))
-    sun.rotation_euler[0] = math.radians(90 - elevation)
-    sun.data.color = rgb
-    bpy.context.view_layer.update()
-    kit._sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
-    return sun
-
-
 def dust(rng, area, count, z=(0.4, 2.8), name="Dust"):
     """Motes hanging in the sun: tiny specks in one mesh, which drift. None
     within 4 m of a camera, where they would turn into blobs."""
@@ -357,8 +346,6 @@ def build():
     room.camera((-1.5, 11.5, 2.4), (3.77, 5.03, 0.3), 230, "from the trees south-west, looking north-east: the west side of the tower's legs")
     room.camera((12.5, 14.5, 3.4), (19.08, 3.92, 0.3), 230, "from the south, looking north-east: the logging track's end and the rocks under the tower")
 
-    rough = reb.mat_surface("Hilltop", [(0.0, (0.07, 0.07, 0.04)), (0.45, (0.15, 0.15, 0.07)), (0.8, (0.22, 0.19, 0.12)), (1.0, (0.28, 0.27, 0.24))], scale=1.2, bump=0.6)
-    track_m = reb.mat_surface("Track dirt", [(0.0, (0.09, 0.07, 0.045)), (0.6, (0.17, 0.13, 0.09)), (1.0, (0.21, 0.18, 0.13))], scale=6, bump=0.6)
     link_m = reb.mat_surface("Chain link", [(0.0, (0.18, 0.18, 0.17)), (1.0, (0.3, 0.3, 0.28))], scale=60, rough=0.5, bump=0.8)
     nodes, links = link_m.node_tree.nodes, link_m.node_tree.links
     holes = nodes.new("ShaderNodeBsdfTransparent")
@@ -371,9 +358,10 @@ def build():
     glass = reb.mat_glass("Cab glass", (0.5, 0.55, 0.55))
     rope_m = reb.mat_plain("Rope", (0.35, 0.3, 0.2), 0.9)
 
-    # ---- Ground: the bald hilltop, rock showing through, the track in from the east.
-    reb.terrain("Ground", rough, (-26, 44), (-22, 36), height, step=0.5)
-    kit.path_strip("Track", track_m, [(X1 + 14, 7.4), (X1, 7.0), (14.5, 6.6), (11.0, 6.0), (7.0, 6.2), (5.6, 7.0)], height, width=0.7, wobble=0.25, lift=0.01)
+    # ---- Ground: the grassed hilltop, rock showing through, the track in from the east.
+    reb.terrain("Ground", mat("grassed earth"), (-30, 48), (-26, 40), height, step=0.5)
+    reb.terrain("Slopes", mat("grassed earth"), (-86, 104), (-86, 96), lambda x, y: height(x, y) - (0.6 if -29 < x < 47 and -25 < y < 39 else 0.0), step=2.0)
+    on_track = kit.dirt_path("Track", [(X1 + 40, 9.5), (X1 + 14, 7.6), (X1, 7.0), (14.5, 6.6), (11.0, 6.0), (7.0, 6.2), (5.4, 7.1)], height, width=1.5)
     rv, rf = [], []
     for (x, y, r) in ((14.6, 8.9, 0.6), (13.2, 9.3, 0.45), (15.3, 7.6, 0.4), (12.8, 7.8, 0.3), (2.0, 3.0, 0.8), (1.6, 10.6, 0.7), (18.2, 11.6, 0.6), (6.0, 11.4, 0.5), (11.0, 2.4, 0.45)):
         reb.boulder(rng, (x, y, height(x, y) - 0.05), r, rv, rf, squash=0.6)
@@ -515,30 +503,35 @@ def build():
         return kit.path_distance(x, y, [SKID]) < 2.1 or y > -1.0 or any((Vector((x, y)) - Vector(c[:2])).length < 4.5 for c in CAMS)
     kit.forest(rng, height, off_skid, (-1.0, -24.0, 13.5, -1.0), count=70, spacing=1.3, tall=(13, 21), ferns=30, needles=600, dead=0.1)
 
-    # ---- The forest round the hilltop, the valley beyond it to the west.
-    def keep_out(x, y):
-        if X0 - 2.5 < x < X1 + 2.5 and Y0 - 2.5 < y < Y1 + 2.5:
-            return True
-        if x > X1 and 5.0 < y < 9.5:
-            return True
-        if kit.path_distance(x, y, [SKID]) < 1.8:
-            return True
-        if x < X0 and -2.0 < y < 9.0 and rng.random() < 0.7:
-            return True
-        return any((Vector((x, y)) - Vector(c[:2])).length < 4.5 for c in CAMS)
-    kit.forest(rng, height, keep_out, (-26, -22, 44, 36), count=95, spacing=2.0, ferns=30, needles=700, dead=0.15)
-    kit.vista(rng, (-8.0, 6.0), (-1.0, 0.35), below=-70.0)
+    # ---- The wood round the hilltop: whole spruces down every side. They are
+    # young to the south-west, where the hill drops away and the low sun comes
+    # in over them, and to the north-east, under the smoke in the valley.
+    eyes = [(c[0], c[1]) for c in CAMS] + [(-1.5, 11.5), (12.5, 14.5)]
 
-    def patchy(r):
-        while True:
-            x, y = r.uniform(X0 - 6, X1 + 6), r.uniform(Y0 - 6, Y1 + 6)
-            if noise.noise(Vector((x * 0.3, y * 0.3, 2))) > -0.1 and not (CAGE[0] - 0.3 < x < CAGE[1] + 0.3 and CAGE[2] - 0.3 < y < CAGE[3] + 0.3):
-                return x, y
-    grass = kit.meadow(rng, 1600, patchy, height, mat("dead grass"))
-    green = kit.meadow(rng, 900, patchy, height)
+    def off_floor(m):
+        return lambda x, y: (X0 - m < x < X1 + m and Y0 - m < y < Y1 + m) or on_track(x, y, 1.0) or kit.path_distance(x, y, [SKID]) < 1.9 or any(math.hypot(x - ex, y - ey) < 3.4 for ex, ey in eyes)
+
+    def low(x, y):
+        """Where the view or the sun comes in over the trees."""
+        v = Vector((x - TC[0], y - TC[1], 0.0))
+        return 0 < v.length < 42 and (v.normalized().dot(Vector((-0.79, 0.61, 0.0))) > 0.86 or v.normalized().dot(kit.LOOKOUT_SMOKE) > 0.95)
+    clear, tight = off_floor(2.4), off_floor(1.6)
+    ring = (-22, -20, 40, 34)
+    kit.forest(rng, height, lambda x, y: clear(x, y) or low(x, y), ring, count=105, spacing=2.0, tall=(13, 19), ferns=70, needles=900, dead=0.04)
+    kit.spruce_stand(rng, height, lambda x, y: tight(x, y) or low(x, y), ring, count=170, spacing=1.5, tall=(3, 8), kinds=7)
+    kit.spruce_stand(rng, height, lambda x, y: clear(x, y) or not low(x, y), (-32, -36, 40, 46), count=190, spacing=1.7, tall=(3.5, 8), kinds=7)
+    kit.spruce_stand(rng, height, lambda x, y: clear(x, y) or low(x, y) or math.hypot(x - TC[0], y - TC[1]) > 86 or (ring[0] < x < ring[2] and ring[1] < y < ring[3]), (-78, -80, 96, 92), count=1300, spacing=2.4, tall=(12, 19))
+    kit.matte_needles()
+    smoke = kit.lookout_valley(TC, 0.0, height)
+
+    def bare(x, y):
+        return on_track(x, y) or kit.path_distance(x, y, [SKID]) < 0.95 or (CAGE[0] - 0.1 < x < CAGE[1] + 0.1 and CAGE[2] - 0.1 < y < CAGE[3] + 0.1)
+    grass = kit.grass_ground(rng, (X0 - 2, Y0 - 2, X1 + 2, Y1 + 2), height, keep_out=bare, per_m2=24)
+    kit.grass_ground(rng, (-16, -14, 34, 28), height, keep_out=lambda x, y: bare(x, y) or (X0 - 2 < x < X1 + 2 and Y0 - 2 < y < Y1 + 2), per_m2=9)
+    dry = kit.meadow(rng, 420, lambda r: (r.uniform(X0 - 3, X1 + 3), r.uniform(Y0 - 3, Y1 + 3)), height, mat("dead grass"))
 
     # ---- Light: the low sun from the south-west, the tower's shadow across the hilltop.
-    low_sun(232, 21, 6.0)
+    kit.lookout_sun(6.0)
     motes = dust(rng, (X0, Y0, X1, Y1), 90)
 
     anim = kit.Anim(16)
@@ -546,7 +539,8 @@ def build():
     anim.spin(wheel, axis=1, turns=1, symmetry=6)
     anim.flies((BODY[0] - 0.3, BODY[1] + 0.2, 0.2), count=10, radius=0.45)
     anim.sway(grass, amount=0.05)
-    anim.sway(green, amount=0.05)
+    anim.sway(dry, amount=0.05)
+    anim.custom(lambda k: smoke(k))
     anim.custom(lambda k: setattr(motes, "location", (0.25 * math.sin(anim.phase(k)), 0.1 * math.cos(anim.phase(k)), 0.06 * math.sin(anim.phase(k, 2)))))
 
     # ---- What the game needs.

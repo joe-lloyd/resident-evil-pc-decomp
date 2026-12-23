@@ -86,7 +86,7 @@
    "z0": 4347,
    "x1": 20385,
    "z1": 4408,
-   "name": "Probe: Hand on the post"
+   "name": "Probe: Blasted rubble"
   },
   {
    "shape": "box",
@@ -490,6 +490,14 @@
   },
   {
    "shape": "box",
+   "x0": 27980,
+   "z0": 12507,
+   "x1": 28290,
+   "z1": 12568,
+   "name": "Probe: Stones"
+  },
+  {
+   "shape": "box",
    "x0": 13955,
    "z0": 12762,
    "x1": 14265,
@@ -587,6 +595,7 @@
   "Blasted rubble": 10,
   "Prop.002": 4,
   "Plunger box": 4,
+  "Stones": 2,
   "Portal post": 1,
   "Hand on the post": 1,
   "Rail post.001": 1,

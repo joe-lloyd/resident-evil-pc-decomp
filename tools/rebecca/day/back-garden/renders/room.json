@@ -170,98 +170,58 @@
   },
   {
    "shape": "box",
-   "x0": 20075,
+   "x0": 9875,
    "z0": 7067,
-   "x1": 20640,
-   "z1": 7128,
-   "name": "Probe: Box edging.006"
-  },
-  {
-   "shape": "box",
-   "x0": 21095,
-   "z0": 7067,
-   "x1": 22680,
+   "x1": 10185,
    "z1": 7128,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 20075,
-   "z0": 7325,
-   "x1": 22680,
-   "z1": 7635,
-   "name": "Probe: Rose heads, dead"
-  },
-  {
-   "shape": "box",
-   "x0": 10130,
-   "z0": 7832,
-   "x1": 10695,
-   "z1": 7893,
+   "x0": 9620,
+   "z0": 7322,
+   "x1": 10440,
+   "z1": 7383,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
    "x0": 20075,
-   "z0": 7832,
+   "z0": 7070,
    "x1": 21660,
-   "z1": 7893,
-   "name": "Probe: Rose heads, dead"
-  },
-  {
-   "shape": "box",
-   "x0": 10130,
-   "z0": 8090,
-   "x1": 10950,
-   "z1": 8400,
+   "z1": 7380,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
    "x0": 22115,
-   "z0": 7835,
+   "z0": 7070,
    "x1": 22680,
-   "z1": 8400,
+   "z1": 7380,
    "name": "Probe: Box edging.007"
   },
   {
    "shape": "box",
-   "x0": 11912,
-   "z0": 8597,
-   "x1": 11973,
-   "z1": 8658,
+   "x0": 9620,
+   "z0": 7577,
+   "x1": 10950,
+   "z1": 7638,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
    "x0": 20075,
-   "z0": 8090,
-   "x1": 20640,
-   "z1": 8655,
-   "name": "Probe: Box edging.006"
-  },
-  {
-   "shape": "box",
-   "x0": 21605,
-   "z0": 8597,
+   "z0": 7577,
    "x1": 22680,
-   "z1": 8658,
-   "name": "Probe: Box edging.007"
-  },
-  {
-   "shape": "box",
-   "x0": 10385,
-   "z0": 8600,
-   "x1": 11205,
-   "z1": 8910,
+   "z1": 7638,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 11660,
-   "z0": 8852,
-   "x1": 12480,
-   "z1": 8913,
+   "x0": 9620,
+   "z0": 7832,
+   "x1": 12735,
+   "z1": 7893,
    "name": "Probe: Rose heads, dead"
   },
   {
@@ -269,22 +229,126 @@
    "x0": 13190,
    "z0": 7070,
    "x1": 14010,
-   "z1": 8910,
+   "z1": 7890,
    "name": "Probe: Box edging.003"
   },
   {
    "shape": "box",
-   "x0": 11660,
-   "z0": 9107,
+   "x0": 20075,
+   "z0": 7832,
+   "x1": 20640,
+   "z1": 7893,
+   "name": "Probe: Box edging.006"
+  },
+  {
+   "shape": "box",
+   "x0": 21095,
+   "z0": 7832,
+   "x1": 22680,
+   "z1": 7893,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 9620,
+   "z0": 8087,
    "x1": 14010,
+   "z1": 8148,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 8600,
+   "z0": 7070,
+   "x1": 9165,
+   "z1": 8400,
+   "name": "Probe: Box edging.002"
+  },
+  {
+   "shape": "box",
+   "x0": 10640,
+   "z0": 8342,
+   "x1": 14010,
+   "z1": 8403,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 11660,
+   "z0": 8597,
+   "x1": 14010,
+   "z1": 8658,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 20075,
+   "z0": 8090,
+   "x1": 21660,
+   "z1": 8655,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 8600,
+   "z0": 8600,
+   "x1": 11205,
+   "z1": 8910,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 21092,
+   "z0": 8852,
+   "x1": 21153,
+   "z1": 8913,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 9620,
+   "z0": 9107,
+   "x1": 10185,
    "z1": 9168,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 11150,
+   "x0": 10892,
+   "z0": 9107,
+   "x1": 10953,
+   "z1": 9168,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 11660,
+   "z0": 8855,
+   "x1": 12735,
+   "z1": 9165,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 21350,
+   "z0": 9107,
+   "x1": 21660,
+   "z1": 9168,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 22115,
+   "z0": 8090,
+   "x1": 22680,
+   "z1": 9165,
+   "name": "Probe: Box edging.007"
+  },
+  {
+   "shape": "box",
+   "x0": 12170,
    "z0": 9362,
-   "x1": 14010,
+   "x1": 12480,
    "z1": 9423,
    "name": "Probe: Rose heads, dead"
   },
@@ -292,31 +356,23 @@
    "shape": "box",
    "x0": 20075,
    "z0": 8855,
+   "x1": 20640,
+   "z1": 9675,
+   "name": "Probe: Box edging.006"
+  },
+  {
+   "shape": "box",
+   "x0": 21095,
+   "z0": 9365,
    "x1": 22680,
    "z1": 9675,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 11150,
-   "z0": 9620,
-   "x1": 11715,
-   "z1": 9930,
-   "name": "Probe: Rose heads, dead"
-  },
-  {
-   "shape": "box",
-   "x0": 12425,
-   "z0": 9620,
-   "x1": 14010,
-   "z1": 9930,
-   "name": "Probe: Box edging.003"
-  },
-  {
-   "shape": "box",
-   "x0": 21350,
+   "x0": 20075,
    "z0": 9872,
-   "x1": 22680,
+   "x1": 21660,
    "z1": 9933,
    "name": "Probe: Rose heads, dead"
   },
@@ -330,48 +386,40 @@
   },
   {
    "shape": "box",
-   "x0": 12170,
+   "x0": 20075,
    "z0": 10127,
-   "x1": 14010,
-   "z1": 10188,
-   "name": "Probe: Rose heads, dead"
-  },
-  {
-   "shape": "box",
-   "x0": 21350,
-   "z0": 10127,
-   "x1": 21660,
+   "x1": 21405,
    "z1": 10188,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
    "x0": 8600,
-   "z0": 7070,
+   "z0": 9110,
    "x1": 9165,
    "z1": 10440,
    "name": "Probe: Box edging.002"
   },
   {
    "shape": "box",
-   "x0": 12425,
-   "z0": 10382,
+   "x0": 13190,
+   "z0": 8855,
    "x1": 14010,
-   "z1": 10443,
+   "z1": 10440,
    "name": "Probe: Box edging.003"
   },
   {
    "shape": "box",
    "x0": 20075,
-   "z0": 9875,
+   "z0": 10382,
    "x1": 20640,
-   "z1": 10440,
+   "z1": 10443,
    "name": "Probe: Box edging.006"
   },
   {
    "shape": "box",
    "x0": 22115,
-   "z0": 10130,
+   "z0": 9875,
    "x1": 22680,
    "z1": 10440,
    "name": "Probe: Box edging.007"
@@ -398,7 +446,7 @@
    "z0": 10640,
    "x1": 28800,
    "z1": 10950,
-   "name": "Probe: Shed inside"
+   "name": "Probe: Shed wall s"
   },
   {
    "shape": "box",
@@ -650,178 +698,162 @@
   },
   {
    "shape": "box",
-   "x0": 8600,
+   "x0": 10385,
    "z0": 16757,
-   "x1": 9165,
+   "x1": 10950,
    "z1": 16818,
-   "name": "Probe: Box edging.010"
+   "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 9617,
+   "x0": 20075,
    "z0": 16757,
-   "x1": 9678,
+   "x1": 22680,
    "z1": 16818,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 9875,
+   "z0": 17012,
+   "x1": 11205,
+   "z1": 17073,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
    "x0": 11660,
-   "z0": 16757,
-   "x1": 11970,
-   "z1": 16818,
+   "z0": 17012,
+   "x1": 12225,
+   "z1": 17073,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 12677,
+   "z0": 17012,
+   "x1": 12738,
+   "z1": 17073,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
    "x0": 13190,
-   "z0": 16757,
+   "z0": 16760,
    "x1": 14010,
-   "z1": 16818,
+   "z1": 17070,
    "name": "Probe: Box edging.011"
   },
   {
    "shape": "box",
-   "x0": 22625,
-   "z0": 16757,
-   "x1": 23445,
-   "z1": 16818,
-   "name": "Probe: Rose heads, dead"
-  },
-  {
-   "shape": "box",
-   "x0": 24920,
-   "z0": 16757,
-   "x1": 25485,
-   "z1": 16818,
-   "name": "Probe: Box edging.015"
-  },
-  {
-   "shape": "box",
-   "x0": 21095,
+   "x0": 20075,
    "z0": 17012,
-   "x1": 21660,
+   "x1": 22935,
    "z1": 17073,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 22625,
+   "x0": 23390,
    "z0": 17012,
-   "x1": 25485,
+   "x1": 24210,
    "z1": 17073,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 8600,
-   "z0": 17015,
-   "x1": 14010,
-   "z1": 17325,
-   "name": "Probe: Rose heads, dead"
-  },
-  {
-   "shape": "box",
-   "x0": 21095,
+   "x0": 20075,
    "z0": 17267,
-   "x1": 25485,
+   "x1": 24210,
    "z1": 17328,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
    "x0": 9620,
+   "z0": 17270,
+   "x1": 11205,
+   "z1": 17580,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 11660,
+   "z0": 17270,
+   "x1": 14010,
+   "z1": 17580,
+   "name": "Probe: Rose heads, dead"
+  },
+  {
+   "shape": "box",
+   "x0": 20075,
    "z0": 17522,
-   "x1": 12735,
+   "x1": 21915,
    "z1": 17583,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 21095,
+   "x0": 22625,
    "z0": 17522,
-   "x1": 22680,
-   "z1": 17583,
-   "name": "Probe: Rose heads, dead"
-  },
-  {
-   "shape": "box",
-   "x0": 23135,
-   "z0": 17522,
-   "x1": 25485,
+   "x1": 24210,
    "z1": 17583,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
    "x0": 8600,
-   "z0": 17525,
+   "z0": 16760,
    "x1": 9165,
    "z1": 17835,
    "name": "Probe: Box edging.010"
   },
   {
    "shape": "box",
-   "x0": 10127,
+   "x0": 9875,
    "z0": 17777,
-   "x1": 10188,
+   "x1": 11205,
    "z1": 17838,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 11405,
+   "x0": 12680,
    "z0": 17777,
-   "x1": 11715,
-   "z1": 17838,
-   "name": "Probe: Rose heads, dead"
-  },
-  {
-   "shape": "box",
-   "x0": 13190,
-   "z0": 17525,
    "x1": 14010,
-   "z1": 17835,
+   "z1": 17838,
    "name": "Probe: Box edging.011"
   },
   {
    "shape": "box",
    "x0": 20075,
-   "z0": 16760,
+   "z0": 17777,
    "x1": 20640,
-   "z1": 17835,
+   "z1": 17838,
    "name": "Probe: Box edging.014"
   },
   {
    "shape": "box",
    "x0": 21350,
    "z0": 17777,
-   "x1": 22680,
+   "x1": 21915,
    "z1": 17838,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
-   "x0": 23645,
+   "x0": 23390,
    "z0": 17777,
-   "x1": 23955,
-   "z1": 17838,
-   "name": "Probe: Rose heads, dead"
-  },
-  {
-   "shape": "box",
-   "x0": 24407,
-   "z0": 17777,
-   "x1": 24468,
+   "x1": 24210,
    "z1": 17838,
    "name": "Probe: Rose heads, dead"
   },
   {
    "shape": "box",
    "x0": 24920,
-   "z0": 17777,
+   "z0": 16760,
    "x1": 25485,
-   "z1": 17838,
+   "z1": 17835,
    "name": "Probe: Box edging.015"
   },
   {
@@ -951,30 +983,30 @@
  "probe": {
   "West hedge": 625,
   "Basin lip": 299,
-  "Rose heads, dead": 208,
+  "Rose heads, dead": 243,
   "Box edging": 71,
-  "Box edging.003": 71,
-  "Box edging.012": 60,
+  "Box edging.003": 68,
+  "Box edging.012": 59,
   "Box edging.009": 59,
   "Box edging.001": 58,
   "Upper bowl": 58,
   "Box edging.008": 58,
-  "Box edging.013": 58,
-  "Box edging.007": 54,
+  "Box edging.013": 57,
   "Box edging.006": 53,
+  "Box edging.007": 53,
   "Box edging.002": 51,
   "Bench seat": 44,
   "Shed inside": 38,
   "Barrow": 30,
-  "Box edging.011": 29,
-  "Box edging.005": 27,
+  "Box edging.005": 28,
+  "Box edging.011": 27,
+  "Box edging.015": 25,
   "Bulkhead door 1": 25,
   "Urn plinth": 24,
   "Box edging.004": 24,
   "Bulkhead door 0": 24,
   "Shed wall n": 23,
   "Shed wall s": 23,
-  "Box edging.015": 23,
   "Box edging.010": 21,
   "Box edging.014": 21,
   "Water butt": 20,

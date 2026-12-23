@@ -187,8 +187,6 @@ def build():
     bloody_straw = reb.mat_cards("Bloody straw", (0.08, 0.01, 0.005), (0.25, 0.08, 0.03))
     uniform = reb.mat_surface("Grey uniform", [(0.0, (0.06, 0.065, 0.07)), (0.75, (0.1, 0.105, 0.11)), (1.0, (0.16, 0.015, 0.01))], scale=8, bump=0.2)
     yew = reb.mat_surface("Clipped yew", [(0.0, (0.008, 0.02, 0.01)), (1.0, (0.03, 0.06, 0.025))], scale=5, bump=1.0)
-    dark_stone = reb.mat_plain("Mansion stone", (0.03, 0.03, 0.035), 0.9)
-    lit = reb.mat_emit("Lit window", (1.0, 0.6, 0.28), 5)
     sign_m = mat("yellow paint")
     sound_frame = reb.mat_surface("Gate paint", [(0.0, (0.07, 0.11, 0.07)), (0.7, (0.1, 0.16, 0.1)), (1.0, (0.25, 0.12, 0.05))], scale=7, rough=0.5, bump=0.2)
     sound_plate = reb.mat_surface("Kick plate", [(0.0, (0.16, 0.165, 0.16)), (0.6, (0.26, 0.26, 0.25)), (0.85, (0.3, 0.14, 0.06)), (1.0, (0.1, 0.03, 0.015))], scale=5, rough=0.45, bump=0.3)
@@ -500,7 +498,7 @@ def build():
     for x0_, x1_ in ((-6.0, SOUTH[0]), (SOUTH[1], 26.0)):
         reb.prim("cube", "Yew hedge", yew, ((x0_ + x1_) / 2, Y1 + 0.9, 1.1), (x1_ - x0_, 1.2, 2.2), bevel=0.25)
     hv, hf = [], []
-    for _ in range(2500):
+    for _ in range(9000):
         x = rng.uniform(-6, 26)
         if SOUTH[0] < x < SOUTH[1]:
             continue
@@ -508,22 +506,16 @@ def build():
         a = rng.uniform(0, 2 * math.pi)
         reb.card(hv, hf, p, Vector((math.cos(a), math.sin(a), rng.uniform(0, 1))).normalized(), Vector((0, 0, 1)), 0.06, rng.uniform(0.1, 0.25), 0.3)
     reb.mesh_object("Shaggy growth", hv, hf, mat("needles"), smooth=False)
-    mz = Y1 + 22.0
-    reb.prim("cube", "Mansion back", dark_stone, (8.0, mz + 8, 9.0), (50.0, 16.0, 18.0))
-    for side in (-1, 1):
-        reb.prim("cube", "Mansion roof", reb.mat_plain("Slate", (0.015, 0.017, 0.022), 0.6), (8.0, mz + 8 + side * 4.3, 20.5), (50.0, 9.6, 0.3), rot=(-side * 0.68, 0, 0))
-    for x in (-8.0, 4.0, 16.0, 24.0):
-        reb.prim("cube", "Chimney stack", dark_stone, (x, mz + 8, 23.0), (1.4, 1.4, 4.0))
-    for i in range(10):
-        x = -12 + i * 4.4
-        for z in (4.5, 11.0):
-            wm = lit if (i, z) in ((4, 11.0), (7, 4.5)) else reb.mat_plain("Dark glass", (0.008, 0.01, 0.014), 0.2)
-            reb.prim("cube", "Mansion window", wm, (x, mz - 0.05, z), (1.2, 0.1, 2.2))
-    reb.point("Window glow", (-12 + 4 * 4.4, mz - 0.8, 11.0), 120, (1.0, 0.6, 0.28), 0.4)
-    reb.point("Window glow", (-12 + 7 * 4.4, mz - 0.8, 4.5), 120, (1.0, 0.6, 0.28), 0.4)
-    kit.forest(rng, lambda x, y: 0.0, lambda x, y: (-8 < x < 30 and y < 30) or (x > -8 and y < 32), (-30, -10, 50, 40), count=30, spacing=3.0, tall=(12, 20), ferns=0, needles=0)
-    kit.forest(rng, lambda x, y: 0.0, lambda x, y: not (x > X1 + 2 and y < Y1), (X1 + 2, -6, 34, Y1), count=25, spacing=2.2, tall=(10, 16), ferns=10, needles=0)
-    kit.forest(rng, lambda x, y: 0.0, lambda x, y: not (x < -1 and y < Y1), (-16, -6, -1, Y1), count=20, spacing=2.2, tall=(10, 16), ferns=10, needles=0)
+    mz = Y1 + 30.0
+    kit.spencer_mansion((9.0, mz + 17.0, 0.0), lit=7)
+    reb.terrain("Grounds", mat("grassed earth"), (-70, 90), (WALL_Y - 60, 110), lambda x, y: -0.12 - (1.0 if -9 < x < 29 and WALL_Y < y < 39 else 0.0), step=4.0)
+
+    def no_tree(m):
+        """Off the yard, the lawn between the yews and the house, and the house."""
+        return lambda x, y: (-1.8 - m < x < 20.0 + m and -0.4 - m < y < 20.0) or (y > 14.0 and abs(x - 9.0) < 9.0 + m + 0.35 * (y - 14.0)) or (y > mz - 3.0 and abs(x - 9.0) < 56.0)
+    kit.spruce_stand(rng, lambda x, y: -0.1, no_tree(0.6), (-58, -52, 76, 92), count=1050, spacing=2.2, tall=(12, 20))
+    kit.spruce_stand(rng, lambda x, y: -0.1, no_tree(0.9), (-14, -12, 32, 34), count=120, spacing=1.7, tall=(3, 7), kinds=7)
+    kit.matte_needles()
     dead = kit.meadow(rng, 900, lambda r: (r.uniform(X0 - 3, X1 + 3), r.choice((r.uniform(WALL_Y + 0.1, 2.6), r.uniform(Y1 - 0.8, Y1 + 0.2)))), height, mat("dead grass"))
     weeds = kit.meadow(rng, 700, lambda r: (r.uniform(6.8, X1 + 1), r.uniform(WALL_Y + 0.2, Y1)), height)
     for ob in (dead, weeds):
@@ -531,10 +523,10 @@ def build():
         trim(ob, (CONTROL[0] - 0.15, CONTROL[1] - 0.15, CONTROL[0] + 0.15, CONTROL[1] + 0.15))
 
     # ---- Light: moonlight, the yard lamp, the hut's lamps.
-    kit.time_light("night", sun_heading=140, sun_energy=0.14)
+    kit.night(140, energy=0.7, glow=(0.75, 0.66))
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(30), 0, math.radians(300)))
     fill = bpy.context.active_object
-    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.03, (0.35, 0.42, 0.7)
+    fill.name, fill.data.energy, fill.data.color = "Night sky fill", 0.13, (0.4, 0.5, 0.8)
 
     anim = kit.Anim(16)
 

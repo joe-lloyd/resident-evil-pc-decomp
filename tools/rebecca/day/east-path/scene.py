@@ -75,7 +75,7 @@ def height(x, y):
         h += (Y0 - 1.2 - y) * 0.75
         h = max(h, bank(x) + 0.15 * noise.noise(Vector((x * 0.8, y * 0.8, 6))))
     if y > Y1 + 0.5:
-        h -= (y - Y1 - 0.5) ** 1.3 * 1.4
+        h -= min(95.0, (y - Y1 - 0.5) ** 1.3 * 1.4)
     return h
 
 
@@ -122,10 +122,12 @@ def build():
     sock_m = reb.mat_stripes("Windsock", [(0.6, 0.18, 0.03), (0.6, 0.58, 0.52)], across=4.0, axis="Z")
 
     # ---- Ground: the shelf of grass the path crosses, the slope behind, the drop in front.
-    reb.terrain("Hillside", mat("grass"), (-16, 36), (-18, 34), height, step=0.6)
-    kit.path_strip("Path", mat("dirt"), PATH, height, width=0.75)
-    kit.path_strip("Path to the door", mat("dirt"), [(9.05, 6.7), (9.05, 5.4), (9.05, 4.5)], height, width=0.45)
-    kit.path_strip("Path worn", mat("mud"), PATH[1:-1], height, width=0.35, lift=0.012)
+    reb.terrain("Hillside", mat("grassed earth"), (-44, 62), (-42, 60), height, step=0.6)
+    ways = [kit.dirt_path("Path", [(-46.0, 4.0), (-28.0, 10.0), (-15.0, 8.4)] + PATH + [(36.0, 6.0), (50.0, 9.0), (64.0, 4.0)], height, width=1.5),
+            kit.dirt_path("Path to the door", [(9.05, 6.7), (9.05, 5.4), (9.05, 4.4)], height, width=0.95)]
+
+    def on_path(x, y, margin=0.0):
+        return any(w(x, y, margin) for w in ways)
 
     # ---- The cottage: plank walls, a tar roof, a stone chimney, the door ajar.
     cx0, cx1, cy0, cy1 = COT
@@ -358,11 +360,18 @@ def build():
     room.state("adit", kick)
 
     # ---- The slope round it: spruces up behind, boulders, long grass on the shelf.
-    def keep_out(x, y):
-        return ((X0 - 1.2 < x < X1 + 1.2 and Y0 - 1.5 < y < Y1 + 1.2) or y > Y1 + 1.2
-                or (abs(y - 7.8) < 2.0 and (x < X0 + 1.0 or x > X1 - 1.0))
-                or (cx0 - 2 < x < cx1 + 2 and y > cy0 - 3))
-    kit.forest(rng, height, keep_out, (-16, -16, 36, 18), count=70, ferns=26, needles=700)
+    def keep_out(x, y, m):
+        return ((X0 - 1.2 - m < x < X1 + 1.2 + m and Y0 - 1.5 - m < y < Y1 + 1.2) or y > Y1 + 1.2 or on_path(x, y, 0.9 + m)
+                or (cx0 - 2 - m < x < cx1 + 2 + m and y > cy0 - 3 - m) or (0.4 - m < x < 7.6 + m and y > -2.2 - m)
+                or math.hypot(x - 18.5, y + 0.5) < 3.0 + m or math.hypot(x + 0.5, y + 1.0) < 3.0 + m)
+    kit.deep_woods(rng, height, keep_out, (-24, -20, 44, 13), (-60, -58, 78, 13), big=95, young=130, back=750, tall=(13, 20))
+
+    def below(near, far):
+        """Down the drop past the fence, `near` to `far` metres from it."""
+        return lambda x, y: not near < y - Y1 < far
+    kit.spruce_stand(rng, height, below(4.5, 9.0), (-30, 16, 50, 21), count=95, spacing=1.9, tall=(3, 6.5), kinds=6)
+    kit.spruce_stand(rng, height, below(9.0, 70.0), (-62, 21, 80, 82), count=1000, spacing=2.4, tall=(12, 19))
+    kit.matte_needles()
 
     def tufts(r):
         while True:
@@ -373,7 +382,11 @@ def build():
             if abs(y - py) < 0.55 and r.random() < 0.85:
                 continue
             return x, y
-    grass = kit.meadow(rng, 1900, tufts, height)
+    grass = kit.meadow(rng, 900, tufts, height)
+    def bare(x, y):
+        return on_path(x, y) or (cx0 - 0.1 < x < cx1 + 0.1 and cy0 < y < cy1 + 0.3) or (ADIT[0] - 0.4 < x < ADIT[1] + 0.4 and y < ADIT[3] + 0.6)
+    kit.grass_ground(rng, (X0 - 2, -1, X1 + 2, Y1 + 1.5), height, keep_out=bare, per_m2=17)
+    kit.grass_ground(rng, (-22, -14, 42, 18), height, keep_out=lambda x, y: bare(x, y) or (X0 - 2 < x < X1 + 2 and -1 < y < Y1 + 1.5), per_m2=7)
     kit.meadow(rng, 500, tufts, height, mat("dead grass"))
     rv, rf = [], []
     for (x, y, r) in ((0.0, 3.0, 0.8), (16.6, 1.0, 1.0), (18.9, 11.6, 0.6), (2.6, 12.0, 0.45), (12.0, 0.4, 0.7)):
@@ -386,9 +399,8 @@ def build():
     kit.crow("Crow on the roof", (10.2, mid_y, ridge_z + 0.14), heading=0.4)
 
     # ---- Light: the late sun low in the south-west, hard across the grass; the valley below.
-    sun = kit.time_light("afternoon", sun_heading=235, sun_energy=4.2)
-    sun.rotation_euler[0] = math.radians(90 - 24)
-    kit.vista(rng, (9.0, Y1 + 2), (0.0, 1.0), below=-110.0)
+    kit.afternoon(235, elevation=24, energy=5.5)
+    kit.beyond((9.0, 8.0, 3.0), (0.0, 1.0), height, near=70.0, spread=240)
 
     anim = kit.Anim(16)
 

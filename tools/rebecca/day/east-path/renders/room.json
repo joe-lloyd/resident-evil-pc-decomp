@@ -82,17 +82,17 @@
  "walls": [
   {
    "shape": "box",
-   "x0": 27045,
+   "x0": 27300,
    "z0": 2647,
-   "x1": 29395,
+   "x1": 29140,
    "z1": 2708,
    "name": "Probe: Rocks"
   },
   {
    "shape": "box",
-   "x0": 27045,
+   "x0": 27810,
    "z0": 2902,
-   "x1": 28120,
+   "x1": 29140,
    "z1": 2963,
    "name": "Probe: Rocks"
   },
@@ -150,7 +150,7 @@
    "z0": 4180,
    "x1": 19705,
    "z1": 5000,
-   "name": "Probe: Chimney"
+   "name": "Probe: Cottage wall e.003"
   },
   {
    "shape": "box",
@@ -437,7 +437,7 @@
   "Chimney": 16,
   "Cottage wall e.003": 16,
   "Chopping block": 16,
-  "Rocks": 15,
+  "Rocks": 14,
   "Bench back": 11,
   "Cottage wall e.001": 9,
   "Cottage door": 8,

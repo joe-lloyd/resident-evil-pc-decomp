@@ -73,13 +73,15 @@ def height(x, y):
     if dw > 0:
         gap = ENTRY[0] < y < ENTRY[1]
         z = max(z, (0.15 * dw if gap else min(4.5, 1.5 + dw * 2.5)) + 0.4 * n)
+        # South of the way in the rim falls away to the valley, under the sun.
+        z -= min(34.0, 0.5 * max(0.0, dw - 9.0)) * max(0.0, min(1.0, (y - 13.0) / 6.0))
     de = x - X1 - 0.3 + 0.4 * noise.noise(Vector((y * 0.3, 5, 1)))
     if de > 0:
         gap = CUT[0] < y < CUT[1]
         z = max(z, (0.05 * de if gap else min(7.0, 2.0 + de * 3.0)) + 0.4 * n)
     ds = y - Y1 - 0.3
     if ds > 0:
-        z = max(z, (1.4 * min(1.0, ds / 1.5) - max(0.0, ds - 5.0) * 1.2) + 0.3 * n)
+        z = max(z, (1.4 * min(1.0, ds / 1.5) - min(60.0, max(0.0, ds - 5.0) * 1.2)) + 0.3 * n)
     return z
 
 
@@ -192,8 +194,9 @@ def build():
 
     # ---- Ground: the floor slab of dust and grit, the rock round it, tracks worn into it.
     reb.terrain("Quarry rock", face_m, (-14, 34), (-14, 34), height, step=0.3)
+    reb.terrain("Hill round the quarry", mat("grassed earth"), (-46, 66), (-46, 62), lambda x, y: height(x, y) - (2.0 if -12.5 < x < 32.5 and -12.5 < y < 32.5 else 0.02), step=1.0)
     reb.prim("cube", "Quarry floor", granite_floor, ((X0 + X1) / 2, (Y0 + Y1) / 2, -0.04), (X1 - X0 + 0.7, Y1 - Y0 + 0.7, 0.08))
-    kit.path_strip("Haul track", mat("dirt"), [(-6.0, 9.5), (X0, 9.5), (5.0, 9.8), (9.0, 11.6), (14.0, 12.0), (17.0, 11.6)], lambda x, y: max(0.0, height(x, y)) if not (X0 - 0.3 < x < X1 + 0.3 and Y0 - 0.3 < y < Y1 + 0.3) else 0.0, width=1.1, lift=0.004)
+    kit.path_strip("Haul track", mat("dirt"), [(-40.0, 16.0), (-26.0, 12.0), (-14.0, 9.4), (-6.0, 9.5), (X0, 9.5), (5.0, 9.8), (9.0, 11.6), (14.0, 12.0), (17.0, 11.6)], lambda x, y: max(0.0, height(x, y)) if not (X0 - 0.3 < x < X1 + 0.3 and Y0 - 0.3 < y < Y1 + 0.3) else 0.0, width=1.1, lift=0.004)
     # Chips of granite everywhere, oil where the machines stood.
     cv, cf = [], []
     for _ in range(260):
@@ -486,20 +489,32 @@ def build():
         dust.append(ob)
 
     # ---- Round it: spruces over the rims and the lip, the valley south.
-    def keep_out(x, y):
-        return (X0 - 3 < x < X1 + 3 and Y0 - 7 < y) or y > Y1 - 2 or (x < X0 and abs(y - 9.5) < 2.5) or (x > X1 and abs(y - 6.8) < 2.5)
-    kit.forest(rng, height, keep_out, (-14, -14, 34, 26), count=60, ferns=14, needles=400)
+    def keep_out(x, y, m):
+        return ((X0 - 3 - m < x < X1 + 3 + m and Y0 - 7 - m < y) or y > Y1 - 1 or (x < X0 and kit.path_distance(x, y, [[(-40.0, 16.0), (-26.0, 12.0), (-14.0, 9.4), (0.0, 9.5)]]) < 2.2 + m)
+                or (x > X1 and abs(y - 6.8) < 2.4 + m and x < 46.0))
+
+    def sunward(x, y):
+        """South-west over the rim, where the sun stands and the valley opens."""
+        v = Vector((x - 11.0, y - 5.0, 0.0))
+        return v.normalized().dot(Vector((-0.79, 0.61, 0.0))) > 0.82
+
+    def bare_rim(x, y, m):
+        return keep_out(x, y, m) or (sunward(x, y) and x > -16.0)
+    kit.deep_woods(rng, height, bare_rim, (-24, -24, 44, 15), (-60, -58, 80, 15), big=110, young=130, back=700, tall=(12, 19), ferns=30, needles=500, low=sunward)
+
+    def below(near, far):
+        """Over the spoil lip, `near` to `far` metres down the slope."""
+        return lambda x, y: not near < y - Y1 < far
+    kit.spruce_stand(rng, height, below(7.0, 23.0), (-34, 22, 54, 40), count=270, spacing=1.9, tall=(3, 7), kinds=6)
+    kit.spruce_stand(rng, height, below(22.0, 66.0), (-62, 37, 82, 82), count=850, spacing=2.4, tall=(12, 19))
+    kit.matte_needles()
     lip = kit.meadow(rng, 900, lambda r: (r.uniform(-6, 26), r.uniform(Y1 + 0.4, Y1 + 5.0)), height, mat("dead grass"))
     kit.meadow(rng, 300, lambda r: (r.uniform(X0, X1), r.uniform(Y1 - 1.0, Y1 + 0.3)), height, mat("dead grass"))
     kit.meadow(rng, 200, lambda r: (r.uniform(X0, X1), r.uniform(Y0, Y0 + 0.8)), height, mat("dead grass"))
 
     # ---- Light: the low sun in the south-west, hard across the granite.
-    sun = kit.time_light("afternoon", sun_heading=232, sun_energy=4.6)
-    # Late and harsh: the sun low over the west rim, amber, the sky dimmer so the shadows go deep.
-    sun.rotation_euler[0] = math.radians(90 - 21)
-    sun.data.color = (1.0, 0.7, 0.42)
-    bpy.context.scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55
-    kit.vista(rng, (10.0, Y1 + 6), (0.0, 1.0), below=-90.0)
+    kit.afternoon(232, energy=7.0)
+    kit.beyond((10.0, 9.0, 3.5), (0.0, 1.0), height, near=72.0, spread=240, whole=150.0)
 
     anim = kit.Anim(16)
     mp = dust_m.node_tree.nodes["Drift"]

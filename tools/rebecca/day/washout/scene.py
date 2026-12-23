@@ -274,7 +274,14 @@ def gully_depth(x, y):
     return max(0.0, lat * (3.4 * down + max(0.0, y - 14.5) * 0.4) + rough * down)
 
 
+def bend(x):
+    """How far north of its line through the room the road has swung at x: out
+    of sight to the east it climbs away into the trees."""
+    return -0.011 * max(0.0, x - 30.0) ** 2
+
+
 def height(x, y):
+    y -= bend(x)
     g = gully_depth(x, y)
     if X0 - 0.3 < x < X1 + 0.3 and Y0 - 0.3 < y < Y1 + 0.3:
         return -g
@@ -289,17 +296,6 @@ def height(x, y):
     if HUT[0] - 0.5 < x < HUT[1] + 0.5 and Y1 < y < HUT[3] + 0.5:
         h = min(h, 0.0)
     return h - g
-
-
-def low_sun(heading, elevation, energy, rgb=(1.0, 0.7, 0.42)):
-    """The afternoon sun low in the south-west: long shadows, warm light."""
-    sun = kit.time_light("afternoon", sun_heading=heading, sun_energy=energy,
-                         mist=((10, 7, 2), (70, 50, 14), 0.005))
-    sun.rotation_euler[0] = math.radians(90 - elevation)
-    sun.data.color = rgb
-    bpy.context.view_layer.update()
-    kit._sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
-    return sun
 
 
 def dust(rng, area, count, z=(0.4, 2.8), name="Dust"):
@@ -409,7 +405,7 @@ def build():
     stripes = reb.mat_stripes("Barrier stripes", [(0.45, 0.04, 0.03), (0.6, 0.6, 0.56)], across=4, axis="X")
 
     # ---- Ground, road, the gully's raw banks.
-    reb.terrain("Ground", mat("grass"), (-32, 70), (-22, 36), height, step=0.4)
+    reb.terrain("Ground", mat("grassed earth"), (-50, 70), (-46, 56), height, step=0.4)
     v, f = [], []
     for gx in range(-60, 340):
         for gy in range(int((ROAD[1] - ROAD[0]) / 0.25)):
@@ -419,7 +415,7 @@ def build():
             if any(gully_depth(x, y) > 0.0 for x, y in cs):
                 continue
             k = len(v)
-            v += [(x, y, height(x, y) + 0.012) for x, y in cs]
+            v += [(x, y + bend(x), height(x, y + bend(x)) + 0.012) for x, y in cs]
             f.append((k, k + 1, k + 2, k + 3))
     reb.mesh_object("Gravel road", v, f, gravel)
     # The raw earth of the banks, over the grass where the gully is.
@@ -435,12 +431,12 @@ def build():
             bv += [(x, y, height(x, y) + 0.02) for x, y in cs]
             bf.append((k, k + 1, k + 2, k + 3))
     reb.mesh_object("Gully earth", bv, bf, bank)
-    kit.path_strip("Old rut", rut, [(X0 - 15, 5.6), (X1 + 50, 5.6)], height, width=0.22, wobble=0.25, lift=0.02)
+    kit.path_strip("Old rut", rut, [(x, 5.6 + bend(x)) for x in range(-14, 70, 2)], height, width=0.22, wobble=0.25, lift=0.02)
     for xa, xb in ((X0 - 15, GULLY[0] - 0.6), (GULLY[1] + 0.6, X1 + 50)):
-        kit.path_strip("Old rut", rut, [(xa, 7.4), (xb, 7.4)], height, width=0.22, wobble=0.25, lift=0.02)
+        kit.path_strip("Old rut", rut, [(xa, 7.4)] + [(x, 7.4 + bend(x)) for x in range(-14, 70, 2) if xa < x < xb], height, width=0.22, wobble=0.25, lift=0.02)
     # The pickup's tracks off the road and over the edge.
     for dy in (-0.8, 0.8):
-        kit.path_strip("Fresh tyre track", tyre, [(X1 + 40, 6.6 + dy), (16.0, 6.5 + dy), (13.6, 6.0 + dy * 0.5)], height, width=0.08, wobble=0.1, lift=0.03)
+        kit.path_strip("Fresh tyre track", tyre, [(x, 6.6 + dy + bend(x)) for x in range(58, 18, -2)] + [(16.0, 6.5 + dy), (13.6, 6.0 + dy * 0.5)], height, width=0.08, wobble=0.1, lift=0.03)
     # Chunks of the road's edge, broken off down the bank.
     rv, rf = [], []
     for i in range(16):
@@ -569,28 +565,37 @@ def build():
     reb.wall(reb.prim("cube", "Sign footprint", None, (1.5, 8.2, 0.5), (0.2, 0.2, 1.0))).hide_render = True
 
     # ---- The forest round it, kept off the floor, the gully, the hut, the track and the cameras.
-    def keep_out(x, y):
-        if X0 - 1.5 < x < X1 + 1.5 and Y0 - 1.4 < y < Y1 + 0.8:
+    def keep_out(x, y, m):
+        if X0 - 1.5 - m < x < X1 + 1.5 + m and Y0 - 1.4 - m < y < Y1 + 0.8 + m:
             return True
-        if GULLY[0] - 1 < x < GULLY[1] + 1 and y > EDGE:
+        if GULLY[0] - 1 - m < x < GULLY[1] + 1 + m and EDGE < y < 27.0:
             return True
-        if HUT[0] - 1.2 < x < HUT[1] + 1.2 and y < HUT[3] + 1.2:
+        if HUT[0] - 1.2 - m < x < HUT[1] + 1.2 + m and 0.0 < y < HUT[3] + 1.2 + m:
             return True
-        if (Vector((x, y)) - Vector(TOWER_AT)).length < 6.0 or (-10 < x < X0 and 2.0 < y < 7.6):
+        if math.hypot(x - TOWER_AT[0], y - TOWER_AT[1]) < 5.4 + m or (-10 < x < X0 and 2.0 - m < y < 7.6 + m):
             return True
-        if 8.5 < x < 11.5 and y < Y0:
+        if 9.0 - m < x < 11.0 + m and -18.0 < y < Y0:
             return True
-        if ROAD[0] - 1.0 < y < ROAD[1] + 1.0 and x > X1:
+        if x > X1 and ROAD[0] - 1.0 - m < y - bend(x) < ROAD[1] + 1.0 + m:
             return True
-        return any((Vector((x, y)) - Vector(c[:2])).length < 4.0 for c in CAMS)
-    kit.forest(rng, height, keep_out, (-30, -20, 68, 34), count=150, spacing=1.8, ferns=40, needles=900, dead=0.12)
+        return any(math.hypot(x - c[0], y - c[1]) < 3.4 + m for c in CAMS)
+
+    def low(x, y):
+        """South-west, down the hill: the sun comes in over young trees, and the valley shows. And before the tower."""
+        v = Vector((x - 9.0, y - 5.0, 0.0))
+        return (y > Y1 + 1.0 and v.normalized().dot(Vector((-0.6, 0.8, 0.0))) > 0.8) or (-9.0 < x < X0 and 7.0 < y < 12.0)
+    kit.deep_woods(rng, height, keep_out, (-28, -22, 46, 36), (-62, -58, 80, 76), big=140, young=200, back=1050, tall=(13, 20), dead=0.05, low=low)
 
     def verge(r):
         while True:
             x, y = r.uniform(X0 - 10, X1 + 10), r.uniform(Y0 - 4, Y1 + 4)
             if not (ROAD[0] + 0.1 < y < ROAD[1] - 0.1) and gully_depth(x, y) == 0 and not (HUT[0] - 0.3 < x < HUT[1] + 0.3 and y > HUT[2] - 0.3):
                 return x, y
-    grass = kit.meadow(rng, 2000, verge, height)
+    grass = kit.meadow(rng, 900, verge, height)
+    def bare(x, y):
+        return ROAD[0] - 0.1 < y - bend(x) < ROAD[1] + 0.1 or gully_depth(x, y - bend(x)) > 0.02 or (HUT[0] - 0.1 < x < HUT[1] + 0.1 and HUT[2] - 0.1 < y < HUT[3] + 0.1)
+    kit.grass_ground(rng, (-8, -3, 28, 17), height, keep_out=bare, per_m2=14)
+    kit.grass_ground(rng, (-28, -14, 46, 30), height, keep_out=lambda x, y: bare(x, y) or (-8 < x < 28 and -3 < y < 17), per_m2=6)
 
     # Wet rocks along the creek where it comes down the hill to the culvert.
     rv, rf = [], []
@@ -601,7 +606,8 @@ def build():
     reb.mesh_object("Creek stones", rv, rf, mat("wet rock"))
 
     # ---- Light: the low sun from the south-west, dust in it; the sky's light down into the gully.
-    low_sun(232, 21, 7.5)
+    kit.afternoon(232, energy=7.0)
+    kit.beyond((9.0, 7.0, 3.0), (-0.5, 0.86), height, near=76.0, spread=230)
     reb.spot("Sky into the gully", (9.6, 8.6, 7.0), (9.6, 11.2, POOL_Z), 900, (0.75, 0.8, 0.95), 60, 0.9, 2.0)
     motes = dust(rng, (X0, Y0, X1, Y1), 100)
 

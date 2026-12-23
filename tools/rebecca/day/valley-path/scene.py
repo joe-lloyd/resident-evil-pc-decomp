@@ -71,10 +71,10 @@ def pawprints(name, path, step=0.5, seed=0, size=0.045):
 
     def blob(c, r):
         k = len(verts)
-        verts.append((c.x, c.y, height(c.x, c.y) + 0.006))
+        verts.append((c.x, c.y, height(c.x, c.y) + 0.02))
         for i in range(7):
             a = 2 * math.pi * i / 7
-            verts.append((c.x + math.cos(a) * r, c.y + math.sin(a) * r, height(c.x, c.y) + 0.006))
+            verts.append((c.x + math.cos(a) * r, c.y + math.sin(a) * r, height(c.x, c.y) + 0.02))
         faces.extend((k, k + 1 + i, k + 1 + (i + 1) % 7) for i in range(7))
     pts = [Vector(p) for p in path]
     side = 1
@@ -162,18 +162,19 @@ def build():
     for (eye, look), note in zip(CAMS, notes):
         room.camera(eye, look, 200, note)
 
-    floor_m = kit.dirtied(reb.mat_surface("Forest floor", [(0.0, (0.05, 0.04, 0.025)), (0.5, (0.1, 0.08, 0.05)), (1.0, (0.08, 0.08, 0.04))], scale=1.5, bump=0.5), 0.5, scale=0.4)
-    path_m = reb.mat_surface("Trodden path", [(0.0, (0.07, 0.05, 0.035)), (1.0, (0.14, 0.11, 0.07))], scale=5, bump=0.4)
     galv = reb.mat_surface("Galvanised", [(0.0, (0.2, 0.21, 0.21)), (0.7, (0.33, 0.33, 0.31)), (1.0, (0.28, 0.17, 0.09))], scale=6, rough=0.55, bump=0.2)
     yellow = mat("yellow paint")
     olive = reb.mat_surface("Bravo green", [(0.0, (0.06, 0.08, 0.04)), (1.0, (0.1, 0.12, 0.06))], scale=30, bump=0.2)
 
     # ---- The ground and the paths.
-    reb.terrain("Forest floor", floor_m, (-50, 70), (-50, 70), height, step=0.7)
-    kit.path_strip("Path from the ladder", path_m, [(9.5, 2.4), (9.8, 5.0), (10.0, FORK[1])], height, width=0.5)
-    kit.path_strip("Path west", path_m, [FORK, (6.0, 8.6), (2.5, 9.2), (-8.0, 9.0), (-30.0, 8.0)], height, width=0.45)
-    kit.path_strip("Path east", path_m, [FORK, (14.0, 9.3), (18.0, 8.8), (30.0, 9.2), (50.0, 9.5)], height, width=0.5)
-    kit.path_strip("Path south", path_m, [FORK, (10.4, 12.5), (9.8, 16.0), (10.2, 30.0)], height, width=0.45)
+    reb.terrain("Forest floor", mat("grassed earth"), (-60, 80), (-60, 80), height, step=0.7)
+    ways = [kit.dirt_path(name, line, height, width=w) for name, line, w in (
+        ("Path from the ladder", [(9.5, 2.2), (9.8, 5.0), FORK, (10.4, 12.5), (9.8, 16.0), (10.4, 22.0), (8.0, 30.0), (9.0, 44.0)], 1.0),
+        ("Path west", [FORK, (6.0, 8.6), (2.5, 9.2), (-8.0, 9.0), (-18.0, 8.0), (-30.0, 10.5), (-46.0, 9.0)], 0.95),
+        ("Path east", [FORK, (14.0, 9.3), (18.0, 8.8), (27.0, 9.6), (36.0, 13.0), (50.0, 14.0)], 1.05))]
+
+    def on_path(x, y, margin=0.0):
+        return any(w(x, y, margin) for w in ways)
 
     # ---- The pylon's foot: four legs on their footings, the ladder down to the ground, the cables overhead.
     tx, ty = TOWER
@@ -224,13 +225,14 @@ def build():
     leg_crow, _ = kit.crow("Crow on the tower", (leg(3, 3.2)[0] + 0.3, leg(3, 3.2)[1], 3.2 + 0.05), heading=-0.4)
 
     # ---- The forest: spruces round the clearing, a few on the floor with high boughs, ferns, a fallen log.
-    def keep_out(x, y):
-        if X0 - 0.4 < x < X1 + 0.4 and Y0 - 0.4 < y < Y1 + 0.4:
-            return True
-        if abs(y - 9.0) < 2.0 or (abs(x - 10.0) < 2.0 and y > 0) or (abs(x - tx) < 5 and abs(y - ty) < 4):
-            return True
-        return any((Vector((x, y)) - Vector(e[:2])).length < 4.5 for e, _ in CAMS)
-    kit.forest(rng, height, keep_out, (-28, -26, 46, 42), count=120, spacing=1.8, tall=(13, 22), ferns=40, needles=1500, dead=0.08)
+    def keep_out(x, y, m):
+        return ((X0 - 1.0 - m < x < X1 + 1.0 + m and Y0 - 1.0 - m < y < Y1 + 1.0 + m) or on_path(x, y, 0.9 + m)
+                or (abs(x - tx) < 4.6 + m and abs(y - ty) < 4 + m) or any(math.hypot(x - e[0], y - e[1]) < 2.6 + m for e, _ in CAMS))
+
+    def west(x, y):
+        """Toward the crash: young trees, so the last of the sky shows down the path."""
+        return x < -12.0 and abs(y - 9.0) < 2.0 + 0.2 * (-12.0 - x)
+    kit.deep_woods(rng, height, keep_out, (-24, -22, 42, 38), (-56, -56, 76, 74), big=150, young=190, back=1050, tall=(14, 22), low=west)
     sv, sf = [], []
     trunks = []
     for x, y, h in INNER_TREES:
@@ -239,14 +241,9 @@ def build():
         t = kit.rod("Spruce trunk", mat("bark"), base, base + Vector((0, 0, h * 0.85)), h * 0.016, 8)
         trunks.append(reb.mask(reb.wall(t, "circle")))
     reb.mesh_object("Spruces over the floor", sv, sf, mat("needles"))
-    kit.rod("Fallen log", mat("bark"), (13.6, 15.0, 0.25), (17.8, 14.2, 0.32), 0.3, 10)
-    kit.rod("Log stub", mat("bark"), (17.8, 14.2, 0.32), (18.4, 13.4, 0.9), 0.08, 6)
+    kit.rough_log("Fallen log", (13.6, 15.0, 0.2), (17.8, 14.2, 0.27), 0.3, kit.spruce_bark("Spruce bark"), seed=5, stubs=9)
     kit.rod("Stump", mat("bark"), (6.4, 11.4, 0), (6.4, 11.4, 0.55), 0.32, 9)
-    moss_rock = kit.dirtied(mat("rock"), 0.7, scale=1.0)
-    for (x, y, r) in ((3.2, 15.2, 0.6), (16.8, 2.0, 0.7), (13.6, 6.6, 0.45), (8.0, 14.6, 0.5)):
-        rv, rf = [], []
-        reb.boulder(rng, (x, y, height(x, y) - 0.1), r, rv, rf, squash=0.7)
-        reb.mesh_object("Mossy rock", rv, rf, moss_rock)
+    kit.rocks("Mossy rocks", rng, [(3.2, 15.2, 0.37), (16.8, 2.0, 0.38), (13.6, 6.6, 0.33), (8.0, 14.6, 0.35)], height, kit.dirtied(mat("rock"), 0.7, scale=1.0))
     fv, ff = [], []
     for _ in range(26):
         x, y = rng.uniform(X0, X1), rng.uniform(Y0, Y1)
@@ -254,12 +251,8 @@ def build():
             continue
         reb.fern(rng, (x, y, height(x, y)), rng.uniform(0.35, 0.6), fv, ff)
     floor_ferns = reb.mesh_object("Ferns on the floor", fv, ff, mat("ferns"))
-    nv, nf = [], []
-    for _ in range(1800):
-        x, y = rng.uniform(X0, X1), rng.uniform(Y0, Y1)
-        reb.card(nv, nf, Vector((x, y, height(x, y) + 0.008)), Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)).normalized(), Vector((0, 0, 1)), 0.08, 0.28, 0.0)
-    reb.mesh_object("Needles on the floor", nv, nf, mat("dead needles"))
-    grass = kit.meadow(rng, 400, lambda r: (r.uniform(X0, X1), r.uniform(Y0, Y1)), height, mat("blades"))
+    grass = kit.grass_ground(rng, (X0 - 1, Y0 - 1, X1 + 1, Y1 + 1), height, keep_out=on_path, per_m2=19)
+    kit.grass_ground(rng, (-20, -18, 38, 34), height, keep_out=lambda x, y: on_path(x, y) or (X0 - 1 < x < X1 + 1 and Y0 - 1 < y < Y1 + 1), per_m2=9)
 
     # ---- The signpost at the fork.
     sx, sy = FORK[0] + 0.9, FORK[1] - 0.8
@@ -324,16 +317,12 @@ def build():
         mists.append((ob, ob.location.copy(), rng.uniform(0, 6.3)))
 
     # ---- Light: the sun nearly gone in the west, shafts of it through the trunks; fireflies.
-    sun = kit.time_light("dusk", sun_heading=272, sun_energy=5.0, sky=((0.8, 0.36, 0.17), (0.16, 0.13, 0.24), 1.0))
-    reb.point("Dusk sky fill", (10.0, 9.0, 26.0), 26000, (0.6, 0.48, 0.62), 12.0)
-    sun.rotation_euler[0] = math.radians(90 - 9)
-    for nd in bpy.context.scene.world.node_tree.nodes:
-        if nd.type == "MIX" and nd.blend_type == "ADD":
-            nd.inputs["B"].default_value = (0.3, 0.1, 0.03, 1)
-    reb.spot("Last light on the fork", (-6.0, 7.0, 6.0), (11.0, 9.5, 0.0), 2600, (1.0, 0.45, 0.2), 16, 0.5, 0.3)
-    reb.spot("Last light on the hiker", (-4.0, 12.0, 6.0), (hx - 0.5, hy, 0.4), 2200, (1.0, 0.45, 0.2), 8, 0.5, 0.3)
-    reb.spot("Last light on the patch", (-6.0, 4.0, 5.0), (px, py, 1.4), 900, (1.0, 0.45, 0.2), 6, 0.5, 0.2)
-    reb.spot("Last light on the ladder", (-8.0, 6.0, 8.0), (lx, ly, 1.5), 1500, (1.0, 0.45, 0.2), 10, 0.5, 0.3)
+    kit.evening(272, elevation=9, energy=5.0, glow=(-1.0, 0.0), level=1.15)
+    reb.point("Dusk sky fill", (10.0, 9.0, 26.0), 9000, (0.6, 0.66, 0.92), 12.0)
+    reb.spot("Last light on the fork", (-6.0, 7.0, 6.0), (11.0, 9.5, 0.0), 5200, (1.0, 0.45, 0.2), 16, 0.5, 0.3)
+    reb.spot("Last light on the hiker", (-4.0, 12.0, 6.0), (hx - 0.5, hy, 0.4), 4200, (1.0, 0.45, 0.2), 8, 0.5, 0.3)
+    reb.spot("Last light on the patch", (-6.0, 4.0, 5.0), (px, py, 1.4), 1500, (1.0, 0.45, 0.2), 6, 0.5, 0.2)
+    reb.spot("Last light on the ladder", (-8.0, 6.0, 8.0), (lx, ly, 1.5), 2600, (1.0, 0.45, 0.2), 10, 0.5, 0.3)
     fly_m = reb.mat_emit("Firefly", (0.8, 1.0, 0.35), 40)
     fireflies = []
     for i in range(10):

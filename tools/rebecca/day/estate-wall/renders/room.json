@@ -137,7 +137,7 @@
    "shape": "box",
    "x0": 27725,
    "z0": 14972,
-   "x1": 28035,
+   "x1": 28290,
    "z1": 15033,
    "name": "Probe: Thicket rocks"
   },
@@ -145,48 +145,32 @@
    "shape": "box",
    "x0": 27470,
    "z0": 15227,
-   "x1": 28290,
+   "x1": 28545,
    "z1": 15288,
-   "name": "Probe: Thicket rocks"
-  },
-  {
-   "shape": "box",
-   "x0": 4517,
-   "z0": 15482,
-   "x1": 4578,
-   "z1": 15543,
    "name": "Probe: Thicket rocks"
   },
   {
    "shape": "box",
    "x0": 26960,
    "z0": 15482,
-   "x1": 28545,
+   "x1": 28800,
    "z1": 15543,
    "name": "Probe: Thicket rocks"
   },
   {
    "shape": "box",
-   "x0": 4010,
+   "x0": 3755,
    "z0": 15737,
-   "x1": 5085,
+   "x1": 5340,
    "z1": 15798,
    "name": "Probe: Thicket rocks"
   },
   {
    "shape": "box",
-   "x0": 3500,
-   "z0": 15992,
-   "x1": 5085,
-   "z1": 16053,
-   "name": "Probe: Thicket rocks"
-  },
-  {
-   "shape": "box",
-   "x0": 3500,
-   "z0": 16250,
-   "x1": 5595,
-   "z1": 16560,
+   "x0": 26705,
+   "z0": 15737,
+   "x1": 28800,
+   "z1": 15798,
    "name": "Probe: Thicket rocks"
   },
   {
@@ -200,7 +184,7 @@
   {
    "shape": "box",
    "x0": 26960,
-   "z0": 15740,
+   "z0": 15995,
    "x1": 28800,
    "z1": 16560,
    "name": "Probe: Thicket rocks"
@@ -208,16 +192,16 @@
   {
    "shape": "box",
    "x0": 3500,
-   "z0": 16757,
+   "z0": 15995,
    "x1": 5340,
-   "z1": 16818,
+   "z1": 16815,
    "name": "Probe: Thicket rocks"
   },
   {
    "shape": "box",
-   "x0": 27215,
+   "x0": 27980,
    "z0": 16757,
-   "x1": 28290,
+   "x1": 28545,
    "z1": 16818,
    "name": "Probe: Thicket rocks"
   },
@@ -225,15 +209,23 @@
    "shape": "box",
    "x0": 3755,
    "z0": 17012,
-   "x1": 5085,
+   "x1": 5340,
    "z1": 17073,
    "name": "Probe: Thicket rocks"
   },
   {
    "shape": "box",
-   "x0": 4265,
+   "x0": 4010,
    "z0": 17267,
-   "x1": 4830,
+   "x1": 4320,
+   "z1": 17328,
+   "name": "Probe: Thicket rocks"
+  },
+  {
+   "shape": "box",
+   "x0": 4772,
+   "z0": 17267,
+   "x1": 4833,
    "z1": 17328,
    "name": "Probe: Thicket rocks"
   },
@@ -326,7 +318,7 @@
   }
  ],
  "probe": {
-  "Thicket rocks": 98,
+  "Thicket rocks": 101,
   "Moss at the foot": 40,
   "Moss at the foot.001": 36,
   "Buttress.002": 12,

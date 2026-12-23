@@ -234,6 +234,14 @@
   },
   {
    "shape": "box",
+   "x0": 11657,
+   "z0": 11742,
+   "x1": 11718,
+   "z1": 11803,
+   "name": "Probe: Trail sign"
+  },
+  {
+   "shape": "box",
    "x0": 23900,
    "z0": 11742,
    "x1": 24975,
@@ -242,11 +250,11 @@
   },
   {
    "shape": "box",
-   "x0": 11657,
-   "z0": 11745,
-   "x1": 11718,
-   "z1": 12055,
-   "name": "Probe: Trail sign"
+   "x0": 11405,
+   "z0": 11997,
+   "x1": 11715,
+   "z1": 12058,
+   "name": "Probe: North fence"
   },
   {
    "shape": "box",
@@ -571,7 +579,7 @@
   "Window sill 0": 13,
   "Window sill 1": 12,
   "Door leaf, ajar": 11,
-  "Booth wall n": 10,
+  "Booth wall n": 11,
   "Driver's door": 10,
   "Sack 2": 8,
   "Station door": 6,
@@ -584,13 +592,13 @@
   "Handcart wheel.001": 4,
   "Flagpole": 3,
   "Lamp post": 3,
+  "North fence": 3,
   "Trail sign post": 3,
   "Door frame": 2,
   "Door frame.001": 2,
-  "North fence": 2,
-  "Booth wall w": 2,
   "Smear on the counter": 2,
   "Sedan wheel tread": 2,
+  "Booth wall w": 1,
   "Booth wall w.003": 1,
   "Sedan wheel hub.006": 1,
   "Sedan wheel tread.003": 1,

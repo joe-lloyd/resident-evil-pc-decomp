@@ -290,7 +290,7 @@ def build():
     green = mat("green paint")
 
     # ---- Ground: asphalt car park, a gravel yard, the verge.
-    reb.terrain("Ground", mat("grass"), (-50, 70), (-50, 70), height, step=0.8)
+    reb.terrain("Ground", mat("grassed earth"), (-46, 60), (-45, 61), height, step=0.7)
     reb.prim("cube", "Yard gravel", gravel, (7.6, 7.0, -0.03), (14.0, 13.0, 0.06))
     # Loose stones on it, pale and dark, thickest along the edges and the
     # middle where wheels have not packed them down.
@@ -306,7 +306,7 @@ def build():
     kit.cracks("Cracks", mat("black"), (1.0, 10.2, 9.4, 15.0), count=10, seed=2, z=0.022)
     reb.prim("cube", "Kerb", mat("concrete"), (5.0, 9.85, 0.06), (9.0, 0.2, 0.14))
     kit.path_strip("Lane west", gravel, [(2.5, 8.75), (-2.0, 8.75), (-3.0, 9.4), (-7.0, 9.4)], height, width=1.15, wobble=0.12, lift=0.012)
-    kit.path_strip("Trail on west", mat("dirt"), [(-6.6, 9.4)] + [(x, lane_y(x)) for x in (-8.0, -10.0, -13.0, -17.0, -24.0, -34.0)], height, width=0.6, lift=0.012)
+    on_trail = kit.dirt_path("Trail on west", [(-6.4, 9.4)] + [(x, lane_y(x)) for x in (-8.0, -10.0, -13.0, -17.0)] + [(-24.0, 13.0), (-34.0, 10.0), (-48.0, 14.0)], height, width=1.3)
     for i in range(4):
         kit.splat(f"Puddle {i}", reb.mat_plain("Puddle", (0.05, 0.045, 0.045), 0.15), (rng.uniform(2, 12), rng.uniform(2, 14), 0.0), rng.uniform(0.15, 0.3), seed=50 + i, stretch=(1.5, 0.7))
 
@@ -453,17 +453,20 @@ def build():
     reb.prim("cube", "Lamp glass", sodium_m, (7.5, 5.4, 5.53), (0.45, 0.2, 0.02))
     yard_lamp = reb.spot("Yard lamp", (7.5, 5.4, 5.5), (7.0, 7.5, 0.0), 1300, (1.0, 0.55, 0.18), 120, 0.6, 0.15)
 
-    def keep_out(x, y):
-        if X0 - 1.0 < x < 22 and Y0 - 1.0 < y < Y1 + 1.0:
-            return True
-        if x < 1 and abs(y - lane_y(x)) < (4.2 if x > -8.0 else 1.3):
-            return True
-        if any((Vector((x, y)) - Vector(c[:2])).length < 5.0 for c in CAMS + LANE_CAMS):
-            return True
-        return sx0 - 2 < x < sx1 + 4 and sy0 - 8 < y < sy1 + 2
-    kit.forest(rng, height, keep_out, (-26, -24, 36, 36), count=110, spacing=1.9, tall=(13, 21), ferns=20, needles=600)
-    # The woods closing round the trail west, past the lane's end.
-    kit.forest(rng, height, keep_out, (-40, 0, -11, 20), count=60, spacing=1.9, tall=(13, 21), ferns=10, needles=200)
+    def keep_out(x, y, m):
+        return ((X0 - 0.9 - m < x < 22 + m and Y0 - 0.9 - m < y < Y1 + 0.9 + m) or (x < 1 and abs(y - lane_y(x)) < 3.2 + m and x > -8.0) or on_trail(x, y, 0.8 + m)
+                or any(math.hypot(x - c[0], y - c[1]) < 4.2 + m for c in CAMS + LANE_CAMS)
+                or (sx0 - 2 - m < x < sx1 + 3 + m and y < sy1 + 2 + m and y > -9) or abs(x - 17.0) < 6.0 + 1.5 * noise.noise(Vector((x * 0.2, y * 0.15, 3.0))) and y < 0)
+
+    def west(x, y):
+        """Down the trail: young trees, so the last of the sky shows over the lane."""
+        return x < -15.0 and abs(y - 11.0) < 1.5 + 0.22 * (-15.0 - x)
+    kit.deep_woods(rng, height, keep_out, (-26, -22, 36, 36), (-66, -64, 80, 82), big=140, young=190, back=1300, tall=(14, 22), low=west)
+
+    def bare(x, y):
+        return (0.6 < x < 14.7 and 0.4 < y < 15.4) or (sx0 < x < sx1 and sy0 < y < sy1) or (x < 2.6 and x > -7.2 and abs(y - lane_y(x)) < 1.15) or on_trail(x, y)
+    kit.grass_ground(rng, (-12, -8, 24, 22), height, keep_out=bare, per_m2=16)
+    kit.grass_ground(rng, (-26, -24, 34, 36), height, keep_out=lambda x, y: bare(x, y) or (-12 < x < 24 and -8 < y < 22), per_m2=6)
     grass = kit.meadow(rng, 700, lambda r: (r.uniform(-3, X1), r.uniform(-3, Y1 + 3)) if r.random() < 0.6 else (r.uniform(X0, X1), r.choice((r.uniform(Y0, Y0 + 0.6), r.uniform(Y1 - 0.6, Y1)))), height, mat("dead grass"))
     # ---- The station lane west: fences, alders dripping, puddles, the child's shoe on the gate post.
     lane_wood = kit.dirtied(reb.mat_wood("Fence wood", (0.14, 0.11, 0.08)), 0.7, scale=2)
@@ -514,22 +517,18 @@ def build():
     kit.text("Trail sign words", "PYLON 7 TRAIL", mat("white paint"), (1.43, 7.4, 1.4), size=0.08, rot=(math.pi / 2, 0, math.pi / 2))
 
     # ---- Light: the sun down behind the western ridge; the yard lamp, the machine, the dome light.
-    sun = kit.time_light("dusk", sun_heading=272, sun_energy=2.0)
-    mist_m = mist_card_mat("Ground mist", (0.5, 0.45, 0.48), 0.5, 0.18)
+    kit.evening(272, elevation=8, energy=3.6, glow=(-1.0, 0.05), level=1.15)
+    mist_m = mist_card_mat("Ground mist", (0.42, 0.42, 0.52), 0.45, 0.18)
     mists = []
     for i, (x, y, yaw) in enumerate(((-9.0, 3.0, math.pi / 2), (-9.0, 15.0, math.pi / 2), (5.0, -3.0, 0.0), (6.0, 19.0, 0.0), (16.0, 18.0, 0.0))):
         ob = reb.prim("plane", f"Mist bank {i}", mist_m, (x, y, 1.4), (12, 3.0, 1), rot=(math.pi / 2, 0, yaw))
         mists.append((ob, ob.location.copy(), rng.uniform(0, 6.3)))
-    for nd in bpy.context.scene.world.node_tree.nodes:
-        if nd.type == "MIX" and nd.blend_type == "ADD":
-            nd.inputs["B"].default_value = (0.3, 0.1, 0.03, 1)
-    vb = set(bpy.data.objects)
-    kit.vista(rng, (7.0, 8.0), (0.0, 1.0), below=-20.0, haze=(0.3, 0.2, 0.22))
-    kit.vista(rng, (7.0, 8.0), (1.0, 0.0), below=-20.0, haze=(0.22, 0.16, 0.22))
-    kit.vista(rng, (7.0, 8.0), (0.0, -1.0), below=-10.0, far=(120, 300), haze=(0.22, 0.16, 0.2))
-    kit.vista(rng, (7.0, 8.0), (-1.0, 0.0), below=-60.0, haze=(0.4, 0.22, 0.18))
-    for ob in set(bpy.data.objects) - vb:
-        ob.visible_shadow = False
+    # The mountain the line comes down, up the swath behind the wheel house; wooded hills all round.
+    kit.beyond((7.0, 8.0, 3.5), (-1.0, 0.0), height, near=74.0, spread=360, below=-12.0, trees=60000, mist=8.0, whole=150.0, ranges=[
+        {"at": 420, "depth": 330, "roll": 0.8, "rise": [(-180, 5), (-90, 13), (-40, 5), (0, 2.5), (60, 3), (180, 5)]},
+        {"at": 1100, "depth": 700, "roll": 0.8, "rise": [(-180, 7), (-90, 17), (-40, 6), (0, 3.5), (60, 5), (180, 7)]},
+        {"at": 4000, "depth": 1700, "roll": 1.0, "rise": 5.0},
+    ])
 
     anim = kit.Anim(16)
 

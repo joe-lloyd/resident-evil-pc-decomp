@@ -195,14 +195,19 @@ def build():
     window_glow = reb.mat_emit("Lodge window", (1.0, 0.55, 0.22), 3.0)
 
     # ---- Ground, creek bed, the water.
-    reb.terrain("Banks", kit.dirtied(mat("grass"), 0.6, scale=0.7), (-14, 33), (-12, 30), height, step=0.4)
-    reb.terrain("Creek bed", bed_m, (-14, 33), (5.0, 11.0), lambda x, y: height(x, y) - 0.02, step=0.5)
-    water = reb.prim("cube", "Creek", mat("water"), (9.5, 8.0, WATER_Z - 0.01), (48, 3.6, 0.02))
+    reb.terrain("Banks", mat("grassed earth"), (-24, 43), (-14, 32), height, step=0.4)
+    reb.terrain("Slopes", mat("grassed earth"), (-58, 76), (-56, 74), lambda x, y: height(x, y) - (0.9 if -23 < x < 42 and -13 < y < 31 else 0.0), step=1.0)
+    reb.terrain("Creek bed", bed_m, (-24, 43), (5.0, 11.0), lambda x, y: height(x, y) - 0.02, step=0.5)
+    water = reb.prim("cube", "Creek", mat("water"), (9.5, 8.0, WATER_Z - 0.01), (130, 3.6, 0.02))
     room.void((X0, 6.6, FORD[0], 9.2))
     room.void((FORD[1], 6.6, X1, 9.2))
-    kit.path_strip("Valley path", mat("dirt"), [(10.6, -8.0), (10.5, -2.0), (10.4, 2.5), (9.6, 5.0), (8.8, 6.3)], height, width=0.6)
-    kit.path_strip("Track to the wall", mat("dirt"), [(8.8, 9.6), (9.6, 11.0), (11.0, 12.2), (12.2, 13.6), (12.6, 18.0), (12.9, 30.0)], height, width=0.65)
-    kit.path_strip("To the lodge door", mat("dirt"), [(9.4, 11.4), (8.0, 12.0), (6.6, 12.05)], height, width=0.4)
+    ways = [kit.dirt_path(name, line, height, width=w) for name, line, w in (
+        ("Valley path", [(9.0, -40.0), (11.4, -22.0), (10.0, -9.0), (10.7, -2.0), (10.4, 2.5), (9.6, 5.0), (8.8, 6.4)], 1.2),
+        ("Track to the wall", [(8.8, 9.5), (9.6, 11.0), (11.0, 12.2), (12.2, 13.6), (12.6, 18.0), (12.9, 33.0)], 1.3),
+        ("To the lodge door", [(9.7, 11.2), (8.0, 11.9), (6.6, 12.05)], 0.9))]
+
+    def on_path(x, y, margin=0.0):
+        return any(w(x, y, margin) for w in ways)
 
     # ---- The ford: stepping stones, wet, the water pushing round them; rocks along the banks.
     sv, sf = [], []
@@ -232,7 +237,7 @@ def build():
     reb.mesh_object("Foam", fv, ff, reb.mat_plain("Foam", (0.16, 0.17, 0.16), 0.7), smooth=False)
 
     # ---- The fallen log across the creek upstream, and the dog caught against it.
-    log = kit.rod("Fallen log", mat("bark"), (12.6, 5.6, 0.05), (16.6, 10.4, 0.0), 0.28, 10)
+    log = kit.rough_log("Fallen log", (12.6, 5.6, 0.05), (16.6, 10.4, 0.0), 0.28, kit.spruce_bark("Spruce bark"), seed=6, stubs=5)
     reb.mask(log)
     for t in (0.0, 1.0):
         p = Vector((12.6, 5.6)).lerp(Vector((16.6, 10.4)), t)
@@ -346,10 +351,17 @@ def build():
     # ---- The forest round it; through the trees to the south, the estate's wall.
     view = clear_view([((c['from'][0] / 1700, c['from'][2] / 1700), (c['to'][0] / 1700, c['to'][2] / 1700)) for c in room.cameras])
 
-    def keep_out(x, y):
-        return (X0 - 1.0 < x < X1 + 1.0 and Y0 - 1.0 < y < Y1 + 1.0) or abs(y - centre(x)) < 2.2 or (9.0 < x < 12.2 and y < Y0) or (11.6 < x < 14.0 and y > Y1) or view(x, y)
-    kit.forest(rng, height, keep_out, (-10, -9, 29, 26), count=100, ferns=30, needles=500, dead=0.06)
-    kit.forest(rng, height, lambda x, y: (-6 < x < 25 and -5 < y < 21) or abs(y - centre(x)) < 3 or (10 < x < 15 and y > 0), (-26, -24, 45, 40), count=60, spacing=3.0, tall=(15, 22), ferns=0, needles=0)
+    def keep_out(x, y, m):
+        return ((X0 - 0.9 - m < x < X1 + 0.9 + m and Y0 - 0.9 - m < y < Y1 + 0.9 + m) or abs(y - centre(x)) < 2.0 + m or on_path(x, y, 0.8 + m)
+                or (6.2 < x < 8.4 and 14.0 < y < 18.2) or abs(y - 34.0) < 1.5 or near_lens(x, y) or (m < 0.5 and view(x, y)))
+
+    def near_lens(x, y):
+        return any(math.hypot(x - c["from"][0] / 1700, y - c["from"][2] / 1700) < 5.0 for c in room.cameras)
+
+    def down_the_creek(x, y):
+        """West along the water: young trees, so the last of the sky lies on it."""
+        return x < -10.0 and abs(y - 8.0) < 1.0 + 0.3 * (-10.0 - x)
+    kit.deep_woods(rng, height, keep_out, (-16, -14, 35, 31), (-52, -50, 70, 68), big=125, young=170, back=950, tall=(13, 21), low=down_the_creek)
     reb.prim("cube", "Estate wall, far off", stone, (12.0, 34.0, 2.0), (60.0, 0.8, 5.0))
     reb.prim("cube", "Estate wall coping", mat("concrete"), (12.0, 34.0, 4.55), (60.0, 1.0, 0.12))
 
@@ -358,12 +370,16 @@ def build():
             x, y = r.uniform(X0 - 2, X1 + 2), r.uniform(Y0 - 2, Y1 + 2)
             if abs(y - centre(x)) > 1.6 and not (lx0 - 0.2 < x < lx1 + 0.2 and ly0 - 0.2 < y < ly1 + 0.2):
                 return x, y
-    grass = kit.meadow(rng, 2000, turf, height)
+    def bare(x, y):
+        return on_path(x, y) or abs(y - centre(x)) < 1.5 or (lx0 - 0.1 < x < lx1 + 0.1 and ly0 - 0.1 < y < ly1 + 0.1)
+    grass = kit.meadow(rng, 700, turf, height)
+    kit.grass_ground(rng, (X0 - 1, Y0 - 1, X1 + 1, Y1 + 1), height, keep_out=bare, per_m2=19)
+    kit.grass_ground(rng, (-14, -11, 33, 28), height, keep_out=lambda x, y: bare(x, y) or (X0 - 1 < x < X1 + 1 and Y0 - 1 < y < Y1 + 1), per_m2=8)
 
-    # ---- Light: the sun gone behind the ridge in the west, the sky red over the water.
-    kit.time_light("dusk", sun_heading=272, sun_energy=2.4)
-    reb.spot("Last light", (-9.0, 8.0, 8.0), (10.0, 8.0, 0.0), 2600, (1.0, 0.42, 0.22), 45, 0.8, 1.5)
-    fill_sun("Sky fill", 0.6, (0.42, 0.48, 0.85), 55, 200)
+    # ---- Light: the sun all but gone in the west, down the creek, the sky's rose on the water.
+    kit.evening(272, elevation=7, energy=4.0, glow=(-1.0, 0.0), level=1.15)
+    reb.spot("Last light", (-9.0, 8.0, 8.0), (10.0, 8.0, 0.0), 4200, (1.0, 0.5, 0.27), 45, 0.8, 1.5)
+    fill_sun("Sky fill", 0.6, (0.5, 0.58, 0.88), 55, 200)
 
     anim = kit.Anim(16)
     anim.ripple(mat("water"))
