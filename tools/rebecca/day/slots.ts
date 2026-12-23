@@ -10,13 +10,20 @@
 //   node tools/rebecca/day/slots.ts <label> -- <command> [args...]   (from a shell)
 //
 // RE1_BLENDER_SLOTS sets how many run at once (default: 3).
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+//
+// On a machine with foreman (the queue for the whole fleet) a slot also holds
+// a place on the Blender machine, so other jobs leave the GPU and its CPU
+// threads alone. Without foreman, or when it refuses, the slot alone counts.
+import { execFileSync, spawn } from 'node:child_process';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const slotsDir = '/tmp/reb-render-slots';
 const slots = Number(process.env.RE1_BLENDER_SLOTS ?? 3);
+const foreman = path.join(homedir(), '.local/bin/foreman');
+const machine = process.env.RE1_BLENDER_HOST ?? 'jellybingus';
 const alive = (pid: number) => {
   try {
     process.kill(pid, 0);
@@ -26,6 +33,33 @@ const alive = (pid: number) => {
   }
 };
 const sleep = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/**
+ * Hold a place on the Blender machine until the slot is freed or this process
+ * ends. Returns when foreman gives the place, or refuses.
+ */
+function holdPlace(slot: string, slug: string) {
+  if (!existsSync(foreman)) return;
+  const log = path.join(slot, 'foreman.log');
+  const out = openSync(log, 'a');
+  const mark = path.join(slot, `place-${process.pid}-${Date.now()}`);
+  writeFileSync(mark, '');
+  const wait = `while kill -0 ${process.pid} 2>/dev/null && [ -e '${mark}' ]; do sleep 2; done`;
+  const size = ['--on', machine, '--threads', '2', '--memory', '12', '--card', '4'];
+  const holder = `"$0" run blender ${size.join(' ')} -- bash -c "$1" ${machine}; echo "foreman ended"`;
+  spawn('bash', ['-c', holder, foreman, wait], { detached: true, stdio: ['ignore', out, out] }).unref();
+  closeSync(out);
+  for (let waited = false; ; waited = true) {
+    const said = readFileSync(log, 'utf8');
+    if (said.includes('foreman: running on')) return;
+    if (said.includes('foreman ended')) {
+      console.log(`${slug}: rendering without a place in foreman (${said.split('\n')[0]})`);
+      return;
+    }
+    if (waited) console.log(`${slug}: ${said.trim().split('\n').at(-1) || 'asking foreman for a place'}`);
+    sleep(waited ? 10_000 : 1000);
+  }
+}
 
 /** Wait for a free render slot and take it; returns the slot's folder. */
 export function takeSlot(slug: string): string {
@@ -49,6 +83,7 @@ export function takeSlot(slug: string): string {
         continue;
       }
       writeFileSync(path.join(slot, 'pid'), `${process.pid}\n${slug}\n`);
+      holdPlace(slot, slug);
       return slot;
     }
     if (!waited) console.log(`${slug}: waiting for a render slot`);
