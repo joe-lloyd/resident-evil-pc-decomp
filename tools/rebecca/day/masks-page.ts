@@ -13,7 +13,7 @@ import { readPng, writePng } from '../../harness/image.ts';
 import { buildMasks } from '../masks.ts';
 import { occluders, standableIn } from '../occluders.ts';
 import { cameraDepths, readDepth } from './floors.ts';
-import { specZones } from './camera-zones.ts';
+import { specZones } from './cuts.ts';
 import { dayRooms } from './rooms.ts';
 import { look } from './look.ts';
 
@@ -29,7 +29,7 @@ for (const spec of dayRooms.filter((r) => !only.length || only.includes(r.slug))
   const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8'));
   const depths = cameraDepths(renders, json.cameras);
   const views = spec.cameraDepth === 'zall' ? cameraDepths(renders, json.cameras, 'zall') : depths;
-  const zones = specZones(spec, { ...json, walls: [...json.walls, ...(json.voids ?? [])] }, views);
+  const zones = specZones(spec, { ...json, walls: [...json.walls, ...(json.voids ?? [])] }, renders);
   const standable = standableIn(json);
   const shots: Shot[] = [];
   let missing = false;

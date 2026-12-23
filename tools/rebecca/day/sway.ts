@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { blocked, collisionShapes } from '../../harness/room-map.ts';
-import { inQuad, type Quad } from './camera-zones.ts';
+import { inQuad, type Quad } from './quads.ts';
 
 type Trigger = { from: number; to: number; quad: Quad };
 

@@ -19,6 +19,8 @@ export interface FloorScene {
   bounds: Rect;
 }
 
+/** Worse than this, she is not properly seen: off screen, hidden, or a speck (badness). */
+export const LOST = 2;
 /** Her height in game units (tools/harness/measure-height.ts). */
 export const HEIGHT = 2700;
 /** Screen margin in pixels: a character half off the edge is not seen. */

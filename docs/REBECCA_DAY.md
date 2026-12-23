@@ -263,8 +263,15 @@ Built so far, beyond the list above:
   the engine also looks half a second ahead before a cut (`Room.cpp`
   `check_camera_switch`): where three cameras meet, it skips one that her
   path would leave again at once.
-  `node tools/rebecca/day/camera-zones.ts` prints each room's quads and where
-  she is shown badly; `sway.ts` counts flickers on a built overlay with the
+  The fit is then walked: every way between a door and a thing she can use,
+  a frame at a time with the engine's own test (`room-walks.ts`). Where that
+  loses her while another camera would show her, the borders move, and a
+  camera can get a rectangle of its own (`patches.ts`).
+  That is slow, so each room keeps its zones in `renders/cuts.json` with a
+  fingerprint of its scene, doors, depth pictures and the fitter's code. After
+  a change to any of them, `cuts.ts --write` works out the rooms that differ;
+  send it out with foreman. `node tools/rebecca/day/cuts.ts` prints how each
+  room's cameras do; `sway.ts` counts flickers on a built overlay with the
   engine's own test, and `tools/harness/tests/camera-borders.ts` sways her at
   the borders in the game.
 - **Rendering on the Blender machine** (`tools/rebecca/day/render.ts`, with

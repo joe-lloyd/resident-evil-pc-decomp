@@ -18,9 +18,10 @@ import { open } from '../lab.ts';
 import { settle } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
 import { occluders, standableIn } from '../../rebecca/occluders.ts';
-import { autoFloors, cameraDepths, HEIGHT, project, readDepth, type Rect } from '../../rebecca/day/floors.ts';
+import { autoFloors, HEIGHT, project, readDepth, type Rect } from '../../rebecca/day/floors.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
-import { inQuad, specZones, type RoomZones } from '../../rebecca/day/camera-zones.ts';
+import { specZones, type Cuts } from '../../rebecca/day/cuts.ts';
+import { inQuad } from '../../rebecca/day/quads.ts';
 import { FRAME_W } from '../../rebecca/masks.ts';
 
 const dayDir = path.join(import.meta.dirname, '..', '..', 'rebecca', 'day');
@@ -59,7 +60,7 @@ function spot(cam: Cam, cover: Float32Array, floor: readonly Rect[], standable: 
 }
 
 /** Where she stands first, so the game cuts as it would for a player walking to (x, z): inside a trigger of a camera that can be on screen there, nearest it. */
-function approach(zones: RoomZones, own: number, x: number, z: number, standable: (x: number, z: number) => boolean) {
+function approach(zones: Cuts, own: number, x: number, z: number, standable: (x: number, z: number) => boolean) {
   const held = zones.zones.map((_, c) => c).filter((c) => zones.holds(c, x, z));
   const cams = held.includes(own) ? [own] : held;
   let best: { x: number; z: number; d: number } | undefined;
@@ -91,7 +92,7 @@ try {
     const floors = spec.cameraFloor === 'auto' ? autoFloors({ ...json, walls: [...json.walls, ...(json.voids ?? [])] }, depths) : spec.cameraFloor;
     const standable = standableIn(json);
     const scene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-    const zones = specZones(spec, scene, cameraDepths(renders, json.cameras, spec.cameraDepth));
+    const zones = specZones(spec, scene, renders);
     await link.room(spec.stage, spec.room);
     await settle(link);
     for (const [i, cam] of (json.cameras as Cam[]).entries()) {

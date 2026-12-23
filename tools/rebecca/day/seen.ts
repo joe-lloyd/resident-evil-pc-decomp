@@ -14,13 +14,10 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { specZones } from './camera-zones.ts';
-import { badness, cameraDepths, type FloorScene } from './floors.ts';
+import { specZones } from './cuts.ts';
+import { badness, cameraDepths, LOST, type FloorScene } from './floors.ts';
 import { dayRooms } from './rooms.ts';
 import { CELL, reachableFloor, readScript, type RoomJson } from './walkable.ts';
-
-/** Worse than this, she is not properly seen: off screen, hidden, or a speck (floors.ts badness). */
-export const LOST = 2;
 
 export type Shown = 'well' | 'cut-badly' | 'unseen';
 
@@ -55,7 +52,7 @@ export function seenFloor(slug: string, renders = path.join(here, slug, 'renders
   const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as RoomJson & FloorScene;
   const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
   const zall = cameraDepths(renders, scene.cameras, 'zall');
-  const zones = specZones(spec, scene, cameraDepths(renders, scene.cameras, spec.cameraDepth));
+  const zones = specZones(spec, scene, renders);
   const reach = reachableFloor(json, readScript(slug));
   const spots: Spot[] = [];
   const b = json.bounds;

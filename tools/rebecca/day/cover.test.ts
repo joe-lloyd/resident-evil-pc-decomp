@@ -5,12 +5,13 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildMasks, FRAME_H, FRAME_W, type MaskSprite } from '../masks.ts';
 import { occluders, standableIn } from '../occluders.ts';
-import { roomZones } from './camera-zones.ts';
+import { specZones } from './cuts.ts';
 import { cameraDepths, project, type FloorScene, type Rect } from './floors.ts';
 import { coveredFloor } from './room.ts';
 import { dayRooms } from './rooms.ts';
+import type { RoomJson } from './walkable.ts';
 
-type Scene = FloorScene & { voids?: Rect[]; doors?: { arrive: { x: number; z: number } }[] };
+type Scene = RoomJson & FloorScene;
 
 /** The depth the game sorts each masked pixel at: of the sprites over it, the one cut for its depth (masks.ts). */
 function sortDepths(mask: Float32Array, sprites: readonly MaskSprite[]): Float32Array {
@@ -66,7 +67,7 @@ function roomViews(slug: string) {
   const renders = `${dayDir}${slug}/renders/`;
   const room = JSON.parse(readFileSync(renders + 'room.json', 'utf8')) as Scene;
   const surfaces = cameraDepths(renders, room.cameras, 'zall');
-  const zones = roomZones({ ...room, walls: [...room.walls, ...(room.voids ?? [])] }, surfaces, spec.cameraHints, spec.cameraGap);
+  const zones = specZones(spec, { ...room, walls: [...room.walls, ...(room.voids ?? [])] }, renders);
   const standable = standableIn(room);
   const cells: [x: number, z: number][] = [];
   for (let z = room.bounds.z0 + 85; z < room.bounds.z1; z += 340) {

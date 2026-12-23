@@ -10,7 +10,7 @@
 // trigger the engine keeps whichever camera was on screen before. None stands
 // in a way out she walks through, which would take her from the room. A spot
 // fails when the game's camera is not one the room's switch zones can leave
-// on screen there, or shows her worse than seen.ts's LOST. Writes
+// on screen there, or shows her worse than floors.ts's LOST. Writes
 // <out dir>/<slug>-cam<N>-<k>.png and index.html. Needs the engine and the
 // overlay deployed (RE1_LAB_GAME_DIR); exits 1 if any spot fails.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,10 +19,11 @@ import { fileURLToPath } from 'node:url';
 import { open } from '../lab.ts';
 import { settle } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
-import { inQuad, specZones } from '../../rebecca/day/camera-zones.ts';
-import { badness, cameraDepths, type FloorScene } from '../../rebecca/day/floors.ts';
+import { specZones } from '../../rebecca/day/cuts.ts';
+import { badness, cameraDepths, LOST, type FloorScene } from '../../rebecca/day/floors.ts';
+import { inQuad } from '../../rebecca/day/quads.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
-import { LOST, seenFloor, type Spot } from '../../rebecca/day/seen.ts';
+import { seenFloor, type Spot } from '../../rebecca/day/seen.ts';
 import { inside, opens, read } from './floor.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -67,7 +68,7 @@ try {
     const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as FloorScene & { voids?: FloorScene['walls'] };
     const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
     const zall = cameraDepths(renders, scene.cameras, 'zall');
-    const zones = specZones(spec, scene, cameraDepths(renders, scene.cameras, spec.cameraDepth));
+    const zones = specZones(spec, scene, renders);
     const seen = seenFloor(spec.slug);
     const waysOut = (read(spec.slug)?.doors ?? []).filter((d) => !opens(spec.slug, d.zone)).map((d) => d.zone);
     await link.room(spec.stage, spec.room);

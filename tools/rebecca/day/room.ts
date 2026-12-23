@@ -24,7 +24,10 @@ import { lockFlag } from './scripts.ts';
 import { ambientTicks, animFileName, buildAnim, type AnimLayer, type MaskClear } from '../bganim.ts';
 import { buildMasks, maskPakName, takenAway } from '../masks.ts';
 import { cameraDepths, readDepth } from './floors.ts';
-import { specZones, type CameraFloor, type Quad, type RoomZones } from './camera-zones.ts';
+import type { CameraFloor } from './camera-zones.ts';
+import { specZones, type Cuts } from './cuts.ts';
+import { rectQuad } from './layout.ts';
+import type { Quad } from './quads.ts';
 import { occluders, standableIn } from '../occluders.ts';
 import { makePak } from '../pak.ts';
 import { composeRoom, model, scaleModel, SLOT, type PointLight, type Vec3 } from '../rdt.ts';
@@ -65,6 +68,8 @@ interface DayRoomBase {
   readonly cameraDepth?: 'depth' | 'zall';
   /** The dead band between camera triggers, in game units, where the default (camera-zones.ts GAP) lets her back-and-forth flip a camera. */
   readonly cameraGap?: number;
+  /** 'floor' leaves the zones as they fit the floor, where walking the room says nothing of its views (cuts.ts). */
+  readonly cameraFit?: 'walks' | 'floor';
   /**
    * Floor a camera's masks also cover, by camera: where someone else can
    * stand behind scenery while it is live, though she is never held there
@@ -153,7 +158,7 @@ export function lightingFor(hour: Hour, inside: boolean, b: Rect): { ambient: [n
  * front of somewhere on this floor (occluders.ts), so an enemy on floor
  * outside it is drawn over whatever he stands behind.
  */
-export function coveredFloor(spec: Pick<DayRoom, 'cameraCover'>, zones: Pick<RoomZones, 'holds'>, camera: number): (x: number, z: number) => boolean {
+export function coveredFloor(spec: Pick<DayRoom, 'cameraCover'>, zones: Pick<Cuts, 'holds'>, camera: number): (x: number, z: number) => boolean {
   const others = spec.cameraCover?.[camera] ?? [];
   return (x, z) => zones.holds(camera, x, z) || others.some((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1);
 }
@@ -201,8 +206,6 @@ function zoneRecord(w: Writer, camTo: number, camFrom: number, q: Quad): void {
   for (const [x, z] of q) w.u16(clamp16(x)).u16(clamp16(z));
 }
 
-const rectQuad = (r: Rect): Quad => [[r.x0, r.z0], [r.x0, r.z1], [r.x1, r.z1], [r.x1, r.z0]];
-
 /**
  * One group per camera: a header whose quad is the floor that camera shows
  * (the engine culls entities outside it), then the trigger quads of every
@@ -218,7 +221,7 @@ function stateFlag(slug: string, st: NonNullable<RoomJson['states']>[number]): N
   throw new Error(`${slug}: state ${st.name} is no puzzle step of events.ts and no lock of scripts.ts`);
 }
 
-function switchZones(zones: readonly (readonly Quad[])[], bounds: Rect): Uint8Array {
+function switchZones({ zones, arrivals }: Pick<Cuts, 'zones' | 'arrivals'>, bounds: Rect): Uint8Array {
   const w = new Writer();
   const margin = 1500;
   const seen = rectQuad({ x0: bounds.x0 - margin, z0: bounds.z0 - margin, x1: bounds.x1 + margin, z1: bounds.z1 + margin });
@@ -227,6 +230,7 @@ function switchZones(zones: readonly (readonly Quad[])[], bounds: Rect): Uint8Ar
     zones.forEach((quads, to) => {
       if (to !== from) for (const q of quads) zoneRecord(w, to, from, q);
     });
+    if (from === 0) for (const a of arrivals) zoneRecord(w, a.camera, from, a.quad);
   });
   w.u16(0xffff).u16(0xffff);
   return w.out();
@@ -341,7 +345,7 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
 
   const depths = cameraDepths(renders, json.cameras, spec.cameraDepth);
   const scene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-  const zones = specZones(spec, scene, depths);
+  const zones = specZones(spec, scene, renders);
   const standable = standableIn(json);
   let maskBytes = 0;
   const cameras = json.cameras.map((c, i) => {
@@ -422,7 +426,7 @@ export function buildDayRoom(spec: DayRoom, baseDir: string, outDir: string, rae
     objectModels: json.saves ? [scaleModel(model(baseRoom(ITEM_BOX_LID.from), 'object', ITEM_BOX_LID.index), json.saves.lid.scale ?? 1)] : undefined,
     ...('hour' in spec ? lightingFor(spec.hour, spec.inside, json.bounds) : { ambient: spec.ambient, lights: spec.lights }),
     sections: {
-      [SLOT.switchZones]: switchZones(zones.zones, json.bounds),
+      [SLOT.switchZones]: switchZones(zones, json.bounds),
       [SLOT.collision]: collision(json),
       [SLOT.walkZones]: walkZones(json.bounds),
       [SLOT.footsteps]: footstepZones(underfoot),
