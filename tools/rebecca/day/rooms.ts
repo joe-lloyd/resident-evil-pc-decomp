@@ -243,6 +243,18 @@ const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
     [],
     { x0: 6500, x1: 8850, z0: 10200, z1: 11560, fixed: true },
   ],
+  // The strip between the helicopter's tail and the burnt trees belongs to the
+  // view from the south-east: the trunk with the cowl panel round it stands
+  // in the view up the swath there. The burnt path out belongs to the view
+  // into it, the one that shows her where it goes: left to the fit, the view
+  // back at the helicopter takes all of it.
+  crash: [
+    [], [], [], [],
+    { x0: 22400, x1: 26520, z0: 3400, z1: 10300, fixed: true },
+    [],
+    { x0: 26000, x1: 32300, z0: 11900, z1: 16660, fixed: true },
+    [], [],
+  ],
   // The close view of the head saw keeps the walk along the far side of the
   // carriage, where it shows her whole. Left to the fit, the corner views
   // take that floor and the close view is never cut to.
