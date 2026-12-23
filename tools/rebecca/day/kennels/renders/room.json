@@ -197,7 +197,7 @@
    "z0": 7070,
    "x1": 5595,
    "z1": 8910,
-   "name": "Probe: Doghouse roof.001"
+   "name": "Probe: Doghouse roof"
   },
   {
    "shape": "box",
@@ -301,7 +301,7 @@
    "z0": 11150,
    "x1": 5595,
    "z1": 12990,
-   "name": "Probe: Doghouse roof.003"
+   "name": "Probe: Doghouse roof.002"
   },
   {
    "shape": "box",
@@ -413,7 +413,7 @@
    "z0": 15230,
    "x1": 5595,
    "z1": 17070,
-   "name": "Probe: Doghouse roof.005"
+   "name": "Probe: Doghouse roof.004"
   },
   {
    "shape": "box",
@@ -485,7 +485,7 @@
    "z0": 19310,
    "x1": 5595,
    "z1": 21150,
-   "name": "Probe: Doghouse roof.007"
+   "name": "Probe: Doghouse roof.006"
   },
   {
    "shape": "box",
@@ -517,7 +517,7 @@
    "z0": 21602,
    "x1": 23190,
    "z1": 21663,
-   "name": "Probe: Control box"
+   "name": "Probe: Control lid lip"
   },
   {
    "shape": "box",
