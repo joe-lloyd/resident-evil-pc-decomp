@@ -61,4 +61,4 @@
 60: \nA Resident Evil scenario.
 61: \nOriginal game by CAPCOM.
 62: \nThank you for playing.
-63: \nNow try it with a shotgun:\p{0}\nOPTIONS, then BONUS.
+63: \nNow try it with a shotgun:\nOPTIONS, then BONUS.

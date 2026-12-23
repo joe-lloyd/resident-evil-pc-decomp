@@ -203,6 +203,10 @@ class Room:
         for ob in bpy.data.objects:
             if ob.type != "MESH" or not any(m and m.name.startswith(foliage) for m in ob.data.materials):
                 continue
+            corners = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+            middle = sum(corners, Vector()) / 8
+            if all((middle - e).length > reach + (corners[0] - middle).length for e in self.eyes):
+                continue
             bm = bmesh.new()
             bm.from_mesh(ob.data)
             world = ob.matrix_world
@@ -2157,6 +2161,46 @@ def forest(rng, height, keep_out, area, count=70, spacing=1.6, tall=(11, 19), fe
     return bases
 
 
+def spruce_stand(rng, height, keep_out, area, count, spacing=2.2, tall=(13, 21), kinds=9):
+    """A whole wood of full spruces that costs little: `kinds` trees are
+    built, and every tree in the wood is one of them again, turned and scaled,
+    sharing its mesh. For the trees past a room's own (forest(), whose trees
+    are each their own and have roots), where far_spruces' cones would show.
+    Returns the trunk bases."""
+    protos = []
+    for i in range(kinds):
+        h = tall[0] + (tall[1] - tall[0]) * i / max(1, kinds - 1)
+        v, f = [], []
+        reb.conifer(random.Random(500 + i), Vector((0, 0, 0)), h, v, f)
+        trunk = reb.trunks("Spruce trunk", mat("bark"), [(Vector((0, 0, 0)), h)]) or bpy.data.objects["Spruce trunk"]
+        cut, k = len(f), len(v)
+        v += [tuple(p.co) for p in trunk.data.vertices]
+        f += [tuple(k + j for j in p.vertices) for p in trunk.data.polygons]
+        bpy.data.objects.remove(trunk)
+        ob = reb.mesh_object(f"Spruce kind {i}", v, f, mat("needles"))
+        ob.data.materials.append(mat("bark"))
+        ob.data.polygons.foreach_set("material_index", [0 if j < cut else 1 for j in range(len(f))])
+        protos.append((h, ob.data))
+        bpy.data.objects.remove(ob)
+    cells, bases, tries = {}, [], 0
+    while len(bases) < count and tries < count * 60:
+        tries += 1
+        x, y = rng.uniform(area[0], area[2]), rng.uniform(area[1], area[3])
+        cx, cy = int(x // spacing), int(y // spacing)
+        if keep_out(x, y) or any((x - a) ** 2 + (y - b) ** 2 < spacing ** 2 for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b in cells.get((cx + i, cy + j), ())):
+            continue
+        cells.setdefault((cx, cy), []).append((x, y))
+        h, mesh = rng.choice(protos)
+        ob = bpy.data.objects.new("Spruce", mesh)
+        ob.location = (x, y, height(x, y) - 0.2)
+        k = rng.uniform(0.85, 1.15)
+        ob.scale = (k * rng.uniform(0.9, 1.1), k * rng.uniform(0.9, 1.1), k)
+        ob.rotation_euler = (rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), rng.uniform(0, math.tau))
+        bpy.context.scene.collection.objects.link(ob)
+        bases.append((ob.location.copy(), h * k))
+    return bases
+
+
 def far_spruces(rng, height, keep_out, count=320, area=(-55, -55, 75, 75)):
     """Spruces beyond the near forest, cheap: a dark trunk and a ragged cone
     of needle-coloured skirts each, all one mesh, standing on height(x, y)
@@ -2716,13 +2760,33 @@ def air(m, most=None):
     return m
 
 
-def overcast_sky(glow=None, brightness=1.0):
+# overcast_sky's colours by hour, and what the air over the land takes on then.
+OVERCAST = {
+    "day": {
+        "clear": ((0.5, 0.48, 0.55), (0.42, 0.42, 0.52), (0.3, 0.33, 0.44), (0.2, 0.23, 0.33)),
+        "edge": (0.68, 0.62, 0.72), "core": (0.12, 0.14, 0.21),
+        "glow": (1.0, 0.84, 0.64), "heart": (1.0, 0.95, 0.85), "horizon": (0.5, 0.48, 0.56), "air": {},
+    },
+    # The last of the evening: slate-blue cloud, its edges and undersides rose, a band of gold low in the west.
+    "dusk": {
+        "clear": ((0.5, 0.36, 0.38), (0.36, 0.3, 0.4), (0.18, 0.21, 0.34), (0.11, 0.14, 0.25)),
+        "edge": (0.5, 0.36, 0.44), "core": (0.075, 0.09, 0.16),
+        "glow": (1.0, 0.53, 0.28), "heart": (1.0, 0.74, 0.44), "horizon": (0.36, 0.29, 0.36),
+        "air": {"near": (0.075, 0.095, 0.135), "far": (0.22, 0.22, 0.33), "warm": (0.68, 0.42, 0.33), "mist": (0.29, 0.3, 0.4)},
+    },
+}
+
+
+def overcast_sky(glow=None, brightness=1.0, hour="day"):
     """What the cameras see of the sky: heavy, layered overcast, dark
     grey-blue cores with lilac edges, thinning to haze at the horizon, and a
     warm sun glow breaking through at one edge (toward `glow` (dx, dy) on the
-    floor; the sun's heading if None). Call after time_light: the light on
-    the room stays the hour's, only camera rays see this."""
+    floor; the sun's heading if None). hour: "day" or "dusk" (OVERCAST). Call
+    after time_light: the light on the room stays the hour's, only camera
+    rays see this. Call before backdrop, whose air takes the hour's colours."""
     d = _glow_dir(glow)
+    hue = OVERCAST[hour]
+    AIR.update(hue["air"])
     AIR["glow"] = tuple(d)
     world = bpy.context.scene.world
     nodes, links = world.node_tree.nodes, world.node_tree.links
@@ -2733,7 +2797,7 @@ def overcast_sky(glow=None, brightness=1.0):
     links.new(tc, sep.inputs[0])
     up = sep.outputs["Z"]
     sky = reb.ramp(nodes, links, _nmath(nodes, links, "DIVIDE", up, 0.45, clamp=True),
-                   [(0.0, (0.5, 0.48, 0.55)), (0.12, (0.42, 0.42, 0.52)), (0.5, (0.3, 0.33, 0.44)), (1.0, (0.2, 0.23, 0.33))]).outputs["Color"]
+                   list(zip((0.0, 0.12, 0.5, 1.0), hue["clear"]))).outputs["Color"]
     # The clouds lie on a flat layer overhead, so they close up into long
     # streaks low down, as overcast does.
     flat = nodes.new("ShaderNodeVectorMath")
@@ -2762,7 +2826,7 @@ def overcast_sky(glow=None, brightness=1.0):
     cover = _smooth(nodes, links, body, 0.26, 0.46)
     # Thick cores dark grey-blue, thin edges lit lilac.
     core = _smooth(nodes, links, body, 0.4, 0.64)
-    cloud = _mix(nodes, links, core, (0.68, 0.62, 0.72), (0.12, 0.14, 0.21))
+    cloud = _mix(nodes, links, core, hue["edge"], hue["core"])
     sky = _mix(nodes, links, cover, sky, cloud)
     # The glow: broad and warm, a brighter heart where the sun breaks through.
     toward = nodes.new("ShaderNodeVectorMath")
@@ -2773,10 +2837,10 @@ def overcast_sky(glow=None, brightness=1.0):
     broad = _nmath(nodes, links, "POWER", facing, 8.0)
     heart = _nmath(nodes, links, "POWER", facing, 60.0)
     thin = _nmath(nodes, links, "SUBTRACT", 1.0, _nmath(nodes, links, "MULTIPLY", core, 0.7))
-    sky = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", broad, _nmath(nodes, links, "MULTIPLY", thin, 0.7)), sky, (1.0, 0.84, 0.64))
-    sky = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", heart, 0.85, clamp=True), sky, (1.0, 0.95, 0.85))
+    sky = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", broad, _nmath(nodes, links, "MULTIPLY", thin, 0.7)), sky, hue["glow"])
+    sky = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", heart, 0.85, clamp=True), sky, hue["heart"])
     # Low down everything goes into the haze; below the horizon is mist.
-    horizon = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", broad, 0.6), (0.5, 0.48, 0.56), AIR["warm"])
+    horizon = _mix(nodes, links, _nmath(nodes, links, "MULTIPLY", broad, 0.6), hue["horizon"], AIR["warm"])
     sky = _mix(nodes, links, _nmath(nodes, links, "SUBTRACT", 1.0, _smooth(nodes, links, up, -0.01, 0.05)), sky, horizon)
     bg = nodes.new("ShaderNodeBackground")
     links.new(sky, bg.inputs["Color"])

@@ -18,8 +18,9 @@
 // folder instead, at low quality.
 //
 // RE1_BLENDER_HOST, RE1_BLENDER_EXE and RE1_BLENDER_DIR: blender-host.ts.
-// RE1_RENDER_MINUTES  time limit for a full render (default: 30); a room with
-//                   long changes of state can need more
+// RE1_RENDER_MINUTES  time limit for a render (default: 30, or 10 for a preview,
+//                   the records or --zall); a room with long changes of
+//                   state, or a card short of memory, can need more
 // RE1_WEAR          strength of kit.wear's texture on every surface, 0 for none (default: 1.3)
 // RE1_FILL          an indoor room's fill light, watts per square metre of floor, 0 for none (default: kit's)
 // RE1_BLENDER_SLOTS renders at once across every caller on this machine (default: 3)
@@ -50,7 +51,7 @@ for (const slug of slugs) {
   const work = `${root}\\${slug}`;
   const out = `${work}\\renders`;
   ssh(`powershell -NoProfile -Command "if (Test-Path '${out}') { Remove-Item -Recurse -Force '${out}' }; New-Item -ItemType Directory -Force '${out}' | Out-Null"`);
-  execFileSync('scp', ['-q', '-o', 'BatchMode=yes', path.join(dir, 'scene.py'), path.join(here, '..', 'blender', 'reb.py'), path.join(here, '..', 'blender', 'kit.py'), `${host}:${remote(work)}/`]);
+  execFileSync('scp', ['-q', '-o', 'BatchMode=yes', path.join(dir, 'scene.py'), path.join(here, '..', 'blender', 'reb.py'), path.join(here, '..', 'blender', 'kit.py'), path.join(here, '..', 'blender', 'huey.py'), `${host}:${remote(work)}/`]);
   if (slug === 'summit-trail' || slug === 'mast') {
     const tmp = mkdtempSync(path.join(tmpdir(), 'reb-crow-'));
     try {
@@ -63,7 +64,7 @@ for (const slug of slugs) {
   }
   const slot = takeSlot(slug);
   const started = Date.now();
-  const limit = (records || zall || (preview && !states) ? 10 : Number(process.env.RE1_RENDER_MINUTES ?? 30)) * 60_000;
+  const limit = Number(process.env.RE1_RENDER_MINUTES ?? (records || zall || (preview && !states) ? 10 : 30)) * 60_000;
   try {
     execFileSync('ssh', ['-o', 'BatchMode=yes', host, `cmd /c "set RE1_OUT=${out}&& set RE1_PREVIEW=${preview ? '1' : ''}&& set RE1_RECORDS=${records ? '1' : ''}&& set RE1_STATES=${states ? '1' : ''}&& set RE1_ZALL=${zall ? '1' : ''}&& set RE1_WEAR=${process.env.RE1_WEAR ?? '1.3'}&& set RE1_FILL=${process.env.RE1_FILL ?? ''}&& "${exe}" -b --factory-startup --python-exit-code 1 --python "${work}\\scene.py" > "${work}\\render.log" 2>&1"`], { stdio: 'ignore', timeout: limit });
   } catch (err) {

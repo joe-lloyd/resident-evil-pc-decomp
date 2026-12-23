@@ -35,7 +35,7 @@ export const PATHS: readonly PathPlace[] = [
   { id: 'spoil-heap', name: 'The spoil heap', between: ['east-path', 'quarry'], shape: 'slope', length: 35, beat: "Loose quarry tailings to climb; a lunch tin and a hard hat halfway up." },
   { id: 'ore-track', name: 'The ore track', between: ['quarry', 'mine-entrance'], shape: 'ledge', length: 50, beat: 'Rusted cart rails on a trestle over a ravine; a cart tipped on its side, web strung from it.', host: 'mine-entrance' },
   { id: 'ridge-walk', name: 'The ridge walk', between: ['summit-trail', 'mast'], shape: 'ledge', length: 70, beat: 'A bare knife-edge in the wind between cairns; crows ride the updraught level with her.', host: 'mast' },
-  { id: 'burnt-swath', name: 'The burnt swath', between: ['valley-path', 'crash'], shape: 'trail', length: 40, beat: "Trees snapped off where the helicopter came down through them; a rotor blade sunk in a trunk.", host: 'crash' },
+  { id: 'burnt-swath', name: 'The burnt swath', between: ['valley-path', 'crash'], shape: 'trail', length: 40, beat: "Trees burnt black where the helicopter came over with its engine on fire; a panel of its cowl folded round a trunk.", host: 'crash' },
   { id: 'station-lane', name: 'The station lane', between: ['valley-path', 'lower-yard'], shape: 'lane', length: 30, beat: "A gravel lane under dripping alders; a child's shoe on a fence post where someone put it.", host: 'lower-yard' },
   { id: 'wall-path', name: 'The wall path', between: ['creek', 'estate-wall'], shape: 'trail', length: 45, beat: "A path along the estate wall, broken glass set in its top; claw marks down the stone.", host: 'estate-wall' },
 ];

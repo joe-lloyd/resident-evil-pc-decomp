@@ -1,14 +1,14 @@
 0: \n...
 1: \nKevin. He's still belted\ninto his seat.\p{0}\nHe flew us out here. He\nstayed with it.
-2: \nThe cargo bay. Rope, a box\nof flares...\p{0}\nA crowbar on the floor.
+2: \nThe cargo bay. Rope, a box\nof flares...\p{0}\nThe crowbar's gone from\nits clips.
 3: \nSomeone patched themselves\nup here.\p{0}\nThe medkit's empty. The\ngauze is soaked.
 4: \nOur cases. Somebody took\nwhat they could carry.
 5: \nThe field radio. Someone's\nsmashed it.\p{0}\nOr dropped it, trying.
-6: \nThe tail broke clean off\nwhen she came down.
+6: \nThe engine blew out. The\nwhole side of it's gone.\p{0}\nAnd Kevin still put her\ndown in one piece.
 7: \nA flare, burnt down to\nnothing.\p{0}\nThey were signalling.\nNobody came.
 8: \nBoot prints in the mud,\nheading east.\p{0}\nThe others walked out.
-9: \nA rotor blade, buried in\nthat trunk.\p{0}\nIf anyone had been\nstanding here...
-10: \nThe trees are snapped off\nand burnt black, all the\nway along.\p{0}\nShe spun before she came\ndown.
+9: \nA panel off our engine,\nfolded round that trunk.\p{0}\nIt came off in the air.
+10: \nThe trees are burnt black,\nall the way along.\p{0}\nShe was throwing fire when\nwe came over.
 11: \nThe helicopter. This is\nwhere we came down.
 12: \nKevin. He's still belted\ninto his seat.
 13: \nHe flew us out here, and\nhe stayed with her.

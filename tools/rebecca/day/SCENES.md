@@ -42,6 +42,10 @@ kit.overcast_sky()                                         # the sky the cameras
 land = kit.backdrop(eye=(6, -2, 3), toward=(0, 1), spread=160)
 ```
 
+In the evening, call `kit.overcast_sky(hour="dusk")`: slate-blue and rose
+cloud with a band of gold low in the west, and the air over the land to
+match. `crash/scene.py` shows it.
+
 `backdrop` raises every camera's far plane on its own. `ridge/scene.py`
 shows a designed view: its ranges are drawn on camera 0's picture. The
 rules:
@@ -58,6 +62,11 @@ rules:
   screen or at a drop. Ground off the path is grassed with no bald
   patches (`kit.grass_ground` over `kit.mat("grassed earth")`). Tyre
   tracks wander like real ruts (`kit.ruts`).
+- **Woods are whole trees.** `kit.spruce_stand` fills a wood, or a slope
+  seen from above, with full spruces for little memory: they share a few
+  meshes. Mix short ones (3 to 9 m) among `kit.forest`'s big ones at a
+  clearing's edge, so it is green to the ground and not a row of bare
+  trunks.
 - **Trees and rocks sit in the ground.** No floating, no discs, nothing
   clipping a slope. `kit.forest` gives trunks roots (`kit.tree_roots`),
   `kit.rocks` sinks boulders, and `kit.rough_log` makes a fallen trunk
@@ -71,6 +80,8 @@ rules:
   `RE1_BASE` to the PC data folder containing `Enemy/EM1005.EMD` before
   running `day/render.ts` (it defaults to `/tmp/re1-pc`). The renderer
   stages the two poses and the bird's texture beside the remote scene.
+- **Bravo's helicopter** is `blender/huey.py`, a whole UH-1H to scale with
+  its engine burst: `huey.airframe()` returns it hung on one empty.
 - **Buildings.** Doors are shown closed, and roofs sit on their walls.
   Signs carry no text that does not earn its place. The Spencer mansion is
   `kit.spencer_mansion`: a long two-storey house with a brown mansard roof,

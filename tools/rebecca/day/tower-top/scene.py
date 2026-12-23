@@ -255,7 +255,7 @@ X0, X1, Y0, Y1 = C[0] - CATWALK, C[0] + CATWALK, C[1] - CATWALK, C[1] + CATWALK
 CW = tower_hw(TOWER_CAB) - 0.1          # the cab wall, from the centre
 DOOR = (0.3, 1.1)
 SMOKE_DIR = Vector((0.72, -0.69, 0.0)).normalized()
-MANSION_DIR = Vector((0.95, 0.3, 0.0)).normalized()
+MANSION_DIR = Vector((1.0, 0.03, 0.0)).normalized()
 CAMS = [(C[0] - 2.05, C[1] - 2.05, 2.15), (C[0] + 2.05, C[1] + 2.05, 2.15), (C[0] - 4.6, C[1] + 4.4, 2.3), (C[0] - 4.2, C[1] - 3.9, 2.3)]
 
 
@@ -273,20 +273,20 @@ def height(x, y):
 
 def low_sun(heading, elevation, energy, rgb=(1.0, 0.7, 0.42)):
     """The afternoon sun low in the south-west: long shadows, warm light."""
-    sun = kit.time_light("afternoon", sun_heading=heading, sun_energy=energy,
-                         mist=((6, 6, -20), (700, 700, 140), 0.0012))
+    sun = kit.time_light("afternoon", sun_heading=heading, sun_energy=energy)
     sun.rotation_euler[0] = math.radians(90 - elevation)
     sun.data.color = rgb
     bpy.context.view_layer.update()
     kit._sky((0.86, 0.64, 0.44), (0.3, 0.38, 0.56), 0.8, sun)
+    kit.overcast_sky(brightness=0.8)
     return sun
 
 
-def smoke_column(base, puffs=22, rise=150.0, lean=Vector((40.0, 10.0, 0.0))):
+def smoke_column(base, puffs=30, rise=230.0, lean=Vector((70.0, 18.0, 0.0))):
     """Smoke climbing out of the trees: puffs that rise and swell and loop.
     Returns the pose function for Anim.custom."""
     m, nodes, links, bsdf = reb.nodes_material("Smoke")
-    bsdf.inputs["Base Color"].default_value = (0.16, 0.15, 0.14, 1)
+    bsdf.inputs["Base Color"].default_value = (0.075, 0.078, 0.085, 1)
     bsdf.inputs["Roughness"].default_value = 1.0
     clear = nodes.new("ShaderNodeBsdfTransparent")
     mix = nodes.new("ShaderNodeMixShader")
@@ -321,7 +321,7 @@ def smoke_column(base, puffs=22, rise=150.0, lean=Vector((40.0, 10.0, 0.0))):
         ob = reb.prim("sphere", f"Smoke puff {i}", m, base, (1, 1, 1), segments=12)
         ob.visible_shadow = False
         obs.append(ob)
-    glow = reb.prim("sphere", "Fire glow", reb.mat_emit("Embers", (1.0, 0.35, 0.08), 6), base, (14, 14, 5), segments=10)
+    glow = reb.prim("sphere", "Fire glow", reb.mat_emit("Embers", (1.0, 0.35, 0.08), 2), base, (7, 7, 2), segments=10)
     glow.visible_shadow = False
 
     def pose(k, frames=16):
@@ -335,30 +335,29 @@ def smoke_column(base, puffs=22, rise=150.0, lean=Vector((40.0, 10.0, 0.0))):
     return pose
 
 
-def mansion(at, facing):
-    """The Spencer mansion far down the valley: a dark block with a hip roof,
-    two wings, chimneys, a small tower: a silhouette among the trees."""
-    stone = reb.mat_plain("Mansion stone", (0.09, 0.085, 0.08), 0.9)
-    roof = reb.mat_plain("Mansion roof", (0.05, 0.055, 0.06), 0.6)
-    lit = reb.mat_emit("Mansion window", (1.0, 0.7, 0.4), 1.5)
-    parts = []
-    def block(cx, cy, w, d, h, roof_h):
-        parts.append(reb.prim("cube", "block", stone, (cx, cy, h / 2), (w, d, h)))
-        v = [(cx - w / 2 - 1, cy - d / 2 - 1, h), (cx + w / 2 + 1, cy - d / 2 - 1, h), (cx + w / 2 + 1, cy + d / 2 + 1, h), (cx - w / 2 - 1, cy + d / 2 + 1, h), (cx - w / 4, cy, h + roof_h), (cx + w / 4, cy, h + roof_h)]
-        parts.append(reb.mesh_object("roof", v, [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)], roof, smooth=False))
-    block(0, 0, 44, 16, 14, 8)
-    block(-30, 6, 18, 26, 11, 6)
-    block(30, 6, 18, 26, 11, 6)
-    parts.append(reb.prim("cube", "tower", stone, (8, -4, 12), (7, 7, 24)))
-    parts.append(reb.prim("cone", "spire", roof, (8, -4, 27), (9, 9, 7), segments=4, rot=(0, 0, math.pi / 4)))
-    for x in (-14, -4, 14, -32, 32):
-        parts.append(reb.prim("cube", "chimney", stone, (x, 2, 22), (2, 2, 8)))
-    for x in (-12, 2, 18):
-        parts.append(reb.prim("cube", "window", lit, (x, -8.1, 8), (2.2, 0.3, 3.0)))
-    ob = kit.join("Spencer mansion", parts)
-    ob.location = Vector(at) + Vector((0, 0, 7))
-    ob.rotation_euler = (0, 0, facing)
-    return ob
+# The land the tower looks out on: the hill it stands on falls away into a
+# deep valley, and long wooded ranges roll off into the haze past it.
+EYE = (C[0], C[1], 2.0)
+OUT = Vector((0.97, -0.25, 0.0)).normalized()   # out past the north catwalk, where the smoke is
+# Degrees from OUT, and how high each crest stands there: a spur from either
+# side crossing low in the middle, so the valley opens where she looks.
+RANGES = [
+    {"at": 340, "depth": 230, "roll": 0.8, "rise": [(-120, -6), (-60, -4.5), (-36, -7), (-14, -17), (10, -24), (150, -24)]},
+    {"at": 540, "depth": 340, "roll": 0.8, "rise": [(-120, -22), (12, -21), (30, -13), (52, -6), (90, -4.5), (150, -6)]},
+    {"at": 1080, "depth": 500, "roll": 0.5, "rise": [(-150, -3.5), (-45, -3.2), (-17, -4.4), (6, -7.5), (26, -6.5), (60, -3), (150, -3.5)]},
+    {"at": 2250, "depth": 1000, "roll": 0.7, "rise": [(-150, -0.8), (-20, -1.6), (12, -3.2), (50, -0.8), (150, -1)]},
+    {"at": 4300, "depth": 1700, "roll": 1.0, "rise": 0.3},
+    {"at": 7800, "depth": 2700, "roll": 1.2, "rise": 1.7},
+    {"at": 13000, "depth": 3200, "roll": 1.2, "rise": 2.9},
+]
+SMOKE_AT = Vector((*C, 0.0)) + SMOKE_DIR * 230
+MANSION_AT = Vector((*C, 0.0)) + MANSION_DIR * 860
+
+
+def hill_into_valley(x, y, z):
+    """The kit's land, eased into the tower's own hill near it."""
+    w = max(0.0, min(1.0, (250.0 - math.hypot(x - C[0], y - C[1])) / 190.0))
+    return z + (height(x, y) - 0.3 - z) * w * w * (3 - 2 * w)
 
 
 def flat_join(name, parts):
@@ -386,7 +385,6 @@ def build():
 
     timber = reb.mat_wood("Tower timber", (0.15, 0.13, 0.11))
     glass = reb.mat_glass("Cab glass", (0.6, 0.64, 0.62))
-    rough = reb.mat_surface("Hilltop", [(0.0, (0.07, 0.07, 0.04)), (0.45, (0.15, 0.15, 0.07)), (0.8, (0.22, 0.19, 0.12)), (1.0, (0.28, 0.27, 0.24))], scale=1.2, bump=0.6)
     lino = reb.mat_surface("Cab floor", [(0.0, (0.12, 0.09, 0.06)), (0.6, (0.22, 0.17, 0.11)), (1.0, (0.16, 0.12, 0.08))], scale=5, rough=0.6, bump=0.2)
     brass = reb.mat_metal("Brass", (0.45, 0.33, 0.12), 0.3)
     mapm = reb.mat_surface("Map", [(0.0, (0.55, 0.52, 0.4)), (0.6, (0.42, 0.48, 0.32)), (1.0, (0.6, 0.57, 0.46))], scale=12, bump=0.05)
@@ -566,34 +564,42 @@ def build():
     kit.crow("Crow on the roof", P(0.3, -1.0, 3.25), heading=4.0)
 
     # ---- Below and beyond: the hilltop, the forest, the valley, the smoke, the mansion.
-    reb.terrain("Ground", rough, (C[0] - 40, C[0] + 50), (C[1] - 40, C[1] + 45), height, step=0.8)
+    reb.terrain("Ground", mat("grassed earth"), (C[0] - 70, C[0] + 70), (C[1] - 70, C[1] + 70), height, step=1.0)
+    kit.grass_ground(rng, (C[0] - 22, C[1] - 22, C[0] + 26, C[1] + 22), height, per_m2=9)
     kit.body("Walt far below", (C[0] + 4.7, C[1] + 1.7, GROUND + 0.05), 2.3, pose="front", top=mat("khaki"), bloody=1.2, seed=7)
 
-    def keep_out(x, y):
+    def in_view(x, y):
+        """The lines down the slope to the smoke and to the house."""
         v = Vector((x - C[0], y - C[1], 0.0))
-        # A clear line down the slope to the smoke and to the house.
-        if 0 < v.length < 80 and any(v.normalized().dot(d) > 0.985 for d in (SMOKE_DIR, MANSION_DIR)):
-            return True
+        return 0 < v.length < 45 and any(v.normalized().dot(d) > 0.96 for d in (SMOKE_DIR, MANSION_DIR))
+
+    def clearing(x, y):
         return max(abs(x - C[0] - 3.0), abs(y - C[1] + 0.5)) < 11.5
-    kit.forest(rng, height, keep_out, (C[0] - 40, C[1] - 40, C[0] + 50, C[1] + 45), count=120, spacing=2.0, tall=(13, 20), ferns=10, needles=300, dead=0.12)
-    kit.vista(rng, (C[0] + 10, C[1]), (1.0, -0.25), below=-130.0, far=(330, 395), spread=260)
-    kit.vista(rng, (C[0] - 10, C[1]), (-1.0, 0.3), below=-110.0, far=(250, 390), spread=200)
-    base = Vector(C) .to_3d() + SMOKE_DIR * 230 + Vector((0, 0, -128))
-    smoke = smoke_column(base)
-    mpos = Vector(C).to_3d() + MANSION_DIR * 280 + Vector((0, 0, -131))
-    mansion(mpos, math.atan2(MANSION_DIR.y, MANSION_DIR.x) + math.pi / 2)
-    tv, tf, bases = [], [], []
-    for i in range(60):
-        a = rng.uniform(0, 2 * math.pi)
-        r = rng.uniform(45, 75)
-        p = mpos + Vector((math.cos(a) * r, math.sin(a) * r * 0.7, 0))
-        bases.append((Vector((p.x, p.y, mpos.z - 1)), rng.uniform(18, 26)))
-        reb.box(tv, tf, (p.x, p.y, mpos.z + bases[-1][1] * 0.45), (7, 7, bases[-1][1] * 0.9), rot=a)
-    reb.mesh_object("Trees round the mansion", tv, tf, reb.mat_plain("Far trees", (0.025, 0.04, 0.03), 1.0), smooth=False)
+    # Thick over the whole hill; younger where she looks out, so the crowns
+    # stay under the rail.
+    def off(x, y):
+        return math.hypot(x - C[0], y - C[1])
+    around = (C[0] - 86, C[1] - 86, C[0] + 86, C[1] + 86)
+    kit.spruce_stand(rng, height, lambda x, y: clearing(x, y) or in_view(x, y) or off(x, y) > 40, (C[0] - 40, C[1] - 40, C[0] + 40, C[1] + 40), count=420, spacing=1.9, tall=(12, 18))
+    kit.spruce_stand(rng, height, lambda x, y: clearing(x, y) or not in_view(x, y) or off(x, y) > 40, (C[0] - 10, C[1] - 40, C[0] + 40, C[1] + 30), count=120, spacing=1.7, tall=(6, 10))
+    kit.spruce_stand(rng, height, lambda x, y: not 40 < off(x, y) < 86, around, count=1300, spacing=2.4, tall=(12, 19))
+
+    def no_pine(x, y):
+        if off(x, y) < 84:
+            return True
+        # The scar where the helicopter came down, and the mansion's grounds.
+        return math.hypot(x - SMOKE_AT.x, y - SMOKE_AT.y) < 9 or math.hypot(x - MANSION_AT.x, y - MANSION_AT.y) < 75
+    land = kit.backdrop(EYE, (OUT.x, OUT.y), spread=360, ranges=RANGES, below=-150.0, near=82.0, forest_to=2200.0, trees=110000,
+                        keep_out=no_pine, shape=hill_into_valley, terraces=[(MANSION_AT.x, MANSION_AT.y, 130.0)], mist=30.0, rng=random.Random(47))
+    smoke = smoke_column(Vector((SMOKE_AT.x, SMOKE_AT.y, land(SMOKE_AT.x, SMOKE_AT.y))))
+    # The Spencer mansion, its front turned toward the tower.
+    kit.spencer_mansion((MANSION_AT.x, MANSION_AT.y, land(MANSION_AT.x, MANSION_AT.y) - 0.5), heading=math.atan2(-MANSION_DIR.x, MANSION_DIR.y), scale=1.15, lit=2, far=True)
 
     # ---- Light: the low sun through the west glass; the sky over the valley.
     low_sun(232, 21, 5.5)
-    reb.point("Cab fill", P(0, 0, 2.0), 6, (1.0, 0.85, 0.7), 0.6)
+    # Neither mirrored in the glass nor seen through it, where it showed as a pale disc.
+    fill = reb.point("Cab fill", P(0, 0, 2.0), 6, (1.0, 0.85, 0.7), 0.6)
+    fill.visible_glossy = fill.visible_transmission = fill.visible_camera = False
 
     anim = kit.Anim(16)
     anim.custom(lambda k: smoke(k))
