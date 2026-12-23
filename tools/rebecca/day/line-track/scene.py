@@ -200,8 +200,7 @@ def build():
     # ---- Ground: the mown strip, the track, the ruts.
     reb.terrain("Ground", mat("grassed earth"), (-46, 68), (-44, 62), height, step=0.5)
     on_track = kit.dirt_path("Track", [(SWITCH[1] - 0.2, 6.65), (5.0, 7.0), (12.0, 6.9), (GATE_X + 0.5, 7.0)], height, width=1.9)
-    for dy in (-0.55, 0.55):
-        kit.path_strip("Rut", rut, [(3.0, 7.0 + dy), (12.0, 6.9 + dy), (GATE_X, 7.0 + dy)], height, width=0.13, wobble=0.2, lift=0.02)
+    kit.ruts("Ruts", [(3.0, 7.0), (12.0, 6.9), (GATE_X, 7.0)], height, gauge=1.05, width=0.2, m=rut, seed=2.0)
 
     # ---- The switch house and the generator hut at the west end.
     sx0, sx1, sy0, sy1 = SWITCH

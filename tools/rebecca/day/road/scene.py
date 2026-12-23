@@ -86,7 +86,7 @@ def height(x, y):
 def dust(rng, area, count, z=(0.4, 2.8), name="Dust"):
     """Motes hanging in the sun: tiny specks in one mesh, which drift. None
     within 4 m of a camera, where they would turn into blobs."""
-    m = reb.mat_emit(f"{name} motes", (1.0, 0.82, 0.55), 0.8)
+    m = reb.mat_emit("Dust motes", (1.0, 0.82, 0.55), 0.8)   # she walks through it (reb.SOFT_NAMES)
     v, f = [], []
     for _ in range(count * 3):
         if len(f) >= count * 4:
