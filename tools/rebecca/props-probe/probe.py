@@ -1,6 +1,7 @@
 """Measure where a day scene's props land, without rendering.
 
-Run in Blender from a folder holding kit.py, reb.py and <slug>/scene.py:
+Run in Blender from a folder holding kit.py, reb.py, huey.py and
+<slug>/scene.py:
 
     blender -b --factory-startup --python probe.py -- <slug>
 
