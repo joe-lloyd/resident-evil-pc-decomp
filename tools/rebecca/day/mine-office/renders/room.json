@@ -248,7 +248,7 @@
     "x0": 4335,
     "z0": 1700,
     "x1": 5100,
-    "z1": 3145
+    "z1": 3655
    },
    "text": "A map of the workings. The adit, the junction with the pump,\nthe lift up to the top. The old gallery is marked FLOODED.\nThere's a bloody thumbprint on it."
   },
@@ -256,8 +256,8 @@
    "zone": {
     "x0": 5100,
     "z0": 1700,
-    "x1": 6120,
-    "z1": 3145
+    "x1": 5950,
+    "z1": 3655
    },
    "text": "An old miner's helmet with a carbide lamp on it."
   },
@@ -281,7 +281,7 @@
   },
   {
    "zone": {
-    "x0": 6460,
+    "x0": 6035,
     "z0": 2040,
     "x1": 7820,
     "z1": 3315
@@ -303,7 +303,7 @@
    "x0": 3485,
    "z0": 1700,
    "x1": 4335,
-   "z1": 4250
+   "z1": 3570
   },
   "box": {
    "x0": 5780,

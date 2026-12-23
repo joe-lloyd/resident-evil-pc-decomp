@@ -18,7 +18,7 @@ import { Key, type GameLink } from '../link.ts';
 import { blocked, loadShapes, type Shape } from '../room-map.ts';
 import { settle } from '../flows.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
-import { inQuad, type Quad } from '../../rebecca/day/camera-zones.ts';
+import { inQuad, type Quad } from '../../rebecca/day/quads.ts';
 
 type Trigger = { from: number; to: number; quad: Quad };
 

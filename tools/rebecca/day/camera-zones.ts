@@ -15,24 +15,27 @@
 // site's area, pulled back GAP / 2 from them, is a convex polygon: the
 // trigger quads. Once triggered, a camera holds until she is GAP / 2 past
 // the border, inside the next camera's trigger.
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { autoFloors, badness, floorCells, cameraDepths, type FloorScene, type Rect } from './floors.ts';
-import { dayRooms } from './rooms.ts';
+//
+// A share of the floor does not say how a room plays, so the fit is then
+// walked (room-walks.ts): its borders are nudged, and a camera given a
+// rectangle of its own where they cannot reach (patches.ts), for as long as
+// that loses her on fewer frames. Slow, so a room keeps what came of it
+// (cuts.ts), which is also where a room's zones are asked for.
+import { badness, floorCells, type FloorScene, type Rect } from './floors.ts';
+import { IN_VIEW } from './hiding-spots.ts';
+import { drawn, frameOf, type Layout, type Zones } from './layout.ts';
+import { boxOf, fitted, grown, holdsPoint } from './patches.ts';
+import type { Point } from './quads.ts';
+import { tollOf, walkToll, type Cut, type Step, type Walk } from './room-walks.ts';
+import { copy, holds, mostWanted, nudged, score, side, splitOff, triggersOf, worstHeld, type Site } from './sites.ts';
 
-export type Point = readonly [number, number];
 /** A fixed area needs this view of a prop even if other cameras also show the player. */
 type CameraArea = Rect & { readonly fixed?: boolean };
 export type CameraFloor = readonly (CameraArea | readonly CameraArea[])[];
-/** Corners clockwise seen from above with Z up, as the engine's test reads them (Room.cpp is_entity_in_switch_zone). */
-export type Quad = readonly [Point, Point, Point, Point];
 
 /** Dead band between the triggers either side of a border, in game units. */
 export const GAP = 400;
 const CELL = 425;
-/** Triggers reach past the floor's edge, so the edge is covered whatever the walls. */
-const OVERHANG = 3000;
 /** A camera shows her well enough at badness up to this (floors.ts: 0 is centred, whole and in plain view; 1.5 is a screen corner). */
 const GOOD = 1.2;
 /** Or, where no camera is that good, within this of the best one. */
@@ -110,22 +113,8 @@ interface Cell {
   /** Cameras that show her well here. */
   ok: boolean[];
   best: number;
-}
-
-interface Site {
-  camera: number;
-  /** Score a*u + b*v + d over u = (x - cx) / s, v = (z - cz) / s. */
-  w: [number, number, number];
-}
-
-export interface RoomZones {
-  /** Trigger quads per camera: standing in one cuts to that camera. */
-  zones: Quad[][];
-  /** Whether camera `cam` can be the one on screen with her at (x, z): its trigger, or the gap round it. */
-  holds: (cam: number, x: number, z: number) => boolean;
-  /** Cells where the camera she can end up with does not show her well, with the camera. */
-  misses: { x: number; z: number; camera: number }[];
-  cells: number;
+  /** A hand-drawn floor needs its own camera here. */
+  fixed: boolean;
 }
 
 export function cellsOf(scene: FloorScene, depths: readonly (Float32Array | undefined)[], prefer?: CameraFloor): { cells: Cell[]; cols: number; rows: number; at: (Cell | undefined)[] } {
@@ -146,7 +135,7 @@ export function cellsOf(scene: FloorScene, depths: readonly (Float32Array | unde
       const given = areas?.find(({ rect: r }) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1);
       const best = given?.camera ?? (smooth.cam[j * cols + i]! >= 0 ? smooth.cam[j * cols + i]! : bad.indexOf(Math.min(...bad)));
       const limit = Math.max(GOOD, Math.min(...bad) + SLACK);
-      const cell = { x, z, ok: bad.map((b, c) => c === best || (!given?.rect.fixed && b <= limit)), best };
+      const cell = { x, z, ok: bad.map((b, c) => c === best || (!given?.rect.fixed && b <= limit)), best, fixed: !!given?.rect.fixed };
       cells.push(cell);
       at[j * cols + i] = cell;
     }
@@ -194,131 +183,56 @@ function sitesOf(scene: FloorScene, grid: ReturnType<typeof cellsOf>, norm: (x: 
   return sites;
 }
 
-const score = (s: Site, u: number, v: number) => s.w[0] * u + s.w[1] * v + s.w[2];
-/** Signed distance in normalised units from the k|j border, positive on k's side. */
-function side(k: Site, j: Site, u: number, v: number): number {
-  const g = Math.hypot(k.w[0] - j.w[0], k.w[1] - j.w[1]) || 1e-9;
-  return (score(k, u, v) - score(j, u, v)) / g;
+export interface ZoneAsk {
+  /** A hand-drawn camera floor (rooms.ts cameraFloor), which picks the camera where several would do. */
+  readonly prefer?: CameraFloor;
+  readonly gap?: number;
 }
 
-/** Whether camera `cam`'s site k holds at (u, v): no other camera's site is `gap` past its border with k. */
-const holds = (sites: Site[], k: Site, u: number, v: number, gap: number) => sites.every((j) => j.camera === k.camera || side(k, j, u, v) >= -gap);
-
-function clip(poly: Point[], a: number, b: number, c: number): Point[] {
-  // Keep a*x + b*z >= c.
-  const out: Point[] = [];
-  for (let i = 0; i < poly.length; i++) {
-    const p = poly[i]!;
-    const q = poly[(i + 1) % poly.length]!;
-    const fp = a * p[0] + b * p[1] - c;
-    const fq = a * q[0] + b * q[1] - c;
-    if (fp >= 0) out.push(p);
-    if ((fp >= 0) !== (fq >= 0)) {
-      const t = fp / (fp - fq);
-      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
-    }
-  }
-  return out;
+/** How her walks through a room and her standing anywhere in it look. */
+export interface Walked {
+  readonly walks: readonly Walk[];
+  /** Undefined where she cannot get to. */
+  readonly stand: (at: Point) => Step | undefined;
+  /** Spots she has to be in view at: where a door puts her, and where a camera has lost her before (hiding-spots.ts). */
+  readonly watched: readonly Step[];
 }
 
-const area = (poly: readonly Point[]) => {
-  let a = 0;
-  for (let i = 0; i < poly.length; i++) {
-    const p = poly[i]!;
-    const q = poly[(i + 1) % poly.length]!;
-    a += p[0] * q[1] - q[0] * p[1];
-  }
-  return Math.abs(a) / 2;
-};
-
-function hull(pts: readonly Point[]): Point[] {
-  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const turn = (o: Point, a: Point, b: Point) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const half = (list: Point[]) => {
-    const out: Point[] = [];
-    for (const q of list) {
-      while (out.length >= 2 && turn(out[out.length - 2]!, out[out.length - 1]!, q) <= 0) out.pop();
-      out.push(q);
-    }
-    return out.slice(0, -1);
-  };
-  return [...half(p), ...half(p.reverse())];
+export interface RoomZones extends Zones {
+  readonly layout: Layout;
+  /** Cells where the camera she can end up with does not show her well, with the camera. */
+  readonly misses: readonly { x: number; z: number; camera: number }[];
+  /** This layout with its borders moved, and patches added, to where walking the room loses her least. */
+  readonly moved: (walked: Walked) => Layout;
 }
 
-/** A camera's pieces, side by side, merged wherever two make one convex polygon. */
-function mergeConvex(list: Point[][]): Point[][] {
-  const out = [...list];
-  for (let merged = true; merged; ) {
-    merged = false;
-    for (let i = 0; i < out.length && !merged; i++) {
-      for (let j = i + 1; j < out.length && !merged; j++) {
-        const h = hull([...out[i]!, ...out[j]!]);
-        if (area(h) <= (area(out[i]!) + area(out[j]!)) * 1.002 + 1) {
-          out.splice(j, 1);
-          out[i] = h;
-          merged = true;
-        }
-      }
-    }
-  }
-  return out;
-}
+/** What a frame of a walk that loses her counts against a cell of floor that does, as shares of each. */
+const WALK_WORTH = 2;
+/** What a camera that shows her poorly costs a cell, against one that loses her. */
+const POORLY = 0.3;
+/** How much more of the floor may lose her for the walks' sake, and how hard more than that is priced. */
+const FLOOR_SPARE = 0.003;
+const FLOOR_PRICE = 10;
+/** What losing her at a spot she has to be in view at costs, against all of the floor. */
+const WATCHED_PRICE = 0.02;
+/** The share of its fitted floor each camera keeps, and what losing more than that costs against all of the floor: a view nothing cuts to is a view nobody sees. */
+const KEEPS = 0.35;
+const VIEW_PRICE = 3;
+const NUDGE_ROUNDS = 2500;
+/** Patches tried where walking the room still loses her, and what each has to save to stay. */
+const PATCHES_TRIED = 16;
+const PATCH_ROUNDS = 500;
+const PATCH_WORTH = 0.002;
 
-/** A convex polygon as quads fanned from its first corner, clockwise with Z up; a last triangle repeats its far corner. */
-export function quadsOf(poly: readonly Point[]): Quad[] {
-  let pts = poly.map(([x, z]) => [Math.round(x), Math.round(z)] as Point);
-  pts = pts.filter((p, i) => {
-    const q = pts[(i + 1) % pts.length]!;
-    return p[0] !== q[0] || p[1] !== q[1];
-  });
-  // Corners on a straight line between their neighbours, which clipping leaves, only cost quads.
-  pts = pts.filter((p, i) => {
-    const a = pts[(i + pts.length - 1) % pts.length]!;
-    const b = pts[(i + 1) % pts.length]!;
-    const cross = (p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0]);
-    return Math.abs(cross) > Math.hypot(b[0] - a[0], b[1] - a[1]) * 2;
-  });
-  if (pts.length < 3) return [];
-  let area = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i]!;
-    const q = pts[(i + 1) % pts.length]!;
-    area += p[0] * q[1] - q[0] * p[1];
-  }
-  if (Math.abs(area) < 2) return [];
-  if (area > 0) pts.reverse();
-  const quads: Quad[] = [];
-  for (let i = 1; i + 1 < pts.length; i += 2) {
-    const c = pts[i + 2] ?? pts[i + 1]!;
-    quads.push([pts[0]!, pts[i]!, pts[i + 1]!, c]);
-  }
-  return quads;
-}
+/** No camera on screen yet, so a trigger is any camera's. */
+const NONE = -1;
 
-/** The engine's own test of a point against a zone quad (Room.cpp is_entity_in_switch_zone), for the checks. */
-export function inQuad(q: Quad, x: number, z: number): boolean {
-  const [p0, p1, p2, p3] = q;
-  const dx = x - p0[0];
-  const dz = z - p0[1];
-  if ((p1[0] - p0[0]) * dz > (p1[1] - p0[1]) * dx) return false;
-  if ((p3[0] - p0[0]) * dz < (p3[1] - p0[1]) * dx) return false;
-  const dx2 = x - p2[0];
-  const dz2 = z - p2[1];
-  if ((p1[0] - p2[0]) * dz2 < (p1[1] - p2[1]) * dx2) return false;
-  if ((p3[0] - p2[0]) * dz2 > (p3[1] - p2[1]) * dx2) return false;
-  return true;
-}
+/** A layout under trial; its gap is the room's. */
+type Tried = Omit<Layout, 'gap'>;
 
-/**
- * The room's trigger quads. `prefer` is a hand-drawn camera floor
- * (rooms.ts cameraFloor), which picks the camera where several would do.
- */
-export function roomZones(scene: FloorScene, depths: readonly (Float32Array | undefined)[], prefer?: CameraFloor, gapUnits = GAP): RoomZones {
-  const { bounds } = scene;
-  const cx = (bounds.x0 + bounds.x1) / 2;
-  const cz = (bounds.z0 + bounds.z1) / 2;
-  const s = Math.max(bounds.x1 - bounds.x0, bounds.z1 - bounds.z0) / 2 || 1;
-  const norm = (x: number, z: number): [number, number] => [(x - cx) / s, (z - cz) / s];
+/** The room's trigger quads. */
+export function roomZones(scene: FloorScene, depths: readonly (Float32Array | undefined)[], { prefer, gap: gapUnits = GAP }: ZoneAsk = {}): RoomZones {
+  const { s, norm } = frameOf(scene);
   const grid = cellsOf(scene, depths, prefer);
   const sites = sitesOf(scene, grid, norm);
   const gap = gapUnits / s;
@@ -362,117 +276,113 @@ export function roomZones(scene: FloorScene, depths: readonly (Float32Array | un
   // lost, give the camera that shows that spot best an area of its own there,
   // and fit again. Each one is a quad or two more; one that does not help
   // is taken back out.
-  let kept = { sites: sites.map((k) => ({ camera: k.camera, w: [...k.w] as Site['w'] })), lost: missed().length };
+  let kept = { sites: copy(sites), lost: missed().length };
   for (let added = 0; added < MAX_ADDED && kept.lost > cells.length * ENOUGH; added++) {
     const cluster = biggestCluster(missed());
-    const votes = new Map<number, number>();
-    for (const c of cluster) votes.set(c.best, (votes.get(c.best) ?? 0) + 1);
-    const camera = [...votes].sort((a, b) => b[1] - a[1])[0]![0];
-    const u = cluster.reduce((a, c) => a + c.uv[0], 0) / cluster.length;
-    const v = cluster.reduce((a, c) => a + c.uv[1], 0) / cluster.length;
-    const top = sites.reduce((a, k) => (score(k, u, v) > score(a, u, v) ? k : a));
-    // Start as the site that wins there, but ahead of it beyond a line that
-    // cuts the spot off from the rest of that site's floor.
-    const rest = cells.filter((c) => score(top, c.uv[0], c.uv[1]) >= Math.max(...sites.map((k) => score(k, c.uv[0], c.uv[1]))) && !cluster.includes(c));
-    const ru = rest.length ? rest.reduce((a, c) => a + c.uv[0], 0) / rest.length : u - 1;
-    const rv = rest.length ? rest.reduce((a, c) => a + c.uv[1], 0) / rest.length : v;
-    const nl = Math.hypot(u - ru, v - rv) || 1;
-    const [nu, nv] = [(u - ru) / nl, (v - rv) / nl];
-    const edge = Math.min(...cluster.map((c) => nu * c.uv[0] + nv * c.uv[1]));
-    sites.push({ camera, w: [top.w[0] + nu, top.w[1] + nv, top.w[2] - edge] });
+    sites.push(splitOff(sites, mostWanted(cluster), cluster, cells));
     fit();
     const lost = missed().length;
-    if (lost < kept.lost) kept = { sites: sites.map((k) => ({ camera: k.camera, w: [...k.w] as Site['w'] })), lost };
-    else sites.splice(0, sites.length, ...kept.sites.map((k) => ({ camera: k.camera, w: [...k.w] as Site['w'] })));
+    if (lost < kept.lost) kept = { sites: copy(sites), lost };
+    else sites.splice(0, sites.length, ...copy(kept.sites));
   }
 
   // Fewer pieces, fewer quads: drop each piece the fit does as well without.
-  const snapshot = () => sites.map((k) => ({ camera: k.camera, w: [...k.w] as Site['w'] }));
   for (let i = sites.length - 1; i >= 0; i--) {
     const k = sites[i]!;
     if (sites.filter((j) => j.camera === k.camera).length < 2) continue;
     sites.splice(i, 1);
     fit();
     const lost = missed().length;
-    if (lost <= kept.lost + cells.length * PRUNE_COST) kept = { sites: snapshot(), lost: Math.min(lost, kept.lost) };
-    else sites.splice(0, sites.length, ...kept.sites.map((j) => ({ camera: j.camera, w: [...j.w] as Site['w'] })));
+    if (lost <= kept.lost + cells.length * PRUNE_COST) kept = { sites: copy(sites), lost: Math.min(lost, kept.lost) };
+    else sites.splice(0, sites.length, ...copy(kept.sites));
   }
 
-  // Each site's trigger: the floor's box, pulled back GAP / 2 from every border with another camera.
-  const box: Point[] = [
-    [Math.max(0, bounds.x0 - OVERHANG), Math.max(0, bounds.z0 - OVERHANG)],
-    [Math.max(0, bounds.x0 - OVERHANG), bounds.z1 + OVERHANG],
-    [bounds.x1 + OVERHANG, bounds.z1 + OVERHANG],
-    [bounds.x1 + OVERHANG, Math.max(0, bounds.z0 - OVERHANG)],
-  ];
-  const polys: Point[][][] = scene.cameras.map(() => []);
-  for (const k of sites) {
-    let poly = box;
-    for (const j of sites) {
-      if (j === k) continue;
-      // side(k, j) >= gap / 2 in game units, or >= 0 against the camera's own other sites: a*x + b*z >= c.
-      const da = k.w[0] - j.w[0];
-      const db = k.w[1] - j.w[1];
-      const dd = k.w[2] - j.w[2];
-      const g = Math.hypot(da, db) || 1e-9;
-      poly = clip(poly, da / s, db / s, (da * cx + db * cz) / s - dd + (j.camera === k.camera ? 0 : (g * gap) / 2));
-      if (poly.length < 3) break;
+  const moved = ({ walks, stand, watched }: Walked): Layout => {
+    const floor = cells.flatMap((c) => {
+      const step = stand([c.x, c.z]);
+      if (!step) return [];
+      const { bad, loses } = step;
+      const pain = loses.map((_, cam) => (c.fixed ? Number(cam !== c.best) : loses[cam] ? 1 : c.ok[cam] ? 0 : POORLY));
+      return [{ ...c, at: step.at, best: c.fixed ? c.best : bad.indexOf(Math.min(...bad)), pain }];
+    });
+    const spots = watched.map(({ at, bad }) => {
+      const best = Math.min(...bad);
+      return { at, uv: norm(...at), pain: bad.map((b) => Number(b >= IN_VIEW && best < IN_VIEW)) };
+    });
+    const placed = new Map<Pick<Step, 'at'>, readonly [number, number]>([...walks.flatMap((w) => w.out).map((step) => [step, norm(...step.at)] as const), ...floor.map((c) => [c, c.uv] as const)]);
+    const cutBy = ({ sites, patches }: Tried): Cut => {
+      const trigger = triggersOf(sites, gap / 2);
+      const rings = patches.map((p) => ({ ...p, ring: grown(p.area, gapUnits) }));
+      return (camera, step) => {
+        for (const p of rings) if (holdsPoint(p.ring, step.at)) return holdsPoint(p.area, step.at) ? p.camera : camera;
+        const [u, v] = placed.get(step) ?? norm(...step.at);
+        return trigger(camera, u, v) ?? camera;
+      };
+    };
+    const painOf = ({ sites, patches }: Tried) => {
+      const worst = worstHeld(sites, gap / 2);
+      const rings = patches.map((p) => ({ ...p, ring: grown(p.area, gapUnits) }));
+      return (c: Pick<(typeof floor)[number], 'at' | 'pain'> & { uv: readonly [number, number] }) => {
+        const on = rings.find((p) => holdsPoint(p.ring, c.at));
+        const own = on ? c.pain[on.camera]! : 0;
+        return on && holdsPoint(on.area, c.at) ? own : Math.max(own, worst(c.pain, ...c.uv));
+      };
+    };
+    const lostFloor = (tried: Tried) => {
+      const pain = painOf(tried);
+      let sum = 0;
+      for (const c of floor) sum += pain(c);
+      return sum / floor.length;
+    };
+    /** Each camera's share of the floor: the cells whose trigger is its own. */
+    const shares = (tried: Tried) => {
+      const cut = cutBy(tried);
+      const cells = scene.cameras.map(() => 0);
+      for (const c of floor) {
+        const camera = cut(NONE, c);
+        if (camera !== NONE) cells[camera]!++;
+      }
+      return cells.map((n) => n / floor.length);
+    };
+    const fair = shares({ sites, patches: [] }).map((n) => n * KEEPS);
+    const spare = lostFloor({ sites, patches: [] }) + FLOOR_SPARE;
+    const cost = (tried: Tried) => {
+      const share = lostFloor(tried);
+      const pain = painOf(tried);
+      const hidden = spots.reduce((n, c) => n + pain(c), 0);
+      const shut = shares(tried).reduce((n, own, camera) => n + Math.max(0, fair[camera]! - own), 0);
+      return share + Math.max(0, share - spare) * FLOOR_PRICE + hidden * WATCHED_PRICE + shut * VIEW_PRICE + WALK_WORTH * tollOf(walkToll(cutBy(tried), walks));
+    };
+    const lostSpots = (tried: Tried) => {
+      const pain = painOf(tried);
+      const spots: { x: number; z: number; best: number }[] = floor.filter((c) => pain(c) === 1);
+      walkToll(cutBy(tried), walks, ({ at: [x, z], bad }) => spots.push({ x, z, best: bad.indexOf(Math.min(...bad)) }));
+      return spots;
+    };
+    const nudge = nudged(sites, NUDGE_ROUNDS, (tried) => cost({ sites: tried, patches: [] }));
+    let now: { layout: Tried; cost: number } = { layout: { sites: nudge.sites, patches: [] }, cost: nudge.cost };
+    const hopeless = new Set<string>();
+    const name = (c: { x: number; z: number }) => `${c.x},${c.z}`;
+    for (let round = 0; round < PATCHES_TRIED; round++) {
+      const cluster = biggestCluster(lostSpots(now.layout).filter((c) => !hopeless.has(name(c))));
+      if (!cluster.length) break;
+      const { sites: under, patches } = now.layout;
+      const start = { camera: mostWanted(cluster), area: boxOf(cluster, CELL / 2) };
+      const tried = fitted(start, patches, 2 * gapUnits, PATCH_ROUNDS, (p) => cost({ sites: under, patches: [...patches, p] }));
+      if (tried.cost <= now.cost - PATCH_WORTH) now = { layout: { sites: under, patches: [...patches, tried.patch] }, cost: tried.cost };
+      else for (const c of cluster) hopeless.add(name(c));
     }
-    if (poly.length >= 3) polys[k.camera]!.push(poly);
-  }
-  const zones: Quad[][] = polys.map((list) => mergeConvex(list).flatMap(quadsOf));
+    const { patches } = now.layout;
+    if (!patches.length) return { gap: gapUnits, ...now.layout };
+    return { gap: gapUnits, patches, sites: nudged(now.layout.sites, NUDGE_ROUNDS, (tried) => cost({ sites: tried, patches })).sites };
+  };
 
   // What she gets: from any camera, the ones she can still be on at a cell
   // are those whose trigger she last crossed and has not left the hold of.
-  const misses: RoomZones['misses'] = [];
-  for (const c of cells) {
-    for (const k of sites) {
-      if (!c.ok[k.camera] && holds(sites, k, c.uv[0], c.uv[1], gap / 2)) {
-        misses.push({ x: c.x, z: c.z, camera: k.camera });
-        break;
-      }
-    }
-  }
-  const holdsAt = (cam: number, x: number, z: number) => {
-    const [u, v] = norm(x, z);
-    return sites.some((k) => k.camera === cam && holds(sites, k, u, v, gap / 2));
-  };
-  return { zones, holds: holdsAt, misses, cells: cells.length };
-}
-
-/** What a room asks of its cameras (room.ts DayRoom). */
-export interface CameraSpec {
-  readonly cameraFloor: CameraFloor | 'auto';
-  readonly cameraHints?: CameraFloor;
-  readonly cameraGap?: number;
-}
-
-/** A room's zones as its spec asks: its own floor, or the automatic one with its hints. */
-export function specZones(spec: CameraSpec, scene: FloorScene, depths: readonly (Float32Array | undefined)[]): RoomZones {
-  return roomZones(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor, spec.cameraGap);
-}
-
-// node tools/rebecca/day/camera-zones.ts [slug ...]: every room's zones, quads per camera and where they lose her.
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const want = process.argv.slice(2);
-  let quads = 0;
-  let cams = 0;
-  for (const spec of dayRooms.filter((r) => !want.length || want.includes(r.slug))) {
-    const renders = path.join(path.dirname(fileURLToPath(import.meta.url)), spec.slug, 'renders');
-    const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8')) as FloorScene & { voids?: Rect[] };
-    const scene: FloorScene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-    const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
-    const z = specZones(spec, scene, depths);
-    quads += z.zones.flat().length;
-    cams += z.zones.length;
-    const pct = ((100 * z.misses.length) / Math.max(1, z.cells)).toFixed(1);
-    // The old switch table: the rectangles' own camera, wherever she is, from either side.
-    const floors = spec.cameraFloor === 'auto' ? autoFloors(scene, depths) : spec.cameraFloor;
-    const { cells } = cellsOf(scene, depths, spec.cameraFloor === 'auto' ? spec.cameraHints : spec.cameraFloor);
-    const owner = (x: number, z: number) => floors.findIndex((f) => [f].flat().some((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1));
-    const old = cells.filter((c) => { const o = owner(c.x, c.z); return o >= 0 && !c.ok[o]; }).length;
-    const rects = floors.map((f) => [f].flat().length);
-    console.log(`${spec.slug.padEnd(14)} quads ${z.zones.map((q) => q.length).join('/').padEnd(14)} rects ${rects.join('/').padEnd(18)} shown badly: ${pct}% (rects ${((100 * old) / Math.max(1, cells.length)).toFixed(1)}%)`);
-  }
-  console.log(`${(quads / Math.max(1, cams)).toFixed(1)} quads per camera`);
+  const misses = cells.flatMap((c) => {
+    const k = sites.find((k) => !c.ok[k.camera] && holds(sites, k, c.uv[0], c.uv[1], gap / 2));
+    return k ? [{ x: c.x, z: c.z, camera: k.camera }] : [];
+  });
+  const layout: Layout = { gap: gapUnits, sites, patches: [] };
+  return { ...drawn(scene, layout), layout, misses, moved };
 }

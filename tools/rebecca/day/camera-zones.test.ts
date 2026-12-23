@@ -4,8 +4,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { badness, cameraDepths, type FloorScene, type Rect } from './floors.ts';
-import { GAP, inQuad, quadsOf, roomZones, specZones, type Quad } from './camera-zones.ts';
+import { GAP, roomZones } from './camera-zones.ts';
+import { cutOf, keptCuts, specZones, type Cuts } from './cuts.ts';
+import type { Zones } from './layout.ts';
+import { HIDING_SPOTS, IN_VIEW } from './hiding-spots.ts';
+import { around } from './patches.ts';
+import { inQuad, quadsOf, type Quad } from './quads.ts';
+import { nextCamera } from './room-walks.ts';
 import { dayRooms } from './rooms.ts';
+import type { RoomJson } from './walkable.ts';
 
 // A long room, a camera at each end looking in: each shows the half nearest it.
 const scene: FloorScene = {
@@ -17,15 +24,10 @@ const scene: FloorScene = {
   bounds: { x0: 0, z0: 0, x1: 20000, z1: 8000 },
 };
 
-/** What check_camera_switch does each frame (Room.cpp): the first trigger of the live camera's group she stands in cuts to its camera. */
-function walk(zones: readonly (readonly Quad[])[], camera: number, path: readonly [number, number][]): number[] {
-  const seen: number[] = [];
-  for (const [x, z] of path) {
-    const to = zones.findIndex((quads, c) => c !== camera && quads.some((q) => inQuad(q, x, z)));
-    if (to >= 0) camera = to;
-    seen.push(camera);
-  }
-  return seen;
+/** The camera on screen at each point of a path walked with `camera` live. */
+function walk(cuts: Zones & Partial<Cuts>, camera: number, path: readonly (readonly [number, number])[]): number[] {
+  const cut = cutOf({ arrivals: [], ...cuts });
+  return path.map((at, i) => (camera = nextCamera(cut, camera, { at }, i ? { at: path[i - 1]!, frames: 1 } : undefined)));
 }
 
 test('quads come out clockwise with Z up, the way the engine tests them', () => {
@@ -47,7 +49,7 @@ test('a two-camera room gets one quad a camera, each showing her', () => {
 test('the booth cuts from the phone to the box before she can open it', () => {
   const booth = JSON.parse(readFileSync(new URL('./booth/renders/room.json', import.meta.url), 'utf8')) as FloorScene;
   const floor = dayRooms.find((r) => r.slug === 'booth')!.cameraFloor;
-  const { zones } = roomZones(booth, [], floor === 'auto' ? undefined : floor);
+  const zones = roomZones(booth, [], { prefer: floor === 'auto' ? undefined : floor });
   const door: [number, number] = [5185, 4930];
   const phone: [number, number] = [6250, 4590];
   const box: [number, number] = [5143, 3396];
@@ -55,7 +57,7 @@ test('the booth cuts from the phone to the box before she can open it', () => {
 });
 
 test('a step back and forth at the border does not flip the camera', () => {
-  const { zones } = roomZones(scene, [undefined, undefined]);
+  const zones = roomZones(scene, [undefined, undefined]);
   // Walk east from camera 0's end until the camera cuts, then sway either side of that spot.
   const east: [number, number][] = [];
   for (let x = 1000; x <= 19000; x += 50) east.push([x, 4000]);
@@ -72,49 +74,76 @@ test('a step back and forth at the border does not flip the camera', () => {
   assert.ok(cut - cutBack >= GAP - 50, `the two cuts are ${cut - cutBack} apart`);
 });
 
-/**
- * Spots where the tagged props are clear but a wall, cliff, tank or trunk hid
- * her from the camera that used to hold there, and spots no camera showed her
- * on until a view was added for them (seen.ts, camera-search.ts).
- */
-const HIDING_SPOTS: readonly (readonly [slug: string, points: readonly (readonly [number, number])[]])[] = [
-  ['platform', [[18335, 3915], [24710, 3875], [26135, 8940], [25500, 6000], [24500, 10000]]],
-  ['depot', [[4900, 6900], [8295, 11025], [12945, 11025], [15615, 8065], [13940, 9690]]],
-  ['logging-road', [[4675, 12665], [17425, 16745], [7055, 10115], [28475, 17255]]],
-  ['mess', [[9775, 4845]]],
-  ['sawmill', [[19465, 9775], [20315, 12155], [6500, 9840]]],
-  ['tower-foot', [[15385, 15215], [30175, 11305], [6545, 9265], [30005, 13345]]],
-  ['tower-stairs', [[6262, 9832], [11532, 8472], [9492, 5922]]],
-  ['tower-top', [[9265, 5525], [5525, 9435], [15045, 10285]]],
-  ['quarry', [[14025, 7735], [20315, 11305], [14025, 4335]]],
-  ['mine-entrance', [[19380, 4845]]],
-  ['summit-trail', [[3315, 13005], [14365, 13175], [10625, 3825], [28985, 14195]]],
-  ['mast', [[20655, 11815], [16575, 11985], [19465, 5185], [22865, 21675]]],
-  ['lower-yard', [[18020, 4845], [13770, 11305]]],
-  ['crash', [[26095, 9775], [13005, 9775]]],
-  ['estate-wall', [[26095, 21420]]],
-  ['kennels', [[9095, 16065], [8925, 18785], [7565, 21165], [7395, 13005], [24565, 17255]]],
-  ['yard', [[20995, 14365], [4335, 14195], [7990, 18090], [7650, 18600], [7990, 19110]]],
-  ['road', [[28645, 9775]]],
-  ['east-path', [[26775, 7395], [5355, 11815]]],
-  ['den', [[7905, 15555], [23375, 9265]]],
-  ['camp-yard', [[10795, 25075], [11815, 16405]]],
-  ['pond', [[6715, 3995], [9860, 6460]]],
-  ['crawl', [[3740, 8840], [12155, 7225], [12155, 5695]]],
-  ['cellar', [[14705, 5865], [9605, 3655]]],
+test('a rectangle cut out of an area leaves the rest of it, and an area it misses alone', () => {
+  const area = [[0, 0], [0, 1000], [1000, 1000], [1000, 0]] as const;
+  const covers = (pieces: readonly Quad[], x: number, z: number) => pieces.some((q) => inQuad(q, x, z));
+  const pieces = around(area, { x0: 400, z0: 400, x1: 600, z1: 600 }).flatMap(quadsOf);
+  assert.deepEqual([[500, 500], [100, 500], [900, 500], [500, 100], [500, 900]].map(([x, z]) => covers(pieces, x!, z!)), [false, true, true, true, true]);
+  assert.equal(around(area, { x0: 2000, z0: 0, x1: 3000, z1: 1000 }).length, 1);
+});
+
+test('every room keeps the zones its scene, its doors and the fitter give today (day/cuts.ts --write)', () => {
+  const stale = dayRooms.filter((spec) => {
+    const renders = fileURLToPath(new URL(`./${spec.slug}/renders/`, import.meta.url));
+    const room = JSON.parse(readFileSync(renders + 'room.json', 'utf8')) as RoomJson & FloorScene;
+    return !keptCuts(spec, { ...room, walls: [...room.walls, ...(room.voids ?? [])] }, renders);
+  });
+  assert.deepEqual(stale.map((r) => r.slug), []);
+});
+
+test('every trigger corner is a whole number of game units, as a room file holds them', () => {
+  const corners = dayRooms.flatMap((spec) => {
+    const renders = fileURLToPath(new URL(`./${spec.slug}/renders/`, import.meta.url));
+    const room = JSON.parse(readFileSync(renders + 'room.json', 'utf8')) as RoomJson & FloorScene;
+    const { zones, arrivals } = specZones(spec, { ...room, walls: [...room.walls, ...(room.voids ?? [])] }, renders);
+    return [...zones.flat(), ...arrivals.map((a) => a.quad)].flat(2);
+  });
+  assert.deepEqual(corners.filter((n) => !Number.isInteger(n)), []);
+});
+
+/** The path a frame at a time: the points are seven frames apart. */
+const framesOf = (path: readonly (readonly [number, number])[]) =>
+  path.flatMap(([x, z], i): [number, number][] => {
+    const [fx, fz] = path[i - 1] ?? [x, z];
+    return i ? Array.from({ length: 7 }, (_, k): [number, number] => [fx + ((x - fx) * (k + 1)) / 7, fz + ((z - fz) * (k + 1)) / 7]) : [[x, z]];
+  });
+
+/** Where she was, seven frames apart, when the cameras lost her in the film of 23 December 2026, and the camera on screen as each run began. */
+const FILMED: readonly (readonly [slug: string, what: string, camera: number, path: readonly (readonly [number, number])[]])[] = [
+  ['quarry', 'between the granite blocks', 5, [[11227, 13852], [11596, 13400], [11946, 12971], [12296, 12542], [12665, 12090], [13077, 11674], [13480, 11290], [13756, 11266], [14340, 11299], [14894, 11335], [15448, 11360], [16032, 11337], [16616, 11341], [17166, 11409], [17696, 11582], [18276, 11643], [18860, 11686], [19414, 11695], [19968, 11746], [20552, 11755], [21130, 11856], [21648, 12060], [22166, 12264], [22712, 12479]]],
+  ['tower-foot', 'to the locked door and the keys', 2, [[13465, 13330], [13039, 13425], [12485, 13430], [11901, 13430], [11317, 13430], [10763, 13430], [10256, 13430], [10076, 13221], [9918, 12797], [9943, 12183], [9943, 12183]]],
+  ['lower-station', 'in from the yard', 0, [[3230, 5270], [3230, 5270], [3760, 5270], [4291, 5270]]],
+  ['lower-yard', 'to the station door', 0, [[20920, 12471], [22379, 12441], [23842, 12351], [24807, 12284], [25436, 12243], [26841, 11853], [28266, 11538], [29666, 11118], [30702, 10808], [31067, 10758]]],
+  ['sawmill', 'past the board stack to the pond door', 0, [[13737, 15462], [14027, 15438], [14606, 15369], [15160, 15352], [15714, 15335], [16298, 15317], [16882, 15299], [17436, 15282], [17990, 15265], [18574, 15247], [19158, 15229], [19712, 15212]]],
+  ['bunkhouse', 'beside the bunk', 0, [[14542, 5633]]],
 ];
 
-for (const [slug, points] of HIDING_SPOTS) {
+/** A view worse than this has her head hidden or off the screen (floors.ts badness); up to it, a block may hide her legs. */
+const HEADLESS = 2.5;
+
+for (const [slug, what, camera, path] of FILMED) {
+  const renders = fileURLToPath(new URL(`./${slug}/renders/`, import.meta.url));
+  const room = JSON.parse(readFileSync(renders + 'room.json', 'utf8')) as RoomJson & FloorScene;
+  const assets = room.cameras.every((_, i) => existsSync(renders + `cam${i}.zall.png`));
+  test(`${slug}: the camera keeps her in view ${what}`, { skip: !assets && 'needs the private room renders' }, () => {
+    const scene = { ...room, walls: [...room.walls, ...(room.voids ?? [])] };
+    const surfaces = cameraDepths(renders, scene.cameras, 'zall');
+    const steps = framesOf(path);
+    const live = walk(specZones(dayRooms.find((r) => r.slug === slug)!, scene, renders), camera, steps);
+    const lost = steps.filter(([x, z], i) => badness(scene, live[i]!, x, z, surfaces[live[i]!]) > HEADLESS);
+    assert.deepEqual(lost, []);
+  });
+}
+
+for (const [slug, points] of Object.entries(HIDING_SPOTS)) {
   const renders = fileURLToPath(new URL(`./${slug}/renders/`, import.meta.url));
   const spec = dayRooms.find((r) => r.slug === slug)!;
   const room = JSON.parse(readFileSync(renders + 'room.json', 'utf8')) as FloorScene & { voids?: Rect[] };
   const assets = room.cameras.every((_, i) => existsSync(renders + `cam${i}.zall.png`));
   test(`${slug} keeps the player in view where the scenery can hide her`, { skip: !assets && 'needs the private room renders' }, () => {
     const scene = { ...room, walls: [...room.walls, ...(room.voids ?? [])] };
-    const depths = cameraDepths(renders, scene.cameras, spec.cameraDepth);
-    // Every surface, whatever the room's cuts were chosen from: that is what hides her in the game.
     const surfaces = cameraDepths(renders, scene.cameras, 'zall');
-    const { holds } = specZones(spec, scene, depths);
+    const { holds } = specZones(spec, scene, renders);
     // Trace the turn from the drums into the narrow lane behind the tank.
     const samples: (readonly [number, number])[] = [...points];
     if (slug === 'depot') {
@@ -126,7 +155,7 @@ for (const [slug, points] of HIDING_SPOTS) {
       const views = scene.cameras.map((_, i) => i).filter((i) => holds(i, x, z));
       assert.ok(views.length, `no view at ${x},${z}`);
       for (const cam of views) {
-        assert.ok(badness(scene, cam, x, z, surfaces[cam]) < 1.5, `view ${cam} loses her at ${x},${z}`);
+        assert.ok(badness(scene, cam, x, z, surfaces[cam]) < IN_VIEW, `view ${cam} loses her at ${x},${z}`);
       }
     }
     // The close view of the head saw still has floor of its own, along the far side of the carriage.

@@ -26,8 +26,8 @@ import { readBmp, readPng, writePng, type Image } from '../image.ts';
 import { Bank, flag, type GameState } from '../state.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
 import type { DayRoom } from '../../rebecca/day/room.ts';
-import { cameraDepths } from '../../rebecca/day/floors.ts';
-import { inQuad, specZones, type Quad } from '../../rebecca/day/camera-zones.ts';
+import { specZones } from '../../rebecca/day/cuts.ts';
+import { inQuad, type Quad } from '../../rebecca/day/quads.ts';
 import { changedRects } from '../../rebecca/bganim.ts';
 import { to555 } from '../../rebecca/pak.ts';
 import { EVENT_FLAGS, EVENTS, keyItem } from '../../rebecca/day/events.ts';
@@ -129,16 +129,16 @@ function changes(): Change[] {
   return list;
 }
 
-const cuts = new Map<string, readonly Quad[][]>();
+const cuts = new Map<string, readonly (readonly Quad[])[]>();
 
 /** The areas of floor that cut to each of the room's cameras. */
-function cutsOf(room: DayRoom): readonly Quad[][] {
+function cutsOf(room: DayRoom): readonly (readonly Quad[])[] {
   const known = cuts.get(room.slug);
   if (known) return known;
   const renders = path.join(day, room.slug, 'renders');
   const json = JSON.parse(readFileSync(path.join(renders, 'room.json'), 'utf8'));
   const scene = { ...json, walls: [...json.walls, ...(json.voids ?? [])] };
-  const { zones } = specZones(room, scene, cameraDepths(renders, json.cameras, room.cameraDepth));
+  const { zones } = specZones(room, scene, renders);
   cuts.set(room.slug, zones);
   return zones;
 }

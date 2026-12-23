@@ -270,8 +270,8 @@ def build():
     room.check((1.2, Y0, 2.4, 1.6), "The day tank. The sight glass is empty.")
     # The can lies where she stands to fuel the generator: its check is its far end, clear of the spot.
     room.check((2.95, 1.8, 3.35, 2.6), "A jerrycan on its side, the cap off. Not a drop in it.")
-    room.check((2.3, Y1 - 0.9, 3.0, Y1 - 0.6), "His log. 23 JUL 21.40, TANK LOW, NO ANSWER ON FUEL.\n24 JUL 02.10, DOG ON THE LINE TRACK. BIT ME BAD. LYING DOWN.\nThe last line is just a smear. GEN STOPPED 3.30. CANT STAND.")
-    room.check((1.9, Y1 - 0.6, 2.5, Y1), "July 1998. Crossed off up to the 23rd.")
+    room.check((2.65, Y1 - 0.9, 3.0, Y1 - 0.6), "His log. 23 JUL 21.40, TANK LOW, NO ANSWER ON FUEL.\n24 JUL 02.10, DOG ON THE LINE TRACK. BIT ME BAD. LYING DOWN.\nThe last line is just a smear. GEN STOPPED 3.30. CANT STAND.")
+    room.check((1.9, Y1 - 0.95, 2.6, Y1), "July 1998. Crossed off up to the 23rd.")
     room.check((cot_x0 - 0.6, cot_y0, cot_x0, cot_y0 + 1.0), "His cot. The pillow's soaked through with blood.\nThe flies have found it.")
     room.check((X0 + 1.4, WINDOW[0], X0 + 1.9, WINDOW[1]), "Dead wasps all along the sill.")
     room.check((SDOOR[0], Y1 - 0.9, SDOOR[1], Y1 - 0.6), "Oily boot prints, going out the back. To the switch house.")

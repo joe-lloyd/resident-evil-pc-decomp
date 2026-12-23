@@ -230,6 +230,9 @@ const SURFACE_DEPTH_ROOMS: ReadonlySet<string> = new Set([
   'lower-yard', 'crash', 'estate-wall', 'kennels', 'cellar', 'crawl',
 ]);
 
+/** Rooms seen through a cage: the depth of the bars counts as hiding her, though she shows between them. */
+const THROUGH_BARS: ReadonlySet<string> = new Set(['mine-lift']);
+
 /** Areas a camera is given by hand, by room (camera-zones.ts CameraFloor). */
 const CAMERA_HINTS: Readonly<Record<string, CameraFloor>> = {
   // The run from the pylon path to the lower station's door stays in the
@@ -348,6 +351,7 @@ export const kitRooms: readonly DayRoom[] = KIT_ROOMS.map(([slug, stage, room, h
   inside,
   cameraDepth: SURFACE_DEPTH_ROOMS.has(slug) ? 'zall' : 'depth',
   cameraHints: CAMERA_HINTS[slug],
+  cameraFit: THROUGH_BARS.has(slug) ? 'floor' : 'walks',
   cameraCover: CAMERA_COVER[slug],
   // Coming back from the phone, cut to the north wall before she can open the box.
   cameraFloor: slug === 'booth' ? [

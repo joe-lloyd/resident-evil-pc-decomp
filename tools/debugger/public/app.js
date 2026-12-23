@@ -6,6 +6,8 @@ const hex = (n) => n.toString(16).toUpperCase();
 const u16 = (v) => (v < 0 ? v + 65536 : v);
 /** Types from 0x20 are people (Chris, Dana, Hal), not enemies: flows.ts FIRST_NPC_TYPE. */
 const isNpc = (e) => e.type >= 0x20;
+/** Out of the room at (-30000, -30000): an enemy slot a room is not using, and Rebecca while a scene shows her double. */
+const away = (p) => p.x === -30000 && p.z === -30000;
 
 let items = {};
 let state;
@@ -182,7 +184,7 @@ function bounds(m) {
     for (const sh of m.shapes) { add(sh.xMin, sh.zMin); add(sh.xMax, sh.zMax); }
     for (const zn of m.zones) for (const [x, z] of zn.quad) add(x, z);
   }
-  if (state) add(u16(state.player.x), u16(state.player.z));
+  if (state && !away(state.player)) add(u16(state.player.x), u16(state.player.z));
   return { x0, z0, x1, z1 };
 }
 
@@ -305,10 +307,9 @@ function draw() {
   trail.forEach(([x, z], i) => (i ? ctx.lineTo(X(x), Y(z)) : ctx.moveTo(X(x), Y(z))));
   ctx.stroke();
 
-  // Enemies. Slots a room is not using sit at (-30000, -30000) with hp -1 (seen in 100 and 21A).
-  // People (Chris, Dana) are no enemies: blue, and their hp of -1 means nothing.
+  // Enemies. People (Chris, Dana) are no enemies: blue, and their hp of -1 means nothing.
   for (const e of state.enemies) {
-    if (e.x === -30000 && e.z === -30000) continue;
+    if (away(e)) continue;
     const npc = isNpc(e);
     ctx.fillStyle = npc ? '#6fb3ff' : e.hp <= 0 ? '#5b3a3a' : '#ef6461';
     ctx.beginPath();
@@ -320,6 +321,7 @@ function draw() {
 
   // Player: an arrow along (cos a, -sin a) in X/Z, which is (cos a, sin a) on screen with Z up.
   const p = state.player;
+  if (away(p)) return;
   const a = (p.angle * 2 * Math.PI) / 4096;
   const px = X(u16(p.x)), py = Y(u16(p.z));
   const dx = Math.cos(a), dy = Math.sin(a);
@@ -343,7 +345,7 @@ $('clear-trail').addEventListener('click', () => {
 function onState(s) {
   state = s;
   renderPanels(s);
-  if (s.play) {
+  if (s.play && !away(s.player)) {
     const last = trail.at(-1);
     const x = u16(s.player.x), z = u16(s.player.z);
     if (!last || Math.hypot(last[0] - x, last[1] - z) > 60) trail.push([x, z]);
