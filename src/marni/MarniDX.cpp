@@ -131,6 +131,9 @@ struct MarniDX::Impl {
     ID3D11Device*           device    = nullptr;
     ID3D11DeviceContext*    context   = nullptr;
     IDXGISwapChain*          swapChain = nullptr;
+    // The picture itself, where there is no window to swap it into (--software
+    // with nobody signed in to the desktop). Null when there is a swap chain.
+    ID3D11Texture2D*         offscreen = nullptr;
     HWND                     hWnd      = nullptr;
 
     // render target
@@ -198,6 +201,8 @@ struct MarniDX::Impl {
     int  AllocSlot(ID3D11Texture2D* t, ID3D11ShaderResourceView* s,
                    int w, int h);
     void ReleaseAllState();
+    HRESULT MakeOffscreen(DWORD w, DWORD h);
+    HRESULT GetPicture(ID3D11Texture2D** out);
     void ReleaseAllTextures();
     void UpdateView();
 };
@@ -479,8 +484,35 @@ void MarniDX::Impl::ReleaseAllState()
     if (depthStencil)    { depthStencil->Release();     depthStencil     = nullptr; }
     if (rtv)            { rtv->Release();              rtv              = nullptr; }
     if (context)        { context->Release();          context          = nullptr; }
+    if (offscreen)      { offscreen->Release();        offscreen        = nullptr; }
     if (swapChain)      { swapChain->Release();        swapChain        = nullptr; }
     if (device)         { device->Release();           device           = nullptr; }
+}
+
+// ============================================================================
+// The picture the game draws into: the swap chain's back buffer, or `offscreen`
+// ============================================================================
+HRESULT MarniDX::Impl::MakeOffscreen(DWORD w, DWORD h)
+{
+    if (offscreen) { offscreen->Release(); offscreen = nullptr; }
+    D3D11_TEXTURE2D_DESC td = {};
+    td.Width            = w;  td.Height = h;
+    td.MipLevels        = 1;  td.ArraySize = 1;
+    td.Format           = DXGI_FORMAT_R8G8B8A8_UNORM;
+    td.SampleDesc.Count = 1;
+    td.Usage            = D3D11_USAGE_DEFAULT;
+    td.BindFlags        = D3D11_BIND_RENDER_TARGET;
+    return device->CreateTexture2D(&td, nullptr, &offscreen);
+}
+
+// The caller releases it.
+HRESULT MarniDX::Impl::GetPicture(ID3D11Texture2D** out)
+{
+    if (swapChain) return swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)out);
+    if (!offscreen) return E_FAIL;
+    offscreen->AddRef();
+    *out = offscreen;
+    return S_OK;
 }
 
 // ============================================================================
@@ -550,6 +582,12 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
             D3D_DRIVER_TYPE_WARP, nullptr, 0, fls, 3, D3D11_SDK_VERSION,
             &sc, &p->swapChain, &p->device, &got, &p->context);
     }
+    if (FAILED(hr) && s_software) {
+        OutputDebugStringA("[MarniDX] No window to draw in, drawing offscreen\n");
+        hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, 0, fls, 3,
+            D3D11_SDK_VERSION, &p->device, &got, &p->context);
+        if (SUCCEEDED(hr)) hr = p->MakeOffscreen((DWORD)width, (DWORD)height);
+    }
     if (FAILED(hr)) {
         OutputDebugStringA("[MarniDX] D3D11 device creation FAILED\n");
         return FALSE;
@@ -561,7 +599,7 @@ BOOL MarniDX::Create(HWND hWnd, int width, int height, BOOL fullScreen,
 
     // back buffer -> RTV
     ID3D11Texture2D* bb = nullptr;
-    hr = p->swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&bb);
+    hr = p->GetPicture(&bb);
     if (SUCCEEDED(hr)) {
         hr = p->device->CreateRenderTargetView(bb, nullptr, &p->rtv);
         bb->Release();
@@ -794,7 +832,7 @@ void MarniDX::SetAspectLock(BOOL lock)
 int MarniDX::ChangeDisplayMode(DWORD newW, DWORD newH, BOOL fullScreen)
 {
     Impl* p = m_pImpl;
-    if (!p || !p->ready || !p->swapChain || !p->context) return 0;
+    if (!p || !p->ready || !(p->swapChain || p->offscreen) || !p->context) return 0;
     if (newW == 0 || newH == 0) return 0;
     if (newW < 320) newW = 320;
     if (newH < 240) newH = 240;
@@ -807,13 +845,14 @@ int MarniDX::ChangeDisplayMode(DWORD newW, DWORD newH, BOOL fullScreen)
     if (p->depthStencilView) { p->depthStencilView->Release(); p->depthStencilView = nullptr; }
     if (p->depthStencil)     { p->depthStencil->Release();     p->depthStencil     = nullptr; }
 
-    HRESULT hr = p->swapChain->ResizeBuffers(2, newW, newH,
-        DXGI_FORMAT_R8G8B8A8_UNORM, 0);
+    HRESULT hr = p->swapChain
+        ? p->swapChain->ResizeBuffers(2, newW, newH, DXGI_FORMAT_R8G8B8A8_UNORM, 0)
+        : p->MakeOffscreen(newW, newH);
     if (FAILED(hr)) return 0;
 
     p->width = newW; p->height = newH;
     ID3D11Texture2D* bb = nullptr;
-    hr = p->swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&bb);
+    hr = p->GetPicture(&bb);
     if (SUCCEEDED(hr)) {
         p->device->CreateRenderTargetView(bb, nullptr, &p->rtv);
         bb->Release();
@@ -841,7 +880,7 @@ int MarniDX::HandleWindowMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
     if (!p || !p->ready) return 1;
     switch (msg) {
     case WM_SIZE:
-        if (!p->swapChain || LOWORD(lParam) == 0) return 1;
+        if (!(p->swapChain || p->offscreen) || LOWORD(lParam) == 0) return 1;
         ChangeDisplayMode(LOWORD(lParam), HIWORD(lParam), FALSE);
         return 1;
     default:
@@ -977,7 +1016,9 @@ void MarniDX::Clear(float r, float g, float b, float a)
 void MarniDX::Present()
 {
     Impl* p = m_pImpl;
-    if (!p || !p->swapChain) return;
+    if (!p) return;
+    if (p->offscreen) { p->context->Flush(); return; }
+    if (!p->swapChain) return;
 
     // Do NOT wait on a vblank by default. This engine paces itself in software:
     // the pump limits main_loop to one call per 33 ms (g_dwFrameIntervalMs) and
@@ -1512,11 +1553,11 @@ BOOL MarniDX::CaptureBackbufferToRGBA(void** outPixels, DWORD* outW, DWORD* outH
     Impl* p = m_pImpl;
     if (!outPixels || !outW || !outH) return FALSE;
     *outPixels = nullptr; *outW = 0; *outH = 0;
-    if (!p || !p->ready || !p->swapChain || !p->device || !p->context)
+    if (!p || !p->ready || !p->device || !p->context)
         return FALSE;
 
     ID3D11Texture2D* bb = nullptr;
-    if (FAILED(p->swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&bb)))
+    if (FAILED(p->GetPicture(&bb)))
         return FALSE;
 
     D3D11_TEXTURE2D_DESC bd;

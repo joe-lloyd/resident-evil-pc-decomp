@@ -1,6 +1,8 @@
 // Start and stop test-mode games on the Windows machine that runs them, over
 // SSH. The game needs a desktop session for its window, so it is launched
-// through a scheduled task with an interactive logon, one task per port.
+// through a scheduled task with an interactive logon, one task per port. With
+// software drawing it can do without: when nobody is signed in there, as after
+// a restart, it runs in the background and only test mode sees its picture.
 //
 // RE1_LAB_HOST      ssh host of the Windows machine (default: jellybingus)
 // RE1_LAB_GAME_DIR  folder with residentevil.exe, config.ini and USA\ (default: D:\Games\RE1-decomp)
@@ -45,12 +47,18 @@ export function launch(port: number, extraArgs = ''): void {
       if ($i -ge 90) { 'STILL CLOSING'; exit }
       Start-Sleep -Seconds 1
     }
-    $p = New-ScheduledTaskPrincipal -UserId '${user}' -LogonType Interactive -RunLevel Limited
+    $logon = 'Interactive'
+    if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) {
+      if (-not '${software}') { 'NOBODY SIGNED IN'; exit }
+      $logon = 'S4U'
+    }
+    $p = New-ScheduledTaskPrincipal -UserId '${user}' -LogonType $logon -RunLevel Limited
     $a = New-ScheduledTaskAction -Execute '${gameDir}\\residentevil.exe' -Argument '--test-port ${port} ${software}${extraArgs}' -WorkingDirectory '${gameDir}'
     Register-ScheduledTask -TaskName '${taskName(port)}' -Action $a -Principal $p -Force | Out-Null
     Start-ScheduledTask -TaskName '${taskName(port)}'
   `);
   if (out.includes('STILL CLOSING')) throw new Error(`the last game on port ${port} is still closing after 90 seconds: use another port`);
+  if (out.includes('NOBODY SIGNED IN')) throw new Error(`nobody is signed in to ${host}, so the game has no desktop for its window: sign in, or set RE1_LAB_SOFTWARE=1`);
 }
 
 /** Stop the game started on `port`, if it is still running. */
