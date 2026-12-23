@@ -82,14 +82,6 @@
  "walls": [
   {
    "shape": "box",
-   "x0": 26957,
-   "z0": 6302,
-   "x1": 27018,
-   "z1": 6363,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
    "x0": 18797,
    "z0": 6050,
    "x1": 18858,
@@ -98,27 +90,11 @@
   },
   {
    "shape": "box",
-   "x0": 28487,
-   "z0": 6812,
-   "x1": 28548,
-   "z1": 6873,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 25937,
-   "z0": 7067,
-   "x1": 25998,
-   "z1": 7128,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
    "x0": 18545,
    "z0": 7070,
    "x1": 18855,
    "z1": 7380,
-   "name": "Probe: Forest sign"
+   "name": "Probe: Sign post.001"
   },
   {
    "shape": "box",
@@ -127,86 +103,6 @@
    "x1": 18858,
    "z1": 7638,
    "name": "Probe: Forest sign"
-  },
-  {
-   "shape": "box",
-   "x0": 26447,
-   "z0": 7832,
-   "x1": 26508,
-   "z1": 7893,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 28487,
-   "z0": 8597,
-   "x1": 28548,
-   "z1": 8658,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 25682,
-   "z0": 8852,
-   "x1": 25743,
-   "z1": 8913,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 29252,
-   "z0": 8852,
-   "x1": 29313,
-   "z1": 8913,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 25937,
-   "z0": 9107,
-   "x1": 25998,
-   "z1": 9168,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 29510,
-   "z0": 9872,
-   "x1": 29820,
-   "z1": 9933,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 31547,
-   "z0": 10127,
-   "x1": 31608,
-   "z1": 10188,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 25937,
-   "z0": 10382,
-   "x1": 25998,
-   "z1": 10443,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 26702,
-   "z0": 10637,
-   "x1": 26763,
-   "z1": 10698,
-   "name": "Probe: Dust, far"
-  },
-  {
-   "shape": "box",
-   "x0": 23642,
-   "z0": 10640,
-   "x1": 23703,
-   "z1": 10950,
-   "name": "Probe: Dust, far"
   },
   {
    "shape": "box",
@@ -250,7 +146,6 @@
  ],
  "probe": {
   "Log stack": 21,
-  "Dust, far": 15,
   "Forest sign": 7,
   "Milepost": 3,
   "Sign post.001": 2,
