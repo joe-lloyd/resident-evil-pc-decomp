@@ -33,7 +33,7 @@ static int          s_pendingStage = -1;
 static int          s_pendingRoom = -1;
 static char         s_shotPath[260];
 static int          s_shotPending = 0;
-static FILE*        s_film = NULL;         // every frame's picture goes here, raw RGBA
+static FILE*        s_film = NULL;         // width and height, then every frame's picture, raw RGBA
 static int          s_filmStarted = 0;     // its first picture is written
 static unsigned int s_filmFrame = 0;       // the last game frame written
 static DWORD        s_filmW = 0, s_filmH = 0;
@@ -149,6 +149,8 @@ static void film_frame(void)
         s_filmFrame = s_frame - 1;
         s_filmW = w;
         s_filmH = h;
+        const unsigned int size[2] = { (unsigned int)w, (unsigned int)h };
+        fwrite(size, sizeof(size), 1, s_film);
         reply("{\"t\":\"ack\",\"cmd\":\"film\",\"ok\":1,\"frame\":%u}\n", s_frame);
     }
     int ok = w == s_filmW && h == s_filmH;
@@ -244,9 +246,8 @@ static void on_command(const char* line)
         const int was = s_film != NULL;
         film_stop();
         if (rest[0] != '\0') {
-            // A pipe is there already and must not be created; a file is made.
-            s_film = fopen(rest, "r+b");
-            if (s_film == NULL) s_film = fopen(rest, "wb");
+            // A Windows pipe is there already and must not be created; a file starts empty.
+            s_film = fopen(rest, strncmp(rest, "\\\\.\\pipe\\", 9) == 0 ? "r+b" : "wb");
             if (s_film != NULL) {
                 g_MarniBeforePresent = capture_before_present;
                 return;

@@ -108,7 +108,7 @@ One per line. Each is answered with `{"t":"ack","cmd":...,"ok":0|1}`.
 | `overlay <0\|1\|2>` | 1 draws what blocks her on the floor of the picture (`CollisionDebug.cpp`, as F8 does): green and cyan shapes, red where her middle stops, blue her own circle. 2 adds the doors (magenta), the other zones (orange) and everyone else's circle (white). 0 is off |
 | `keyboard <0\|1>` | 1 gives the physical keyboard control, 0 returns to scripted keys |
 | `shot <path>` | save the next frame's back buffer as a BMP on the game machine |
-| `film [path]` | write every frame's picture to `path`, a file or a pipe, as raw 640x480 RGBA, one a game frame; with no path, stop. The ack comes with the first picture and has its frame |
+| `film [path]` | write every frame's picture to `path`, a file or a pipe: first its width and height (two little-endian 32-bit numbers), then raw RGBA, one picture a game frame; with no path, stop. The ack comes with the first picture and has its frame |
 
 The shot is the whole 640x480 frame, background included. A film needs no
 window, so it works with `--software` and where nobody is signed in:
