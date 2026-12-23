@@ -490,20 +490,28 @@ def build():
     def keep_out(x, y, m):
         return ((X0 - 3 - m < x < X1 + 3 + m and Y0 - 7 - m < y) or y > Y1 - 1 or (x < X0 and kit.path_distance(x, y, [[(-40.0, 16.0), (-26.0, 12.0), (-14.0, 9.4), (0.0, 9.5)]]) < 2.2 + m)
                 or (x > X1 and abs(y - 6.8) < 2.4 + m and x < 46.0))
-    kit.deep_woods(rng, height, keep_out, (-24, -24, 44, 15), (-60, -58, 80, 15), big=110, young=130, back=700, tall=(12, 19), ferns=30, needles=500)
+
+    def sunward(x, y):
+        """South-west over the rim, where the sun stands and the valley opens."""
+        v = Vector((x - 11.0, y - 5.0, 0.0))
+        return v.normalized().dot(Vector((-0.79, 0.61, 0.0))) > 0.82
+
+    def bare_rim(x, y, m):
+        return keep_out(x, y, m) or (sunward(x, y) and x > -16.0)
+    kit.deep_woods(rng, height, bare_rim, (-24, -24, 44, 15), (-60, -58, 80, 15), big=110, young=130, back=700, tall=(12, 19), ferns=30, needles=500, low=sunward)
 
     def below(near, far):
         """Over the spoil lip, `near` to `far` metres down the slope."""
         return lambda x, y: not near < y - Y1 < far
-    kit.spruce_stand(rng, height, below(7.0, 14.0), (-34, 22, 54, 31), count=130, spacing=1.9, tall=(3, 7), kinds=6)
-    kit.spruce_stand(rng, height, below(13.0, 66.0), (-62, 28, 82, 82), count=950, spacing=2.4, tall=(12, 19))
+    kit.spruce_stand(rng, height, below(7.0, 23.0), (-34, 22, 54, 40), count=270, spacing=1.9, tall=(3, 7), kinds=6)
+    kit.spruce_stand(rng, height, below(22.0, 66.0), (-62, 37, 82, 82), count=850, spacing=2.4, tall=(12, 19))
     kit.matte_needles()
     lip = kit.meadow(rng, 900, lambda r: (r.uniform(-6, 26), r.uniform(Y1 + 0.4, Y1 + 5.0)), height, mat("dead grass"))
     kit.meadow(rng, 300, lambda r: (r.uniform(X0, X1), r.uniform(Y1 - 1.0, Y1 + 0.3)), height, mat("dead grass"))
     kit.meadow(rng, 200, lambda r: (r.uniform(X0, X1), r.uniform(Y0, Y0 + 0.8)), height, mat("dead grass"))
 
     # ---- Light: the low sun in the south-west, hard across the granite.
-    kit.afternoon(232, energy=6.0)
+    kit.afternoon(232, energy=7.0)
     kit.beyond((10.0, 9.0, 3.5), (0.0, 1.0), height, near=72.0, spread=240)
 
     anim = kit.Anim(16)
