@@ -13,7 +13,8 @@
 // as the video, the game's 960x720 box at the top left black) and
 // chapters.json (rooms, goals and problems at video time). --from/--to draw
 // only that stretch of video seconds; --preview also lays the game over it
-// with ffmpeg, to check the two line up. ffmpeg runs on --host.
+// with ffmpeg, to check the two line up. ffmpeg runs on --host, from its
+// folder --bin if it is not on the PATH there.
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -49,7 +50,9 @@ const to = opt('--to') === undefined ? undefined : Number(opt('--to'));
 const dataDirs = [path.join(overlay, 'REB'), ...(process.env.RE1_DATA ?? '/tmp/re1-pc').split(path.delimiter)];
 mkdirSync(out, { recursive: true });
 
-const ssh = (command: string) => execFileSync('ssh', ['-o', 'BatchMode=yes', host, command], { encoding: 'utf8', maxBuffer: 1 << 28 });
+/** Where --host keeps its ffmpeg, if that is not on its PATH. */
+const onHost = opt('--bin') ? `export PATH="${opt('--bin')}:$PATH"; ` : '';
+const ssh = (command: string) => execFileSync('ssh', ['-o', 'BatchMode=yes', host, onHost + command], { encoding: 'utf8', maxBuffer: 1 << 28 });
 const remote = `reb-film/${path.basename(out)}`;
 const say = (what: string) => console.log(`[film ${new Date().toISOString().slice(11, 19)}] ${what}`);
 
@@ -285,7 +288,7 @@ const k1 = to === undefined ? total : Math.min(total, Math.ceil(to * fps));
 const parts = from === undefined && to === undefined ? segments : 1;
 const ranges = Array.from({ length: parts }, (_, i) => [k0 + Math.floor(((k1 - k0) * i) / parts), k0 + Math.floor(((k1 - k0) * (i + 1)) / parts)] as const);
 const encode = (file: string) =>
-  spawn('ssh', ['-o', 'BatchMode=yes', host, `ffmpeg -y -hide_banner -loglevel error -f image2pipe -c:v mjpeg -framerate ${fps} -i - -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -r ${fps} ${remote}/${file}`], { stdio: ['pipe', 'inherit', 'inherit'] });
+  spawn('ssh', ['-o', 'BatchMode=yes', host, `${onHost}ffmpeg -y -hide_banner -loglevel error -f image2pipe -c:v mjpeg -framerate ${fps} -i - -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -r ${fps} ${remote}/${file}`], { stdio: ['pipe', 'inherit', 'inherit'] });
 
 async function draw(index: number, a: number, b: number): Promise<string> {
   const file = `dash-${index}.mp4`;
