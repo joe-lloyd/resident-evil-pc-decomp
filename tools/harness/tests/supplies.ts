@@ -23,6 +23,7 @@ import { Bank } from '../state.ts';
 const day = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'rebecca', 'day');
 const only = process.argv.slice(2);
 const rooms = dayRooms.filter((r) => SUPPLIES[r.slug] && (!only.length || only.includes(r.slug)));
+if (!rooms.length) throw new Error(`no room with supplies among ${only.join(', ')}`);
 const kinds = new Set<number>(Object.values(SUPPLY_KINDS).map((k) => k.id));
 const POISONED = 2; // PlayerEntity +0xDC, the byte the state calls cf
 const failures: string[] = [];
@@ -69,13 +70,19 @@ async function cureVenom(link: GameLink): Promise<void> {
   const depot = dayRooms.find((r) => r.slug === 'depot')!;
   await link.room(depot.stage, depot.room);
   let s = await settle(link);
-  for (let i = 0; i < 120 && !(s.player.cf & POISONED); i++) {
-    const snake = s.enemies.find((e) => e.type === 10 && e.hp > 0);
-    if (!snake) break;
-    await link.place(snake.x + 700, snake.z);
-    s = await link.frames(60);
+  // She stands still by one and lets it come: moved each time, it never bites. A bite in four poisons.
+  let bites = 0;
+  for (let i = 0; i < 60 && !(s.player.cf & POISONED); i++) {
+    const snakes = s.enemies.filter((e) => e.type === 10 && e.hp > 0);
+    const near = snakes.sort((a, b) => Math.hypot(a.x - s.player.x, a.z - s.player.z) - Math.hypot(b.x - s.player.x, b.z - s.player.z))[0];
+    if (!near) break;
+    if (Math.hypot(near.x - s.player.x, near.z - s.player.z) > 2000) await link.place(near.x + (i % 2 ? 1200 : -1200), near.z);
+    const before = s.hurt;
+    s = await link.frames(150);
+    if (s.hurt > before) bites++;
+    if (process.env.SHOW) console.log(`    at (${s.player.x}, ${s.player.z}) snake (${near.x}, ${near.z}) hp ${near.hp}, hurt ${s.hurt}, cf ${s.player.cf}`);
   }
-  say((s.player.cf & POISONED) !== 0, 'a snake poisons her');
+  say((s.player.cf & POISONED) !== 0, `a snake poisons her (${bites} bites)`);
   // Out of their reach, with the herb in her bag.
   for (let f = 186; f <= 254; f++) await link.setFlag(Bank.enemies, f, true);
   await link.room(depot.stage, depot.room);
