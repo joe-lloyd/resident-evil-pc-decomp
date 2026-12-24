@@ -120,6 +120,8 @@ const FILMED: readonly (readonly [slug: string, what: string, camera: number, pa
 
 /** A view worse than this has her head hidden or off the screen (floors.ts badness); up to it, a block may hide her legs. */
 const HEADLESS = 2.5;
+/** Frames she may be out of sight before a cut to a better view: a quarter of a second. */
+const BLINK = 7;
 
 for (const [slug, what, camera, path] of FILMED) {
   const renders = fileURLToPath(new URL(`./${slug}/renders/`, import.meta.url));
@@ -130,7 +132,11 @@ for (const [slug, what, camera, path] of FILMED) {
     const surfaces = cameraDepths(renders, scene.cameras, 'zall');
     const steps = framesOf(path);
     const live = walk(specZones(dayRooms.find((r) => r.slug === slug)!, scene, renders), camera, steps);
-    const lost = steps.filter(([x, z], i) => badness(scene, live[i]!, x, z, surfaces[live[i]!]) > HEADLESS);
+    let hidden = 0;
+    const lost = steps.filter(([x, z], i) => {
+      hidden = badness(scene, live[i]!, x, z, surfaces[live[i]!]) > HEADLESS ? hidden + 1 : 0;
+      return hidden > BLINK;
+    });
     assert.deepEqual(lost, []);
   });
 }

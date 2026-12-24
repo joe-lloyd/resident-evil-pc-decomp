@@ -109,14 +109,14 @@ export interface Missing {
 function supplyKind(name: Supply): ItemKind {
   switch (name) {
     case 'clip': case 'rounds': return 'ammo';
-    case 'greenHerb': case 'redHerb': case 'spray': return 'heal';
+    case 'greenHerb': case 'blueHerb': case 'redHerb': case 'spray': return 'heal';
     case 'ribbons': return 'ribbons';
   }
 }
 const isSupply = (name: string): name is Supply => name in SUPPLY_KINDS;
 const isRounds = (kind: Supply) => kind === 'clip' || kind === 'rounds';
 const supplyName: Record<Supply, string> = {
-  clip: 'Handgun rounds', rounds: 'Loose handgun rounds', greenHerb: 'Green herb', redHerb: 'Red herb', spray: 'First aid spray', ribbons: 'Ink ribbons',
+  clip: 'Handgun rounds', rounds: 'Loose handgun rounds', greenHerb: 'Green herb', blueHerb: 'Blue herb', redHerb: 'Red herb', spray: 'First aid spray', ribbons: 'Ink ribbons',
 };
 
 function pickups(place: Place, script: string): StoryItem[] {
@@ -238,11 +238,12 @@ export function buildStoryboard() {
     const enemies = scenes.filter((s) => s.place.act === a.n).reduce((n, s) => n + s.enemies.reduce((m, e) => m + e.count, 0), 0);
     const rounds = own.reduce((n, i) => n + i.rounds, 0);
     const green = own.filter((i) => i.kind === 'heal' && /green/i.test(i.name)).reduce((n, i) => n + i.qty, 0);
+    const blue = own.filter((i) => i.kind === 'heal' && /blue/i.test(i.name)).reduce((n, i) => n + i.qty, 0);
     const red = own.filter((i) => i.kind === 'heal' && /red/i.test(i.name)).reduce((n, i) => n + i.qty, 0);
     const sprays = own.filter((i) => i.kind === 'heal' && /spray/i.test(i.name)).reduce((n, i) => n + i.qty, 0);
     const ratio = rounds / Math.max(1, enemies);
     const finding = ratio < 3 ? 'Looks starved if she fights everything' : ratio > 10 ? 'Looks flooded relative to placed enemies' : 'Needs a route test';
-    return { act: a.n, rounds, green, red, sprays, enemies, finding };
+    return { act: a.n, rounds, green, blue, red, sprays, enemies, finding };
   });
   const facts = new Map<string, RoomFacts>(scenes.filter((s) => s.images.length).map((s) => [s.slug, { doors: s.evidence.doors, checks: s.evidence.checks.length, entry: Boolean(s.entry) }]));
   const tracker = sections(day, { rooms: facts });
@@ -352,7 +353,7 @@ export function renderStoryboard(board: Storyboard): string {
   <nav class="toolbar" aria-label="Storyboard"><div class="views"><a href="#flow">Flow</a><a href="#audit">Dialogue audit <span>${board.audit.length}</span></a><a href="#items">Items and balance</a><a href="#missing">Missing <span>${board.missing.length}</span></a></div><div class="edit-tools"><button id="copy">Copy my edits</button><button id="clear">Clear edits</button><span id="save-status" role="status" aria-live="polite">Edits stay in this browser</span></div></nav>
   <main><section id="flow" class="view"><div class="section-title"><div><h2>The whole day</h2><p>Cards follow the plan's order. The mountain branches have no single play order. Open a scene, then use its exits to walk your own route.</p></div><div class="flow-tools"><label>Act <select id="act-filter"><option value="all">All acts</option>${day.acts.map((a) => `<option value="${a.n}">${a.n} · ${esc(a.title)}</option>`).join('')}</select></label><button id="map-toggle" aria-pressed="false">Show branches</button></div></div><p id="map-key" hidden>Solid lines are open paths. Gold lines need a step. Dotted purple lines are shortcuts. Faded cards belong to the next or previous act. Scroll the map to follow a spoke. Open a card for each exit's lock and key.</p>${cards}</section>
   <section id="audit" class="view" hidden><h2>Dialogue audit · ${board.audit.length} entry thoughts</h2><p>These messages pause Rebecca on her first visit without an entry cutscene. Leave a note to cut the line, move it to a check, or write it into a cutscene. Rooms greeted by an entry cutscene are excluded, as in scripts.ts.</p>${board.audit.map((a) => `<article class="audit-row" data-audit="${a.room}"><h3><a href="#scene-${a.room}">${esc(roomName(a.room))}</a> <small>${esc(a.room)}</small></h3>${dialogue(a.room, 'message 0', a.text, 'Standalone entry thought')}</article>`).join('')}</section>
-  <section id="items" class="view" hidden><h2>Items and balance</h2><p>${board.items.length} rows include starting kit, supplies, key items, files, maps and the original save room's pickup. Missing placements do not enter the act totals.</p><div class="table-scroll"><table><thead><tr><th>Act</th><th>Rounds</th><th>Green herbs</th><th>Red herbs</th><th>Sprays</th><th>Enemies</th><th>First check</th></tr></thead><tbody>${board.balance.map((b) => `<tr><td>${b.act}</td><td>${b.rounds}</td><td>${b.green}</td><td>${b.red}</td><td>${b.sprays}</td><td>${b.enemies}</td><td>${esc(b.finding)}</td></tr>`).join('')}</tbody></table></div><p class="flag">She keeps her gear for the whole day. On a shotgun day shells lie where the rounds would (day/supplies.ts). Act totals cannot prove a route is survivable.</p><p>Counts include the hand-written trail, yard and bridge spawns. foes.ts has no HP values. A red herb cannot heal alone. Starved means fewer than 3 rounds per enemy; flooded means more than 10. These are review prompts, not damage estimates. Avoided enemies, herb mixing and route order change the result.</p>${itemTable(board.items)}</section>
+  <section id="items" class="view" hidden><h2>Items and balance</h2><p>${board.items.length} rows include starting kit, supplies, key items, files, maps and the original save room's pickup. Missing placements do not enter the act totals.</p><div class="table-scroll"><table><thead><tr><th>Act</th><th>Rounds</th><th>Green herbs</th><th>Blue herbs</th><th>Red herbs</th><th>Sprays</th><th>Enemies</th><th>First check</th></tr></thead><tbody>${board.balance.map((b) => `<tr><td>${b.act}</td><td>${b.rounds}</td><td>${b.green}</td><td>${b.blue}</td><td>${b.red}</td><td>${b.sprays}</td><td>${b.enemies}</td><td>${esc(b.finding)}</td></tr>`).join('')}</tbody></table></div><p class="flag">She keeps her gear for the whole day. On a shotgun day shells lie where the rounds would (day/supplies.ts). Act totals cannot prove a route is survivable.</p><p>Counts include the hand-written trail, yard and bridge spawns. docs/REBECCA_BALANCE.md has what a kill costs. A red herb cannot heal alone, and only a blue one cures venom. Starved means fewer than 3 rounds per enemy; flooded means more than 10. These are review prompts, not damage estimates. Avoided enemies, herb mixing and route order change the result.</p>${itemTable(board.items)}</section>
   <section id="missing" class="view" hidden><h2>Missing to finish the game · ${board.missing.length}</h2><p>Required placements and unbuilt rooms come first, then route work and the ending, unwritten scenes, polish and missing review renders. Tracker rows marked under way still need proof in the game. Plan labels alone do not mark a built room as missing.</p><ol class="missing-list">${board.missing.map((m) => `<li>${m.room ? `<a href="#scene-${m.room}">${esc(m.title)}</a>` : esc(m.title)}<small>${esc(m.detail)}</small></li>`).join('')}</ol></section>${scenes}</main>
   <dialog id="export-dialog"><h2>Your edits</h2><p id="copy-result">Copy this markdown and paste it back to the agent.</p><textarea id="export-text" readonly aria-label="Edits markdown" rows="14"></textarea><button id="close-export">Close</button></dialog><dialog id="clear-dialog"><h2>Clear saved edits?</h2><p>This removes the notes and goal edits saved by this storyboard in this browser.</p><button id="confirm-clear">Clear all edits</button><button id="cancel-clear">Keep edits</button></dialog>
   <script id="storyboard-data" type="application/json">${data}</script><script>${read(join(HERE, 'storyboard/client.js'))}</script></body></html>`;

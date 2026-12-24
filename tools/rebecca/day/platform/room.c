@@ -19,20 +19,23 @@ if (ck(FG_COMMON, 141, 1)) {
 } else {
     door_aot_set(4, 10030, 17680, 2210, 1530, 0, 1, 12, 7, 0, ROOM_216, 3485, 0, 2975, 3072, UNLOCKED, 193);
 }
-aot_set(5, 23970, 17510, 3060, 3400, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
-aot_set(6, 9520, 17000, 4930, 1700, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
-aot_set(7, 15130, 10880, 4080, 3060, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
-aot_set(8, 11560, 2890, 6120, 3060, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);
-aot_set(9, 9350, 9350, 4760, 2720, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
-aot_set(10, 30090, 17340, 1190, 1530, SCE_MESSAGE, 129, 136, 0, 255, 0, 0, 0);
+if (ck(FG_ITEM, 207, 0)) {  // blueHerb
+    item_aot_set(5, 20350, 20690, 1200, 1200, 69, 1, 0, 255, 214, 81, 0, 0, 42, 83, 0, 0, 207, 129, 1, 0);
+}
+aot_set(6, 23970, 17510, 3060, 3400, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
+aot_set(7, 9520, 17000, 4930, 1700, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
+aot_set(8, 15130, 10880, 4080, 3060, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
+aot_set(9, 11560, 2890, 6120, 3060, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);
+aot_set(10, 9350, 9350, 4760, 2720, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
+aot_set(11, 30090, 17340, 1190, 1530, SCE_MESSAGE, 129, 136, 0, 255, 0, 0, 0);
 enemy(5, 0, 186, 1, 2, 0, 0, 1760, 0, 0, 20760, 0, 21100, 0, 0, 0, 0);  // a crow
 enemy(5, 0, 187, 1, 2, 0, 0, 2162, 0, 0, 14980, 0, 4100, 1, 0, 0, 0);  // a crow
 // fit-cog (day/events.ts), FG_COMMON 139 once it has happened.
 if (ck(FG_COMMON, 139, 1)) {
-    aot_set(11, 2380, 15470, 5270, 4420, SCE_USEITEM, 1, 9, 0, 14, 0, 1, 0);   // the drive cog can be used here
-    aot_set(12, 2380, 15470, 5270, 4420, SCE_MESSAGE, 129, 137, 0, 255, 0, 0, 0);
+    aot_set(12, 2380, 15470, 5270, 4420, SCE_USEITEM, 1, 9, 0, 14, 0, 1, 0);   // the drive cog can be used here
+    aot_set(13, 2380, 15470, 5270, 4420, SCE_MESSAGE, 129, 137, 0, 255, 0, 0, 0);
 } else {
-    aot_set(12, 2380, 15470, 5270, 4420, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
+    aot_set(13, 2380, 15470, 5270, 4420, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
 }
 // cut-gondola (day/cutscenes.ts): its people, and what starts it. FG_COMMON 122 once it has run.
 return;
@@ -49,7 +52,7 @@ if (ck(FG_COMMON, 139, 1)) {
             remove_item(41);
         }
         set(FG_COMMON, 139, 0);
-        aot_set(12, 2380, 15470, 5270, 4420, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
+        aot_set(13, 2380, 15470, 5270, 4420, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
         message(139, 255, 0);
     }
 }

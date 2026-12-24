@@ -9,41 +9,48 @@ obj(0, 17, 255, 4301, -936, 1742, 3072, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 if (ck(FG_ITEM, 180, 0)) {  // greenHerb
     item_aot_set(3, 5050, 1990, 1200, 1200, 68, 1, 0, 255, 18, 22, 0, 0, 30, 10, 0, 0, 180, 129, 1, 0);
 }
-aot_set(4, 5015, 1190, 1955, 1700, SCE_MESSAGE, 129, 129, 0, 255, 0, 0, 0);
-aot_set(5, 1190, 3910, 2040, 1020, SCE_MESSAGE, 129, 130, 0, 255, 0, 0, 0);
-aot_set(6, 3230, 4080, 1360, 1020, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
-aot_set(8, 5950, 5066, 1700, 799, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
-aot_set(9, 3570, 5100, 850, 1020, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);
+if (ck(FG_ITEM, 208, 0)) {  // clip
+    if (ck(FG_COMMON, 129, 0)) {  // a shotgun day
+        item_aot_set(4, 3010, 2670, 1200, 1200, 12, 7, 2, 255, 26, 14, 0, 0, 198, 12, 0, 0, 208, 129, 0, 0);
+    } else {
+        item_aot_set(4, 3010, 2670, 1200, 1200, 11, 15, 1, 255, 26, 14, 0, 0, 198, 12, 0, 0, 208, 129, 0, 0);
+    }
+}
+aot_set(5, 5015, 1190, 1955, 1700, SCE_MESSAGE, 129, 129, 0, 255, 0, 0, 0);
+aot_set(6, 1190, 3910, 2040, 1020, SCE_MESSAGE, 129, 130, 0, 255, 0, 0, 0);
+aot_set(7, 3230, 4080, 1360, 1020, SCE_MESSAGE, 129, 131, 0, 255, 0, 0, 0);
+aot_set(9, 5950, 5066, 1700, 799, SCE_MESSAGE, 129, 133, 0, 255, 0, 0, 0);
+aot_set(10, 3570, 5100, 850, 1020, SCE_MESSAGE, 129, 134, 0, 255, 0, 0, 0);
 // fit-fuse (day/events.ts), FG_COMMON 140 once it has happened.
 if (ck(FG_COMMON, 140, 1)) {
-    aot_set(10, 5440, 2210, 2210, 1360, SCE_USEITEM, 1, 9, 0, 12, 0, 1, 0);   // the fuses can be used here
-    aot_set(11, 5440, 2210, 2210, 1360, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
+    aot_set(11, 5440, 2210, 2210, 1360, SCE_USEITEM, 1, 9, 0, 12, 0, 1, 0);   // the fuses can be used here
+    aot_set(12, 5440, 2210, 2210, 1360, SCE_MESSAGE, 129, 135, 0, 255, 0, 0, 0);
 } else {
-    aot_set(11, 5440, 2210, 2210, 1360, SCE_MESSAGE, 129, 136, 0, 255, 0, 0, 0);
+    aot_set(12, 5440, 2210, 2210, 1360, SCE_MESSAGE, 129, 136, 0, 255, 0, 0, 0);
 }
 // gondola-runs (day/events.ts), FG_COMMON 141 once it has happened.
 if (ck(FG_COMMON, 141, 1)) {
     if (ck(FG_COMMON, 139, 0) && ck(FG_COMMON, 140, 0) && ck(FG_COMMON, 132, 0)) {
-        aot_set(12, 1190, 1870, 2040, 2040, SCE_USEITEM, 1, 9, 0, 29, 0, 1, 0);   // the operator key can be used here
-        aot_set(13, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
+        aot_set(13, 1190, 1870, 2040, 2040, SCE_USEITEM, 1, 9, 0, 29, 0, 1, 0);   // the operator key can be used here
+        aot_set(14, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
     } else {
-        aot_set(13, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
+        aot_set(14, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 138, 0, 255, 0, 0, 0);
     }
 } else {
-    aot_set(13, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
+    aot_set(14, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
 }
 // cut-phone (day/cutscenes.ts): its people, and what starts it. FG_COMMON 115 once it has run.
 if (ck(FG_COMMON, 119, 1)) {
     if (ck(FG_COMMON, 115, 1)) {
-        aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
+        aot_set(8, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
     } else {
-        aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
+        aot_set(8, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
     }
 } else {
     if (ck(FG_COMMON, 115, 1)) {
-        aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
+        aot_set(8, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 132, 0, 255, 0, 0, 0);
     } else {
-        aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 143, 0, 255, 0, 0, 0);
+        aot_set(8, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 143, 0, 255, 0, 0, 0);
     }
 }
 return;
@@ -60,15 +67,15 @@ if (ck(FG_COMMON, 140, 1)) {
             remove_item(39);
         }
         set(FG_COMMON, 140, 0);
-        aot_set(11, 5440, 2210, 2210, 1360, SCE_MESSAGE, 129, 136, 0, 255, 0, 0, 0);
+        aot_set(12, 5440, 2210, 2210, 1360, SCE_MESSAGE, 129, 136, 0, 255, 0, 0, 0);
         message(137, 255, 0);
     }
 }
 if (ck(FG_COMMON, 141, 1)) {
     if (ck(FG_COMMON, 139, 0) && ck(FG_COMMON, 140, 0) && ck(FG_COMMON, 132, 0) && ck(FG_ROOM, 14, 1)) {
         set(FG_ROOM, 14, 0);
-        aot_set(12, 1190, 1870, 2040, 2040, SCE_USEITEM, 1, 9, 0, 29, 0, 1, 0);   // the operator key can be used here
-        aot_set(13, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
+        aot_set(13, 1190, 1870, 2040, 2040, SCE_USEITEM, 1, 9, 0, 29, 0, 1, 0);   // the operator key can be used here
+        aot_set(14, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 141, 0, 255, 0, 0, 0);
     }
     if (ck(FG_ROOM, 13, 1) && testitem(56)) {
         set(FG_ROOM, 13, 0);
@@ -80,7 +87,7 @@ if (ck(FG_COMMON, 141, 1)) {
             remove_item(56);
         }
         set(FG_COMMON, 141, 0);
-        aot_set(13, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
+        aot_set(14, 1190, 1870, 2040, 2040, SCE_MESSAGE, 129, 139, 0, 255, 0, 0, 0);
         message(140, 255, 0);
     }
 }
@@ -95,7 +102,7 @@ return;
 // cut-phone (day/cutscenes.ts)
 scd {
     set(FG_COMMON, 115, 0);
-    aot_set(7, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
+    aot_set(8, 5865, 3570, 1275, 1496, SCE_MESSAGE, 129, 142, 0, 255, 0, 0, 0);
     tbl37_set(7, 1, 8);   // its theme
     set(FG_STATUS, 15, 0);
     set(FG_6, 23, 1);

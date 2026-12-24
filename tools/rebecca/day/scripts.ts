@@ -15,7 +15,7 @@ import { dayRooms } from './rooms.ts';
 import type { DayRoom } from './room.ts';
 import { BOOKS, DOCUMENTS, ITEM_FLAG_BASE } from '../files/documents.ts';
 import { FOES, foeLines, KILL_FLAGS, type Floor, type When } from './foes.ts';
-import { ITEM_FLAGS, SUPPLIES, supplyLines, supplyModels } from './supplies.ts';
+import { SUPPLIES, supplyFlags, supplyLines, supplyModels } from './supplies.ts';
 import { mapIn, mapLines, mapModels } from '../maps/pickups.ts';
 import { KEY_ITEM_FLAGS, KEY_ITEMS, keyItemLines, keyItemModels, sameModel, type ItemSpot } from '../items/items.ts';
 import { EVENT_FLAGS, EVENTS, eventsIn, giveModels, GIVE_FLAGS, itemModelSlots, keyItem, MARK_FLAGS } from './events.ts';
@@ -665,7 +665,7 @@ function main(): void {
   }
   const music = musicLines();
   const killFlags = [...KILL_FLAGS];
-  const itemFlags = [...ITEM_FLAGS];
+  const itemFlags = supplyFlags();
   const keyFlags = [...KEY_ITEM_FLAGS];
   for (const [slug, drawn] of kits) {
     const spec = bySlug.get(slug)!;
@@ -834,7 +834,7 @@ function main(): void {
     // them, and a pickup comes first where they meet, while it lies there.
     // They keep off the map's floor: a wall to them.
     const mapWall = mapZone ? [{ ...mapZone, shape: 'box' as const }] : [];
-    lines.push(...supplyLines(slug, { ...floor, walls: [...floor.walls, ...mapWall] }, itemFlags, id, stand));
+    lines.push(...supplyLines(slug, { ...floor, walls: [...floor.walls, ...mapWall] }, itemFlags(slug), id, stand));
     id += SUPPLIES[slug]?.length ?? 0;
     // Scenes own the room action for their trigger or reminder.
     const scenes = scenesIn(slug);

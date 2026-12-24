@@ -16,6 +16,8 @@ export interface Aot {
   readonly id: number;
   readonly name: string;
   readonly pickup: boolean;
+  /** The item it gives and how many, if it is a pickup. */
+  readonly gives: { readonly item: number; readonly qty: number } | undefined;
   /** The room message it opens, if that is what it does. */
   readonly message: number | undefined;
   /** It is in the table whatever has happened: not inside a test of the script's. */
@@ -34,7 +36,7 @@ export function pressable(slug: string): Aot[] {
     const [id, x, z, w, d] = a.slice(0, 5).map(Number) as [number, number, number, number, number];
     const trigger = Number(m[1] === 'door_aot_set' ? a.at(-1) : m[1] === 'aot_set' ? a[6] : a[18]);
     if (!(trigger & 0x80)) return [];
-    return [{ id, name: `${m[1]} ${id}`, pickup: m[1] === 'item_aot_set', message: a[5] === 'SCE_MESSAGE' ? Number(a[7]) : undefined, always: !/[ \t]$/.test(init.slice(0, m.index)), underfoot: (trigger & 0x40) !== 0, zone: { x0: x, z0: z, x1: x + w, z1: z + d } }];
+    return [{ id, name: `${m[1]} ${id}`, pickup: m[1] === 'item_aot_set', gives: m[1] === 'item_aot_set' ? { item: Number(a[5]), qty: Number(a[6]) } : undefined, message: a[5] === 'SCE_MESSAGE' ? Number(a[7]) : undefined, always: !/[ \t]$/.test(init.slice(0, m.index)), underfoot: (trigger & 0x40) !== 0, zone: { x0: x, z0: z, x1: x + w, z1: z + d } }];
   });
 }
 
@@ -69,3 +71,13 @@ export function pressesAt(aot: Aot, before: readonly Aot[], stands: (x: number, 
   }
   return { all, own };
 }
+
+/** The press nearest the middle of all of them. */
+export function middle(presses: readonly Press[]): Press {
+  const x = presses.reduce((n, p) => n + p.x, 0) / presses.length;
+  const z = presses.reduce((n, p) => n + p.z, 0) / presses.length;
+  return presses.reduce((a, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(a.x - x, a.z - z) ? p : a));
+}
+
+/** The game angle she faces at a press: 0 faces +X, 0x400 -Z. */
+export const angleOf = (p: Press) => (4096 - p.heading * 256) % 4096;

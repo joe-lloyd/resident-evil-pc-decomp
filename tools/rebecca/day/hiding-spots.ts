@@ -1,15 +1,16 @@
 /**
  * Spots where the tagged props are clear but a wall, cliff, tank or trunk hid
  * her from the camera that used to hold there, and spots no camera showed her
- * on until a view was added for them (seen.ts, camera-search.ts).
+ * on until a view was added for them (seen.ts, camera-search.ts). The tower's
+ * first is where she stands to unlock its door.
  */
 export const HIDING_SPOTS: Readonly<Record<string, readonly (readonly [number, number])[]>> = {
   platform: [[18335, 3915], [24710, 3875], [26135, 8940], [25500, 6000], [24500, 10000]],
-  depot: [[4900, 6900], [8295, 11025], [12945, 11025], [15615, 8065], [13940, 9690]],
+  depot: [[4900, 6900], [8295, 11025], [12945, 11025], [15615, 8065], [13940, 9690], [5350, 10750], [6250, 10750], [7250, 10750]],
   'logging-road': [[4675, 12665], [17425, 16745], [7055, 10115], [28475, 17255]],
   mess: [[9775, 4845]],
   sawmill: [[19465, 9775], [20315, 12155], [6500, 9840]],
-  'tower-foot': [[15385, 15215], [30175, 11305], [6545, 9265], [30005, 13345]],
+  'tower-foot': [[9943, 12183], [15385, 15215], [30175, 11305], [6545, 9265], [30005, 13345]],
   'tower-stairs': [[6262, 9832], [11532, 8472], [9492, 5922]],
   'tower-top': [[9265, 5525], [5525, 9435], [15045, 10285]],
   quarry: [[14025, 7735], [20315, 11305], [14025, 4335]],

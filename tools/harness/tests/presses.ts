@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { open } from '../lab.ts';
 import { settle } from '../flows.ts';
 import { Key } from '../link.ts';
-import { pressable, pressesAt, rivals, type Press } from '../../rebecca/day/presses.ts';
+import { angleOf, middle, pressable, pressesAt, rivals } from '../../rebecca/day/presses.ts';
 import { CUT_FLAGS } from '../../rebecca/day/cutscenes.ts';
 import { dayRooms } from '../../rebecca/day/rooms.ts';
 import { reachableFloor, readScript, walkableBy, type RoomJson } from '../../rebecca/day/walkable.ts';
@@ -24,13 +24,6 @@ import { Bank } from '../state.ts';
 const day = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'rebecca', 'day');
 const only = process.argv.slice(2);
 const rooms = dayRooms.filter((r) => !only.length || only.includes(r.slug));
-
-/** The press nearest the middle of all of them. */
-function middle(presses: readonly Press[]): Press {
-  const x = presses.reduce((n, p) => n + p.x, 0) / presses.length;
-  const z = presses.reduce((n, p) => n + p.z, 0) / presses.length;
-  return presses.reduce((a, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(a.x - x, a.z - z) ? p : a));
-}
 
 const failures: string[] = [];
 let pressed = 0;
@@ -53,7 +46,7 @@ try {
       const { own } = pressesAt(ways[0]!, rivals(ways[0]!, all), (x, z) => can(x, z) && reach(x, z));
       if (!own.length) continue;
       const at = middle(own);
-      await link.place(at.x, at.z, (4096 - at.heading * 256) % 4096);
+      await link.place(at.x, at.z, angleOf(at));
       await link.frames(8);
       await link.tap(Key.action, 3);
       const s = await link.frames(12);

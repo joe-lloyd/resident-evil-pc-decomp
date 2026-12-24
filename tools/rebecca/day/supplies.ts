@@ -1,9 +1,10 @@
 // Ammunition, herbs and first aid sprays through her day's kit rooms: RE1's
 // own items with RE1's own pickup models, copied from the rooms of the
-// player's game that hold them. Act 2 has six clips for twenty-seven larger
-// enemies, some of which only come when a step brings them, with birds and
-// snakes left to avoid. The cellar has five rounds and the wine store one
-// herb. On a shotgun day (SHOTGUN_DAY) shells lie where the rounds would.
+// player's game that hold them. docs/REBECCA_BALANCE.md has what the engine's
+// own health and damage make of them: rounds for most of the larger enemies
+// but not all, and a blue herb by each nest of snakes or spiders, whose venom
+// nothing else cures. On a shotgun day (SHOTGUN_DAY) shells lie where the
+// rounds would.
 // scripts.ts writes the pickups into the rooms' init scripts and rooms.ts
 // gives each room the models it needs.
 import { freeFloor, type Floor } from './foes.ts';
@@ -16,6 +17,7 @@ export const SUPPLY_KINDS = {
   // Five loose handgun rounds for the single cellar zombie.
   rounds: { id: 11, qty: 5, model: { from: 'Stage1/ROOM1020.RDT', index: 2 }, act: 0 },
   greenHerb: { id: 68, qty: 1, model: { from: 'Stage1/ROOM1090.RDT', index: 0 }, act: 1 },
+  blueHerb: { id: 69, qty: 1, model: { from: 'Stage3/ROOM30E0.RDT', index: 0 }, act: 1 },
   redHerb: { id: 67, qty: 1, model: { from: 'Stage1/ROOM10C0.RDT', index: 1 }, act: 1 },
   spray: { id: 65, qty: 1, model: { from: 'Stage3/ROOM3090.RDT', index: 0 }, act: 0 },
   // A pack of three, as RE1 lays them by its typewriters.
@@ -68,11 +70,48 @@ for (const s of SAVES) {
 }
 
 /**
+ * What was added once people had saves (24 December 2026). A save knows a
+ * pickup by its flag, so these come last in their room and take flags after
+ * all the others' (supplyFlags).
+ */
+const LATER: Record<string, readonly Supply[]> = {
+  // Before the yard's dog, the first of the larger enemies.
+  booth: ['clip'],
+  // Venom: the bridge's snakes behind her, the depot's, the washout's, and
+  // the mine's spiders on the way in and out.
+  platform: ['blueHerb'],
+  // The camp yard and the mess hall have no room for a pickup's model beside
+  // their loggers', so their rounds lie at the gate and in the depot.
+  depot: ['blueHerb', 'clip'],
+  generator: ['blueHerb'],
+  'mine-office': ['blueHerb'],
+  junction: ['blueHerb', 'clip'],
+  lodge: ['blueHerb'],
+  'quarry-office': ['clip'],
+  woods: ['clip', 'greenHerb'],
+  'tower-foot': ['greenHerb'],
+  'camp-gate': ['greenHerb', 'clip'],
+  workshop: ['redHerb'],
+  sawmill: ['greenHerb'],
+  gallery: ['greenHerb'],
+};
+const EARLIER = new Map(Object.entries(SUPPLIES).map(([slug, kinds]) => [slug, kinds.length]));
+for (const [slug, kinds] of Object.entries(LATER)) SUPPLIES[slug] = [...(SUPPLIES[slug] ?? []), ...kinds];
+
+/**
  * Room-item flags (FG_ITEM) for the supplies, in order: 180-229. Her other
  * rooms use 230-247 (240 the cabin's ink ribbons) and the save room 22; the rest of RE1's flags belong to
  * mansion rooms she never sees, and a new game sets them all.
  */
 export const ITEM_FLAGS = Array.from({ length: 50 }, (_, i) => 180 + i);
+
+/** Hands out each room's pickup flags, asked room by room in the order they are written: first those every save knows, then LATER's. */
+export function supplyFlags(): (slug: string) => number[] {
+  const first = [...EARLIER.values()].reduce((a, b) => a + b, 0);
+  const known = ITEM_FLAGS.slice(0, first);
+  const later = ITEM_FLAGS.slice(first);
+  return (slug) => [...known.splice(0, EARLIER.get(slug) ?? 0), ...later.splice(0, LATER[slug]?.length ?? 0)];
+}
 
 /** The item models a room needs for its supplies, in the slot order the pickups use. */
 export function supplyModels(slug: string): { from: string; index: number }[] {
