@@ -1,23 +1,31 @@
 #pragma once
-// "Rebecca's Day" tab: build the REB overlay from her patch and the game's
-// USA tree (core/RebPatch.h).
 
 #include <QWidget>
+#include "RebeccaInstall.h"
 
 class QLineEdit;
+class QLabel;
+class QPushButton;
 class RunPanel;
 
 class RebeccaTab : public QWidget {
     Q_OBJECT
 public:
-    explicit RebeccaTab(QWidget* parent = nullptr);
+    explicit RebeccaTab(QLineEdit* target, QWidget* parent = nullptr);
 
-private slots:
-    void onBrowsePatch();
-    void onBrowseTarget();
+protected:
+    void closeEvent(QCloseEvent* event) override;
 
 private:
-    QLineEdit* m_patch = nullptr;
-    QLineEdit* m_target = nullptr;
-    RunPanel* m_run = nullptr;
+    RebeccaInstall setup() const;
+    void refresh();
+    void play();
+    QWidget* form();
+
+    QLineEdit* m_target;
+    QLineEdit* m_patch;
+    QLineEdit* m_source;
+    QLabel* m_note;
+    QPushButton* m_play = nullptr;
+    RunPanel* m_run;
 };

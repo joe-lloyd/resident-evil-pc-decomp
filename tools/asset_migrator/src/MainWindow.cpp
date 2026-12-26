@@ -11,6 +11,7 @@
 
 #include <QCoreApplication>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -54,7 +55,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     tabs->addTab(new DcAssetsTab(target, backgrounds, ffmpeg, tabs), tr("Director's Cut"));
     tabs->addTab(new SaturnAssetsTab(target, backgrounds, ffmpeg, tabs), tr("Sega Saturn"));
     tabs->addTab(new HdPackTab(target, ffmpeg, tabs), tr("HD Pack"));
-    tabs->addTab(new RebeccaTab(tabs), tr("Rebecca's Day"));
+    auto* rebecca = new RebeccaTab(target, tabs);
+    tabs->addTab(rebecca, tr("Rebecca's Day"));
+    if (QFileInfo(QCoreApplication::applicationDirPath() + "/reb.rbp").isFile())
+        tabs->setCurrentWidget(rebecca);
     layout->addWidget(tabs, 1);
     setCentralWidget(central);
     resize(760, 620);

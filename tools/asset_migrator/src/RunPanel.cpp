@@ -23,6 +23,8 @@ RunPanel::RunPanel(QWidget* parent) : QWidget(parent) {
 
     m_status = new QLabel(tr("Ready."), this);
 
+    m_status->setTextFormat(Qt::PlainText);
+    m_status->setWordWrap(true);
     m_run = new QPushButton(tr("Start"), this);
     m_cancel = new QPushButton(tr("Cancel"), this);
     m_cancel->setEnabled(false);
@@ -53,6 +55,8 @@ RunPanel::~RunPanel() {
 void RunPanel::appendLog(const QString& text) {
     m_log->appendPlainText(text);
 }
+
+void RunPanel::setActionText(const QString& text) { m_run->setText(text); }
 
 void RunPanel::clearLog() { m_log->clear(); }
 
@@ -86,6 +90,7 @@ void RunPanel::finish(bool ok, const QString& error) {
     m_run->setEnabled(true);
     m_cancel->setEnabled(false);
     m_progress->setRange(0, 100);
+    m_progress->resetFormat();
     m_progress->setValue(ok ? 100 : 0);
     if (ok) {
         m_status->setText(tr("Done."));
