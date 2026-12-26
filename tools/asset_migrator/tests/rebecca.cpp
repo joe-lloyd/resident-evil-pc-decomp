@@ -8,6 +8,7 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -66,12 +67,13 @@ void installThroughTab(const RebeccaInstall& options) {
     auto* panel = tab.findChild<RunPanel*>();
     QEventLoop loop;
     QObject::connect(panel, &RunPanel::stopped, &loop, &QEventLoop::quit);
-    QTimer::singleShot(10000, &loop, &QEventLoop::quit);
+    QTimer::singleShot(180000, &loop, &QEventLoop::quit);
     for (auto* button : panel->findChildren<QPushButton*>())
         if (button->text() == "Install campaign") button->click();
     require(panel->isRunning(), "install button did not start setup");
     loop.exec();
     require(!panel->isRunning(), "install timed out");
+    require(options.installed(), panel->findChild<QPlainTextEdit*>()->toPlainText());
     for (auto* field : fields)
         if (field->text() == options.source) require(!field->isVisible(), "update asks for GOG again");
 }
@@ -110,7 +112,11 @@ int main(int argc, char** argv) {
     QTemporaryDir dir;
     try {
         require(dir.isValid(), "no temporary folder");
-        exercise(dir.path());
+        if (app.arguments().size() == 3) {
+            installThroughTab({dir.path(), app.arguments().at(2), app.arguments().at(1)});
+        } else {
+            exercise(dir.path());
+        }
     } catch (const std::exception& e) {
         qCritical("%s", e.what());
         return 1;

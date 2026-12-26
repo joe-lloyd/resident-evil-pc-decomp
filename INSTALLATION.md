@@ -24,7 +24,7 @@ credit movies in either mode; see
 
 No game data is distributed with this repository. The player-facing importer is a
 portable Qt GUI in `tools/asset_migrator/` (released as
-`asset-migrator-<version>-windows-x64.zip`). It has four tabs:
+`asset-migrator-<version>-windows-x64.zip`). The tabs include the following options.
 
 - **PC Assets** — migrates a base tree from a folder (an installed GOG/retail
   copy) or from a disc image. Choose **USA** or **Japanese** for the destination
@@ -42,8 +42,9 @@ portable Qt GUI in `tools/asset_migrator/` (released as
 - **Sega Saturn** — builds the `SATURN/` overlay from a Saturn disc image, and
   copies the Saturn-exclusive outfit into the base tree (`Enemy/EM1061`,
   `EM1161`) for the same reason.
-- **Rebecca's Day** — builds the `REB/` overlay for the new scenario from its
-  patch and the `USA/` tree (see [Rebecca's Day](README.md#rebeccas-day)).
+- **Rebecca's Day** — installs [Resident Evil 0.5](README.md#rebeccas-day)
+  from `reb.rbp`. It can import a USA GOG folder in the same step or reuse an
+  existing `USA/` folder. The Windows kit opens directly in this installer.
 
 Above the tabs, **Room backgrounds** picks the format every tab leaves its
 backgrounds in: the original `.pak`, or WebP (lossless or lossy, encoded with
