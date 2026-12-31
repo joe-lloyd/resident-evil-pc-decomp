@@ -11,12 +11,13 @@ PATH, on a machine for heavy work, and job/trailer.mp4 is the film.
 The mod's own effects are laid back under each shot from the frame log: the
 game says which sound it played on which frame, so a step, a cry and a shot
 land where they did in play. The pictures and sounds are the game's: do not
-commit them. Needs numpy and Pillow.
+commit them. Needs numpy, Pillow, and ffmpeg on the PATH.
 """
 import json
 import os
 import shlex
 import shutil
+import subprocess
 import sys
 import wave
 
@@ -31,11 +32,13 @@ import compose  # noqa: E402
 
 CUT = json.load(open(os.path.join(HERE, "cut.json")))
 FPS, BAR, RATE = 30, 50, 48000
+GOP = 30  # a key frame a second (harness/lab/re1-film.mjs)
 W, H = 2560, 1440
 SHOTS = CUT["shots"]
 END = CUT["bars"] * BAR
 JOB = os.path.join(WORK, "job")
-os.makedirs(JOB, exist_ok=True)
+shutil.rmtree(JOB, ignore_errors=True)
+os.makedirs(os.path.join(JOB, "clips"))
 
 
 def frame(bar):
@@ -62,6 +65,14 @@ def card(lines, path):
     im.save(path)
 
 
+def clip(i, film, first, n):
+    """Copy the seconds a shot needs out of its film; returns where the shot starts in the copy."""
+    key = first // GOP * GOP
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{key / FPS:.4f}", "-i", os.path.join(WORK, "films", film + ".mp4"),
+                    "-t", f"{(first - key + n + GOP) / FPS:.4f}", "-c", "copy", os.path.join(JOB, "clips", f"{i:02d}.mp4")], check=True)
+    return first - key
+
+
 def end_cards():
     key = compose.shade_left(Image.open(os.path.join(KIT, "keyart-clean-2560x1440.png")).convert("RGB"), .62, .62)
     key.save(os.path.join(JOB, "key.png"))
@@ -84,7 +95,7 @@ def end_cards():
 
 
 end_cards()
-encode = "-an -r 30 -c:v libx264 -preset fast -crf 10 -pix_fmt yuv420p"
+encode = "-an -r 30 -threads 4 -c:v libx264 -preset fast -crf 10 -pix_fmt yuv420p"
 script = ["#!/bin/sh", "set -e", 'cd "$(dirname "$0")"', "rm -f seg-*.mp4 list.txt"]
 films = set()
 for i, (s, at, n) in enumerate(spans()):
@@ -92,6 +103,7 @@ for i, (s, at, n) in enumerate(spans()):
     secs = n / FPS
     if "film" in s:
         films.add(s["film"])
+        start = clip(i, s["film"], s["from"], n)
         y = s.get("y", 240)
         chain = []
         z = s.get("zoom")
@@ -112,32 +124,28 @@ for i, (s, at, n) in enumerate(spans()):
         if s.get("flash"):
             chain.append("fade=t=in:s=0:n=3:c=white")
         chain.append("format=yuv420p")
-        script.append(f"ffmpeg -v error -y -ss {max(0, s['from'] - 0.5) / FPS:.4f} -i {shlex.quote('films/' + s['film'] + '.mp4')} -vf {shlex.quote(','.join(chain))} -frames:v {n} {encode} {out}")
+        script.append(f"ffmpeg -v error -y -threads 2 -ss {max(0, start - 0.5) / FPS:.4f} -i clips/{i:02d}.mp4 -vf {shlex.quote(','.join(chain))} -frames:v {n} {encode} {out}")
     elif "card" in s:
         card(s["card"], os.path.join(JOB, f"card-{i:02d}.png"))
         a, b = (7, 6) if n > 40 else (2, 2)
-        script.append(f"ffmpeg -v error -y -f lavfi -i color=black:s={W}x{H}:r=30 -loop 1 -framerate 30 -i card-{i:02d}.png -filter_complex "
+        script.append(f"ffmpeg -v error -y -filter_complex_threads 2 -f lavfi -i color=black:s={W}x{H}:r=30 -loop 1 -framerate 30 -i card-{i:02d}.png -filter_complex "
                       f"\"[1]format=rgba,fade=t=in:s=0:n={a}:alpha=1,fade=t=out:s={n - b}:n={b}:alpha=1[c];[0][c]overlay=format=auto\" -frames:v {n} {encode} {out}")
     elif s.get("title"):
         script.append(
-            f"ffmpeg -v error -y -loop 1 -framerate 30 -i key.png -loop 1 -framerate 30 -i name.png -loop 1 -framerate 30 -i tag.png -loop 1 -framerate 30 -i small.png -filter_complex "
-            f"\"[0]scale=7680:-1:flags=bicubic,zoompan=z='1+0.05*on/{n}':x='(iw-iw/zoom)*0.62':y='(ih-ih/zoom)*0.45':d=1:s={W}x{H}:fps=30[k];"
+            f"ffmpeg -v error -y -filter_complex_threads 2 -loop 1 -framerate 30 -i key.png -loop 1 -framerate 30 -i name.png -loop 1 -framerate 30 -i tag.png -loop 1 -framerate 30 -i small.png -filter_complex "
+            f"\"[0]scale=5120:-1:flags=bicubic,zoompan=z='1+0.05*on/{n}':x='(iw-iw/zoom)*0.62':y='(ih-ih/zoom)*0.45':d=1:s={W}x{H}:fps=30[k];"
             f"[1]format=rgba,fade=t=in:s=0:n=5:alpha=1[a];[2]format=rgba,fade=t=in:s=62:n=22:alpha=1[b];[3]format=rgba,fade=t=in:s=100:n=15:alpha=1[c];"
             f"[k][a]overlay=format=auto[x];[x][b]overlay=format=auto[y];[y][c]overlay=format=auto,fade=t=in:s=0:n=4:c=white,fade=t=out:s={n - 26}:n=24\" -frames:v {n} {encode} {out}")
     else:
-        script.append(f"ffmpeg -v error -y -f lavfi -i color=black:s={W}x{H}:r=30 -frames:v {n} {encode} {out}")
+        script.append(f"ffmpeg -v error -y -filter_complex_threads 2 -f lavfi -i color=black:s={W}x{H}:r=30 -frames:v {n} {encode} {out}")
+    script.append(f"echo made {out}")
     script.append(f"echo \"file '{out}'\" >> list.txt")
 script += [
-    "ffmpeg -v error -y -f concat -safe 0 -i list.txt -i mix.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 15 -profile:v high -pix_fmt yuv420p "
+    "ffmpeg -v error -y -threads 2 -f concat -safe 0 -i list.txt -i mix.wav -map 0:v -map 1:a -threads 4 -c:v libx264 -preset medium -crf 15 -profile:v high -pix_fmt yuv420p "
     "-color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 320k -movflags +faststart -shortest trailer.mp4",
-    "ffmpeg -v error -y -i trailer.mp4 -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -c:a copy -movflags +faststart trailer-1080p.mp4",
+    "ffmpeg -v error -y -threads 2 -i trailer.mp4 -vf scale=1920:1080:flags=lanczos -threads 4 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a copy -movflags +faststart trailer-1080p.mp4",
 ]
 open(os.path.join(JOB, "render.sh"), "w").write("\n".join(script) + "\n")
-os.makedirs(os.path.join(JOB, "films"), exist_ok=True)
-for f in films:
-    to = os.path.join(JOB, "films", f + ".mp4")
-    if not os.path.exists(to):
-        os.link(os.path.join(WORK, "films", f + ".mp4"), to)
 
 # --- Sound ------------------------------------------------------------------
 

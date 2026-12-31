@@ -11,16 +11,16 @@
 //
 //   OVERLAY=... PORT=7801 RE1_LAB_GAME_DIR='D:\Games\RE1-decomp' node tools/harness/tests/cutscenes.ts [<scene id> ...] [--out <dir>] [--record <dir>]
 //
-// --record films each scene's run to <dir>/<scene id>.mp4 (the game window
-// on the lab machine, no sound) and holds each line on screen long enough to
-// read.
+// --record films each scene's run to <dir>/<scene id>.mp4 (the game's own
+// picture, no sound) and holds each line on screen long enough to read. Beside
+// it goes a log of the frames, for the trailer (rebecca/press/trailer).
 //
 // Needs the engine and the overlay deployed (see the brief in REBECCA_DAY.md).
 // Pictures go to <dir>/<scene id>/ (default /tmp/rebecca-cutscenes). Exits 1
 // if any scene fails.
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { fetch, open, startRecording, stopRecording, waitForRecording } from '../lab.ts';
+import { fetch, finishFilm, open, startFilm } from '../lab.ts';
 import { Key, type GameLink } from '../link.ts';
 import { faceTowards, inControl, settle } from '../flows.ts';
 import { snapshot } from '../snapshot.ts';
@@ -33,6 +33,7 @@ import { inside, nearest, opens, read, walkable } from './floor.ts';
 import { musicTable, renderedName } from '../../rebecca/music/table.ts';
 import { CUES } from '../../rebecca/plan/music.ts';
 import { day } from '../../rebecca/plan/day.ts';
+import { logFilms } from '../../rebecca/press/trailer/film-log.ts';
 
 const args = process.argv.slice(2);
 const outAt = args.indexOf('--out');
@@ -146,6 +147,8 @@ const lines = (c: Cutscene) => c.beats.filter((b) => b.kind === 'say').length;
 const cabin = roomOf('lookout');
 const session = await open(Number(process.env.PORT ?? 7801), `--mode REB --boot rebecca:${cabin.stage}:${cabin.room}`);
 const link = session.link;
+if (recordDir) mkdirSync(recordDir, { recursive: true });
+const filmed = recordDir ? logFilms(link, path.join(recordDir, `log-scenes-${Date.now()}.jsonl`)) : undefined;
 const failures: string[] = [];
 try {
   await link.waitFor((s) => s.play, 'gameplay', 120_000);
@@ -169,10 +172,8 @@ try {
 
       let remote: string | undefined;
       if (recordDir) {
-        mkdirSync(recordDir, { recursive: true });
         remote = `${process.env.RE1_LAB_GAME_DIR ?? 'D:\\Games\\RE1-files'}\\${c.id}-${Date.now()}.mp4`;
-        startRecording(remote, session.port);
-        waitForRecording(remote);
+        await link.film(startFilm(remote, session.port));
       }
       const theme = themeOf(c);
       const before = c.trigger.on === 'enter' ? undefined : playingMusic(await link.state());
@@ -210,7 +211,10 @@ try {
       if (remote) {
         // A moment after it ends, to see what she is left with.
         await link.frames(90);
-        fetch(stopRecording(remote), path.join(recordDir!, `${c.id}.mp4`));
+        await link.film();
+        filmed?.(c.id);
+        finishFilm(session.port);
+        fetch(remote, path.join(recordDir!, `${c.id}.mp4`));
       }
       const s = await link.state();
       await snapshot(link, dir, `${c.id}-99-after`);
