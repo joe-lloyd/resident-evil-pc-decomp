@@ -93,7 +93,7 @@ for i, (s, at, n) in enumerate(spans()):
     if "film" in s:
         films.add(s["film"])
         y = s.get("y", 240)
-        chain = [f"trim=start_frame={s['from']}:end_frame={s['from'] + n}", "setpts=PTS-STARTPTS"]
+        chain = []
         z = s.get("zoom")
         if z:
             cw, ch, cx, cy = z
@@ -112,11 +112,12 @@ for i, (s, at, n) in enumerate(spans()):
         if s.get("flash"):
             chain.append("fade=t=in:s=0:n=3:c=white")
         chain.append("format=yuv420p")
-        script.append(f"ffmpeg -v error -y -i {shlex.quote('films/' + s['film'] + '.mp4')} -vf {shlex.quote(','.join(chain))} -frames:v {n} {encode} {out}")
+        script.append(f"ffmpeg -v error -y -ss {max(0, s['from'] - 0.5) / FPS:.4f} -i {shlex.quote('films/' + s['film'] + '.mp4')} -vf {shlex.quote(','.join(chain))} -frames:v {n} {encode} {out}")
     elif "card" in s:
         card(s["card"], os.path.join(JOB, f"card-{i:02d}.png"))
+        a, b = (7, 6) if n > 40 else (2, 2)
         script.append(f"ffmpeg -v error -y -f lavfi -i color=black:s={W}x{H}:r=30 -loop 1 -framerate 30 -i card-{i:02d}.png -filter_complex "
-                      f"\"[1]format=rgba,fade=t=in:s=0:n=7:alpha=1,fade=t=out:s={n - 6}:n=6:alpha=1[c];[0][c]overlay=format=auto\" -frames:v {n} {encode} {out}")
+                      f"\"[1]format=rgba,fade=t=in:s=0:n={a}:alpha=1,fade=t=out:s={n - b}:n={b}:alpha=1[c];[0][c]overlay=format=auto\" -frames:v {n} {encode} {out}")
     elif s.get("title"):
         script.append(
             f"ffmpeg -v error -y -loop 1 -framerate 30 -i key.png -loop 1 -framerate 30 -i name.png -loop 1 -framerate 30 -i tag.png -loop 1 -framerate 30 -i small.png -filter_complex "
@@ -190,7 +191,7 @@ def heard(name, start, n):
             for count, list_, kind in (("sfx", "recent", "room"), ("slot", "slots", "cry")):
                 more = min(8, snd[count] - p[count])
                 out += [(k, w, kind) for w in snd[list_][len(snd[list_]) - more:]] if more > 0 else []
-            for (i, q), (j, r) in zip(p["it"], s["it"]):
+            for (i, q), (j, r) in zip(last["it"], s["it"]):
                 if i == j == 2 and r == q - 1:
                     out.append((k, "gun01", "gun"))
         last = s
