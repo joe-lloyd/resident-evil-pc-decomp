@@ -41,7 +41,7 @@
     { "at": 29, "film": "quarry-fight", "from": 1127, "zoom": [2240, 1260, 320, 400] },
     { "at": 29.5, "film": "mess-fight", "from": 2592, "y": 440 },
 
-    { "at": 30, "film": "cut-tower", "from": 490, "y": 410 },
+    { "at": 30, "film": "cut-tower", "from": 482, "y": 410 },
     { "at": 31.5, "film": "kennels-run", "from": 12, "lift": 1.4, "add": [["cer_unar", 2, 0.5]] },
     { "at": 32, "title": true }
   ]

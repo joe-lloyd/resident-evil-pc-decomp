@@ -55,9 +55,9 @@ def spans():
 
 # --- Pictures ---------------------------------------------------------------
 
-def card(lines, path):
+def card(lines, size, path):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    drawn = [compose.line(t, 104 if len(lines) == 1 else 92, track=3) for t in lines]
+    drawn = [compose.line(t, size, track=3) for t in lines]
     y = (H - sum(d.size[1] for d in drawn) - 58 * (len(drawn) - 1)) // 2
     for d in drawn:
         im.alpha_composite(d, ((W - d.size[0]) // 2, y))
@@ -135,7 +135,7 @@ for i, (s, at, n) in enumerate(spans()):
         chain.append("format=yuv420p")
         script.append(f"ffmpeg -v error -y -threads 2 -ss {max(0, start - 0.5) / FPS:.4f} -i clips/{i:02d}.mp4 -vf {shlex.quote(','.join(chain))} -frames:v {n} {encode} {out}")
     elif "card" in s:
-        card(s["card"], os.path.join(JOB, f"card-{i:02d}.png"))
+        card(s["card"], 104 if n > 40 else 168, os.path.join(JOB, f"card-{i:02d}.png"))
         a, b = (7, 6) if n > 40 else (2, 2)
         script.append(f"ffmpeg -v error -y -filter_complex_threads 2 -f lavfi -i color=black:s={W}x{H}:r=30 -loop 1 -framerate 30 -i card-{i:02d}.png -filter_complex "
                       f"\"[1]format=rgba,fade=t=in:s=0:n={a}:alpha=1,fade=t=out:s={n - b}:n={b}:alpha=1[c];[0][c]overlay=format=auto\" -frames:v {n} {encode} {out}")
