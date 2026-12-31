@@ -43,9 +43,9 @@ os.makedirs(os.path.join(JOB, "clips"))
 
 def frame(bar):
     at = bar * BAR
-    if at != int(at):
+    if abs(at - round(at)) > 1e-6:
         raise SystemExit(f"bar {bar} is not a whole frame")
-    return int(at)
+    return round(at)
 
 
 def spans():
@@ -86,11 +86,11 @@ def end_cards():
     tag.alpha_composite(d, (146, y))
     tag.save(os.path.join(JOB, "tag.png"))
     small = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    y = 1270
+    y = 1262
     for text in CUT["small"]:
-        d = compose.line(text, 33, col=(206, 203, 196))
+        d = compose.line(text, 38, col=(206, 203, 196))
         small.alpha_composite(d, (146, y))
-        y += 52
+        y += 56
     small.save(os.path.join(JOB, "small.png"))
 
 
@@ -112,9 +112,9 @@ for i, (s, at, n) in enumerate(spans()):
             chain += [f"crop={cw}:{ch}:{cx}:{cy}", f"scale={W}:{H}:flags=lanczos"]
         else:
             chain += [f"crop={W}:{H}:0:{y}"]
-        lift = s.get("lift", 1.0)
-        chain.append(f"eq=contrast=1.08:saturation=1.08:gamma={lift}")
-        chain.append("vignette=PI/5.5")
+        lift = s.get("lift", 1.2)
+        chain.append(f"eq=contrast=1.05:saturation=1.12:gamma={lift}")
+        chain.append("vignette=PI/7")
         if "fade" in s:
             a, b = s["fade"]
             if a:
@@ -210,6 +210,7 @@ LOGS = logs()
 score = np.frombuffer(wave.open(os.path.join(WORK, "score.wav")).readframes(1 << 30), "<i2").reshape(-1, 2) / 32768
 total = END * RATE // FPS
 fx = np.zeros((total + RATE * 4, 2))
+LOUDNESS = 0.78  # comes to about -14 LUFS, where YouTube stops turning a film down
 LEVEL = {"step": 0.20, "room": 0.42, "cry": 0.42, "gun": 0.62}
 duck = np.ones(total)
 
@@ -231,6 +232,7 @@ for s, at, n in spans():
             if name.lower() not in WAVS:
                 print("no wav for", name)
                 continue
+            print(f"  {(at + k) / FPS:5.2f} s  {name}")
             lay(at + k, effect(name), LEVEL[kind] * s.get("loud", 1.0), left(k))
     for name, k, gain in s.get("add", []):
         lay(at + k, effect(name), gain)
@@ -238,8 +240,7 @@ for s, at, n in spans():
 env = np.sqrt(np.convolve((fx[:total] ** 2).mean(1), np.ones(4800) / 4800, "same"))
 duck = 1 - 0.30 * np.clip(env / 0.12, 0, 1)
 mix = score[:total] * duck[:, None] * 0.92 + fx[:total]
-mix = np.tanh(mix * 1.05)
-mix /= np.abs(mix).max() / 0.92
+mix = np.tanh(mix * LOUDNESS)
 with wave.open(os.path.join(JOB, "mix.wav"), "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(RATE)
     w.writeframes((mix * 32767).astype("<i2").tobytes())

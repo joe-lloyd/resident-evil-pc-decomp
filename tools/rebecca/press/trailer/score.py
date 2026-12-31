@@ -223,20 +223,20 @@ for b in range(20, 30):
 # The bowed cluster, a semitone apart, over the build and the last half of the chase.
 def bow(bar, note, bars, gain, pan):
     name, base = min((("BowedPsaltery_C5_Main_LongBow_rr1.wav", "c5"), ("BowedPsaltery_D5_Main_LongBow_rr2.wav", "d5")), key=lambda s: abs(midi(s[1]) - midi(note)))
-    put(keys, bar, pitched(name, midi(note) - midi(base)), gain, pan, hold=bars, attack=0.25)
+    put(keys, bar, lowpass(pitched(name, midi(note) - midi(base)), 3200, 1), gain, pan, hold=bars, attack=0.25)
 for b, two in ((14, ("d5", "eb5")), (16, ("c#5", "d5")), (22, ("d5", "eb5")), (24, ("c#5", "d5")), (26, ("d5", "eb5")), (28, ("eb5", "f5"))):
     for k, p in zip(two, (-0.5, 0.5)):
-        bow(b, k, 1.7, 0.2 if b < 20 else 0.3, p)
+        bow(b, k, 1.7, 0.15 if b < 20 else 0.2, p)
 for i, chord in enumerate((["d2", "a2"], ["bb1", "f2"], ["g1", "d2"], ["bb1", "f2"], ["a1", "e2"])):
     pad(pads, 20 + i * 2, 2, chord, 0.8, 1400, 0.1, 0.4)
 
 # The floor goes; then the title.
-put(hits, 17, riser(1), 0.5)
+put(hits, 17, riser(1), 0.36)
 put(hits, 18, boom(), 1.0)
 put(hits, 18, pitched("Anvil_Hit1_v1_rr1_Mid.wav", -19), 0.5)
-put(hits, 19.5, riser(0.5), 0.5)
+put(hits, 19.5, riser(0.5), 0.36)
 put(hits, 20, boom(80, 36, 1.8), 0.75)
-put(hits, 28.5, riser(1.5), 0.55)
+put(hits, 28.5, riser(1.5), 0.38)
 put(hits, 30, boom(60, 27, 3.5), 0.9)
 steinway(30.0, "d1", 0.75)
 steinway(31.0, "eb2", 0.4)
