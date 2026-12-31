@@ -1,5 +1,8 @@
 # Nexus Mods page: Resident Evil 0.5
 
+The pictures are in the private assets repository, `press-kit/`. `render.ts` and `compose.py` beside this
+folder make the key art again; the gallery is captured in the game.
+
 Paste-ready fields for a new mod under [Resident Evil (1996)](https://www.nexusmods.com/residentevil1996).
 Rules checked on 31 December 2026.
 
@@ -25,12 +28,31 @@ Rules checked on 31 December 2026.
 
 | Slot | File | Size |
 | --- | --- | --- |
-| Header | `nexus-header-1300x372.png` | 1300 x 372, the ratio mod authors measure on live pages. `@2x` is the same picture at 2600 x 744 |
+| Header | `nexus-header-1300x372.png` | 1300 x 372, the ratio mod authors measure on live pages. `nexus-header@2x-2600x744.png` is the same picture at twice the size |
 | Main image, first in the gallery | `nexus-main-1920x1080.png` | 16:9, readable at the 236 px the lists use |
-| Gallery | `gallery/01` to `12` | 1920 x 1440, the game's own 4:3 picture |
+| Gallery | `gallery/01` to `14` | 1920 x 1440, the game's own 4:3 picture, unedited |
 
 Nexus publishes no size table. These come from its mod-page guide (16:9, 1920 x 1080 gallery; header
 about 3.5:1) and from authors' measurements.
+
+## Gallery captions
+
+1. Bravo Team's helicopter, where they came down
+2. The mine has been empty for a while. Mostly
+3. The gondola is the only way off the mountain
+4. The loggers' bunkhouse
+5. A dog from the estate, loose in the quarry
+6. The gondola stops here
+7. Dana Whitlock, Forest Service
+8. The trestle to the mine
+9. The gardener's lodge, light still on
+10. The summit
+11. The logging camp
+12. New key items, with models you can turn over
+13. New maps for every area
+14. Rebecca on the character select
+
+The pictures leave out Dana's last scene and the ending.
 
 ## Before it can go public
 
