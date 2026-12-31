@@ -94,7 +94,16 @@ def end_cards():
     small.save(os.path.join(JOB, "small.png"))
 
 
+def thumbnail():
+    """YouTube's picture, the name big enough for a phone's list."""
+    key = compose.shade_left(Image.open(os.path.join(KIT, "keyart-clean-2560x1440.png")).convert("RGB"), .70, .70)
+    t = compose.stacked(1420)
+    key = compose.lay(key, t, 110, (H - t.size[1]) // 2 - 60)
+    key.save(os.path.join(JOB, "thumbnail.jpg"), quality=92)
+
+
 end_cards()
+thumbnail()
 encode = "-an -r 30 -threads 4 -c:v libx264 -preset fast -crf 10 -pix_fmt yuv420p"
 script = ["#!/bin/sh", "set -e", 'cd "$(dirname "$0")"', "rm -f seg-*.mp4 list.txt"]
 films = set()
@@ -141,7 +150,7 @@ for i, (s, at, n) in enumerate(spans()):
     script.append(f"echo made {out}")
     script.append(f"echo \"file '{out}'\" >> list.txt")
 script += [
-    "ffmpeg -v error -y -threads 2 -f concat -safe 0 -i list.txt -i mix.wav -map 0:v -map 1:a -threads 4 -c:v libx264 -preset medium -crf 15 -profile:v high -pix_fmt yuv420p "
+    "ffmpeg -v error -y -threads 2 -f concat -safe 0 -i list.txt -i mix.wav -map 0:v -map 1:a -threads 4 -c:v libx264 -preset medium -crf 12 -profile:v high -pix_fmt yuv420p "
     "-color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 320k -movflags +faststart -shortest trailer.mp4",
     "ffmpeg -v error -y -threads 2 -i trailer.mp4 -vf scale=1920:1080:flags=lanczos -threads 4 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a copy -movflags +faststart trailer-1080p.mp4",
 ]
@@ -210,7 +219,7 @@ LOGS = logs()
 score = np.frombuffer(wave.open(os.path.join(WORK, "score.wav")).readframes(1 << 30), "<i2").reshape(-1, 2) / 32768
 total = END * RATE // FPS
 fx = np.zeros((total + RATE * 4, 2))
-LOUDNESS = 0.78  # comes to about -14 LUFS, where YouTube stops turning a film down
+LOUDNESS = 1.35  # comes to about -14 LUFS, where YouTube stops turning a film down
 LEVEL = {"step": 0.20, "room": 0.42, "cry": 0.42, "gun": 0.62}
 duck = np.ones(total)
 
@@ -240,7 +249,7 @@ for s, at, n in spans():
 env = np.sqrt(np.convolve((fx[:total] ** 2).mean(1), np.ones(4800) / 4800, "same"))
 duck = 1 - 0.30 * np.clip(env / 0.12, 0, 1)
 mix = score[:total] * duck[:, None] * 0.92 + fx[:total]
-mix = np.tanh(mix * LOUDNESS)
+mix = np.clip(np.tanh(mix * 0.78) * LOUDNESS, -0.9, 0.9)
 with wave.open(os.path.join(JOB, "mix.wav"), "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(RATE)
     w.writeframes((mix * 32767).astype("<i2").tobytes())
