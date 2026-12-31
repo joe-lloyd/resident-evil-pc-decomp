@@ -35,6 +35,8 @@ const HER_HEIGHT = 2700;
 const LETTERBOX = 0x10000;
 const HER_CONTROLS = 0x100;
 const DOG_FLAG = 200;
+/** The room-item flag the yard's cutscene wants clear (day/cutscenes.ts, cut-dog). */
+const DOG_SCENE_ITEM = 242;
 const BERETTA = 2;
 
 const [outDir, ...wanted] = process.argv.slice(2);
@@ -210,6 +212,7 @@ async function filmFights(slug: string, events: readonly string[]): Promise<void
 async function filmDog(): Promise<void> {
   const yard = dayRooms.find((r) => r.slug === 'yard')!;
   await link.setFlag(Bank.common, CUT_FLAGS.get('cut-dog')!, false);
+  await link.setFlag(Bank.roomItems, DOG_SCENE_ITEM, false);
   await link.setFlag(Bank.enemies, DOG_FLAG, false);
   await take('dog', async () => {
     await link.room(yard.stage, yard.room);
