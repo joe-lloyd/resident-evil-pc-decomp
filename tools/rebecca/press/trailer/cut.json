@@ -26,7 +26,7 @@
 
     { "at": 20, "film": "tunnel-fight", "from": 432, "lift": 1.12, "flash": true },
     { "at": 21, "film": "junction-fight", "from": 2562, "y": 100 },
-    { "at": 21.5, "film": "dog", "from": 758, "zoom": [1600, 900, 620, 620] },
+    { "at": 21.5, "film": "dog", "from": 846, "zoom": [1600, 900, 960, 560] },
     { "at": 22, "film": "bunkhouse-fight", "from": 1101, "zoom": [1920, 1080, 600, 420] },
     { "at": 23, "film": "pylon-run", "from": 14 },
     { "at": 23.5, "film": "mast-run", "from": 14 },
@@ -37,7 +37,7 @@
     { "at": 26.5, "film": "cut-pylon", "from": 551, "y": 380 },
     { "at": 27.5, "card": ["One medic."] },
     { "at": 28, "film": "tunnel-fight", "from": 586, "lift": 1.12 },
-    { "at": 28.5, "film": "logging-road-fight", "from": 530, "zoom": [1600, 900, 420, 600] },
+    { "at": 28.5, "film": "camp-yard-fight", "from": 2563, "zoom": [1600, 900, 700, 940] },
     { "at": 29, "film": "quarry-fight", "from": 1127, "zoom": [2240, 1260, 320, 400] },
     { "at": 29.5, "film": "mess-fight", "from": 2592, "y": 440 },
 
