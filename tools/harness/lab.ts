@@ -10,6 +10,7 @@
 // RE1_LAB_REPO_DIR  clone of this fork on that machine, with a `fork` remote (default: C:\Users\joell\Tools\re1-decomp)
 // RE1_LAB_SOFTWARE  1 draws on the processor, for when the graphics driver stalls (docs/TEST_MODE.md)
 // RE1_LAB_RELAY     connect through the debug dashboard's relay on this port instead (tools/debugger, RELAY_PORT)
+// RE1_FILM_CRF      how hard startFilm squeezes the picture, x264's crf (default: 20); lower is cleaner and bigger
 // RE1_TRACE         write the run's trace to this file (trace.ts), for tools/debugger/film.ts
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
@@ -22,6 +23,7 @@ const host = process.env.RE1_LAB_HOST ?? 'jellybingus';
 const gameDir = process.env.RE1_LAB_GAME_DIR ?? 'D:\\Games\\RE1-decomp';
 const user = process.env.RE1_LAB_USER ?? 'joell';
 const software = process.env.RE1_LAB_SOFTWARE === '1' ? '--software ' : '';
+const filmCrf = Number(process.env.RE1_FILM_CRF ?? 20);
 const repoDir = process.env.RE1_LAB_REPO_DIR ?? 'C:\\Users\\joell\\Tools\\re1-decomp';
 
 function powershell(script: string): string {
@@ -137,7 +139,7 @@ export function startFilm(remoteFile: string, port: number): string {
     # A receiver whose game never came would keep the pipe.
     Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 're1-film-${port}\\b' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
     $p = New-ScheduledTaskPrincipal -UserId '${user}' -LogonType S4U -RunLevel Limited
-    $a = New-ScheduledTaskAction -Execute 'C:\\nvm4w\\nodejs\\node.exe' -Argument '"${script}" ${filmPipe(port)} "${remoteFile}"'
+    $a = New-ScheduledTaskAction -Execute 'C:\\nvm4w\\nodejs\\node.exe' -Argument '"${script}" ${filmPipe(port)} "${remoteFile}" ${filmCrf}'
     $s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Hours 6)
     Register-ScheduledTask -TaskName 'RE1 Film ${port}' -Action $a -Principal $p -Settings $s -Force | Out-Null
     Start-ScheduledTask -TaskName 'RE1 Film ${port}'

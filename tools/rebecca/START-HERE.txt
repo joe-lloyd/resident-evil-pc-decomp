@@ -1,17 +1,17 @@
 Resident Evil 0.5 — Rebecca’s Day
 Billy is gone.
 
-You need the original Resident Evil for PC (USA, GOG), the Windows kit
-and the campaign patch. The kit runs on 64-bit Windows.
+You need the original Resident Evil for PC (USA, GOG) and 64-bit Windows.
 
-1. Extract the entire kit to its own writable folder, outside the GOG
-   game. Keep the Game folder and the launcher's files together.
-2. Unzip the campaign download. Put reb.rbp beside Resident Evil 0.5.exe
-   or select it with Browse in the launcher.
-3. Open Resident Evil 0.5.exe. If setup has not found your copy, choose
+1. Extract the entire download to its own writable folder, outside the
+   GOG game. Keep the Game folder, reb.rbp and the launcher's files
+   together.
+2. Open Resident Evil 0.5.exe. If setup has not found your copy, choose
    the GOG folder containing the original ResidentEvil.exe.
-4. Click Install campaign. When it finishes, click Play.
+3. Click Install campaign. When it finishes, click Play.
    Choose New Game and pick Rebecca.
+
+If setup asks for the campaign patch, choose reb.rbp with Browse.
 
 Next time, open Resident Evil 0.5.exe and click Play.
 
