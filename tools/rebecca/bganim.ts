@@ -195,6 +195,24 @@ export function buildAnim(base: Image, layers: readonly AnimLayer[], clears: rea
   return Uint8Array.from(bytes);
 }
 
+/**
+ * The file that lays `after` over the camera's own background, always: the
+ * changed pixels and no others, so a room of the player's game keeps its
+ * background where it is and nothing of it is copied.
+ */
+export function stillPatch(base: Image, after: Image): Uint8Array {
+  const from = to15(base);
+  const to = to15(after);
+  const rects = cellRects(Array.from(from, (px, i) => px !== to[i]), 1);
+  const words = [1, 0x00ff, 1, 1, rects.length];
+  for (const r of rects) {
+    words.push(r.x, r.y, r.w, r.h);
+    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) words.push(to[y * W + x]!);
+  }
+  words.push(0);
+  return Uint8Array.from([...'RBA1'].map((c) => c.charCodeAt(0)).concat(words.flatMap((v) => [v & 0xff, v >> 8])));
+}
+
 /** objspr\anm0<stage><room, two decimal digits><camera>.dat, beside the mask paks (BgAnim_Load). */
 export const animFileName = (stage: number, room: number, camera: number) =>
   `ANM0${stage}${String(room).padStart(2, '0')}${camera}.dat`;

@@ -215,12 +215,11 @@ export function build(baseDir: string, outDir: string, raeCli: string): string[]
   }
 
   // The save room's trapdoor, where she comes up from the crawl space: the
-  // player's own backgrounds with it laid over them (saveroom/patch.ts).
+  // player's own backgrounds, with it laid over them as they show (saveroom/patch.ts).
   const stage1 = findFile(baseDir, 'Stage1');
-  mkdirSync(path.join(reb, 'Stage1'), { recursive: true });
   for (const { name, bytes } of saveRoomFiles((n) => readFileSync(findFile(stage1, n)))) {
-    writeFileSync(path.join(reb, 'Stage1', name), bytes);
-    written.push(`Stage1/${name}`);
+    writeFileSync(path.join(reb, 'objspr', name), bytes);
+    written.push(`objspr/${name}`);
   }
 
   // New rooms: the rooms of her day (day/rooms.ts), those rendered so far.

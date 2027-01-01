@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Image } from '../harness/image.ts';
-import { ambientTicks, animFileName, buildAnim } from './bganim.ts';
+import { ambientTicks, animFileName, buildAnim, stillPatch } from './bganim.ts';
 
 const W = 320;
 const H = 240;
@@ -140,4 +140,11 @@ test('where a change takes the scenery away, the file clears the masks while its
   const nothing = pixels.map(() => false);
   const file = buildAnim(frame(), [{ frames: [flame(0)], ticks: 0, when }], [{ when, pixels }, { when: { ...when, bit: 3 }, pixels: nothing }])!;
   assert.deepEqual(parse(file).clears, [{ bank: 1, bit: 112, value: 1, rects: [[41, 7, 3, 5], [300, 239, 1, 1]] }]);
+});
+
+test('a still patch holds the changed pixels alone, and always shows', () => {
+  const laid = frame((x, y) => ((x >= 41 && x < 44 && y >= 7 && y < 12) || (x === 300 && y === 239) ? [10, 80, 10] : undefined));
+  const { layers, clears } = parse(stillPatch(frame(), laid));
+  assert.deepEqual([layers.length, layers[0]!.bank, layers[0]!.ticks, clears.length], [1, 0xff, 0, 0]);
+  assert.deepEqual(layers[0]!.frames.map((f) => f.map(({ x, y, w, h }) => [x, y, w, h])), [[[41, 7, 3, 5], [300, 239, 1, 1]]]);
 });

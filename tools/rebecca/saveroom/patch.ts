@@ -1,13 +1,14 @@
-// The save room's trapdoor in her overlay: each of the room's six backgrounds
-// from the player's own copy of the game with the trapdoor (rendered on a
-// transparent film by hatch.py, through the room's own cameras) laid over it.
-// Only the trapdoor's pixels are ours; the rest is the player's file
-// unpacked and packed again.
+// The save room's trapdoor in her overlay: rendered on a transparent film by
+// hatch.py, through the room's own six cameras, and laid by the engine
+// (src/game/BgAnim.cpp) over the player's own backgrounds. Her overlay holds
+// the trapdoor's pixels alone. Whole backgrounds in it would be Capcom's
+// pictures, packed again so that the patch could not copy them from the
+// player's files and carried them itself.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng, type Image } from '../../harness/image.ts';
 import { decodeTim16, IMAGE_BYTES, TIM_HEADER_BYTES, unpackPak } from '../../harness/background.ts';
-import { makePak } from '../pak.ts';
+import { animFileName, stillPatch } from '../bganim.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CAMERAS = 6;
@@ -24,12 +25,11 @@ export function composite(under: Image, over: Image): Image {
   return { width: under.width, height: under.height, rgb };
 }
 
-/** RC1000<N>.pak for each camera: the player's background with the trapdoor on it. */
+/** The objspr file for each camera: the trapdoor, over the player's background. */
 export function saveRoomFiles(readPak: (name: string) => Uint8Array): { name: string; bytes: Uint8Array }[] {
   return Array.from({ length: CAMERAS }, (_, n) => {
-    const name = `RC100${n}.pak`;
-    const background = decodeTim16(unpackPak(readPak(name), TIM_HEADER_BYTES + IMAGE_BYTES));
+    const background = decodeTim16(unpackPak(readPak(`RC100${n}.pak`), TIM_HEADER_BYTES + IMAGE_BYTES));
     const trapdoor = readPng(path.join(here, 'renders', `closed${n}.png`));
-    return { name, bytes: makePak(composite(background, trapdoor)) };
+    return { name: animFileName(0, 0, n), bytes: stillPatch(background, composite(background, trapdoor)) };
   });
 }
