@@ -9,8 +9,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 def check_kit(kit):
     paths = {name.replace("\\", "/").casefold() for name in kit.namelist()}
     required = {"resident evil 0.5.exe", "game/residentevil.exe", "game/config.ini",
-                "platforms/qwindows.dll", "msvcp140.dll", "vcruntime140.dll",
-                "vcruntime140_1.dll", "start-here.txt"}
+                "platforms/qwindows.dll", "msvcp140.dll", "msvcp140_1.dll",
+                "msvcp140_2.dll", "vcruntime140.dll", "vcruntime140_1.dll", "start-here.txt"}
     if not required.issubset(paths):
         raise ValueError("Choose the resident-evil-0.5-windows artifact ZIP.")
     for name in paths:
@@ -18,7 +18,7 @@ def check_kit(kit):
             raise ValueError(f"Unsafe archive entry {name}")
         if name.endswith(".rbp") or name.startswith(("game/usa/", "game/reb/", "game/save/")):
             raise ValueError("Use a fresh kit without player data or patches.")
-        if "redist" in name:
+        if name.rsplit("/", 1)[-1].startswith("vc_redist"):
             raise ValueError("Use a kit without the runtime installer: mod sites hold it back.")
 
 

@@ -233,7 +233,7 @@ jobs:
           Rename-Item kit/re1_asset_migrator.exe 'Resident Evil 0.5.exe'
           Remove-Item kit/re1am_selftest.exe, kit/Game/residentevil.pdb
           Copy-Item tools/rebecca/START-HERE.txt kit
-          foreach ($file in 'Game/residentevil.exe', 'Game/config.ini', 'platforms/qwindows.dll', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+          foreach ($file in 'Game/residentevil.exe', 'Game/config.ini', 'platforms/qwindows.dll', 'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
             if (!(Test-Path "kit/$file")) { throw "Missing $file" }
           }
           $app = Start-Process -FilePath 'kit/Resident Evil 0.5.exe' -PassThru
