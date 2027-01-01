@@ -93,6 +93,9 @@ static int Show(const std::vector<unsigned char>& file, int slot)
         display_image(slot, g_TimImageBuffer__bitmap, 316, 236);
     } else {
         display_image_rgba(slot, rgba.data(), w, h, ROOM_BG_WIDTH, ROOM_BG_HEIGHT);
+        // Her overlay can lay something over a background of the player's own
+        // (the save room's trapdoor). BgAnim repaints a picture of this size only.
+        if (w == ROOM_BG_WIDTH && h == ROOM_BG_HEIGHT) BgAnim_Load(bitmap, w, h);
     }
     return 1;
 }
