@@ -311,7 +311,7 @@ after a change to the engine.
 ## Shipping it
 
 The Windows build produces a `resident-evil-0.5-windows` test artifact.
-It packages the launcher, Qt runtime, [player guide](../tools/rebecca/START-HERE.txt)
+It packages the launcher, the Qt and Microsoft runtime DLLs, [player guide](../tools/rebecca/START-HERE.txt)
 and matching PC port from one workflow run. The game has its own `Game/`
 folder for its 32-bit executable, configuration and saves. The launcher
 uses the 64-bit Qt runtime at the root. The workflow tests setup with a
