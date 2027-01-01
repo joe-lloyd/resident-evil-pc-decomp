@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/joe-lloyd/resident-evil-pc-decomp/compare/residentevil-v1.5.0...residentevil-v1.6.0) (2027-01-01)
+
+
+### Features
+
+* install Rebecca's Day from a GOG folder in one pass ([069fa46](https://github.com/joe-lloyd/resident-evil-pc-decomp/commit/069fa46137b3101e4e478073e8f4b4b6eda7179c))
+
 ## [1.5.0](https://github.com/joe-lloyd/resident-evil-pc-decomp/compare/residentevil-v1.3.0...residentevil-v1.5.0) (2026-12-20)
 
 The first release of this fork since 1.3.0. It includes upstream's 1.4.0 to 1.4.3, whose entries follow this one.
