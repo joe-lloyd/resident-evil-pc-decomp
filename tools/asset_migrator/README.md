@@ -12,7 +12,7 @@ It is a **tool**, not part of the game: `Game.vcxproj` and the root
 
 Two rows above the tabs apply to whichever tab is run:
 
-- **Target game folder** - where `USA/`, `JPN/`, `DC/` and `SATURN/` are
+- **Target game folder** - where `USA/`, `JPN/`, `DC/`, `REB/` and `SATURN/` are
   written.
 - **Room backgrounds** - the format the migration leaves its backgrounds
   (`Stage*/RC*.pak`) in:
@@ -508,13 +508,24 @@ Notes:
 
 ### Rebecca's Day
 
-Builds the `REB/` overlay for the Rebecca's Day scenario from its patch
-(`reb.rbp`, made by `tools/rebecca/patch/make.ts`) and the game folder's `USA/`
-tree, which it only reads. The patch holds copies out of the player's files
-and the scenario's own bytes, none of Capcom's data. Every game file it reads
-is checked by SHA-256 before anything is written, and every file it builds is
-checked before `REB.new` replaces `REB/`. A game file that is not the USA PC
-release's stops it with that file's name. Format: `tools/rebecca/patch/format.ts`.
+The **Rebecca's Day** tab uses the shared target game folder. Select
+`reb.rbp` and click **Install campaign**. Putting the patch beside the
+migrator opens this tab and selects the patch at startup.
+
+For a new install, select the original GOG USA folder. The installer tries
+the GOG registry on Windows first. It copies the PC data with the original
+movies and PAK backgrounds. No ffmpeg is needed. An existing `USA/` tree
+is read only. For disc images or custom conversions use **PC Assets** first.
+
+The installer builds in a temporary directory on the destination drive.
+It checks each file used by the patch and the output hashes before moving
+the finished directories into place. **Update campaign** replaces all of
+`REB/`. Close the game first and back up any edits to the overlay.
+The patch format is in `tools/rebecca/patch/format.ts`.
+
+In the Windows kit the same executable is named `Resident Evil 0.5.exe`.
+It opens a dedicated setup and play window with the adjacent `Game/`
+folder as its fixed destination. See [the player guide](../rebecca/START-HERE.txt).
 
 ## Requirements
 

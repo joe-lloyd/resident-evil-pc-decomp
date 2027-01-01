@@ -313,24 +313,35 @@ full design is in `docs/DC_PORT.md`.
 
 ### Rebecca's Day
 
-A new scenario on this port: Rebecca's day on the mountain before Chris finds
-her in the mansion's save room. It plays from the character select: New Game
-deals a third card, and choosing her starts her day. Chris's and Jill's games
-are unchanged.
+**Resident Evil 0.5 — Rebecca’s Day**
 
-Its rooms, models, music and scripts are the `REB/` overlay beside `USA/`. The
-overlay is not distributed. It is built on your machine from a patch
-(`reb.rbp`) and your own copy of the game, and the patch carries none of
-Capcom's data: each file is copies out of your game files and bytes of the
-scenario's own.
+*Billy is gone.*
 
-1. Set up the port with the **USA** release (GOG), migrated with the PC Assets
-   tab. The patch checks every game file it reads and stops, writing nothing,
-   if one is not the USA PC release's.
-2. Download `reb.rbp` from the release.
-3. In the asset migrator, open **Rebecca's Day**, choose the patch and the game
-   folder, and run it. It takes a few seconds and replaces `REB/` whole.
-4. Start the game, choose **New Game**, and pick Rebecca.
+Play Rebecca's day on the mountain before Chris finds her in the mansion's
+save room. Chris and Jill keep their original campaigns.
+
+You need the **USA PC release (GOG)** and a matching **reb.rbp** campaign
+patch. The installer reads files from your copy to build the campaign in
+a separate `REB/` folder. A port download by itself does not include the patch.
+
+**Windows kit** (64-bit Windows, test build)
+
+1. Extract the entire kit to a writable folder outside your GOG installation.
+2. Open **Resident Evil 0.5.exe**. Select the unpacked `reb.rbp` and your
+   original GOG game folder if setup hasn't found them.
+3. Click **Install campaign**, then **Play → New Game → Rebecca**.
+
+The [quick start](tools/rebecca/START-HERE.txt) covers updates and saves.
+
+**Using the regular asset migrator**
+
+1. Set **Target game folder** to the folder containing the port.
+2. Open **Rebecca's Day** and choose `reb.rbp`. If you haven't imported
+   `USA/` yet, select the GOG folder here too. For a disc image, import it
+   first with **PC Assets**.
+3. Click **Install campaign**. Launch the port in USA, Original mode and
+   select **New Game → Rebecca**. Use **Update campaign** for a newer patch.
+   Updating replaces the entire `REB/` folder.
 
 On Linux, or without the migrator, the same patch applies with Node.js 22 or
 newer from a clone of this repository:

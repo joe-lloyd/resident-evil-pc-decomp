@@ -35,6 +35,7 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@v4
         id: release
+        if: github.ref == 'refs/heads/main'
         # The fork does not let Actions open pull requests, so release-please
         # fails once there are releasable commits. Keep the build jobs running.
         continue-on-error: true
@@ -158,6 +159,9 @@ jobs:
       - name: Build
         run: cmake --build tools/asset_migrator/build
 
+      - name: Test migration and campaign setup
+        run: ctest --test-dir tools/asset_migrator/build --output-on-failure
+
       - name: Deploy Qt runtime and stage release files
         id: stage
         run: |
@@ -202,6 +206,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "${{ needs.release-please.outputs.tag_name }}" "${{ steps.stage.outputs.zip }}" --clobber
+
+  re05-windows-kit:
+    needs: [build-windows, build-asset-migrator]
+    runs-on: windows-2025
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-windows-*'
+          merge-multiple: true
+          path: packages
+      - name: Assemble portable campaign launcher
+        run: |
+          $game = Get-Item packages/residentevil-*-windows-x86.zip
+          $tool = Get-Item packages/asset-migrator-*-windows-x64.zip
+          Expand-Archive $tool.FullName kit
+          Expand-Archive $game.FullName kit/Game
+          Rename-Item kit/re1_asset_migrator.exe 'Resident Evil 0.5.exe'
+          Remove-Item kit/re1am_selftest.exe, kit/Game/residentevil.pdb
+          Copy-Item tools/rebecca/START-HERE.txt kit
+          foreach ($file in 'Game/residentevil.exe', 'Game/config.ini', 'platforms/qwindows.dll') {
+            if (!(Test-Path "kit/$file")) { throw "Missing $file" }
+          }
+          $app = Start-Process -FilePath 'kit/Resident Evil 0.5.exe' -PassThru
+          try {
+            if (!$app.WaitForInputIdle(15000)) { throw "Launcher did not open" }
+            $app.Refresh()
+            if ($app.MainWindowTitle -ne 'Resident Evil 0.5') { throw "Wrong launcher window" }
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resident-evil-0.5-windows
+          path: kit/
 
   # The asset migrator for Linux: a 64-bit Qt 6 build (the tool has no 32-bit
   # constraint, unlike the game), shipped as an AppImage so the target needs no
@@ -254,10 +295,8 @@ jobs:
       - name: Build
         run: cmake --build tools/asset_migrator/build
 
-      # The core verifier is Qt-free; running it here is the cheap check that
-      # the GCC build of the decoders agrees with the MSVC one.
-      - name: Core self-test
-        run: tools/asset_migrator/build/re1am_selftest selftest
+      - name: Test migration and campaign setup
+        run: ctest --test-dir tools/asset_migrator/build --output-on-failure
 
       - name: Build AppImage and stage release files
         id: stage

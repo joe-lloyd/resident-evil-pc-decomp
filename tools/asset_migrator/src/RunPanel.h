@@ -19,6 +19,7 @@ public:
 
     void appendLog(const QString& text);
     void clearLog();
+    void setActionText(const QString& text);
 
     // Start a task. `cancelHint` is shown while it runs.
     void start(const QString& runningLabel);

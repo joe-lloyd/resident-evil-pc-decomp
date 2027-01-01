@@ -310,6 +310,14 @@ after a change to the engine.
 
 ## Shipping it
 
+The Windows build produces a `resident-evil-0.5-windows` test artifact.
+It packages the launcher, Qt runtime, [player guide](../tools/rebecca/START-HERE.txt)
+and matching PC port from one workflow run. The game has its own `Game/`
+folder for its 32-bit executable, configuration and saves. The launcher
+uses the 64-bit Qt runtime at the root. The workflow tests setup with a
+synthetic patch, then opens the packaged launcher and checks its title.
+It does not publish this kit or a campaign patch to a release.
+
 Players build `REB/` themselves from `reb.rbp` and their own USA files (the
 README's "Rebecca's Day" section). To make the patch for a release:
 
@@ -319,6 +327,19 @@ RAE_CLI=<retro-archive-explorer>/scripts/cli.mjs node tools/rebecca/build.ts <US
 node tools/rebecca/patch/make.ts <USA dir> <out>/REB reb.rbp
 node tools/rebecca/patch/apply.ts <USA dir> reb.rbp <check dir>   # then diff -r <out>/REB <check dir>
 ```
+
+To exercise the installer with those inputs, run the Qt test executable from
+the migrator build. It uses a temporary destination. For a private Windows
+playtest, combine the CI artifact and the checked patch in a fresh ZIP.
+
+```
+re1am_rebecca_test -platform offscreen <USA dir> reb.rbp
+python3 tools/rebecca/package_test_kit.py resident-evil-0.5-windows.zip reb.rbp playtest.zip
+```
+
+Keep these files outside the repository. The test ZIP puts the patch beside
+the launcher for automatic selection. Packaging verifies the ZIP and patch
+copy. It does not check redistribution rights.
 
 `make.ts` prints what each file adds of ours, largest first: the backgrounds,
 animation frames and music, then the item views, skins and room scripts. A
