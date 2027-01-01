@@ -21,8 +21,9 @@ Rules checked on 31 December 2026.
 
 ## Files tab
 
-1. Main file: the Windows kit (`resident-evil-0.5-windows.zip`).
-2. Main file: the campaign patch, `reb.rbp`, zipped. It must be made against the same build as the kit.
+One main file, `resident-evil-0.5-beta-0.9.0.zip`: the Windows kit from the release workflow with `reb.rbp`
+beside the launcher, made by `package_test_kit.py`. Both come from the same commit. A later campaign-only
+update can be `reb.rbp` alone, as an update file.
 
 ## Images
 
@@ -56,9 +57,6 @@ The pictures leave out Dana's last scene and the ending.
 
 ## Before it can go public
 
-- **There is nothing to download yet.** Nexus does not allow public pages without working files, so keep
-  the page unpublished until both files are up. The v1.5.0 GitHub release has no `reb.rbp`.
-- **The kit is on an unmerged branch,** `t3/re05-setup`.
 - **Ask Nexus support first** (support@nexusmods.com) whether a decompiled engine is acceptable. Their
   rules ban copyrighted game files without permission and do not mention decompilations.
 - **Finish the day once without god mode.** Nobody has yet (`docs/REBECCA_BALANCE.md`).

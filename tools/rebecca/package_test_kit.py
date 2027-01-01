@@ -1,4 +1,4 @@
-"""Combine the Windows CI artifact and a verified campaign patch for local testing."""
+"""Combine the Windows CI artifact and a verified campaign patch into the one download players get."""
 
 import argparse
 from hashlib import sha256

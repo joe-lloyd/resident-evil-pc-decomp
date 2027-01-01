@@ -329,12 +329,12 @@ node tools/rebecca/patch/apply.ts <USA dir> reb.rbp <check dir>   # then diff -r
 ```
 
 To exercise the installer with those inputs, run the Qt test executable from
-the migrator build. It uses a temporary destination. For a private Windows
-playtest, combine the CI artifact and the checked patch in a fresh ZIP.
+the migrator build. It uses a temporary destination. The download players get
+is the CI artifact and the checked patch in one fresh ZIP.
 
 ```
 re1am_rebecca_test -platform offscreen <USA dir> reb.rbp
-python3 tools/rebecca/package_test_kit.py resident-evil-0.5-windows.zip reb.rbp playtest.zip
+python3 tools/rebecca/package_test_kit.py resident-evil-0.5-windows.zip reb.rbp resident-evil-0.5-beta-<version>.zip
 ```
 
 Keep these files outside the repository. The test ZIP puts the patch beside
