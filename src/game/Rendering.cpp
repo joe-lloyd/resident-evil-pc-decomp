@@ -1226,6 +1226,7 @@ void display_image_rgba(int slot, const void* rgba, int texWidth, int texHeight,
     (void)slot;
     g_DisplayImageWidth = width;
     g_DisplayImageHeight = height;
+    g_displayImageSerial++;
 
     if (g_displayImageSRV != MARNI_NULL_HANDLE) {
         Marni_DX()->DestroyTexture(g_displayImageSRV);
