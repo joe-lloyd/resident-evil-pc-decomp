@@ -171,7 +171,7 @@ jobs:
           $out = "stage/$name"
           New-Item -ItemType Directory -Force $out | Out-Null
           # windeployqt assembles the runtime tree itself (the Qt DLLs, the
-          # plugin directories, the VC redist installer) and --dir keeps it out
+          # plugin directories) and --dir keeps it out
           # of the build directory, which Ninja also fills with the build
           # system's own files: CMakeFiles, the autogen moc output, build.ninja.
           # The Visual Studio generator avoided that by writing into Release/.
@@ -179,11 +179,16 @@ jobs:
           # an array and are splatted, one command on one line.
           $deployArgs = @(
             '--release', '--no-translations', '--no-system-d3d-compiler',
-            '--no-opengl-sw', '--dir', $out,
+            '--no-opengl-sw', '--no-compiler-runtime', '--dir', $out,
             'tools/asset_migrator/build/re1_asset_migrator.exe'
           )
           windeployqt @deployArgs
           if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
+          # The MSVC runtime as plain DLLs beside the tool: players install
+          # nothing, and mod sites hold back self-extracting installers.
+          $crt = @(Get-Item "$env:VCToolsRedistDir/x64/Microsoft.VC*.CRT")
+          if ($crt.Count -ne 1) { throw "Expected one x64 CRT folder, found $($crt.Count)" }
+          Copy-Item "$($crt[0].FullName)/msvcp140*.dll", "$($crt[0].FullName)/vcruntime140*.dll" $out
           # --dir deploys the libraries and plugins but not the binaries.
           Copy-Item "tools/asset_migrator/build/re1_asset_migrator.exe" $out
           # The headless core verifier the README documents.
@@ -228,7 +233,7 @@ jobs:
           Rename-Item kit/re1_asset_migrator.exe 'Resident Evil 0.5.exe'
           Remove-Item kit/re1am_selftest.exe, kit/Game/residentevil.pdb
           Copy-Item tools/rebecca/START-HERE.txt kit
-          foreach ($file in 'Game/residentevil.exe', 'Game/config.ini', 'platforms/qwindows.dll') {
+          foreach ($file in 'Game/residentevil.exe', 'Game/config.ini', 'platforms/qwindows.dll', 'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
             if (!(Test-Path "kit/$file")) { throw "Missing $file" }
           }
           $app = Start-Process -FilePath 'kit/Resident Evil 0.5.exe' -PassThru

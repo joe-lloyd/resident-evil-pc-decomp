@@ -12,7 +12,7 @@ Rules checked on 31 December 2026.
 | Category | Gameplay |
 | Version | 0.9.0 (suggested for a public beta) |
 | Language | English |
-| Summary | Billy is gone. An unofficial fan campaign for the 1997 PC game: play the day Rebecca Chambers spent alone in the Arklay Mountains, between Resident Evil 0 and the mansion. 58 rooms, new puzzles, documents, music and cutscenes. |
+| Summary | Billy is gone. An unofficial fan campaign for the 1997 PC game: play the day Rebecca Chambers spent alone in the Arklay Mountains, between Resident Evil 0 and the mansion. 58 rooms, new puzzles, documents, music and cutscenes. Public beta: everything can still change, and feedback is welcome. |
 | Description | `description.bbcode` |
 | AI disclosure | AI-Generated Content, and AI Media for the page text |
 | Adult content | No. Violence is the original game's. Keep the gallery to the pictures chosen here |

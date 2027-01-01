@@ -1,6 +1,10 @@
 Resident Evil 0.5 — Rebecca’s Day
 Billy is gone.
 
+This is a beta. Everything in it can still change, and feedback on any of
+it is welcome: the difficulty, glitches, the script, the scenery. Post it
+on the mod's Nexus Mods page and name the room you were in.
+
 You need the original Resident Evil for PC (USA, GOG) and 64-bit Windows.
 
 1. Extract the entire download to its own writable folder, outside the
